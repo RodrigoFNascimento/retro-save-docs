@@ -1,0 +1,99 @@
+# Methodology
+
+This page describes how a save layout is worked out and verified, from setup to publication. It's for anyone documenting a game in this project, whether a person or an AI agent.
+
+## Roles
+
+The work divides between the person playing and the tools:
+
+- **The person** decides what to test, makes the in-game changes, and judges whether a result makes sense.
+- **Scripts and AI agents** extract saves, compare them, propose what bytes mean, keep the evidence log, and draft the spec and write-up.
+
+Knowing the game well matters: most experiments are "set up a situation and see which bytes change", which is fast when you know how to make each thing happen.
+
+## Before you begin
+
+You need the following:
+
+- A copy of the game made from a disc or cartridge you own.
+- For PlayStation games, a BIOS dumped from a console you own.
+- An emulator with save states. For PlayStation setup, see [Emulator setup](emulator-setup.md).
+- An empty evidence log for the game. Copy the format from an existing game folder.
+
+## Steps
+
+### 1. Collect existing knowledge
+
+Gather what's already known, and cite every source in the game's `README.md`:
+
+- **Cheat codes.** Each GameShark or Action Replay code is a memory address and a value, so codes such as "maximum money" tell you where the running game keeps that value.
+- **Guides and FAQs.** They explain the mechanics: thresholds, events and their conditions, and rules. They tell you which fields the save should contain.
+- **Memory maps and related games.** Maps of the game's memory, or of a remake or sequel, suggest what to look for, even when their addresses don't apply.
+
+### 2. Isolate the save
+
+Pull the game's save out of its container. For PlayStation, the memory card format is documented: find the game's blocks, skip the header and icon frames, and keep the data.
+
+### 3. Match memory to the save
+
+Capture the game's memory at the moment it saves, then search for long runs of bytes that the memory and the save share. Many games save by copying blocks of memory directly. If the game does, every known memory address converts to a save offset by a constant difference.
+
+If the emulator can't dump memory, use known addresses instead. Read a value such as money at a known address, search the save for the same value, and check whether several values sit at the same distance from their addresses.
+
+### 4. Find the checksum
+
+Find out whether the game protects its save with a checksum, which bytes it covers, and how it's computed. Test common methods, such as sums and CRC variants, against several saves. You need the checksum before step 6, because the game rejects edited saves whose checksum doesn't match.
+
+### 5. Compare controlled pairs
+
+Work through one group of fields at a time:
+
+1. Load a save state.
+1. Make one change in the game, such as shipping one item or giving one gift.
+1. Save, and keep a copy of the save labeled with the change.
+1. Reload the same save state, make a different single change, and save again.
+1. Compare each save against the save made from the same state with no change.
+
+Record each pair and its result in the evidence log.
+
+### 6. Confirm by editing
+
+For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
+
+### 7. Write up
+
+For each game, produce these outputs:
+
+- A [Kaitai Struct](https://kaitai.io/) spec of the layout, so tools can generate parsers from it.
+- A prose write-up of the layout, with each field's status.
+- Tests that check the spec against synthetic bytes.
+
+## Reach late-game content without a full playthrough
+
+Most of a save exists from the first day, so early-game experiments cover a lot. For later content, use these shortcuts:
+
+- **Save states:** branch many experiments from one state without replaying.
+- **Cheat codes:** jump forward by setting the year, affection, or money. The resulting state can be inconsistent, but it shows where a value is stored.
+- **Edited saves:** set flags directly, without reaching the event.
+- **Saves shared online:** show what a late-game save looks like. Treat them as untrusted files, and never commit them.
+
+Event flags are the hardest part: scattered bits with no obvious values. Trigger each event in a controlled pair when you can. Otherwise, switch unknown bits on in an edited save and check what changes in the game. Expect event flags to stay partly unknown, and mark them so.
+
+## Evidence log format
+
+Each game's `evidence-log.md` has one entry per experiment. Each entry records:
+
+- An ID, such as `E001`, that the spec and write-up cite.
+- The date.
+- The starting point: which save or save state.
+- The single change made in the game, or the bytes edited.
+- The bytes that changed, with offsets and old and new values.
+- The conclusion, and the field status it supports.
+
+Save files stay out of the repository. The log describes them well enough for someone else to repeat the experiment with their own copy of the game.
+
+## Common pitfalls
+
+- **Trusting remembered offsets.** AI models can state offsets from training data that are wrong or belong to another version. Every field needs evidence from this project's own experiments.
+- **Mixing versions.** Regional releases and re-releases can use different layouts. Record which version each experiment used.
+- **Changing two things at once.** Sleeping in a farming game advances the date, the weather, growth, and more. Compare against a save that made the same transition without your change.

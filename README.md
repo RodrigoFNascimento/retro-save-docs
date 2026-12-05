@@ -1,0 +1,45 @@
+# Retro save docs
+
+Retro save docs documents the save file layouts of older console games that have little or no public documentation. Each layout says what every documented byte means, and backs each field with evidence that anyone can reproduce.
+
+The documentation is for people who build tools that read old saves, such as completion trackers, save editors, save converters, and achievement or speedrun tooling. It isn't a game guide, and it doesn't cover ROM or RAM layouts except where they help explain the save.
+
+## Status
+
+The project is in setup. No layout is documented yet. The first game is Harvest Moon: Back to Nature (PlayStation). See [the roadmap](docs/roadmap.md).
+
+## Why save layouts need documenting
+
+An emulator stores a save as raw bytes. It never needs to know what those bytes mean, because the game code running inside the emulator interprets them. Without a documented layout, the only way to read a save is to boot the game and look through its menus. For more about who uses these layouts and why they matter for preservation, see [Background](docs/background.md).
+
+## How the documentation is organized
+
+The repository has the following parts:
+
+- `docs/`: project-wide guides, such as the method, emulator setup, and the data policy.
+- `games/GAME_NAME/`: one folder per game, with the game's layout, notes, and evidence log.
+
+Each game folder will hold these files as work progresses:
+
+- `README.md`: what is known, the sources, and open questions.
+- `evidence-log.md`: every experiment, with the save pair it produced and what it showed.
+- A machine-readable spec of the layout, in [Kaitai Struct](https://kaitai.io/) format.
+- A prose write-up of the layout.
+
+## How fields are verified
+
+Every documented field has one of these statuses:
+
+- **Verified:** confirmed by changing the field in a save and checking what the game shows, or by a reproducible experiment recorded in the evidence log.
+- **Hypothesized:** consistent with the evidence so far, but not yet confirmed.
+- **Unknown:** the bytes change, but their meaning isn't known.
+
+Treat hypothesized fields as leads, not facts. For the full process, see [Methodology](docs/methodology.md).
+
+## Contribute
+
+Corrections and new evidence are welcome. Each claim needs an entry in the game's evidence log that someone else can reproduce. Before you contribute, read [the legal and data policy](docs/legal-and-data.md). Never submit ROMs, BIOS files, real save files, or disassembled game code.
+
+## How AI is used
+
+This project uses Claude, an AI model by Anthropic, to write analysis scripts, compare saves, propose what bytes mean, and draft documentation. A person makes the in-game changes and reviews every claim. A field is marked verified only after the evidence log shows it was confirmed in the game.

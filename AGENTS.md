@@ -1,0 +1,39 @@
+# AGENTS.md
+
+This is the single source of instructions for AI coding agents working in this repository, whichever agent you are. Put shared guidance here; use tool-specific files only for behavior that applies to one tool.
+
+## Project context
+
+Retro save docs documents the save file layouts of older console games that have little or no public documentation. See [README.md](README.md) for the purpose and [docs/methodology.md](docs/methodology.md) for the method.
+
+The project contains documentation only. Don't add scripts or code until the roadmap item for them is started.
+
+## Project map
+
+- `docs/`: project-wide guides: background, method, emulator setup, data policy, roadmap, and candidate games.
+- `games/GAME_NAME/`: one folder per game, with its `README.md` and `evidence-log.md`.
+
+## Rules for claims
+
+- Every documented field needs an evidence log entry from this project's own experiments, or a cited source.
+- Never state an offset, size, or value from memory. Your training data may hold offsets that are wrong or belong to another release. Propose them only as hypotheses to test.
+- Mark each field verified, hypothesized, or unknown, as [the methodology](docs/methodology.md) defines them.
+- Record which release of the game each experiment used.
+- When a source can't be opened, say so, and don't present its contents as confirmed.
+
+## Data rules
+
+Read [the legal and data policy](docs/legal-and-data.md) before adding anything. Never commit ROMs, BIOS files, real save files, memory card images, save states, disassembled game code, extracted game assets, or text copied from sources.
+
+## Repository rules
+
+- Follow the user's requirements exactly and keep changes focused on the requested task.
+- Inspect the relevant existing files before editing them.
+- Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate.
+- Write documentation in second person, active voice, and present tense, with sentence-case headings.
+- Write commit messages in the Conventional Commits format.
+- Every text file uses LF line endings, as `.gitattributes` sets.
+
+## Lessons learned
+
+Keep what you learn in the repository, not in a tool's private memory. When you finish a roadmap item, list what you learned, name the file each lesson belongs in, and ask the user before writing or committing the lessons.

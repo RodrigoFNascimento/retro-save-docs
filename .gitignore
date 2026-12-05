@@ -1,0 +1,17 @@
+# Game data must never be committed. See docs/legal-and-data.md.
+*.mcd
+*.mcr
+*.mcs
+*.gme
+*.srm
+*.sav
+*.sta
+*.state
+*.ss*
+*.bin
+*.cue
+*.iso
+*.chd
+*.img
+*.pbp
+*.ecm
