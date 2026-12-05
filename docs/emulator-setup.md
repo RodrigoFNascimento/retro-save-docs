@@ -2,6 +2,27 @@
 
 This page describes how to set up an emulator for documenting PlayStation saves. DuckStation is the main emulator; another emulator helps with one step that DuckStation doesn't cover.
 
+## Local working folder
+
+Keep emulators, BIOS files, disc images, memory cards, save states, and memory dumps in the `local/` folder at the root of the repository. Git ignores the whole folder, so nothing in it reaches the remote repository. Create it yourself, with this layout:
+
+```
+local/
+├── emulators/        one folder per emulator, such as duckstation/
+├── bios/             BIOS files
+├── games/
+│   └── GAME_NAME/    the same name as the game's folder in games/
+│       ├── disc/     your disc image
+│       ├── cards/    labeled card copies
+│       ├── states/   save states
+│       └── dumps/    memory dumps
+└── scratch/          temporary files
+```
+
+Name each card copy with a three-digit number and its label, such as `001-shipped-one-turnip.mcd`. The number keeps copies in the order of the experiments, and the evidence log refers to the copy by its label.
+
+Run each emulator as a portable install inside `local/emulators/`, so its settings and live memory cards stay in the folder too. TODO(verify): how to turn on portable mode in the current DuckStation version.
+
 ## DuckStation
 
 DuckStation covers most of the method in [Methodology](methodology.md):
@@ -20,7 +41,7 @@ DuckStation covers most of the method in [Methodology](methodology.md):
 
 ### Keep a copy after every save
 
-Each in-game save overwrites the same card file, and loading a save state doesn't restore the card. After each experiment, copy the card file and label the copy with the change you made, such as "shipped one turnip". The evidence log refers to these labels.
+Each in-game save overwrites the same card file, and loading a save state doesn't restore the card. After each experiment, copy the card file to the game's `cards/` folder and label the copy with the change you made, such as "shipped one turnip". The evidence log refers to these labels.
 
 A planned script will watch the `memcards` folder, copy the card each time it changes, and prompt for the label.
 

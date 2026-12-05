@@ -12,6 +12,7 @@ The project contains documentation only. Don't add scripts or code until the roa
 
 - `docs/`: project-wide guides: background, method, emulator setup, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md` and `evidence-log.md`.
+- `local/`: your git-ignored working folder for emulators, BIOS files, disc images, memory cards, save states, and memory dumps. Never commit anything from it, and never move its files into tracked folders. [Emulator setup](docs/emulator-setup.md#local-working-folder) describes its layout.
 
 ## Rules for claims
 

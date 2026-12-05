@@ -1,4 +1,9 @@
 # Game data must never be committed. See docs/legal-and-data.md.
+
+# Local working folder for emulators, games, and saves. See docs/emulator-setup.md.
+/local/
+
+# Game data files anywhere else in the repository.
 *.mcd
 *.mcr
 *.mcs
