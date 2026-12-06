@@ -20,3 +20,6 @@
 *.img
 *.pbp
 *.ecm
+
+# Python virtual environment. See docs/tooling.md.
+/.venv/

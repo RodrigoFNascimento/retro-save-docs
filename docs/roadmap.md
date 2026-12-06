@@ -5,7 +5,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 ## Project setup
 
 - [x] Write the project documentation: purpose, method, emulator setup, and data policy.
-- [ ] Choose the language and tools for the project's scripts, and record the choice.
+- [x] Choose the language and tools for the project's scripts, and record the choice in [Tooling](tooling.md).
 
 ## Local setup
 

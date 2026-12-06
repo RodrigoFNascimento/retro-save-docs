@@ -10,7 +10,7 @@ The project contains documentation only. Don't add scripts or code until the roa
 
 ## Project map
 
-- `docs/`: project-wide guides: background, method, emulator setup, data policy, roadmap, and candidate games.
+- `docs/`: project-wide guides: background, method, emulator setup, tooling, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md` and `evidence-log.md`.
 - `local/`: your git-ignored working folder for emulators, BIOS files, disc images, memory cards, save states, and memory dumps. Never commit anything from it, and never move its files into tracked folders. [Emulator setup](docs/emulator-setup.md#local-working-folder) describes its layout.
 
@@ -34,6 +34,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
 - Write commit messages in the Conventional Commits format.
 - Every text file uses LF line endings, as `.gitattributes` sets.
+- When a document says that a file or folder stays out of the repository, update `.gitignore` in the same change.
 
 ## Lessons learned
 
