@@ -21,7 +21,9 @@ local/
 
 Name each card copy with a three-digit number and its label, such as `001-shipped-one-turnip.mcd`. The number keeps copies in the order of the experiments, and the evidence log refers to the copy by its label.
 
-Run each emulator as a portable install inside `local/emulators/`, so its settings and live memory cards stay in the folder too. TODO(verify): how to turn on portable mode in the current DuckStation version.
+Run each emulator as a portable install inside `local/emulators/`, so its settings and live memory cards stay in the folder too.
+
+To run DuckStation as a portable install, create an empty file named `portable.txt` in the folder that holds the DuckStation program. DuckStation then keeps `settings.ini`, `memcards/`, `savestates/`, and its other data folders next to the program, instead of in `%LOCALAPPDATA%\DuckStation`. If you used DuckStation before you turned on portable mode, copy `settings.ini` from `%LOCALAPPDATA%\DuckStation` to keep your settings. This was confirmed with DuckStation 0.1-13119 on Windows.
 
 ## DuckStation
 
@@ -35,7 +37,7 @@ DuckStation covers most of the method in [Methodology](methodology.md):
 
 ### Configure the memory card
 
-1. Set the memory card type to a separate card for each game. TODO(verify): the exact setting name in the current DuckStation version.
+1. Set the memory card type to a separate card for each game. In `settings.ini`, this setting is `Card1Type = PerGameTitle` in the `[MemoryCards]` section. TODO(verify): the setting's name in DuckStation's settings window.
 1. Start the game, create one save, and confirm that a new card file for the game appears in DuckStation's `memcards` folder.
 1. Keep only one save on the card while experimenting, so every comparison concerns the same save.
 
