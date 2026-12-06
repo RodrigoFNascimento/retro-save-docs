@@ -5,6 +5,15 @@ This page lists the planned work, in order. Check an item off when it's done.
 ## Project setup
 
 - [x] Write the project documentation: purpose, method, emulator setup, and data policy.
+- [ ] Choose the language and tools for the project's scripts, and record the choice.
+
+## Local setup
+
+- [ ] Install DuckStation as a portable install in `local/emulators/`, and resolve the `TODO(verify)` items in [Emulator setup](emulator-setup.md).
+- [ ] Make a test save, and confirm that the game's card file appears where [Emulator setup](emulator-setup.md) says it does.
+
+## Scripts
+
 - [ ] Write a script that extracts a single save from a PlayStation memory card image.
 - [ ] Write a script that compares two saves and lists the changed bytes.
 - [ ] Write a script that watches DuckStation's `memcards` folder, copies the card after each save, and records a label.
@@ -12,6 +21,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 
 ## Harvest Moon: Back to Nature
 
+- [ ] Identify the release: record the disc serial and the disc image's checksum, and match them against a disc database such as [Redump](http://redump.org/).
 - [ ] Collect existing knowledge: cheat codes, guides, and related memory maps.
 - [ ] Isolate the save on the memory card and record its size.
 - [ ] Match the game's memory to the save.
