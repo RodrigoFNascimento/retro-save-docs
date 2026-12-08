@@ -38,7 +38,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 
 The goal is a map of every byte of the save, so that any tool can use it, not only a save editor. Complete means that every byte has a status, verified, hypothesized, or unknown, and that each unknown byte says what was tried. Some event flags may stay unknown, as [the methodology](methodology.md#reach-late-game-content-without-a-full-playthrough) expects.
 
-- [ ] Write a script that reports the coverage of the save image spec: how many bytes are verified, hypothesized, unknown, or not described at all, region by region.
+- [x] Write a script that reports the coverage of the save image spec: how many bytes are verified, hypothesized, unknown, or not described at all, region by region ([`spec-coverage`](tooling.md#report-a-specs-coverage)).
 - [ ] Read the decompilation's save code and data structures for every region of the save image, and record a hypothesized layout for each region marked unknown.
 - [ ] Explain the bytes outside the save image: the slot record's other bytes, byte 0x03 of the title frame, and save offset 0x7FFE. Find out whether the 0x190C bytes from image offset 0x6378 are ever nonzero.
 - [ ] Document the items: the rucksack, the storage boxes, the fridge, the toolbox's size, the other 4 bytes of the stored item record, and the item IDs other than the farm tools.

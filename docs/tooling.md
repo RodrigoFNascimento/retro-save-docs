@@ -210,6 +210,7 @@ Follow these rules when you write a spec:
 - Give each spec a `meta/id` that no other spec uses, and name the file after it. Every parser goes into the same Python package, named after its `meta/id`, so start a game's id with a short name for the game, such as `hmbtn_save`, rather than a plain `save`.
 - Don't give a type and an enum the same name. The Python parser makes a class for each, and one hides the other: with a type and an enum both named `villager`, the enum couldn't be reached.
 - Write a `doc` that contains a colon and a space as a block, with `doc: |`. On one line, YAML reads the colon as the start of a mapping, and the compiler stops with "mapping values are not allowed here".
+- Give each field that holds bytes a `-status` key: `verified`, `hypothesized`, or `unknown`, as [How fields are verified](../README.md#how-fields-are-verified) defines them. When a field's bytes differ, list one status for each byte, such as `[verified, verified, hypothesized, hypothesized]` for a 4-byte value whose tests fit in 2 bytes. The compiler ignores keys that start with a hyphen, so the parsers don't change. [`spec-coverage`](#report-a-specs-coverage) reads them.
 
 `compile-specs` compiles every spec in those folders to a Python parser in `src/retrosave/parsers/`, one module per spec, named after the spec's `meta/id`. It writes the parsers with LF line endings. Run it after you change a spec, even when you change only its documentation, because the parsers carry the spec's `doc` text. Commit the parsers in the same change as the spec. The test that compares them runs only where the compiler is installed, so a parser left out of date can pass the tests elsewhere:
 
@@ -224,6 +225,30 @@ Test each spec in `tests/` by parsing synthetic bytes through its parser. A fiel
 `specs/psx_memcard.ksy` describes the raw PlayStation card image, from the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/). It reads the layout only; `psx_memcard.py` still checks the checksums, follows the block chains, and replaces broken sectors. On the Harvest Moon card copies of E001 to E005, its parser followed the same block chain as `extract-save`, blocks 1 to 4. The title frame showed three icon frames, and its byte 0x03 was 4, the save's block count, where psx-spx gives 1 or 2 as the usual values.
 
 `games/harvest-moon-back-to-nature/` holds two specs of one game's save, because Kaitai Struct can't join the data bytes that the save's checksum bytes interleave. `hmbtn_save.ksy` reads the save's chunks and checksums but doesn't compute them, and `hmbtn_save_image.ksy` reads the fields from the joined data bytes. On every Harvest Moon card copy and edited card of E001 to E020, the two parsers read the values that the evidence log records.
+
+### Report a spec's coverage
+
+`spec-coverage` reports how much of a spec is verified. It gives each byte the `-status` of the innermost field that covers it, and counts the bytes of each top-level field by status:
+
+```powershell
+uv run spec-coverage games/harvest-moon-back-to-nature/hmbtn_save_image.ksy
+```
+
+Besides the three statuses, the report has two columns:
+
+- **Undescribed:** no field covers the byte, such as a byte between two instances of a region.
+- **No status:** a field covers the byte but has no `-status` key. The script lists these fields at the end, and exits with 1 when there's one.
+
+`--fields` lists each field that has a status, with its offset, size, how many times it repeats, and its statuses, instead of the regions.
+
+Follow these rules when you set a status:
+
+- A status belongs to the field in its type, so it applies to every record of that type. When a field is verified for some records only, use the status that most records have: the villager record's affection is hypothesized, because only 5 of the 37 villagers were tested.
+- The report counts bytes, not bits, so a block of event flags has one status, whatever its flags' own statuses. The flags' statuses stay in their `doc` and in the write-up.
+
+The script reads fixed layouts only. It stops with an error on a size, position, or repeat count given as an expression, on fields with `if`, on switch types, and on specs that import other specs, such as `hmbtn_save.ksy`.
+
+On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed.
 
 ## Test data
 

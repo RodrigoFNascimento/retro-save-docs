@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "kaitaistruct>=0.11,<0.12",
+    "pyyaml>=6",
     "watchdog>=7.1.1",
 ]
 
@@ -17,6 +18,7 @@ identify-disc = "retrosave.identify_disc:main"
 narrow-ram = "retrosave.narrow_ram:main"
 redux-control = "retrosave.redux_control:main"
 snapshot-ram = "retrosave.snapshot_ram:main"
+spec-coverage = "retrosave.spec_coverage:main"
 steer = "retrosave.steer:main"
 watch-cards = "retrosave.watch_cards:main"
 

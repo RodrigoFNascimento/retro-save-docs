@@ -35,15 +35,19 @@ seq:
       Image offset 0x1F34. Element n is the villager with index n; see the
       villager_index enum. Not a copy of one RAM region (E012).
   - id: unknown_213a
+    -status: unknown
     size: 2
     doc: Image offset 0x213A. Unknown.
   - id: unknown_213c
+    -status: unknown
     size: 0xf0
     doc: Image offset 0x213C, from RAM 0x8004FD6C. Unknown.
   - id: unknown_222c
+    -status: unknown
     size: 0x30
     doc: Image offset 0x222C, from RAM 0x8004FF4C. Unknown.
   - id: unknown_225c
+    -status: unknown
     size: 0x30
     doc: |
       Image offset 0x225C, from RAM 0x8006C840. Part of the region that the
@@ -63,19 +67,23 @@ seq:
     size: 0x3fc
     doc: Image offset 0x3060, from RAM 0x80071A00.
   - id: field_tiles
+    -status: unknown
     size: 0x2328
     doc: |
       Image offset 0x345C, from RAM 0x80071DFC. The decompilation calls it
       the field tiles. Unknown.
   - id: unknown_5784
+    -status: unknown
     size: 0x188
     doc: Image offset 0x5784, from RAM 0x80074124. Unknown.
   - id: requests
+    -status: unknown
     size: 0x40
     doc: |
       Image offset 0x590C, from RAM 0x800742AC. The decompilation calls it
       requests. Unknown.
   - id: unknown_594c
+    -status: unknown
     size: 0x74
     doc: Image offset 0x594C, from RAM 0x8007A5C4. Unknown.
   - id: harvest_sprites
@@ -87,33 +95,40 @@ seq:
       Image offset 0x59C0, from RAM 0x8007A638, in the order Chef, Nappy,
       Timid, Hoggy, Staid, Bold, and Aqua (E015).
   - id: weather_options_weddings
+    -status: unknown
     size: 0x178
     doc: |
       Image offset 0x6088, from RAM 0x8007AD00. The decompilation calls it
       weather, options, and rival weddings. Unknown.
   - id: days
+    -status: unknown
     size: 0x108
     doc: |
       Image offset 0x6200, from RAM 0x8007AE78. The decompilation calls it
       days. Unknown.
   - id: unknown_6308
+    -status: unknown
     size: 0x24
     doc: Image offset 0x6308, from RAM 0x8007AF80. Unknown.
   - id: family
+    -status: unknown
     size: 0x34
     doc: |
       Image offset 0x632C, from RAM 0x8007AFA4. The decompilation calls it
       family. Unknown.
   - id: ending
+    -status: unknown
     size: 0x18
     doc: |
       Image offset 0x6360, from RAM 0x8007AFD8. The decompilation calls it
       ending. Unknown.
   - id: padding
+    -status: unknown
     size: 0x190c
     doc: |
       Image offsets 0x6378 to 0x7C83. Zero in every save seen. Unknown.
   - id: last_byte
+    -status: unknown
     type: u1
     doc: |
       Image offset 0x7C84, save offset 0x7FFE. Changed in every new save
@@ -140,6 +155,7 @@ types:
           Cows and sheep, image offset 0x0708. Verified for the first two
           (E019).
       - id: pond
+        -status: unknown
         size: 0x190
         doc: |
           Image offset 0x1568. The decompilation puts a pond record here.
@@ -153,6 +169,7 @@ types:
         size: 0xf0
         doc: Image offset 0x17E8. Verified (E019).
       - id: unknown_18d8
+        -status: unknown
         size-eos: true
         doc: Image offsets 0x18D8 to 0x1F33. Unknown.
   animal:
@@ -161,14 +178,17 @@ types:
       of the decompilation.
     seq:
       - id: kind
+        -status: verified
         type: u2
         enum: animal_kind
         doc: |
           0 for an empty record. Verified for chickens, cows, sheep, and the
           horse (E018, E019).
       - id: unknown_2
+        -status: unknown
         type: u2
       - id: name
+        -status: verified
         type: u2
         repeat: expr
         repeat-expr: 9
@@ -178,6 +198,7 @@ types:
           fills the rest. Verified for chickens, cows, sheep, and the horse
           (E017, E018, E019).
       - id: hearts
+        -status: [verified, hypothesized]
         type: u2
         doc: |
           Byte 0x16. The farm status screens show one heart for each 25.
@@ -185,6 +206,7 @@ types:
           E018, E019). Only values up to 255 were tested, so the high
           byte is hypothesized.
       - id: rest
+        -status: unknown
         size-eos: true
         doc: |
           Bytes 0x18 on. The 6 bytes from 0x1A may be a date, and later
@@ -192,6 +214,7 @@ types:
   villager:
     seq:
       - id: birthday
+        -status: unknown
         type: u2
         repeat: expr
         repeat-expr: 2
@@ -199,9 +222,11 @@ types:
           The decompilation calls these 4 bytes the birthday. The values
           fit a season and a day counted from 0 (E012). Unknown.
       - id: friendship
+        -status: unknown
         type: u2
         doc: The decompilation calls it friendship. Unknown.
       - id: affection
+        -status: hypothesized
         type: u2
         doc: |
           Byte 6. For Karen, Ann, Elli, Mary, and Popuri, the heart in her
@@ -209,6 +234,7 @@ types:
           and 60,000. Verified for those five (E020); the exact thresholds
           are hypothesized.
       - id: unknown_8
+        -status: unknown
         size: 6
         doc: Three more 2-byte values in the decompilation. Unknown.
   event_flags:
@@ -223,6 +249,7 @@ types:
       date until the next morning (E021).
     seq:
       - id: words
+        -status: hypothesized
         type: u4
         repeat: expr
         repeat-expr: 37
@@ -277,38 +304,46 @@ types:
     doc: The clock and farm region, from RAM 0x80070CC0.
     instances:
       year:
+        -status: verified
         pos: 0x30
         type: u2
         doc: Image offset 0x2350. Counted from 0. Verified (E013, E015).
       season:
+        -status: verified
         pos: 0x32
         type: u2
         enum: season
         doc: Image offset 0x2352. Verified (E013, E015).
       day:
+        -status: verified
         pos: 0x34
         type: u2
         doc: |
           Image offset 0x2354. The day of the season, counted from 0.
           Verified (E013, E015).
       weekday:
+        -status: verified
         pos: 0x36
         type: u2
         enum: weekday
         doc: Image offset 0x2356. Verified (E013, E015).
       lumber:
+        -status: verified
         pos: 0x78
         type: u2
         doc: Image offset 0x2398. Verified (E015).
       fodder:
+        -status: verified
         pos: 0x7a
         type: u2
         doc: Image offset 0x239A. Verified (E015).
       fish_food:
+        -status: verified
         pos: 0x7e
         type: u2
         doc: Image offset 0x239E. Verified (E015).
       chicken_feed:
+        -status: verified
         pos: 0x80
         type: u2
         doc: Image offset 0x23A0. Verified (E015).
@@ -322,6 +357,7 @@ types:
           five farm tools. Verified for these slots (E016). How many slots
           the toolbox has is unknown.
       shipped:
+        -status: verified
         pos: 0x504
         type: u2
         repeat: expr
@@ -335,6 +371,7 @@ types:
           E015); the item names come from the page's icons and are
           hypothesized.
       earnings:
+        -status: [verified, verified, hypothesized, hypothesized]
         pos: 0x53c
         type: u4
         doc: |
@@ -342,6 +379,7 @@ types:
           The values tested fit in 2 bytes, so the size, 4 bytes, comes
           from the cheat codes and is hypothesized.
       expenses:
+        -status: hypothesized
         pos: 0x540
         type: u2
         doc: |
@@ -353,9 +391,11 @@ types:
       same 6-byte record for the rucksack, boxes, and fridge.
     seq:
       - id: item_id
+        -status: verified
         type: u2
         doc: 0 for an empty slot. Verified for the farm tools (E016).
       - id: unknown_2
+        -status: unknown
         size: 4
     instances:
       is_farm_tool:
@@ -374,6 +414,7 @@ types:
     doc: The player region, from RAM 0x80071A00.
     instances:
       tool_skill:
+        -status: verified
         pos: 0x40
         type: u2
         repeat: expr
@@ -382,12 +423,14 @@ types:
           Image offset 0x30A0. Each tool's skill, in tool_kind order: the
           "Level" page shows 6,000 as 100%. Verified (E015).
       money:
+        -status: verified
         pos: 0x5c
         type: u4
         doc: |
           Image offset 0x30BC. The farm status screen shows at most
           9,999,999. Verified (E009, E015).
       medals:
+        -status: [verified, verified, hypothesized, hypothesized]
         pos: 0x60
         type: u4
         doc: |
@@ -395,6 +438,7 @@ types:
           (E020). The values tested fit in 2 bytes, so the size, 4 bytes,
           comes from the cheat codes and is hypothesized.
       position:
+        -status: hypothesized
         pos: 0x100
         type: s4
         repeat: expr
@@ -406,13 +450,16 @@ types:
   harvest_sprite:
     seq:
       - id: unknown_0
+        -status: unknown
         size: 0x16
       - id: hearts
+        -status: verified
         type: u1
         doc: |
           Byte 0x16. The "Help" page shows one heart for each 25. Verified
           for values up to 255 (E015); its size, 1 byte, is hypothesized.
       - id: rest
+        -status: unknown
         size-eos: true
 enums:
   animal_kind:

@@ -99,6 +99,8 @@ For each game, produce these outputs:
 - A prose write-up of the layout, with each field's status.
 - Tests that check the spec against synthetic bytes.
 
+Give each field its status in the spec, with a `-status` key, as well as in the write-up, and change both together. Before you publish, run [`spec-coverage`](tooling.md#report-a-specs-coverage) on the spec. It lists any field without a status, and its counts show how much of the save is still unknown.
+
 ## Reach late-game content without a full playthrough
 
 Most of a save exists from the first day, so early-game experiments cover a lot. For later content, use these shortcuts:
