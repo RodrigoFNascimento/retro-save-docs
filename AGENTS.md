@@ -12,7 +12,8 @@ The project contains documentation and small Python scripts that support it. Add
 
 - `docs/`: project-wide guides: background, method, emulator setup, tooling, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md` and `evidence-log.md`.
-- `src/retrosave/`: the Python scripts, with `pyproject.toml` and `uv.lock` at the root.
+- `specs/`: Kaitai Struct specs of formats that many games share, such as the PlayStation memory card.
+- `src/retrosave/`: the Python scripts, with `pyproject.toml` and `uv.lock` at the root. `src/retrosave/parsers/` holds parsers generated from the specs; regenerate them with `compile-specs` instead of editing them.
 - `tests/`: tests for the scripts, which run on synthetic bytes only.
 - `local/`: your git-ignored working folder for emulators, BIOS files, disc images, memory cards, save states, and memory dumps. Never commit anything from it, and never move its files into tracked folders. [Emulator setup](docs/emulator-setup.md#local-working-folder) describes its layout.
 
@@ -38,6 +39,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Write commit messages in the Conventional Commits format.
 - Every text file uses LF line endings, as `.gitattributes` sets.
 - When a document says that a file or folder stays out of the repository, update `.gitignore` in the same change.
+- When you ask to install software, say whether the installer needs administrator rights. You can't approve the Windows administrator prompt, so the user must be ready to approve it, or the install fails.
 
 ## Lessons learned
 

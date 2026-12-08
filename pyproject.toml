@@ -5,11 +5,13 @@ description = "Scripts for documenting the save layouts of older console games."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "kaitaistruct>=0.11,<0.12",
     "watchdog>=7.1.1",
 ]
 
 [project.scripts]
 compare-saves = "retrosave.compare_saves:main"
+compile-specs = "retrosave.compile_specs:main"
 extract-save = "retrosave.extract_save:main"
 watch-cards = "retrosave.watch_cards:main"
 

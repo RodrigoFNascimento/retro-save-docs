@@ -18,13 +18,14 @@ The repository has the following parts:
 
 - `docs/`: project-wide guides, such as the method, emulator setup, and the data policy.
 - `games/GAME_NAME/`: one folder per game, with the game's layout, notes, and evidence log.
+- `specs/`: [Kaitai Struct](https://kaitai.io/) specs of formats that many games share, such as the PlayStation memory card.
 - `src/retrosave/` and `tests/`: small Python scripts that extract and compare saves, and their tests. See [Tooling](docs/tooling.md).
 
 Each game folder will hold these files as work progresses:
 
 - `README.md`: what is known, the sources, and open questions.
 - `evidence-log.md`: every experiment, with the save pair it produced and what it showed.
-- A machine-readable spec of the layout, in [Kaitai Struct](https://kaitai.io/) format.
+- A machine-readable spec of the layout, in [Kaitai Struct](https://kaitai.io/) format, as a `.ksy` file.
 - A prose write-up of the layout.
 
 ## How fields are verified

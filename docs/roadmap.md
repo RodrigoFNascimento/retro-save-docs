@@ -17,7 +17,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that extracts a single save from a PlayStation memory card image.
 - [x] Write a script that compares two saves and lists the changed bytes.
 - [x] Write a script that watches DuckStation's `memcards` folder, copies the card after each save, and records a label. Copy the card on every change, because one save can reach the file in more than one write.
-- [ ] Set up Kaitai Struct specs and tests on synthetic bytes.
+- [x] Set up Kaitai Struct specs and tests on synthetic bytes.
 
 ## Harvest Moon: Back to Nature
 

@@ -38,6 +38,8 @@ The compiler runs on Java. Install Java 8 or later before the compiler; [Kaitai 
 
 The `kaitaistruct` runtime doesn't need Java, and uv installs it with the other dependencies. Keep the runtime's version in step with the compiler's, because generated parsers only work with a matching runtime.
 
+On Windows 11, in December 2026, winget installed both: `winget install --id Microsoft.OpenJDK.21 -e` for Java, which asks for administrator rights, and `winget install --id Kaitai.StructCompiler -e` for compiler 0.11. Open a new terminal afterward, so it picks up the new `PATH`.
+
 To try a spec without installing anything, use the [Kaitai Struct Web IDE](https://ide.kaitai.io/), which runs in the browser.
 
 ## Scripts
@@ -116,6 +118,22 @@ The script also adds a line for each copy to `watch-log.tsv` in the same folder:
 When the script starts, it reads the cards already in the folder without copying them, so the first copy comes from the next change. A card that appears later, such as the first save of a new game, is copied as soon as it settles.
 
 On a scratch folder, `watch-cards` copied the Harvest Moon card copies `001-first-save-incomplete`, `002-first-save-complete`, and `005-day2-spent-200g-saved` byte for byte as they were written in turn. It skipped a rewrite with the same bytes, and counted 5,376 changed bytes for the second write of E002, which is card offsets 0x8B00 to 0x9FFF. It hasn't yet been run with DuckStation writing the card.
+
+### Compile the specs
+
+Specs are Kaitai Struct `.ksy` files. Put a format that many games share, such as the memory card, in `specs/`, and a game's save layout in its folder, such as `games/GAME_NAME/save.ksy`. Each spec cites its sources and the evidence log entries behind its fields.
+
+`compile-specs` compiles every spec in those folders to a Python parser in `src/retrosave/parsers/`, one module per spec, named after the spec's `meta/id`. It writes the parsers with LF line endings. Run it after you change a spec, even when you change only its documentation, because the parsers carry the spec's `doc` text. Commit the parsers in the same change as the spec. The test that compares them runs only where the compiler is installed, so a parser left out of date can pass the tests elsewhere:
+
+```powershell
+uv run compile-specs
+```
+
+The parsers are committed so that the tests run without Java or the compiler. Don't edit them by hand. To check that they match the specs without changing anything, pass `--check`, which lists each parser that is missing, out of date, or left without a spec. When the compiler is on your `PATH`, `uv run pytest` runs the same check, and skips it otherwise. Pass `--compiler` with the compiler's path when it isn't on your `PATH`.
+
+Test each spec in `tests/` by parsing synthetic bytes through its parser. A field that the generated Python parser skips, because its `if` is false, is left unset rather than set to `None`, so test it with `hasattr`.
+
+`specs/psx_memcard.ksy` describes the raw PlayStation card image, from the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/). It reads the layout only; `psx_memcard.py` still checks the checksums, follows the block chains, and replaces broken sectors. On the Harvest Moon card copies of E001 to E005, its parser followed the same block chain as `extract-save`, blocks 1 to 4. The title frame showed three icon frames, and its byte 0x03 was 4, the save's block count, where psx-spx gives 1 or 2 as the usual values.
 
 ## Test data
 

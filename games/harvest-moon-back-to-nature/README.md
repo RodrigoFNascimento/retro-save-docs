@@ -40,7 +40,7 @@ Add each source used, with a link and a one-line summary of what it provided:
 
 ## Open questions
 
-- How many memory card blocks does one save use? Hypothesized: four, at card offsets 0x2000 to 0x9FFF, 32,768 bytes in all. The count is read from the card's directory using the standard card layout, which this project hasn't checked yet. [E001](evidence-log.md#e001-match-ram-to-the-first-save) shows that the game fills all 32,768 bytes.
+- How many memory card blocks does one save use? Hypothesized: four, at card offsets 0x2000 to 0x9FFF, 32,768 bytes in all. The count is read from the card's directory using the standard card layout, which this project hasn't checked yet. [E001](evidence-log.md#e001-match-ram-to-the-first-save) shows that the game fills all 32,768 bytes. A second sign agrees: on the card copies of E001 to E005, byte 0x03 of the save's title frame is 4. psx-spx calls this byte the icon block count and gives 1 or 2 as its usual values, so its meaning here is unconfirmed. See [Compile the specs](../../docs/tooling.md#compile-the-specs).
 - Does the save copy the game's memory directly? Answered: the game builds the whole save in one RAM buffer and writes it unchanged ([E001](evidence-log.md#e001-match-ram-to-the-first-save)). That buffer isn't where the game keeps its live values: the game reuses it after saving ([E003](evidence-log.md#e003-spend-200g-without-saving)). Hypothesized: much of the save is a packed copy of the live values around dump offset 0x71A00, at distances near 0x6E6BE.
 - Does the save have a checksum, and how is it computed? Hypothesized: the last byte of each 128-byte chunk, and the save's last two bytes, are checksums ([E004](evidence-log.md#e004-save-again-from-the-same-save-state)).
 
