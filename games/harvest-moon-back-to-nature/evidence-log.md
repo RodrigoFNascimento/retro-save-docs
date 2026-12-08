@@ -24,15 +24,61 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E005: Spend 200G, then save
+
+- **Date:** 2026-12-08
+- **Release:** North America (probably SLUS-01115; see the README)
+- **Starting point:** the game after the save of E004, with 500G.
+- **Change:** started the next in-game day, bought grape juice for 200G, leaving 300G, and saved. Kept as card copy `005-day2-spent-200g-saved`. The game was then paused at the start of the following day, on a screen showing "4 Wed, AM 6:00", and RAM was dumped as `005-day3-morning-after-save.bin`.
+- **Bytes changed:** compared with card copy `004-loaded-state-saved-again`, 162 bytes of the save differ. Among them:
+  - Save offset 0x339E: `F4 01 00 00` (500) → `2C 01 00 00` (300). The value 300 appears nowhere else in the save, and 500 no longer appears in it.
+  - The save's last two bytes changed to `BE BE`.
+  - In the dump, offset 0x71A5C holds 300.
+- **Conclusion:** the save's value at offset 0x339E followed the money shown in the game, as did dump offset 0x71A5C in E003 and here. This strongly supports money at save offset 0x339E. It stays hypothesized until an edited save confirms it, which needs the checksum first. Its size, 2 or 4 bytes, is unknown (status: hypothesized).
+
+## E004: Save again from the same save state
+
+- **Date:** 2026-12-08
+- **Release:** North America (probably SLUS-01115; see the README)
+- **Starting point:** save state `000-before-first-save`, loaded after E003.
+- **Change:** the game was saved again, then paused on its message that the save was done. Kept as card copy `004-loaded-state-saved-again` and RAM dump `004-loaded-state-saved-again.bin`.
+- **Bytes changed:** compared with card copy `002-first-save-complete`, 106 bytes of the save differ:
+  - 104 are in the first 27,392 bytes, and 2 are the save's last two bytes, 0x7FFE and 0x7FFF, which changed from `A9 A9` to `8A 8A`.
+  - Changes fall in 31 of the save's 128-byte chunks. In 29 of those chunks, the chunk's last byte changed too.
+  - Save offset 0x339E still holds 500 (`F4 01 00 00`), and dump offset 0x71A5C holds 500.
+  - The save's full 32,768 bytes match dump offsets 0x137830 to 0x13F82F, as in E001.
+- **Conclusion:** two saves made from the same save state differ, so the save records something that depends on what happens after the state is loaded, such as time played. Hypothesized: the last byte of each 128-byte chunk, and the save's last two bytes, are checksums. Money stayed 500 in both RAM and the save, which fits E003 (status: hypothesized).
+
+## E003: Spend 200G without saving
+
+- **Date:** 2026-12-08
+- **Release:** North America (probably SLUS-01115; see the README)
+- **Starting point:** the game right after the first save of E001, with 500G.
+- **Change:** bought wine for 200G, leaving 300G, without saving. Paused in the shop, and RAM was dumped as `003-spent-200g-no-save.bin`. No new save was made; the only card write in this time is the late write that E002 describes.
+- **Bytes changed:** compared with RAM dump `001-first-save.bin`:
+  - Dump offset 0x71A5C: `F4 01 00 00` (500) → `2C 01 00 00` (300). It's the only location that went from 500 to 300; the others that now hold 300 held unrelated values before.
+  - 21,068 of the 32,768 bytes at dump offsets 0x137830 to 0x13F82F changed, so the game reuses the memory that it builds the save in.
+  - Save offset 0x339E holds 500 (`F4 01`) in the first save, and that value appears nowhere else in the save.
+- **Conclusion:** hypothesized: money is a little-endian value at dump offset 0x71A5C while the game runs, and at save offset 0x339E in the save. Its size, 2 or 4 bytes, is unknown. To verify it, save after spending, and check that the save holds the new amount. The save isn't built in the memory where the game keeps its live values (status: hypothesized).
+
+## E002: First save reaches the card in two writes
+
+- **Date:** 2026-12-08
+- **Release:** North America (probably SLUS-01115; see the README)
+- **Starting point:** the first save of E001.
+- **Change:** none in the game. The card file had been written at 10:09 and copied as `001-first-save-incomplete`. The game was paused on its message that the save was done, then resumed, and no new save was made. DuckStation 0.1-13119 wrote the card file again at 10:18. This copy is kept as `002-first-save-complete`.
+- **Bytes changed:** card offsets 0x8B00 to 0x9FFF changed from 0xFF to the save's remaining bytes: zeros, then `A9 A9` at 0x9FFE. Nothing else on the card changed.
+- **Conclusion:** the card file can hold an incomplete save for a while after the game shows its message that the save is done. Whether the game was still writing while paused, or DuckStation wrote the file late, is unknown. The complete copy, `002-first-save-complete`, matches the RAM dump of E001 across all 32,768 bytes (status: verified for the two writes; unknown for the cause).
+
 ## E001: Match RAM to the first save
 
 - **Date:** 2026-12-08
 - **Release:** North America (probably SLUS-01115; see the README)
-- **Starting point:** save state `000-before-first-save`, then the game's first save, kept as card copy `001-first-save`.
-- **Change:** none. The game was paused on its message that the save was done, and RAM was dumped with DuckStation 0.1-13119 as `001-first-save.bin`. The dump was compared with the card copy, looking for long runs of bytes they share.
+- **Starting point:** save state `000-before-first-save`, then the game's first save.
+- **Change:** none. The game was paused on its message that the save was done, and RAM was dumped with DuckStation 0.1-13119 as `001-first-save.bin`. The dump was compared with the card, looking for long runs of bytes they share.
 - **Bytes changed:** none; this is a comparison, not a pair. Results:
-  - Card offsets 0x2000 to 0x8AFF (27,392 bytes) match dump offsets 0x137830 to 0x13E32F exactly, so save offset `s` from 0x2000 sits at dump offset `0x137830 + (s - 0x2000)`.
-  - Card offsets 0x8B00 to 0x9FFF hold 0xFF, while the dump holds 0x00 there.
-  - The save starts with the bytes `53 43`, ASCII `SC`.
-  - Elsewhere in the dump, a search with 32-byte windows found only scattered pieces of the save's data, at 173 different distances, with no second copy at one constant distance.
-- **Conclusion:** the game writes one contiguous RAM buffer of 27,392 bytes to the card, starting with the save's header. The match itself is verified. Whether the game keeps its live values in that buffer is unknown. The four-block size is hypothesized, from the card directory (status: verified for the buffer match; hypothesized for the block count).
+  - The save's space on the card is 32,768 bytes, at card offsets 0x2000 to 0x9FFF. Using the complete card copy from E002, `002-first-save-complete`, all of it matches dump offsets 0x137830 to 0x13F82F exactly. So save offset `s` sits at dump offset `0x137830 + s`.
+  - The save starts with the bytes `53 43`, ASCII `SC`, and ends with `A9 A9`.
+  - Elsewhere in the dump, a search with 32-byte windows found only scattered pieces of the save's data, at 173 different distances, with no second copy at one constant distance. The most common distances, 0x6E68B to 0x6E6EC, cover save offsets 0x3480 to 0x4D58.
+  - The first card copy, `001-first-save-incomplete`, matched only the first 27,392 bytes. E002 explains why.
+- **Conclusion:** the game builds the whole 32,768-byte save in one RAM buffer and writes it to the card unchanged (status: verified). The four-block size is hypothesized, from the card directory read with the standard card layout.

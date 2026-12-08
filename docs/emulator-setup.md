@@ -48,6 +48,8 @@ The menu locations on this page were confirmed with DuckStation 0.1-13119 on Win
 
 Each in-game save overwrites the same card file, and loading a save state doesn't restore the card. After each experiment, copy the card file to the game's `cards/` folder and label the copy with the change you made, such as "shipped one turnip". The evidence log refers to these labels.
 
+The card file can hold an incomplete save for a while after the game shows that the save is done. In one test, the end of the save reached the file nine minutes later, after the game had been unpaused; the cause is unknown (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). Before you copy the card, let the game keep running after the save, and compare the copy with a RAM dump from the same save when you have one.
+
 A planned script will watch the `memcards` folder, copy the card each time it changes, and prompt for the label.
 
 Keep save states the same way. DuckStation writes them to its `savestates/` folder under names that don't describe the moment, such as `SLUS-01115_1.sav`. Copy each state you want to keep to the game's `states/` folder, with a number and label, such as `000-before-first-save.sav`.
@@ -65,7 +67,7 @@ DuckStation has no hotkey for the dump: searching **Settings > Hotkeys** for "du
 
 The **Debug** menu also has **Dump VRAM...** and **Dump SPU RAM...**. **Tools > Memory Editor** shows and searches memory but doesn't export it.
 
-This was confirmed with DuckStation 0.1-13119 on Windows. A dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. A dump made while the game was paused on its "save is done" message still held the save's data, so the timing works. See [the Harvest Moon evidence log](../games/harvest-moon-back-to-nature/evidence-log.md).
+This was confirmed with DuckStation 0.1-13119 on Windows. A dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. A dump made while the game was paused on its "save is done" message held the whole save, so the timing works. Don't wait long: by a dump a few minutes later, Harvest Moon had reused that memory. See [the Harvest Moon evidence log](../games/harvest-moon-back-to-nature/evidence-log.md).
 
 ## What DuckStation doesn't cover
 
