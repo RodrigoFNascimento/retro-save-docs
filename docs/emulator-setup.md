@@ -53,7 +53,7 @@ A planned script will watch the `memcards` folder, copy the card each time it ch
 
 DuckStation has no scripting, so in-game actions are done by hand. With save states, each experiment takes a minute or two.
 
-DuckStation also has no simple way to dump the game's full memory, which step 3 of the method uses. You have two options:
+DuckStation also has no simple way to dump the game's full memory, which step 3 of the method uses. TODO(verify): DuckStation 0.1-13119 has a **Tools > Memory Editor**, which may be able to export memory; this project hasn't tested it yet. Until someone does, you have two options:
 
 - Use known memory addresses from cheat codes instead of a full dump, as step 3 of the method describes.
 - Do that one step in an emulator that can dump memory, such as [BizHawk](https://tasvideos.org/BizHawk) or [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux). A DuckStation card is a standard raw card image, so it works in either. Both also support Lua scripting, which can automate in-game actions if that becomes useful.
