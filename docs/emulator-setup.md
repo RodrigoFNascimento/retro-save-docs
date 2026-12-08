@@ -32,12 +32,14 @@ DuckStation covers most of the method in [Methodology](methodology.md):
 - **One memory card per game.** DuckStation can give each game its own memory card. Each card is a raw 128 KB image (`.mcd`, the same layout as `.mcr`) that holds only that game's saves, so comparing two cards mostly shows changes in the save itself.
 - **Save states** let you branch many experiments from one point in the game.
 - **Cheat codes** let you jump forward or set values.
-- **A memory card editor** exports a single save from a card when you need it on its own.
-- **A memory scanner** confirms where the running game keeps a value. TODO(verify): the scanner's location in the menus of the current DuckStation version.
+- **A memory card editor** exports a single save from a card when you need it on its own. Open it from **Tools > Memory Card Editor**.
+- **A memory scanner** confirms where the running game keeps a value. Open it from **Tools > Memory Scanner**.
+
+The menu locations on this page were confirmed with DuckStation 0.1-13119 on Windows.
 
 ### Configure the memory card
 
-1. Set the memory card type to a separate card for each game. In `settings.ini`, this setting is `Card1Type = PerGameTitle` in the `[MemoryCards]` section. TODO(verify): the setting's name in DuckStation's settings window.
+1. Set the memory card type to a separate card for each game. In DuckStation, open **Settings > Memory Cards**, and on the **Port 1** tab set **Memory Card Type** to **Separate Card Per Game (Title)**. In `settings.ini`, this setting is `Card1Type = PerGameTitle` in the `[MemoryCards]` section.
 1. Start the game, create one save, and confirm that a new card file for the game appears in DuckStation's `memcards` folder.
 1. Keep only one save on the card while experimenting, so every comparison concerns the same save.
 
