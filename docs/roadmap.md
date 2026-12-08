@@ -30,7 +30,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Find and document the checksum.
 - [x] Document the basic fields: money, date, tools, livestock, shipping, and affection.
 - [x] Confirm by editing a save the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, and the dog's and harvest sprites' hearts.
-- [ ] Confirm the remaining basic fields by editing a save: medals, the girls' affection, and the horse, chickens, and livestock. Tool upgrade levels are verified ([E016](../games/harvest-moon-back-to-nature/evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)).
+- [ ] Confirm the remaining basic fields by editing a save: medals, the girls' affection, the horse, and cows and sheep. Tool upgrade levels ([E016](../games/harvest-moon-back-to-nature/evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)) and chickens ([E018](../games/harvest-moon-back-to-nature/evidence-log.md#e018-load-an-edited-save-with-a-second-chicken)) are verified.
 - [ ] Publish version 1 of the spec and write-up.
 - [ ] Document event flags, marking each one verified or hypothesized.
 

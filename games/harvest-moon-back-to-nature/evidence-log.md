@@ -24,6 +24,35 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E018: Load an edited save with a second chicken
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `010-bought-chicken-saved`, with one chicken, Joan, in the first chicken record (E017).
+- **Change:** a short Python script copied the first chicken record, image offsets 0x0000 to 0x00B3, to the empty second record, image offset 0x00B4, save offset 0x0335. In the copy, it changed the name to "Kate", as `0A 00 20 00 33 00 24 00` and then `FF FF`, following E017's encoding, and raised the 4-byte value at byte 0x38 by 120. It set the 2-byte value at byte 0x16 to 100 in the first record and 200 in the second, and recomputed every checksum as E008 describes. The card, `e018-two-chickens`, was loaded in PCSX-Redux 33635.20261208.1.x64, and the farm status screen was opened.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 73 of the save's 32,768 bytes in 29 runs: 68 bytes of the save image, and the checksums. Results:
+  - The save loaded, as "5 Thu" with 3500G.
+  - RAM held 0x109 at 0x800742EC and 0x800743A0, the kind of both records, and 100 and 200 at 0x80074302 and 0x800743B6.
+  - The farm status screen showed 2 beside the chicken icon. Before the edit, the save had one chicken.
+  - In PCSX-Redux, the farm status pages read there showed no chicken's name or hearts. Pressing X closes the screen.
+  - Then the card was put in DuckStation 0.1-13119, Diary 1 was loaded, and the person turned the farm status pages with Right and Left until a list of the chickens appeared. It showed Joan with 4 hearts and Kate with 8. The game wasn't saved.
+- **Conclusion:** the game counts a chicken for each record whose kind is 0x109, so the chicken records are 0xB4 bytes apart from image offset 0, with the kind at byte 0 (status: verified for the first two records). The name at byte 4 is the chicken's name, and the value at byte 0x16 is its hearts value, shown as one heart for each 25, as for the dog and the harvest sprites (status: verified). The farm status screen shows a list of the chickens only when the farm has one, so the pages read in E015 didn't include it.
+
+## E017: Buy a chicken
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** `e017-money-5000`, a copy of DuckStation's card with Diary 1, "4 Wed" of Spring in the first year, edited from 300G to 5,000G with every checksum recomputed. Only those 5 bytes differ from the card it was made from, kept as card copy `009-duckstation-card-before-money-edit`.
+- **Change:** in DuckStation 0.1-13119, the person loaded Diary 1 and left the farmhouse. A traveling seller offered something in a scene in front of the house, and the person refused. The person waited until the poultry farm opened, bought a hen, named it "Joan", went back to the farmhouse, and saved to Diary 1. The save holds the next day, so the person saved with a choice that sleeps. Kept as card copy `010-bought-chicken-saved`.
+- **Bytes changed:** compared with `e017-money-5000`, `compare-saves` counts 190 of the save's 32,768 bytes in 117 runs, and the raw cards differ in the same 190 bytes. Every checksum of the new save matches. With the checksums removed, 157 bytes of the save image differ. Among them:
+  - Image offsets 0x0000 to 0x00B3, the first record of the animal region, at save offset 0x0280 and RAM address 0x800742EC, went from almost all zeros to a filled record. Its first 2 bytes are 0x0109, the decompilation's ID for a chicken. Bytes 4 to 0x15 hold `09 00 2E 00 20 00 2D 00`, then `FF FF` five times: "Joan", one 2-byte character each. Byte 0x16, the cheat list's hearts address 0x80074302, stays 0. Bytes 0x1A to 0x1F hold 0, 0, and 3, and later bytes hold values that look like positions, such as −760 at byte 0x38.
+  - The second chicken record, from image offset 0xB4, and the first cow and sheep record stay empty.
+  - Money, at 0x80071A5C: 5,000 → 3,500.
+  - 0x80071200, a 2-byte value 4 bytes after this month's earnings: 200 → 1,700. In E015 the "Earnings & expenses" page showed −200G of expenses.
+  - 0x80070D33, one byte: 0 → 8.
+  - The day, weekday, weather, days region, dog's value (8 → 7), harvest sprites, three villager records, and four bytes of the flags region changed too, as after any night.
+- **Conclusion:** buying a chicken fills the first chicken record of the animal region: its kind, 0x109 for a chicken, at byte 0, and its name at byte 4, 9 characters of 2 bytes, with `FF FF` after the name. The name's characters fit capital letters counted from 0 for A and small letters counted from 0x20 for a. The chicken costs 1,500G, and 0x80071200 likely holds this month's expenses. Bytes 0x1A to 0x1F may be the day the chicken was bought, year 0, season 0, and day 3; the four changed bytes of the flags region may record the seller's scene. All hypothesized; an edited save tests the record next.
+
 ## E016: Load an edited save to test tool upgrades
 
 - **Date:** 2026-12-08

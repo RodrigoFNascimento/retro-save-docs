@@ -55,7 +55,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E016 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E018 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -161,6 +161,7 @@ No cheat list found gives the date (year, season, day).
 | Weekday, 0 for Sunday | 0x261D, 2 bytes | 0x70CF6 | Verified | [E013](evidence-log.md#e013-find-the-date), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Medals | 0x33A2, 4 bytes | 0x71A60 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | This month's earnings | 0x2B2D, 4 bytes | 0x711FC | Verified; the cheat list calls it total earnings | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| This month's expenses | 0x2B31, 2 bytes or more | 0x71200 | Hypothesized; rose by the chicken's price | [E017](evidence-log.md#e017-buy-a-chicken) |
 | Tool upgrade level, as part of each tool's item ID | Toolbox records of 6 bytes from 0x27EC, each starting with a 2-byte item ID; the tools started at 0x27EC, 0x27F2, 0x27F8, 0x27FE, and 0x2805 | 0x70EC2, every 6 bytes | Verified for these slots: the ID is `1 + 5 × kind + tier`, with kinds sickle 0, hoe 1, ax 2, hammer 3, watering can 4, and tiers basic 0 to mystrile 4 | [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) |
 | Tool skill: sickle, hoe, ax, hammer, watering can | 0x3382, 0x3384, 0x3386, 0x3388, 0x338A, 2 bytes each | 0x71A40 to 0x71A48 | Verified; the "Level" page shows 6,000 as 100%; the cheat list calls these tool levels | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Lumber, fodder, fish food, chicken feed | 0x265F, 0x2661, 0x2665, 0x2667, 2 bytes each | 0x70D38, 0x70D3A, 0x70D3E, 0x70D40 | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
@@ -168,7 +169,7 @@ No cheat list found gives the date (year, season, day).
 | Villager affection | Byte 6 of villager record `n`: Karen 0x2223, Ann 0x225B, Elli 0x2277, Mary 0x22BE, Popuri 0x2313, 2 bytes each | Karen 0x767A0, Ann 0x76EF0, Elli 0x77298, Mary 0x77BBC, Popuri 0x786B4 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E012](evidence-log.md#e012-map-the-save-to-the-games-memory), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Dog's hearts value | 0x19BC, 1 byte | 0x759FA | Verified; the farm status screen shows one heart for each 25; falls overnight | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Horse's hearts | 0x1AAE, 1 byte | 0x75AEA | Hypothesized from the cheat list only; no horse yet | None yet |
-| Chickens | Records of 0xB4 bytes from image offset 0x16, save offset 0x296 | From 0x74302 | Hypothesized from the cheat list only; no chickens yet | None yet |
+| Chickens | Records of 0xB4 bytes from image offset 0, save offset 0x280: kind at byte 0, 2 bytes, 0x109 for a chicken and 0 for none; name at byte 4, 9 characters of 2 bytes; hearts value at byte 0x16, 2 bytes | From 0x742EC | Verified for the first two records: the farm status screen counts each record of kind 0x109, and its chicken list shows the name and one heart for each 25 | [E017](evidence-log.md#e017-buy-a-chicken), [E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken) |
 | Cows and sheep | Records of 0xB8 bytes from image offset 0x71E, save offset 0x9AC | From 0x74A0A | Hypothesized from the cheat list only; no livestock yet | None yet |
 | Harvest sprites' affection | Records of 0xF8 bytes from image offset 0x59D6, save offset 0x5D0B, in the order Chef, Nappy, Timid, Hoggy, Staid, Bold, Aqua | From 0x7A64E | Verified for values up to 255, so 1 byte is hypothesized; the "Help" page shows one heart for each 25 | [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Farmer's facing | Unknown | 0x71A38, 1 byte: 0 Down, 1 Left, 2 Up, 3 Right | Verified in live RAM | [E010](evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram), [E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position) |
@@ -192,7 +193,7 @@ The diary list and the save's title, such as "Yr 2 Winter", come from the save's
 
 ## Read the fields on screen
 
-Press Start to open the farm status screens, and press Right to turn the page. The pages show money, feed, and the dog's hearts; the shipped counts; the harvest sprites' hearts on the "Help" page; this month's earnings and expenses; and each tool's skill on the "Level" page. The toolbox opens from the chest in the farmhouse: stand at X 1017, Z 705, facing Right, and press X ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
+Press Start to open the farm status screens, and press Right to turn the page. The pages show money, feed, and the dog's hearts; the shipped counts; the harvest sprites' hearts on the "Help" page; this month's earnings and expenses; and each tool's skill on the "Level" page. Some pages appear only when the farm has what they list: a list of the chickens, with each one's name and hearts, appears once the farm has a chicken ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken)). Turn through every page with Right or Left before you decide that a field isn't shown. The toolbox opens from the chest in the farmhouse: stand at X 1017, Z 705, facing Right, and press X ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
 
 ## Evidence
 
