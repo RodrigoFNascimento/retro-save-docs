@@ -49,6 +49,14 @@ If the emulator can't dump memory, use known addresses instead. Read a value suc
 
 Find out whether the game protects its save with a checksum, which bytes it covers, and how it's computed. Test common methods, such as sums and CRC variants, against several saves. You need the checksum before step 6, because the game rejects edited saves whose checksum doesn't match.
 
+To confirm a checksum, make one edit, such as a new money value, in three copies of a save, and load each in the game:
+
+1. One with every checksum fixed. The game should load it and show the edited value.
+1. One with the checksums left as they were. The game should refuse it.
+1. One with every checksum fixed except one, such as a checksum over other checksums. The game should refuse it, which shows that it checks that one too.
+
+If the second copy loads, the game doesn't check the bytes you thought were checksums. See [Harvest Moon's E009](../games/harvest-moon-back-to-nature/evidence-log.md#e009-load-edited-saves-to-test-the-checksum).
+
 ### 5. Compare controlled pairs
 
 Work through one group of fields at a time:
@@ -104,3 +112,5 @@ Save files stay out of the repository. The log describes them well enough for so
 - **Changing two things at once.** Sleeping in a farming game advances the date, the weather, growth, and more. Compare against a save that made the same transition without your change.
 - **Reading every card file change as a new save.** One save can reach the card file in more than one write, minutes apart. When the card changes unexpectedly, compare it with the previous copy before deciding what happened.
 - **Analyzing before you know the order of events.** Before you interpret a set of saves and dumps, list every in-game action in order: loads, saves, purchases, and day changes. A result read against the wrong order leads to a wrong conclusion.
+- **Reading offsets by eye.** Counting bytes in a hex dump goes wrong easily: a value read as offset 0x234 was at 0x238. Find an offset with a script, and check every hypothesis by computing it from the save.
+- **Reading a card change at boot as a save.** Booting a game can change the card file outside its save: booting Harvest Moon rewrote card offsets 0x1F80 to 0x1FFF, the last directory frame, outside the save. `watch-cards` copies that write too, so compare the save itself, not the whole card.

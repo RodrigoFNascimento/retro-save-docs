@@ -24,6 +24,39 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E009: Load edited saves to test the checksum
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `005-day2-spent-200g-saved`, with 300G.
+- **Change:** three edited copies of the card were made with a short Python script. In each, save offset 0x339E was set from 300 (`2C 01 00 00`) to 1,234 (`D2 04 00 00`). Each copy was put in DuckStation 0.1-13119's card slot 1 in turn, and the game was booted and told to load Diary 1. The copies differ in their checksums:
+  - `e1-money-1234-fixed`: every checksum recomputed by the scheme of E008.
+  - `e2-money-1234-unfixed`: checksums left as they were.
+  - `e3-money-1234-bad-slot-xor`: every checksum recomputed, then save offset 0x238 changed by one bit, and the slot record's own checksum at 0x27F recomputed to match. Only the combined checksum is wrong.
+- **Bytes changed:** compared with `005-day2-spent-200g-saved`, `compare-saves` lists these changes in `e1`:
+  - 0x0238: `22` → `D9`, the combined checksum.
+  - 0x027F: `DE` → `25`, the slot record's checksum.
+  - 0x339E: `2C 01` → `D2 04`, money. The next two bytes stay `00 00`.
+  - 0x33FF: `27` → `DC`, the checksum of the chunk that holds money.
+  - `e2` differs only at 0x339E and 0x339F. `e3` differs from `e1` only at 0x0238 and 0x027F.
+- **Results:**
+  - `e1` loaded with the message that the data was loaded. The game started on "4 Wed, AM 6:00", and its farm status screen showed 1234G.
+  - `e2` and `e3` were refused: after "Loading from memory card slot 1", the game showed that the diary is damaged and loading failed, then went back to choosing a card slot.
+  - Booting the game changed the card file at card offsets 0x1F80 to 0x1FFF, the last directory frame, outside the save. Loading changed no byte of the save.
+- **Conclusion:** the game checks the chunk checksums and the combined checksum at 0x238 when it loads a save, and accepts an edited save whose checksums follow E008's scheme (status: verified). Money is at save offset 0x339E, little-endian (status: verified). Its size, 2 or 4 bytes, is still unknown, because 1,234 fits in 2 bytes.
+
+## E008: Find the checksum on the card copies
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the saves on card copies `002-first-save-complete`, `004-loaded-state-saved-again`, and `005-day2-spent-200g-saved`, three different saves.
+- **Change:** none. The scheme the decompilation describes (see the README) was tested on each save with a short Python script. The save was split into its 256 chunks of 128 bytes, and each chunk's last byte was compared with the XOR of its first 127 bytes.
+- **Bytes changed:** none; this is a reading, not a pair. Results, the same on all three saves:
+  - In chunks 4 to 255, save offsets 0x200 to 0x7FFF, every chunk's last byte is the XOR of its first 127 bytes: 252 of 252 chunks. Chunks 0 to 3, the title frame and three icon frames, don't follow it.
+  - Save offset 0x238, in chunk 4, holds the XOR of the last bytes of chunks 5 to 255: `B4`, `2F`, and `22` on the three saves, each equal to the value computed from its own save.
+  - Chunk 255 is zero except for its last two bytes, so its checksum at 0x7FFF always equals the byte at 0x7FFE. That explains the save's equal last two bytes in E004 and E005. What 0x7FFE holds is unknown.
+- **Conclusion:** chunk 4, save offsets 0x200 to 0x27F, is the slot record the decompilation describes. Each chunk from 4 to 255 ends in the XOR of its first 127 bytes, and offset 0x238 holds the XOR of the checksums of chunks 5 to 255 (status: hypothesized; E009 tests it in the game).
+
 ## E007: Isolate the save on the card
 
 - **Date:** 2026-12-08

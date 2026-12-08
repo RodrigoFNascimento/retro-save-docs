@@ -71,6 +71,15 @@ The **Debug** menu also has **Dump VRAM...** and **Dump SPU RAM...**. **Tools > 
 
 This was confirmed with DuckStation 0.1-13119 on Windows. A dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. A dump made while the game was paused on its "save is done" message held the whole save, so the timing works. Don't wait long: by a dump a few minutes later, Harvest Moon had reused that memory. See [the Harvest Moon evidence log](../games/harvest-moon-back-to-nature/evidence-log.md).
 
+### Let an AI agent drive DuckStation
+
+An AI agent with computer use can play through a short test for you, such as loading an edited save and reading what the game shows. With DuckStation 0.1-13119 on Windows 11, in December 2026, the following worked:
+
+- **Ask for access by path.** The portable install isn't in the Start menu, so its display name and process name weren't recognized. Asking for the full path of `duckstation-qt-x64-ReleaseLTCG.exe` in `local/emulators/duckstation/` worked.
+- **Click the game's picture first.** Keys reach the game only after the game display has the focus.
+- **Hold each key for about 0.3 seconds.** The game ignored short key presses. The controller's keys are set in `settings.ini` under `[Pad1]`, such as Enter for Start and K for Cross.
+- **Close the emulator from the shell.** To swap cards between tests, stop the process, copy the card into `memcards/`, and start DuckStation again.
+
 ## What DuckStation doesn't cover
 
 DuckStation has no scripting, so in-game actions are done by hand. With save states, each experiment takes a minute or two.

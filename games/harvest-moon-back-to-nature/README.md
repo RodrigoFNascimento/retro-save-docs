@@ -1,10 +1,19 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. No field is verified yet; see [Hypothesized fields](#hypothesized-fields).
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum and the money field are verified; see [Checksum](#checksum) and [Fields](#fields).
 
 ## Save on the card
 
 One save takes four memory card blocks, 32,768 bytes, with the filename `BASLUS-01115-FARM0` ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). Extract it with [`extract-save`](../../docs/tooling.md#extract-a-save-from-a-memory-card). Save offsets in this folder count from the start of the save's first block, its title frame, which starts with `SC`.
+
+## Checksum
+
+The game checks these bytes when it loads a save, and refuses a save that fails them with a message that the diary is damaged ([E008](evidence-log.md#e008-find-the-checksum-on-the-card-copies), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum)). The save is split into 256 chunks of 128 bytes:
+
+- **Chunk checksums.** For each chunk from 4 to 255, save offsets 0x200 to 0x7FFF, the chunk's last byte is the XOR of its first 127 bytes. Chunks 0 to 3 are the title and icon frames, which have no game checksum.
+- **Combined checksum.** Save offset 0x238 holds the XOR of the last bytes of chunks 5 to 255. It sits in chunk 4, the slot record that the decompilation describes, so chunk 4's own checksum at 0x27F covers it.
+
+To fix the checksums after you edit a save, recompute them in this order: the chunk checksums of chunks 5 to 255, then the combined checksum at 0x238, then chunk 4's checksum at 0x27F. Status: verified.
 
 ## Versions
 
@@ -12,7 +21,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E007 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E009 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -44,7 +53,7 @@ Each source below is cited for what it provides. Nothing from a source counts as
 
 - [coalslav/hmbtn-decomp](https://github.com/coalslav/hmbtn-decomp): a matching decompilation of the North American release, `SLUS_011.15`, the release this project uses. Its README says its C source rebuilds the game's executable and overlays byte for byte. Licensed CC0 for its own work. Read on 2026-12-08 at the commit pushed 2026-10-13. Its save code, in `src/overlay/15_saveload/saveload.c`, suggests the following, all hypothesized here:
   - **Card header.** The save's first block starts with the standard card header, and the decompilation names its byte 0x03 the save's block count. That agrees with the 4 found there and with the four-block size that [E007](evidence-log.md#e007-isolate-the-save-on-the-card) reads from the card's directory.
-  - **Checksum.** The game splits the save into 128-byte chunks. For chunks 5 to 255, starting at save offset 0x280, each chunk's last byte is the XOR of its first 127 bytes. The XOR of all those chunk checksums is stored in a separate 128-byte slot record, and the last byte of chunk 4, save offset 0x27F, is the XOR of that record's first 127 bytes. The game refuses to load a save when any of these checks fails. This fits the chunk-checksum pattern of [E004](evidence-log.md#e004-save-again-from-the-same-save-state). Where the slot record sits in the save isn't confirmed yet.
+  - **Checksum.** The game splits the save into 128-byte chunks. For chunks 5 to 255, starting at save offset 0x280, each chunk's last byte is the XOR of its first 127 bytes. The XOR of all those chunk checksums is stored in a separate 128-byte slot record, and the last byte of chunk 4, save offset 0x27F, is the XOR of that record's first 127 bytes. The game refuses to load a save when any of these checks fails. This fits the chunk-checksum pattern of [E004](evidence-log.md#e004-save-again-from-the-same-save-state). [E008](evidence-log.md#e008-find-the-checksum-on-the-card-copies) found the slot record at chunk 4, and [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum) confirmed the scheme in the game; see [Checksum](#checksum).
   - **Packing.** To save, the game copies fixed regions of live RAM into the save buffer, plus a 14-byte record for each villager that holds birthday, friendship, and affection. One region is 0x3FC bytes from address 0x80071A00, which holds the money address below. This explains the packed copy near dump offset 0x71A00 that [E001](evidence-log.md#e001-match-ram-to-the-first-save) and [E003](evidence-log.md#e003-spend-200g-without-saving) found. Other regions start at 0x8006C838 (flags and event flags), 0x80070CC0 (clock and farm), 0x800742EC (chickens and livestock), 0x8007A638 (harvest sprites), and 0x8007AE78 (days).
 
 The legal and data policy forbids committing decompiled code. Summarize what it shows and link to the file instead.
@@ -99,13 +108,14 @@ No cheat list found gives the date (year, season, day).
 
 - How many memory card blocks does one save use? Answered: four blocks, 32,768 bytes, chained as blocks 1 to 4 at card offsets 0x2000 to 0x9FFF on the card copies of E001 to E005 ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). The game fills all 32,768 bytes ([E001](evidence-log.md#e001-match-ram-to-the-first-save)). Byte 0x03 of the save's title frame is 4 on every copy; psx-spx calls this byte the icon block count and gives 1 or 2 as its usual values, while the decompilation names it the save's block count (see [Decompilation](#decompilation)). Its meaning stays hypothesized.
 - Does the save copy the game's memory directly? Answered: the game builds the whole save in one RAM buffer and writes it unchanged ([E001](evidence-log.md#e001-match-ram-to-the-first-save)). That buffer isn't where the game keeps its live values: the game reuses it after saving ([E003](evidence-log.md#e003-spend-200g-without-saving)). Hypothesized: much of the save is a packed copy of the live values around dump offset 0x71A00, at distances near 0x6E6BE.
-- Does the save have a checksum, and how is it computed? Hypothesized: the last byte of each 128-byte chunk, and the save's last two bytes, are checksums ([E004](evidence-log.md#e004-save-again-from-the-same-save-state)). The decompilation describes an XOR checksum for each chunk from chunk 5 on, plus a checksum over a separate slot record; see [Decompilation](#decompilation). To test it, recompute the checksums on the card copies of E001 to E005.
+- Does the save have a checksum, and how is it computed? Answered; see [Checksum](#checksum).
+- What does save offset 0x7FFE hold? It's the only nonzero data byte in the last chunk, and it changed in every new save of E004 and E005. Unknown.
 
-## Hypothesized fields
+## Fields
 
 | Field | Save offset | Live RAM (dump offset) | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| Money | 0x339E, little-endian, 2 or 4 bytes | 0x71A5C | Hypothesized; to verify, edit a save once the checksum is known | [E003](evidence-log.md#e003-spend-200g-without-saving), [E004](evidence-log.md#e004-save-again-from-the-same-save-state), [E005](evidence-log.md#e005-spend-200g-then-save) |
+| Money | 0x339E, little-endian | 0x71A5C | Verified at 0x339E by an edited save; size, 2 or 4 bytes, hypothesized | [E003](evidence-log.md#e003-spend-200g-without-saving), [E004](evidence-log.md#e004-save-again-from-the-same-save-state), [E005](evidence-log.md#e005-spend-200g-then-save), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum) |
 
 ## Evidence
 
