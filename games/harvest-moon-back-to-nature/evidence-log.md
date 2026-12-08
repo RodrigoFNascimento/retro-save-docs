@@ -24,6 +24,18 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E016: Load an edited save to test tool upgrades
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `006-pcsx-redux-diary-save-day4`, and the RAM snapshot `a-loaded-ram.bin` taken in E015 after copy A loaded.
+- **Change:** first, a short Python script searched the snapshot for the five tools as 6-byte stored-item records, the layout and item IDs that the decompilation gives (see the README). It found them at 0x80070EC2, 0x80070EC8, 0x80070ECE, 0x80070ED4, and 0x80070EDA, with IDs 1, 11, 6, 16, and 21: the sickle, ax, hoe, hammer, and watering can, in the toolbox's order. Then a copy of the card, `e016-c-tool-tiers`, was edited at their save offsets to IDs 2, 13, 9, 20, and 22, with every checksum recomputed as E008 describes. It was loaded in PCSX-Redux 33635.20261208.1.x64, and the toolbox was opened from the chest, with Triangle on each tool.
+- **Bytes changed:** compared with `006-pcsx-redux-diary-save-day4`, `compare-saves` counts 9 of the save's 32,768 bytes in 8 runs: the tool IDs at 0x27EC, 0x27F2, 0x27F8, 0x27FE, and 0x2805, and the checksums at 0x0238, 0x027F, 0x27FF, and 0x287F. The hammer's ID straddles the checksum at 0x27FF, so its high byte is at 0x2800 and stays 0. Results:
+  - The save loaded, and RAM held the new IDs at the five addresses.
+  - The toolbox showed the tools in new colors, and explained them as "Copper Sickle", "Silver Ax", "Golden Hoe", "Mystrile Hammer", and "Copper Watering Can".
+  - The diary's "Read diary" choice asks for a memory card slot, so it loads a diary and shows neither the medals nor the girls' affection.
+- **Conclusion:** a tool's upgrade level isn't a separate field: it's part of the tool's item ID, `1 + 5 × kind + tier`, with kinds sickle 0, hoe 1, ax 2, hammer 3, and watering can 4, and tiers basic 0, copper 1, silver 2, gold 3, and mystrile 4. The toolbox keeps each tool as a 6-byte record that starts with its 2-byte item ID (status: verified for these five slots and IDs).
+
 ## E015: Load edited saves to confirm the basic fields
 
 - **Date:** 2026-12-08

@@ -1,6 +1,6 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, and the dog's and harvest sprites' hearts. The save's layout, the medals, and the girls' affection are hypothesized; see [Save layout](#save-layout) and [Fields](#fields).
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, and the dog's and harvest sprites' hearts. The save's layout, the medals, and the girls' affection are hypothesized; see [Save layout](#save-layout) and [Fields](#fields).
 
 ## Save on the card
 
@@ -55,7 +55,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E015 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E016 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -89,6 +89,8 @@ Each source below is cited for what it provides. Nothing from a source counts as
   - **Card header.** The save's first block starts with the standard card header, and the decompilation names its byte 0x03 the save's block count. That agrees with the 4 found there and with the four-block size that [E007](evidence-log.md#e007-isolate-the-save-on-the-card) reads from the card's directory.
   - **Checksum.** The game splits the save into 128-byte chunks. For chunks 5 to 255, starting at save offset 0x280, each chunk's last byte is the XOR of its first 127 bytes. The XOR of all those chunk checksums is stored in a separate 128-byte slot record, and the last byte of chunk 4, save offset 0x27F, is the XOR of that record's first 127 bytes. The game refuses to load a save when any of these checks fails. This fits the chunk-checksum pattern of [E004](evidence-log.md#e004-save-again-from-the-same-save-state). [E008](evidence-log.md#e008-find-the-checksum-on-the-card-copies) found the slot record at chunk 4, and [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum) confirmed the scheme in the game; see [Checksum](#checksum).
   - **Packing.** To save, the game copies fixed regions of live RAM into the save buffer, plus a 14-byte record for each villager that holds birthday, friendship, and affection. One region is 0x3FC bytes from address 0x80071A00, which holds the money address below. This explains the packed copy near dump offset 0x71A00 that [E001](evidence-log.md#e001-match-ram-to-the-first-save) and [E003](evidence-log.md#e003-spend-200g-without-saving) found. Other regions start at 0x8006C838 (flags and event flags), 0x80070CC0 (clock and farm), 0x800742EC (chickens and livestock), 0x8007A638 (harvest sprites), and 0x8007AE78 (days).
+  - **Items and tools.** `src/include/items.h` numbers the items, with 0 for an empty slot. It gives each farm tool the ID `1 + 5 × kind + tier`: kinds sickle 0, hoe 1, ax 2, hammer 3, and watering can 4; tiers basic 0, copper 1, silver 2, gold 3, and mystrile 4. `src/overlay/11_GF_FARM/menu/item_storage.h` describes a stored item, in the toolbox, rucksack, boxes, or fridge, as a 6-byte record that starts with its 2-byte ID. [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) confirmed both for the toolbox. Read on 2026-12-08 at the same commit.
+  - **Player and animals.** `src/overlay/11_GF_FARM/people/player.h` names the 4-byte value after money the horse-race medals, and the five 2-byte values at 0x80071A40 tool experience. `src/overlay/11_GF_FARM/animals/` describes ten chicken records and twenty cow and sheep records, each built on a shared actor record, followed by the dog's and the horse's records. Hypothesized.
   - **Save image.** The file's type definitions give the layout of the packed block, field by field, with sizes; the image offsets in [Save layout](#save-layout) add up those sizes. A summary of the file, fetched on 2026-12-08, also said that the game moves the block forward one byte for each 127 bytes, which fits the inserted checksums. The body of the function that packs the save couldn't be read verbatim, so the order of the copies comes from [E012](evidence-log.md#e012-map-the-save-to-the-games-memory), not from the code.
 
 The legal and data policy forbids committing decompiled code. Summarize what it shows and link to the file instead.
@@ -146,7 +148,7 @@ No cheat list found gives the date (year, season, day).
 - Does the save have a checksum, and how is it computed? Answered; see [Checksum](#checksum).
 - What does save offset 0x7FFE hold? It's the only nonzero data byte in the last chunk, and it changed in every new save of E004 and E005. Unknown.
 - Why did one girl's affection fall by 200 overnight, Elli's in [E014](evidence-log.md#e014-save-test-values-written-to-ram) and Popuri's in [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), when the other four girls' values stayed as written? Unknown.
-- Where does the save keep each tool's upgrade level? The tool skill values aren't it ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). Unknown.
+- Where does the save keep each tool's upgrade level? Answered: in the tool's item ID, wherever the tool is kept; see [Fields](#fields) ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)).
 
 ## Fields
 
@@ -159,6 +161,7 @@ No cheat list found gives the date (year, season, day).
 | Weekday, 0 for Sunday | 0x261D, 2 bytes | 0x70CF6 | Verified | [E013](evidence-log.md#e013-find-the-date), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Medals | 0x33A2, 4 bytes | 0x71A60 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | This month's earnings | 0x2B2D, 4 bytes | 0x711FC | Verified; the cheat list calls it total earnings | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Tool upgrade level, as part of each tool's item ID | Toolbox records of 6 bytes from 0x27EC, each starting with a 2-byte item ID; the tools started at 0x27EC, 0x27F2, 0x27F8, 0x27FE, and 0x2805 | 0x70EC2, every 6 bytes | Verified for these slots: the ID is `1 + 5 × kind + tier`, with kinds sickle 0, hoe 1, ax 2, hammer 3, watering can 4, and tiers basic 0 to mystrile 4 | [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) |
 | Tool skill: sickle, hoe, ax, hammer, watering can | 0x3382, 0x3384, 0x3386, 0x3388, 0x338A, 2 bytes each | 0x71A40 to 0x71A48 | Verified; the "Level" page shows 6,000 as 100%; the cheat list calls these tool levels | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Lumber, fodder, fish food, chicken feed | 0x265F, 0x2661, 0x2665, 0x2667, 2 bytes each | 0x70D38, 0x70D3A, 0x70D3E, 0x70D40 | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Shipped counts, 21 items | 0x2AF4 to 0x2B1D, 2 bytes each; see [Shipped items](#shipped-items) | 0x711C4 to 0x711EC | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
