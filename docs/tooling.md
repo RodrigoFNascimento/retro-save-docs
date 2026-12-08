@@ -203,7 +203,13 @@ On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and Duck
 
 ### Compile the specs
 
-Specs are Kaitai Struct `.ksy` files. Put a format that many games share, such as the memory card, in `specs/`, and a game's save layout in its folder, such as `games/GAME_NAME/save.ksy`. Each spec cites its sources and the evidence log entries behind its fields.
+Specs are Kaitai Struct `.ksy` files. Put a format that many games share, such as the memory card, in `specs/`, and a game's save layout in its folder, such as `games/GAME_NAME/GAME_save.ksy`. Each spec cites its sources and the evidence log entries behind its fields.
+
+Follow these rules when you write a spec:
+
+- Give each spec a `meta/id` that no other spec uses, and name the file after it. Every parser goes into the same Python package, named after its `meta/id`, so start a game's id with a short name for the game, such as `hmbtn_save`, rather than a plain `save`.
+- Don't give a type and an enum the same name. The Python parser makes a class for each, and one hides the other: with a type and an enum both named `villager`, the enum couldn't be reached.
+- Write a `doc` that contains a colon and a space as a block, with `doc: |`. On one line, YAML reads the colon as the start of a mapping, and the compiler stops with "mapping values are not allowed here".
 
 `compile-specs` compiles every spec in those folders to a Python parser in `src/retrosave/parsers/`, one module per spec, named after the spec's `meta/id`. It writes the parsers with LF line endings. Run it after you change a spec, even when you change only its documentation, because the parsers carry the spec's `doc` text. Commit the parsers in the same change as the spec. The test that compares them runs only where the compiler is installed, so a parser left out of date can pass the tests elsewhere:
 
@@ -213,7 +219,7 @@ uv run compile-specs
 
 The parsers are committed so that the tests run without Java or the compiler. Don't edit them by hand. To check that they match the specs without changing anything, pass `--check`, which lists each parser that is missing, out of date, or left without a spec. When the compiler is on your `PATH`, `uv run pytest` runs the same check, and skips it otherwise. Pass `--compiler` with the compiler's path when it isn't on your `PATH`.
 
-Test each spec in `tests/` by parsing synthetic bytes through its parser. A field that the generated Python parser skips, because its `if` is false, is left unset rather than set to `None`, so test it with `hasattr`.
+Test each spec in `tests/` by parsing synthetic bytes through its parser. A field that the generated Python parser skips, because its `if` is false, is left unset rather than set to `None`, so test it with `hasattr`. A value instance whose `if` is false returns `None` instead.
 
 `specs/psx_memcard.ksy` describes the raw PlayStation card image, from the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/). It reads the layout only; `psx_memcard.py` still checks the checksums, follows the block chains, and replaces broken sectors. On the Harvest Moon card copies of E001 to E005, its parser followed the same block chain as `extract-save`, blocks 1 to 4. The title frame showed three icon frames, and its byte 0x03 was 4, the save's block count, where psx-spx gives 1 or 2 as the usual values.
 
