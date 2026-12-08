@@ -41,7 +41,7 @@ The menu locations on this page were confirmed with DuckStation 0.1-13119 on Win
 ### Configure the memory card
 
 1. Set the memory card type to a separate card for each game. In DuckStation, open **Settings > Memory Cards**, and on the **Port 1** tab set **Memory Card Type** to **Separate Card Per Game (Title)**. In `settings.ini`, this setting is `Card1Type = PerGameTitle` in the `[MemoryCards]` section.
-1. Start the game, create one save, and confirm that a new card file for the game appears in DuckStation's `memcards` folder.
+1. Start the game, create one save, and confirm that a new card file for the game appears in DuckStation's `memcards` folder. DuckStation names the file after the game's title, followed by `_1.mcd`, such as `Harvest Moon - Back to Nature (USA)_1.mcd`. This was confirmed with DuckStation 0.1-13119 on Windows: the card file was 131,072 bytes.
 1. Keep only one save on the card while experimenting, so every comparison concerns the same save.
 
 ### Keep a copy after every save

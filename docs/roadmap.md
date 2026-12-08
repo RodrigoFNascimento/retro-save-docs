@@ -10,7 +10,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 ## Local setup
 
 - [x] Install DuckStation as a portable install in `local/emulators/`, and resolve the `TODO(verify)` items in [Emulator setup](emulator-setup.md).
-- [ ] Make a test save, and confirm that the game's card file appears where [Emulator setup](emulator-setup.md) says it does.
+- [x] Make a test save, and confirm that the game's card file appears where [Emulator setup](emulator-setup.md) says it does.
 
 ## Scripts
 
