@@ -24,6 +24,34 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E011: Save under PCSX-Redux, steered by position
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux dev build 33635.20261208.1.x64, with a copy of card copy `005-day2-spent-200g-saved` in slot 1, and a save state taken after loading its Diary 1: "4 Wed, AM 6:00", 300G, the farmer at X −90, Z 541.
+- **Change:** a short script pressed the D-pad through PCSX-Redux's Lua pad override, a few frames at a time, and read the position at 0x80071B00 and 0x80071B08 after each press. After 19 presses the farmer stood at X −1115, Z −607, facing 1 (Left), the spot found in E010. X opened the diary's menu. Then "Make diary entry and then sleep", memory card slot 1, Diary 1, and "Yes" to overwrite it. The game went on to "5 Thu, AM 6:00". The card was kept as card copy `006-pcsx-redux-diary-save-day4`.
+- **Bytes changed:** compared with `005-day2-spent-200g-saved`, `compare-saves` counts 120 of the save's 32,768 bytes, in 85 runs. The raw cards also differ in 120 bytes, so nothing outside the save changed. Results:
+  - PCSX-Redux wrote the card file 15 times in about 10 seconds after the last "Yes". The final file holds one four-block save, `BASLUS-01115-FARM0`, in blocks 1 to 4.
+  - Every chunk checksum from chunk 4 to 255 matches, and save offset 0x238 holds `77`, the XOR of the checksums of chunks 5 to 255, as E008 describes.
+  - After a hard reset, the game's diary list showed Diary 1 as the 5th of Spring, and loading it started on "5 Thu, AM 6:00" with 300G.
+  - RAM read about 25 seconds after the save differed from the save in 26,156 of the 32,768 bytes at dump offsets 0x137830 to 0x13F82F, so the game had already reused its save buffer, as in E003.
+  - Save offset 0x3443 holds the little-endian values −90, 0, and 541, the position the farmer has after loading. Card copies 002, 004, and 005 hold the same 12 bytes there.
+- **Conclusion:** standing at the position and facing found in E010 and pressing X opens the diary, so those RAM addresses are the farmer's position and facing (status: verified for live RAM). PCSX-Redux writes a complete save that passes the game's checksums and loads, so it can stand in for DuckStation in experiments (status: verified). The position at save offset 0x3443 may be where the farmer appears after loading. Every save so far holds the same value there, so this is hypothesized.
+
+## E010: Find the farmer's position and facing in RAM
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** Diary 1 of card copy `005-day2-spent-200g-saved`, loaded in DuckStation 0.1-13119. The person placed the farmer where pressing X opens the diary, facing the notebook next to the bed.
+- **Change:** the person made one small move at a time. After each, all 2 MiB of main RAM was read through DuckStation's GDB server, which pauses the game while it reads. The seven snapshots were: facing the notebook, facing Down, facing the notebook again, facing Right, facing Up, one step Right, and a second step Right. A short Python script kept the addresses whose values changed and held in step with these moves.
+- **Bytes changed:** results, as live RAM addresses:
+  - 0x80071A38, one byte: 1, 0, 1, 3, 2 in the first five snapshots, so 0 is Down, 1 is Left, 2 is Up, and 3 is Right. The same values appear at 0x80071A3A, at 0x80071C65, and every 4 bytes from 0x80071DD4 to 0x80071DF8.
+  - 0x80071B00, a signed 32-bit value: −1115 in the first five snapshots, then −992 and −951 after the two steps Right.
+  - 0x80071B04: 0 in every snapshot.
+  - 0x80071B08, a signed 32-bit value: −607, then −566 from the fifth snapshot on. The tap that turned the farmer Up also moved him slightly.
+  - The same position values appear at 0x8005E50C and 0x8005E510, and at 0x80061DF4 and 0x80061DFC.
+- **Conclusion:** hypothesized: the farmer's facing is at 0x80071A38, and his position is three signed 32-bit values at 0x80071B00: X, height, and Z. Pressing Right raises X, and pressing Up raises Z. The diary opens from X −1115, Z −607, facing Left. E011 tests this by steering the farmer to those values (status: hypothesized).
+
 ## E009: Load edited saves to test the checksum
 
 - **Date:** 2026-12-08

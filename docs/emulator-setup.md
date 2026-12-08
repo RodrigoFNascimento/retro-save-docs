@@ -1,6 +1,6 @@
 # Emulator setup
 
-This page describes how to set up an emulator for documenting PlayStation saves. DuckStation is the main emulator, and it covers every step of the method.
+This page describes how to set up an emulator for documenting PlayStation saves. DuckStation is the main emulator, and it covers every step of the method. [PCSX-Redux](#pcsx-redux) runs experiments from a script, without anyone at the controller.
 
 ## Local working folder
 
@@ -8,7 +8,7 @@ Keep emulators, BIOS files, disc images, memory cards, save states, and memory d
 
 ```
 local/
-├── emulators/        one folder per emulator, such as duckstation/
+├── emulators/        one folder per emulator, such as duckstation/ and pcsx-redux/
 ├── bios/             BIOS files
 ├── games/
 │   └── GAME_NAME/    the same name as the game's folder in games/
@@ -71,6 +71,20 @@ The **Debug** menu also has **Dump VRAM...** and **Dump SPU RAM...**. **Tools > 
 
 This was confirmed with DuckStation 0.1-13119 on Windows. A dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. A dump made while the game was paused on its "save is done" message held the whole save, so the timing works. Don't wait long: by a dump a few minutes later, Harvest Moon had reused that memory. See [the Harvest Moon evidence log](../games/harvest-moon-back-to-nature/evidence-log.md).
 
+### Read memory while the game runs
+
+DuckStation has a GDB server: a debugger connection that reads and writes the game's memory while it runs, without the **Debug > Dump RAM...** menu. Turn it on in `settings.ini`, under `[Debug]`, with `EnableGDBServer = true`, and restart DuckStation. `GDBServerPort` sets the port, 2345 by default.
+
+Any program that speaks the GDB remote protocol can connect, such as a short Python script. With DuckStation 0.1-13119 on Windows, in December 2026:
+
+- The server listened on 127.0.0.1 only, so other computers on the network can't reach it.
+- Connecting pauses the game. The `c` command resumes it, and Ctrl-C (byte 0x03) pauses it again.
+- Reading all 2 MiB of main RAM, from address 0x80000000, took 0.42 seconds.
+- Writing memory works: money written as 777 showed as 777G on the game's status screen.
+- A read watchpoint on money stopped the game when its status screen read the value, and reported the address of the code that read it. Use watchpoints to find the code that reads or writes a field.
+
+To find a value by watching it change, such as a character's position, take a RAM snapshot after each small change in the game, and keep the addresses whose values follow the changes. See [Harvest Moon's E010](../games/harvest-moon-back-to-nature/evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram).
+
 ### Let an AI agent drive DuckStation
 
 An AI agent with computer use can play through a short test for you, such as loading an edited save and reading what the game shows. With DuckStation 0.1-13119 on Windows 11, in December 2026, the following worked:
@@ -80,8 +94,64 @@ An AI agent with computer use can play through a short test for you, such as loa
 - **Hold each key for about 0.3 seconds.** The game ignored short key presses. The controller's keys are set in `settings.ini` under `[Pad1]`, such as Enter for Start and K for Cross.
 - **Close the emulator from the shell.** To swap cards between tests, stop the process, copy the card into `memcards/`, and start DuckStation again.
 
+Each step needs a screenshot to check, which makes this slow. For experiments an agent runs on its own, use [PCSX-Redux](#pcsx-redux), which takes button presses and returns the screen over HTTP.
+
 ## What DuckStation doesn't cover
 
-DuckStation has no scripting, so in-game actions are done by hand. With save states, each experiment takes a minute or two.
+DuckStation has no scripting, so in-game actions are done by hand or with computer use. To run an experiment from a script, use PCSX-Redux.
 
-If you need scripting, [BizHawk](https://tasvideos.org/BizHawk) and [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux) both support Lua, which can automate in-game actions. A DuckStation card is a standard raw card image, so it works in either.
+[BizHawk](https://tasvideos.org/BizHawk) also has Lua scripting. Its PlayStation core pages on TASVideos couldn't be opened in December 2026, so this project hasn't checked it.
+
+## PCSX-Redux
+
+[PCSX-Redux](https://github.com/grumpycoders/pcsx-redux) is a PlayStation emulator with Lua scripting and a built-in web server. A script can press buttons for an exact number of frames, read and write memory, take the game's own screenshot, and save and load states, so an experiment can run without anyone at the controller. Its [documentation](https://pcsx-redux.consoledev.net/) lists the Lua API, the web server's endpoints, and the command-line flags.
+
+Everything below was confirmed on Windows 11 in December 2026, with the development build 33635.20261208.1.x64. Development builds change often, so record the version from `version.json` in each experiment that uses it.
+
+### Install and start it
+
+Unpack the Windows build into `local/emulators/pcsx-redux/`. Start `pcsx-redux.exe` from that folder, so that `-portable` keeps its settings (`pcsx.json`) and save states next to the program:
+
+```powershell
+Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-portable','-bios','..\..\bios\BIOS_FILE','-iso','..\..\games\GAME_NAME\disc\IMAGE.iso','-memcard1','memcards\CARD.mcd','-webserver','-dofile','SCRIPT.lua','-run'
+```
+
+- `-bios`, `-iso`, and `-memcard1` pick the BIOS, the disc image, and the card in slot 1. It reads a raw 128 KiB `.mcd` card, such as a DuckStation card copy. Give it a copy, not the card in DuckStation's `memcards/` folder.
+- `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. `-run` starts the game.
+- `-gdb` starts a GDB server on port 3333, and `-debugger` turns on the debugger it needs.
+
+On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
+
+### Keep the servers off the network
+
+The web server and the GDB server listened on every network interface, 0.0.0.0, not only on this computer. Anyone on the same network can then read and write the game's memory. Start the servers only for an experiment, and stop PCSX-Redux when it ends.
+
+Never add a Lua endpoint that runs code it receives, such as one that passes the request body to `loadstring`: on an open port, that lets anyone on the network run code on your computer. Give each endpoint one fixed job instead.
+
+### Control the game over HTTP
+
+These web server endpoints worked:
+
+| Request | What it does |
+| --- | --- |
+| `GET /api/v1/cpu/ram/raw` | Returns all 2 MiB of main RAM. It took 0.07 seconds. |
+| `POST /api/v1/cpu/ram/raw?offset=OFFSET&size=SIZE` | Writes the uploaded file, sent as multipart form data, into RAM at that offset. |
+| `GET /api/v1/screen/still` | Returns the screen as a PNG at the game's own resolution, such as 320 by 240. |
+| `GET /api/v1/state/save?slot=N`, `GET /api/v1/state/load?slot=N` | Saves or loads a save state, kept in the program folder as `SERIAL.sstateN`. |
+| `POST /api/v1/execution-flow?function=reset&type=hard` | Resets the console. A `GET` with the same query didn't reset it. |
+| `GET /api/v1/cd/info` | Returns the disc's serial, label, and tracks. |
+
+The web server has no endpoint for button presses, so add one in Lua. A Lua file loaded with `-dofile` can register a handler in `PCSX.WebServer.Handlers`: a handler named `press` answers `/api/v1/lua/press`. It receives the request, with its query in `request.urlData.query`, and returns a string. These Lua calls worked:
+
+- `PCSX.SIO0.slots[1].pads[1].setOverride(button)` holds a button on pad 1 until `clearOverride(button)` releases it. The button names in `PCSX.CONSTS.PAD.BUTTON` include `START`, `CROSS`, `CIRCLE`, `SQUARE`, `TRIANGLE`, `UP`, `DOWN`, `LEFT`, and `RIGHT`.
+- `PCSX.Events.createEventListener("GPU::Vsync", callback)` calls the callback once per frame, about 60 times a second for an NTSC game. Count frames there, and release each button after the number of frames it was pressed for. Keep the returned listener in a global variable: the listener stops when it's garbage collected.
+- `PCSX.getMemPtr()` gives direct access to RAM from Lua.
+
+Press a button for about 10 frames. Wait by counting frames, not seconds, and check the result in RAM where you can: for example, wait until money changes instead of guessing how long a load takes. Take a screenshot only to read text on the screen.
+
+### What was tested with Harvest Moon
+
+- The game booted, loaded a save from a DuckStation card copy, and showed the same values as in DuckStation.
+- A save made in the game reached the card file in 15 writes over about 10 seconds. The card held a complete save that passed the game's checksums and loaded again. See [Harvest Moon's E011](../games/harvest-moon-back-to-nature/evidence-log.md#e011-save-under-pcsx-redux-steered-by-position).
+- Unlike DuckStation, PCSX-Redux didn't change the card file when the game booted.
+- The GDB server read memory far more slowly than DuckStation's, 64 KiB in 0.54 seconds, and a read watchpoint on money never stopped the game, in the default dynamic recompiler mode. Use DuckStation's GDB server for watchpoints.
