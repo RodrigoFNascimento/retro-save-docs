@@ -29,6 +29,9 @@ Gather what's already known, and cite every source in the game's `README.md`:
 - **Cheat codes.** Each GameShark or Action Replay code is a memory address and a value, so codes such as "maximum money" tell you where the running game keeps that value.
 - **Guides and FAQs.** They explain the mechanics: thresholds, events and their conditions, and rules. They tell you which fields the save should contain.
 - **Memory maps and related games.** Maps of the game's memory, or of a remake or sequel, suggest what to look for, even when their addresses don't apply.
+- **Decompilations.** A decompilation of the same release can show the save's structure and checksum directly. Check which release it matches, cite it, and summarize what it shows; never copy its code.
+
+Two cheat lists that give the same addresses for every code they share are likely copies of each other. Don't count them as independent confirmation.
 
 ### 2. Isolate the save
 

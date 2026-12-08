@@ -23,7 +23,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 ## Harvest Moon: Back to Nature
 
 - [x] Identify the release: record the disc serial and the disc image's checksum, and match them against a disc database such as [Redump](http://redump.org/).
-- [ ] Collect existing knowledge: cheat codes, guides, and related memory maps.
+- [x] Collect existing knowledge: cheat codes, guides, and related memory maps.
 - [ ] Isolate the save on the memory card and record its size.
 - [x] Match the game's memory to the save.
 - [ ] Find and document the checksum.
