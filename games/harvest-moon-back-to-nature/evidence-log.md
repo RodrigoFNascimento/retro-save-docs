@@ -24,10 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E006: Identify the disc
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (see the README)
+- **Starting point:** the disc image used in E001 to E005.
+- **Change:** none. The image was read with a short Python script: its checksums were computed over the whole file, and `SYSTEM.CNF` was read through the disc's ISO 9660 file system. The checksums were then searched on [Redump](http://redump.org/).
+- **Bytes changed:** none; this is an identification, not a pair. Results:
+  - The image is 213,954,384 bytes: 90,967 raw sectors of 2,352 bytes, each starting with the CD sync pattern. The first sector's header marks it Mode 2.
+  - CRC-32 `b0e8f078`, MD5 `424f9fbda58e95f597e39b4bdde239b1`, SHA-1 `cb26381fa1336bdd15f07469e59f1143ccf37b03`.
+  - `SYSTEM.CNF` boots `cdrom:\\SLUS_011.15;1`, with two backslashes. The volume identifier is `HARVESTMOON`.
+  - A Redump search for the CRC-32 returns one disc: [disc 86](http://redump.org/disc/86/), Harvest Moon: Back to Nature, USA, serial SLUS-01115, original edition, one track. Its size, sector count, CRC-32, MD5, and SHA-1 all match the image.
+- **Conclusion:** every experiment so far used the North American original release, SLUS-01115, as Redump disc 86 records it (status: verified).
+
 ## E005: Spend 200G, then save
 
 - **Date:** 2026-12-08
-- **Release:** North America (probably SLUS-01115; see the README)
+- **Release:** North America, SLUS-01115 (identified in E006)
 - **Starting point:** the game after the save of E004, with 500G.
 - **Change:** started the next in-game day, bought grape juice for 200G, leaving 300G, and saved. Kept as card copy `005-day2-spent-200g-saved`. The game was then paused at the start of the following day, on a screen showing "4 Wed, AM 6:00", and RAM was dumped as `005-day3-morning-after-save.bin`.
 - **Bytes changed:** compared with card copy `004-loaded-state-saved-again`, 162 bytes of the save differ. Among them:
@@ -39,7 +52,7 @@ Replace the following placeholders:
 ## E004: Save again from the same save state
 
 - **Date:** 2026-12-08
-- **Release:** North America (probably SLUS-01115; see the README)
+- **Release:** North America, SLUS-01115 (identified in E006)
 - **Starting point:** save state `000-before-first-save`, loaded after E003.
 - **Change:** the game was saved again, then paused on its message that the save was done. Kept as card copy `004-loaded-state-saved-again` and RAM dump `004-loaded-state-saved-again.bin`.
 - **Bytes changed:** compared with card copy `002-first-save-complete`, 106 bytes of the save differ:
@@ -52,7 +65,7 @@ Replace the following placeholders:
 ## E003: Spend 200G without saving
 
 - **Date:** 2026-12-08
-- **Release:** North America (probably SLUS-01115; see the README)
+- **Release:** North America, SLUS-01115 (identified in E006)
 - **Starting point:** the game right after the first save of E001, with 500G.
 - **Change:** bought wine for 200G, leaving 300G, without saving. Paused in the shop, and RAM was dumped as `003-spent-200g-no-save.bin`. No new save was made; the only card write in this time is the late write that E002 describes.
 - **Bytes changed:** compared with RAM dump `001-first-save.bin`:
@@ -64,7 +77,7 @@ Replace the following placeholders:
 ## E002: First save reaches the card in two writes
 
 - **Date:** 2026-12-08
-- **Release:** North America (probably SLUS-01115; see the README)
+- **Release:** North America, SLUS-01115 (identified in E006)
 - **Starting point:** the first save of E001.
 - **Change:** none in the game. The card file had been written at 10:09 and copied as `001-first-save-incomplete`. The game was paused on its message that the save was done, then resumed, and no new save was made. DuckStation 0.1-13119 wrote the card file again at 10:18. This copy is kept as `002-first-save-complete`.
 - **Bytes changed:** card offsets 0x8B00 to 0x9FFF changed from 0xFF to the save's remaining bytes: zeros, then `A9 A9` at 0x9FFE. Nothing else on the card changed.
@@ -73,7 +86,7 @@ Replace the following placeholders:
 ## E001: Match RAM to the first save
 
 - **Date:** 2026-12-08
-- **Release:** North America (probably SLUS-01115; see the README)
+- **Release:** North America, SLUS-01115 (identified in E006)
 - **Starting point:** save state `000-before-first-save`, then the game's first save.
 - **Change:** none. The game was paused on its message that the save was done, and RAM was dumped with DuckStation 0.1-13119 as `001-first-save.bin`. The dump was compared with the card, looking for long runs of bytes they share.
 - **Bytes changed:** none; this is a comparison, not a pair. Results:

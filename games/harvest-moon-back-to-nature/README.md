@@ -6,17 +6,19 @@ This folder documents the save layout of Harvest Moon: Back to Nature for the Pl
 
 Record the release each experiment uses. Regional releases may differ.
 
-| Release | Serial | Used in experiments |
-| --- | --- | --- |
-| North America | TODO(verify): probably SLUS-01115 | E001 to E005 |
+| Release | Serial | Redump entry | Used in experiments |
+| --- | --- | --- | --- |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E006 |
 
-The serial is a hypothesis, not yet checked against the disc. It comes from a test save made in DuckStation 0.1-13119 on 2026-12-08 (card copy `001-first-save-incomplete`):
+The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
-- The save's entry in the card directory holds the text `BASLUS-01115-FARM0`, which suggests the serial SLUS-01115.
-- DuckStation named the card file `Harvest Moon - Back to Nature (USA)_1.mcd`, so its game database matched the disc to a North American release.
-- DuckStation named a save state for this game `SLUS-01115_1.sav`.
+- The disc's `SYSTEM.CNF` boots `SLUS_011.15`, so the serial is SLUS-01115. The save's directory entry, `BASLUS-01115-FARM0`, agrees.
+- The image is one data track of 90,967 raw 2,352-byte sectors, 213,954,384 bytes in all, with these checksums:
+  - CRC-32: `b0e8f078`
+  - MD5: `424f9fbda58e95f597e39b4bdde239b1`
+  - SHA-1: `cb26381fa1336bdd15f07469e59f1143ccf37b03`
 
-Confirm the serial from the disc image itself, as the roadmap's release item describes.
+To check that your copy is the same release, compute the same checksums over your image of the data track, and compare them with the checksums above or the Redump entry.
 
 ## Fields to find
 
