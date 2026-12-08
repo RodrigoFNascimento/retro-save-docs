@@ -92,8 +92,35 @@ When the inputs differ in size, the script warns and compares only the length th
 
 On the Harvest Moon card copies and dumps of E002 to E005, `compare-saves` gave the same changed bytes and counts as the evidence log, except for one count in E003, which the log had taken over the first 27,392 bytes only. The log now gives the count over all 32,768 bytes.
 
+### Watch the memory cards
+
+`watch-cards` watches an emulator's memory card folder, and copies a card to your `cards/` folder each time the card changes. It copies every change, because one save can reach the card file in more than one write (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). A write that leaves the card's bytes unchanged makes no copy.
+
+Start it before you play, with the game's card and the label for the first save:
+
+```powershell
+uv run watch-cards local/emulators/duckstation/memcards local/games/GAME_NAME/cards --card "GAME TITLE*" --label "first save"
+```
+
+Each copy is named with the next free number in the folder and the current label, such as `003-shipped-one-turnip.mcd`. To change the label, type the new one in the script's window and press Enter, before you save in the game. Labels are lowercased, with hyphens between words. Press Ctrl+C to stop.
+
+Use these options:
+
+- `--card` picks the cards to watch by filename pattern. The default, `*.mcd`, watches every card in the folder, so narrow it when other games have cards there.
+- `--settle` sets how many seconds a card must stay unchanged before it's copied. The default is 2.
+
+Because the label stays until you change it, a late second write gets the same label as the save it completes, with the next number. Rename the copies afterward if the evidence log needs to tell them apart, as with `001-first-save-incomplete` and `002-first-save-complete`.
+
+The script also adds a line for each copy to `watch-log.tsv` in the same folder: the time, the copy's name, the source card, its size, and how many bytes changed since the previous copy. The time shows how long after a save a late write arrived.
+
+When the script starts, it reads the cards already in the folder without copying them, so the first copy comes from the next change. A card that appears later, such as the first save of a new game, is copied as soon as it settles.
+
+On a scratch folder, `watch-cards` copied the Harvest Moon card copies `001-first-save-incomplete`, `002-first-save-complete`, and `005-day2-spent-200g-saved` byte for byte as they were written in turn. It skipped a rewrite with the same bytes, and counted 5,376 changed bytes for the second write of E002, which is card offsets 0x8B00 to 0x9FFF. It hasn't yet been run with DuckStation writing the card.
+
 ## Test data
 
 Tests run on synthetic bytes that the tests build themselves, never on real saves or card images. See [the legal and data policy](legal-and-data.md).
 
 Synthetic bytes only show that a script matches your reading of the format. Before you rely on a new script, also run it on a real card copy or dump, and keep its output in the `local/` folder. Check the output against something known, such as the card offsets of the save.
+
+For a script that reacts to the emulator, such as `watch-cards`, a check on a scratch folder doesn't show how the emulator writes its files, such as when it locks or rewrites them. Run the script once with the emulator before you rely on it.

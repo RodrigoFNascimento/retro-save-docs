@@ -48,9 +48,9 @@ The menu locations on this page were confirmed with DuckStation 0.1-13119 on Win
 
 Each in-game save overwrites the same card file, and loading a save state doesn't restore the card. After each experiment, copy the card file to the game's `cards/` folder and label the copy with the change you made, such as "shipped one turnip". The evidence log refers to these labels.
 
-The card file can hold an incomplete save for a while after the game shows that the save is done. In one test, the end of the save reached the file nine minutes later, after the game had been unpaused; the cause is unknown (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). Before you copy the card, let the game keep running after the save, and compare the copy with a RAM dump from the same save when you have one.
+The card file can hold an incomplete save for a while after the game shows that the save is done. In one test, the end of the save reached the file nine minutes later, after the game had been unpaused; the cause is unknown (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). Before you copy the card, let the game keep running after the save, and compare the copy with a RAM dump from the same save when you have one. When you use `watch-cards`, check its `watch-log.tsv` for a later write from the same save before you treat a copy as that save's result.
 
-A planned script will watch the `memcards` folder, copy the card each time it changes, and prompt for the label.
+To make the copies as you play, run `watch-cards` on the `memcards` folder. It copies the card each time it changes, with the label you type. See [Watch the memory cards](tooling.md#watch-the-memory-cards).
 
 Keep save states the same way. DuckStation writes them to its `savestates/` folder under names that don't describe the moment, such as `SLUS-01115_1.sav`. Copy each state you want to keep to the game's `states/` folder, with a number and label, such as `000-before-first-save.sav`.
 

@@ -4,11 +4,14 @@ version = "0.1.0"
 description = "Scripts for documenting the save layouts of older console games."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "watchdog>=7.1.1",
+]
 
 [project.scripts]
 compare-saves = "retrosave.compare_saves:main"
 extract-save = "retrosave.extract_save:main"
+watch-cards = "retrosave.watch_cards:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
