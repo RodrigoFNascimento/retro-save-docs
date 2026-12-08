@@ -122,6 +122,8 @@ Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-por
 
 PCSX-Redux reads the card in slot 1 only when it starts. To load a different card, stop it, copy the card into `memcards/`, and start it again with that card in `-memcard1`.
 
+When you start it from an agent's shell, pass the program folder to `-WorkingDirectory` as a full path, and don't `Set-Location` into it first: in the Claude desktop app, a `Set-Location` in PowerShell moved the session's working folder too, and later commands ran from `local/emulators/pcsx-redux/`.
+
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
 
 ### Keep the servers off the network

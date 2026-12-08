@@ -24,6 +24,48 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E020: Talk to the girls and read the medals on edited saves
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `010-bought-chicken-saved`, "5 Thu" of Spring in the first year, where all five girls' affection values are 0.
+- **Change:** a short Python script made two copies of the card, `e020-a-race-day` and `e020-b-race-day`. In each, it set the day to 17 and the weekday to 3, for "18 Wed", the day that fan sources give for the horse race; set the medals; set the affection of each girl, byte 6 of her villager record; and recomputed every checksum as E008 describes. Each girl's value falls in a different band of the heart levels that the decompilation gives (see the README), and each girl's level differs between the two cards:
+
+  | Girl | Card A | Level | Card B | Level |
+  | --- | --- | --- | --- | --- |
+  | Karen | 65,000 | 6 | 1,000 | 0 |
+  | Ann | 55,000 | 5 | 10,000 | 1 |
+  | Elli | 45,000 | 4 | 25,000 | 2 |
+  | Mary | 35,000 | 3 | 65,000 | 6 |
+  | Popuri | 25,000 | 2 | 55,000 | 5 |
+
+  The medals were 1,234 on card A and 567 on card B. Card A was loaded in PCSX-Redux 33635.20261208.1.x64 to check it. Then each card was put in DuckStation 0.1-13119, Diary 1 was loaded, and the person went to the horse race, read the medals, talked to all five girls, and read the heart at the lower right of the text box. The game wasn't saved.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 21 of the save's 32,768 bytes in 15 runs for card A: the day at 0x261B and the weekday at 0x261D, the medals at 0x33A2, the five affection values at 0x2223, 0x225B, 0x2277, 0x22BE, and 0x2313, and the checksums. Results:
+  - In PCSX-Redux, card A loaded on "18 Wed", and RAM held day 17, weekday 3, medals 1,234 at 0x80071A60, and Karen's 65,000 and Popuri's 25,000 at their cheat list addresses.
+  - On card A, the game showed 1,234 medals. Karen showed a red heart, Ann an orange heart, Elli a yellow heart, Mary a green heart, and Popuri a blue heart.
+  - On card B, the game showed 567 medals. Karen showed a black heart, Ann a purple heart, Elli a blue heart, Mary a red heart, and Popuri an orange heart.
+- **Conclusion:** the medals that the game shows at the horse race are the 4-byte value at save offset 0x33A2 (status: verified for these two values). The heart that a girl's dialogue shows follows the 2-byte value at byte 6 of her villager record, so it's her affection (status: verified for all five girls). The colors fit the decompilation's seven levels, and each color was seen at the same level for every girl tested there: black for level 0, below 5,000; purple for 1, from 5,000; blue for 2, from 20,000; green for 3, from 30,000; yellow for 4, from 40,000; orange for 5, from 50,000; and red for 6, from 60,000. No value near a boundary was tested, so the exact thresholds stay hypothesized.
+
+## E019: Load an edited save with a cow, a sheep, and a horse
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `010-bought-chicken-saved`, with one chicken and no cow, sheep, or horse (E017).
+- **Change:** the decompilation's animal headers (see the README) give each animal a shared 0xAC-byte actor record: a 2-byte kind, then 2 bytes, a 9-character name, a 2-byte affection value at byte 0x16, and a birthday from byte 0x1A. Cows and sheep follow the ten chicken records as twenty records of 0xB8 bytes, and the dog and the horse are records of 0xF0 bytes. That puts the first cow and sheep record at image offset 0x708 and the horse at image offset 0x17E8. In the save, both were empty: kind 0, and `FF FF` as the name's first character. The dog's record, at image offset 0x16F8, holds kind 0x107, the name "Bob", and its hearts value at byte 0x16, as the headers describe.
+
+  A short Python script filled three records, setting only the kind, the name, the value at byte 0x16, and the 6 bytes from byte 0x1A, then recomputed every checksum as E008 describes:
+  - Image offset 0x708, save offset 0x996: kind 0x162, the decompilation's ID for a cow, name "Bess", value 100, and 0, 0, 2 from byte 0x1A.
+  - Image offset 0x7C0, save offset 0xA4F: kind 0x165, a sheep, name "Dot", value 200, and 0, 0, 3.
+  - Image offset 0x17E8, save offset 0x1A98: kind 0x15F, a horse, name "Ace", value 150, and 0, 0, 1.
+
+  The card, `e019-cow-sheep-horse`, was loaded in PCSX-Redux 33635.20261208.1.x64, and the farm status pages were turned with Right.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 64 of the save's 32,768 bytes in 21 runs: the three records, and the checksums at 0x0238, 0x027F, 0x09FF, 0x0A7F, and 0x1AFF. Results:
+  - The save loaded, as "5 Thu" with 3500G. RAM held 0x162, 0x165, and 0x15F at 0x800749F4, 0x80074AAC, and 0x80075AD4, and 100 and 150 at 0x80074A0A and 0x80075AEA.
+  - The first farm status page listed "Ace" with 6 hearts below the dog, Bob, and showed 1 beside the cow icon and 1 beside the sheep icon, below the chicken's 1.
+  - Two new list pages followed the chicken list, each headed by an animal icon: a cow list with "1 Bess", 4 hearts, and a sheep list with "1 Dot", 8 hearts. Each row also showed a season icon and a number, "/ 2" for Bess and "/ 4" for Dot, then "Age 0". The chicken list showed "1 Joan" with "/ 3 Age 0", from E017's 0, 0, 3.
+  - The game wasn't saved.
+- **Conclusion:** the game reads a cow or sheep from each record of 0xB8 bytes from image offset 0x708, with the kind at byte 0, 0x162 for a cow and 0x165 for a sheep, the name at byte 4, and the hearts value at byte 0x16, shown as one heart for each 25 (status: verified for the first two records). It reads the horse from the record at image offset 0x17E8, with the same fields and kind 0x15F, and lists it on the first page only when the kind isn't 0 (status: verified). The number after the season icon doesn't follow the third value from byte 0x1A in the same way for all three animals, so what the bytes from 0x1A hold stays unknown.
+
 ## E018: Load an edited save with a second chicken
 
 - **Date:** 2026-12-08

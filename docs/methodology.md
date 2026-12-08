@@ -29,7 +29,7 @@ Gather what's already known, and cite every source in the game's `README.md`:
 - **Cheat codes.** Each GameShark or Action Replay code is a memory address and a value, so codes such as "maximum money" tell you where the running game keeps that value.
 - **Guides and FAQs.** They explain the mechanics: thresholds, events and their conditions, and rules. They tell you which fields the save should contain.
 - **Memory maps and related games.** Maps of the game's memory, or of a remake or sequel, suggest what to look for, even when their addresses don't apply.
-- **Decompilations.** A decompilation of the same release can show the save's structure and checksum directly. Check which release it matches, cite it, and summarize what it shows; never copy its code.
+- **Decompilations.** A decompilation of the same release can show the save's structure and checksum directly. Check which release it matches, cite it, and summarize what it shows; never copy its code. Its record types can also tell you how to fill an empty record, such as an animal the farm doesn't have yet ([E019](../games/harvest-moon-back-to-nature/evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
 
 Two cheat lists that give the same addresses for every code they share are likely copies of each other. Don't count them as independent confirmation.
 
@@ -82,6 +82,10 @@ Early in a game, many fields are still zero, so a pair can't show them. Once you
 For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
 
 To find a field's size, set a byte that only the larger size would read. For example, set a money value's fourth byte to 1 and its low bytes to 100. If the game shows 100, the field is 3 bytes or fewer; Harvest Moon showed its maximum, 9,999,999, so it reads all 4 ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
+
+Before you plan an edit, find the screen that shows the field. A decompilation's drawing code tells you which screen reads which value, and when it appears: Harvest Moon lists a horse only when its record's kind isn't 0, and shows the medals only at the horse race ([E019](../games/harvest-moon-back-to-nature/evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse), [E020](../games/harvest-moon-back-to-nature/evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
+
+When a person must read a value in the game, such as a heart color after a conversation, make two edited saves. Give each character a value in a different band, and give each character a different band on the second save. One visit then tests several bands, and seeing the same character on both saves shows that the value, not the character, sets what the screen shows ([E020](../games/harvest-moon-back-to-nature/evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
 To check what the game writes back, save the edited game to an empty slot, not over the edited save. The card then holds both saves, and you can compare them.
 
