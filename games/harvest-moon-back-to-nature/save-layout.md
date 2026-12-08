@@ -257,7 +257,7 @@ For example, ID 13 is `1 + 5 × 2 + 2`, the silver ax.
 
 ## Not documented yet
 
-These parts of the save aren't documented yet:
+These parts of the save aren't documented yet. [The roadmap](../../docs/roadmap.md#harvest-moon-back-to-nature-complete-map) plans the work to document them:
 
 - Most event flags, among them the heart events seen. [Event flags](#event-flags) lists the flags found so far.
 - The rucksack, the storage boxes, the fridge, and power berries.

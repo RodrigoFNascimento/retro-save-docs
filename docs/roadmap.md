@@ -34,6 +34,24 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Publish version 1 of the spec and write-up ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
 - [x] Document event flags, marking each one verified or hypothesized ([Event flags](../games/harvest-moon-back-to-nature/save-layout.md#event-flags), [E021](../games/harvest-moon-back-to-nature/evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](../games/harvest-moon-back-to-nature/evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500)).
 
+## Harvest Moon: Back to Nature, complete map
+
+The goal is a map of every byte of the save, so that any tool can use it, not only a save editor. Complete means that every byte has a status, verified, hypothesized, or unknown, and that each unknown byte says what was tried. Some event flags may stay unknown, as [the methodology](methodology.md#reach-late-game-content-without-a-full-playthrough) expects.
+
+- [ ] Write a script that reports the coverage of the save image spec: how many bytes are verified, hypothesized, unknown, or not described at all, region by region.
+- [ ] Read the decompilation's save code and data structures for every region of the save image, and record a hypothesized layout for each region marked unknown.
+- [ ] Explain the bytes outside the save image: the slot record's other bytes, byte 0x03 of the title frame, and save offset 0x7FFE. Find out whether the 0x190C bytes from image offset 0x6378 are ever nonzero.
+- [ ] Document the items: the rucksack, the storage boxes, the fridge, the toolbox's size, the other 4 bytes of the stored item record, and the item IDs other than the farm tools.
+- [ ] Document the villagers: the index of each of the 37 records, and every field of the villager record.
+- [ ] Document the animals: every field of the animal records, the dog, the pond, image offsets 0x18D8 to 0x1F33, and the animal kinds not yet confirmed.
+- [ ] Document the field tiles: crops, growth, watering, and what each tile holds.
+- [ ] Document the rest of the clock and farm region and the player region, among them the farmer's facing and what the saved position means.
+- [ ] Document the remaining regions: weather and options, days, requests, family, ending, and the regions at image offsets 0x213A, 0x213C, 0x222C, 0x225C, 0x5784, 0x594C, and 0x6308.
+- [ ] Document every event flag, among them the heart events, marking each one verified, hypothesized, or unknown.
+- [ ] Settle the sizes and ranges left hypothesized: the medals, earnings, expenses, hearts, the affection thresholds, and the name characters other than letters.
+- [ ] Publish version 3 of the spec and write-up, with every byte of the save described.
+- [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
+
 ## Later candidates
 
 See [Candidate games](candidate-games.md).
