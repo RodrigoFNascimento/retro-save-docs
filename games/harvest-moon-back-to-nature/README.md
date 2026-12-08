@@ -8,7 +8,14 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Used in experiments |
 | --- | --- | --- |
-| North America | TODO(verify) | TODO |
+| North America | TODO(verify): probably SLUS-01115 | TODO |
+
+The serial is a hypothesis, not yet checked against the disc. It comes from a test save made in DuckStation 0.1-13119 on 2026-12-08 (card copy `001-first-save`):
+
+- The save's entry in the card directory holds the text `BASLUS-01115-FARM0`, which suggests the serial SLUS-01115.
+- DuckStation named the card file `Harvest Moon - Back to Nature (USA)_1.mcd`, so its game database matched the disc to a North American release.
+
+Confirm the serial from the disc image itself, as the roadmap's release item describes.
 
 ## Fields to find
 
