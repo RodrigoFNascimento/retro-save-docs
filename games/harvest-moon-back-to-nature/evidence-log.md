@@ -24,6 +24,35 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E022: Sleep into a new year with affection near 1,500
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with a copy of card copy `006-pcsx-redux-diary-save-day4` in slot 1 and save state 2 of E014: "4 Wed" of Spring in the first year, with every girl's affection at 0, and event flags 0x0E for Wednesday, 0x12, 0x17, 0x7B, and 0x96 set, as E021 reads them.
+- **Change:** a short script wrote into live RAM the season 3 at 0x80070CF2, the day 29 at 0x80070CF4, and the weekday 6 at 0x80070CF6, for the last day of Winter, a Saturday, still in the first year. It set the affection of Karen to 1,501, Ann to 1,500, Elli to 1,700, and Mary to 1,300, at the cheat list's addresses, and left Popuri at 0. The clock then showed "30 Sat", and the event flags were unchanged. The farmer was steered to the diary, and the game was saved with "Make diary entry and then sleep", memory card slot 1, Diary 1, and "Yes". RAM was snapshot before the farmer slept, at the save screen, and the next morning. The card was kept as card copy `012-e022-new-year-saved`.
+- **Bytes changed:** compared with `006-pcsx-redux-diary-save-day4`, `compare-saves` counts 108 of the save's 32,768 bytes in 80 runs. Every checksum of the new save matches. Results:
+  - The game went on to "1 Sun" with a Spring icon. The save and RAM hold year 1, season 0, day 0, and weekday 0.
+  - In the save, the event flags set are 0x0B, 0x12, 0x17, 0x1B, 0x2B, 0x78, 0xE0, 0xE2, 0x107, and 0x1C1. Flag 0x96 is clear, and 0x0E and 0x7B are too. RAM at the save screen held the same flags.
+  - The save holds Karen 1,501, Ann 1,500, Elli 1,700, Mary 1,300, and Popuri 0, so no girl's affection fell overnight.
+  - The next morning, RAM also held flags 0x129 and 0x22D, which the save doesn't.
+- **Conclusion:** at the start of each day, the game sets the flag of the new weekday, 0x0B for Sunday, the new season, 0x17 for Spring, and the new day, 0x78 for the 1st, and clears the others in each group. When the year changes, it clears flag 0x96, so 0x96 marks the first year (status: verified). Each night it sets a girl's flag from 0xE0 to 0xE4, in the order Karen, Ann, Elli, Mary, Popuri, when her affection is more than 1,500: 1,501 sets it, and 1,500 doesn't (status: verified for Karen and Elli set, and Ann and Mary not set). Flag 0x2B, which the decompilation sets on days with a dated event, was set on the 1st of Spring (status: hypothesized). What sets 0x129 and 0x22D is unknown.
+
+## E021: Read the event flags of every save so far
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** every card copy and edited card from E001 to E020, the RAM dumps of E001, E003, E004, and E005, and the RAM snapshot that E015 took after copy A loaded.
+- **Change:** none in the game. The decompilation's event flag code (see the README) keeps 1,184 flags as 37 words of 32 bits, flag n at bit (n mod 32) of word (n div 32), from RAM 0x8006C870, and its save code copies those 0x94 bytes to image offset 0x228C. E012's mapping gives the same image offset for that address. A short Python script listed the flags set in each save at image offset 0x228C, and in each dump at 0x8006C870, and printed them next to the date and the weather, the 2-byte value at image offset 0x6088 that the decompilation calls today's weather.
+- **Bytes changed:** none; this is a comparison, not a pair. Results:
+  - Every save of a normal game sets exactly one flag from 0x0B to 0x11, and it's 0x0B plus the weekday: Tuesday, Wednesday, Thursday, and Saturday were seen.
+  - Exactly one flag from 0x17 to 0x1A, 0x17 plus the season: Spring, Fall, and Winter were seen.
+  - Exactly one flag from 0x78 to 0x95, 0x78 plus the day counted from 0: the 3rd, 4th, 5th, 11th, and 21st were seen.
+  - Exactly one of 0x12 and 0x13, 0x12 plus the weather value: 0x12 with 0, and 0x13 with 1. The decompilation names 0 sunny and 1 rain. No screenshot of these days shows the weather outside.
+  - Flags 0x1B, 0x96, and 0x107 are set in every save, and 0x1C1 in every save made after the first night.
+  - Copy A of E015 changed the date to Winter of the second year without changing the flags. In RAM after it loaded, the flags still marked Thursday, Spring, and the 5th. Its later save to Diary 2, made after a night, marks Saturday, Winter, and the 21st, and still sets 0x96. It also sets 0xE0 to 0xE4, after E015 had set the girls' affection to 2,001 to 2,005. E014's save, with affection 1,001 to 1,005, sets none of them.
+  - In RAM, the dump of E003, taken in a shop, also held flags 0x02, 0x03, and 0xCE, which no save holds. The snapshot of E015 held 0x129 and 0x22D.
+- **Conclusion:** the event flags are at image offset 0x228C, 0x94 bytes, a copy of RAM 0x8006C870 (status: hypothesized for the region, from the decompilation and E012; the flags below are checked one by one). The game keeps date and weather flags: one each for the weekday, the season, the day, and the weather value, set as 0x0B plus the weekday, 0x17 plus the season, 0x78 plus the day, and 0x12 plus the weather value (status: verified for the values seen, by 11 saves that agree; E022 then watched the game change them). That 0 is sunny and 1 is rain comes from the decompilation (status: hypothesized). It sets them at the start of a day, not when it loads a save, so an edited date leaves them stale until the next morning (status: verified). Each girl's flag from 0xE0 to 0xE4 is set after a night with her affection above some value from 1,005 to 2,001; E022 narrows it (status: hypothesized).
+
 ## E020: Talk to the girls and read the medals on edited saves
 
 - **Date:** 2026-12-08

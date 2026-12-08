@@ -97,7 +97,10 @@ class HmbtnSaveImage(KaitaiStruct):
         self.unknown_213a = self._io.read_bytes(2)
         self.unknown_213c = self._io.read_bytes(240)
         self.unknown_222c = self._io.read_bytes(48)
-        self.flags = self._io.read_bytes(196)
+        self.unknown_225c = self._io.read_bytes(48)
+        self._raw_event_flags = self._io.read_bytes(148)
+        _io__raw_event_flags = KaitaiStream(BytesIO(self._raw_event_flags))
+        self.event_flags = HmbtnSaveImage.EventFlags(_io__raw_event_flags, self, self._root)
         self._raw_clock_and_farm = self._io.read_bytes(3392)
         _io__raw_clock_and_farm = KaitaiStream(BytesIO(self._raw_clock_and_farm))
         self.clock_and_farm = HmbtnSaveImage.ClockAndFarm(_io__raw_clock_and_farm, self, self._root)
@@ -131,6 +134,7 @@ class HmbtnSaveImage(KaitaiStruct):
             pass
             self.villagers[i]._fetch_instances()
 
+        self.event_flags._fetch_instances()
         self.clock_and_farm._fetch_instances()
         self.player._fetch_instances()
         for i in range(len(self.harvest_sprites)):
@@ -452,6 +456,130 @@ class HmbtnSaveImage(KaitaiStruct):
             self._m_year = self._io.read_u2le()
             self._io.seek(_pos)
             return getattr(self, '_m_year', None)
+
+
+    class EventFlags(KaitaiStruct):
+        """The event flags, from RAM 0x8006C870: 37 words of 32 bits, one bit for
+        each of the 1,184 flags. Flag n is bit (n mod 32) of word (n div 32),
+        so it is bit (n mod 8) of byte (n div 8). The layout comes from the
+        decompilation, and the flags below were checked against saves (E021,
+        E022). Each mask instance holds one bit for each flag of its group,
+        the group's first flag in bit 0. The game sets the date and weather
+        flags at the start of each day, so they can disagree with an edited
+        date until the next morning (E021).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.EventFlags, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.words = []
+            for i in range(37):
+                self.words.append(self._io.read_u4le())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.words)):
+                pass
+
+
+        @property
+        def dated_event_today(self):
+            """Flag 0x2B, set on a day with a dated event, in the decompilation.
+            It was set on the 1st of Spring (E022). Hypothesized.
+            """
+            if hasattr(self, '_m_dated_event_today'):
+                return self._m_dated_event_today
+
+            self._m_dated_event_today = self.words[1] >> 11 & 1 == 1
+            return getattr(self, '_m_dated_event_today', None)
+
+        @property
+        def day_mask(self):
+            """Flags 0x78 to 0x95, one for each day of the season from the 1st.
+            The game sets only today's. Verified for the 1st, 3rd to 5th, 11th,
+            and 21st (E021, E022).
+            """
+            if hasattr(self, '_m_day_mask'):
+                return self._m_day_mask
+
+            self._m_day_mask = self.words[3] >> 24 & 255 | (self.words[4] & 4194303) << 8
+            return getattr(self, '_m_day_mask', None)
+
+        @property
+        def first_year(self):
+            """Flag 0x96, set during the first year. The game clears it when the
+            year changes, not when you edit the year. Verified (E021, E022).
+            """
+            if hasattr(self, '_m_first_year'):
+                return self._m_first_year
+
+            self._m_first_year = self.words[4] >> 22 & 1 == 1
+            return getattr(self, '_m_first_year', None)
+
+        @property
+        def girls_affection_mask(self):
+            """Flags 0xE0 to 0xE4, for Karen, Ann, Elli, Mary, and Popuri. Each
+            night, the game sets a girl's flag once her affection is more than
+            1,500. Verified (E021, E022).
+            """
+            if hasattr(self, '_m_girls_affection_mask'):
+                return self._m_girls_affection_mask
+
+            self._m_girls_affection_mask = self.words[7] & 31
+            return getattr(self, '_m_girls_affection_mask', None)
+
+        @property
+        def season_mask(self):
+            """Flags 0x17 to 0x1A, one for each season from Spring. The game sets
+            only this season's. Verified for Spring, Fall, and Winter (E021,
+            E022).
+            """
+            if hasattr(self, '_m_season_mask'):
+                return self._m_season_mask
+
+            self._m_season_mask = self.words[0] >> 23 & 15
+            return getattr(self, '_m_season_mask', None)
+
+        @property
+        def single(self):
+            """Flag 0x1B, set while the player isn't married, in the
+            decompilation. Set in every save seen. Hypothesized.
+            """
+            if hasattr(self, '_m_single'):
+                return self._m_single
+
+            self._m_single = self.words[0] >> 27 & 1 == 1
+            return getattr(self, '_m_single', None)
+
+        @property
+        def weather_mask(self):
+            """Flags 0x12 to 0x16, one for each kind of weather: sunny, rain, and,
+            in the decompilation, snow, storm, and blizzard. The game sets only
+            the flag of today's weather value, at image offset 0x6088. Verified
+            for values 0 and 1 (E021); their names are hypothesized.
+            """
+            if hasattr(self, '_m_weather_mask'):
+                return self._m_weather_mask
+
+            self._m_weather_mask = self.words[0] >> 18 & 31
+            return getattr(self, '_m_weather_mask', None)
+
+        @property
+        def weekday_mask(self):
+            """Flags 0x0B to 0x11, one for each weekday from Sunday. The game sets
+            only today's. Verified for Sunday, Tuesday, Wednesday, Thursday, and
+            Saturday (E021, E022).
+            """
+            if hasattr(self, '_m_weekday_mask'):
+                return self._m_weekday_mask
+
+            self._m_weekday_mask = self.words[0] >> 11 & 127
+            return getattr(self, '_m_weekday_mask', None)
 
 
     class HarvestSprite(KaitaiStruct):

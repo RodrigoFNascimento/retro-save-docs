@@ -77,6 +77,8 @@ Record each pair and its result in the evidence log.
 
 Early in a game, many fields are still zero, so a pair can't show them. Once you know how RAM maps to the save, map many fields in one save instead: write a distinct test value to each field's RAM address, such as 100 to 120 for 21 shipped counts, and save in the game. Each value should appear at the save offset the mapping predicts. Check the game's own screens before saving, such as a status page, to see what each value means. The fields stay hypothesized until an edited save confirms them ([E014](../games/harvest-moon-back-to-nature/evidence-log.md#e014-save-test-values-written-to-ram)).
 
+Before you plan new play, read the bytes you're interested in across every card copy and RAM dump you already have. Saves made on different days are pairs you didn't plan: Harvest Moon's 11 saves showed the date flags, one for each weekday, season, and day, without any new play ([E021](../games/harvest-moon-back-to-nature/evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)).
+
 ### 6. Confirm by editing
 
 For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
@@ -104,6 +106,7 @@ Most of a save exists from the first day, so early-game experiments cover a lot.
 - **Save states:** branch many experiments from one state without replaying.
 - **Cheat codes:** jump forward by setting the year, affection, or money. The resulting state can be inconsistent, but it shows where a value is stored.
 - **Edited saves:** set flags directly, without reaching the event.
+- **Rollovers:** to test what happens when a season or year changes, write the last day of the period into the clock in RAM, then sleep and save. Harvest Moon cleared its first-year flag this way, without a year of play ([E022](../games/harvest-moon-back-to-nature/evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500)).
 - **Saves shared online:** show what a late-game save looks like. Treat them as untrusted files, and never commit them.
 
 Event flags are the hardest part: scattered bits with no obvious values. Trigger each event in a controlled pair when you can. Otherwise, switch unknown bits on in an edited save and check what changes in the game. Expect event flags to stay partly unknown, and mark them so.

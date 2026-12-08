@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 1
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 2
   ks-version: '0.11'
   endian: le
 doc: |
@@ -43,11 +43,17 @@ seq:
   - id: unknown_222c
     size: 0x30
     doc: Image offset 0x222C, from RAM 0x8004FF4C. Unknown.
-  - id: flags
-    size: 0xc4
+  - id: unknown_225c
+    size: 0x30
     doc: |
-      Image offset 0x225C, from RAM 0x8006C840. The decompilation calls the
-      region that holds it flags and event flags. Unknown.
+      Image offset 0x225C, from RAM 0x8006C840. Part of the region that the
+      decompilation calls flags. Unknown.
+  - id: event_flags
+    type: event_flags
+    size: 0x94
+    doc: |
+      Image offset 0x228C, from RAM 0x8006C870. The event flags (E021,
+      E022).
   - id: clock_and_farm
     type: clock_and_farm
     size: 0xd40
@@ -205,6 +211,68 @@ types:
       - id: unknown_8
         size: 6
         doc: Three more 2-byte values in the decompilation. Unknown.
+  event_flags:
+    doc: |
+      The event flags, from RAM 0x8006C870: 37 words of 32 bits, one bit for
+      each of the 1,184 flags. Flag n is bit (n mod 32) of word (n div 32),
+      so it is bit (n mod 8) of byte (n div 8). The layout comes from the
+      decompilation, and the flags below were checked against saves (E021,
+      E022). Each mask instance holds one bit for each flag of its group,
+      the group's first flag in bit 0. The game sets the date and weather
+      flags at the start of each day, so they can disagree with an edited
+      date until the next morning (E021).
+    seq:
+      - id: words
+        type: u4
+        repeat: expr
+        repeat-expr: 37
+    instances:
+      weekday_mask:
+        value: (words[0] >> 11) & 0x7f
+        doc: |
+          Flags 0x0B to 0x11, one for each weekday from Sunday. The game sets
+          only today's. Verified for Sunday, Tuesday, Wednesday, Thursday, and
+          Saturday (E021, E022).
+      weather_mask:
+        value: (words[0] >> 18) & 0x1f
+        doc: |
+          Flags 0x12 to 0x16, one for each kind of weather: sunny, rain, and,
+          in the decompilation, snow, storm, and blizzard. The game sets only
+          the flag of today's weather value, at image offset 0x6088. Verified
+          for values 0 and 1 (E021); their names are hypothesized.
+      season_mask:
+        value: (words[0] >> 23) & 0xf
+        doc: |
+          Flags 0x17 to 0x1A, one for each season from Spring. The game sets
+          only this season's. Verified for Spring, Fall, and Winter (E021,
+          E022).
+      single:
+        value: ((words[0] >> 27) & 1) == 1
+        doc: |
+          Flag 0x1B, set while the player isn't married, in the
+          decompilation. Set in every save seen. Hypothesized.
+      dated_event_today:
+        value: ((words[1] >> 11) & 1) == 1
+        doc: |
+          Flag 0x2B, set on a day with a dated event, in the decompilation.
+          It was set on the 1st of Spring (E022). Hypothesized.
+      day_mask:
+        value: ((words[3] >> 24) & 0xff) | ((words[4] & 0x3fffff) << 8)
+        doc: |
+          Flags 0x78 to 0x95, one for each day of the season from the 1st.
+          The game sets only today's. Verified for the 1st, 3rd to 5th, 11th,
+          and 21st (E021, E022).
+      first_year:
+        value: ((words[4] >> 22) & 1) == 1
+        doc: |
+          Flag 0x96, set during the first year. The game clears it when the
+          year changes, not when you edit the year. Verified (E021, E022).
+      girls_affection_mask:
+        value: words[7] & 0x1f
+        doc: |
+          Flags 0xE0 to 0xE4, for Karen, Ann, Elli, Mary, and Popuri. Each
+          night, the game sets a girl's flag once her affection is more than
+          1,500. Verified (E021, E022).
   clock_and_farm:
     doc: The clock and farm region, from RAM 0x80070CC0.
     instances:

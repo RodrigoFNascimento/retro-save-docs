@@ -32,7 +32,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Confirm by editing a save the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, and the dog's and harvest sprites' hearts.
 - [x] Confirm the remaining basic fields by editing a save: medals, the girls' affection, the horse, and cows and sheep ([E016](../games/harvest-moon-back-to-nature/evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades), [E018](../games/harvest-moon-back-to-nature/evidence-log.md#e018-load-an-edited-save-with-a-second-chicken), [E019](../games/harvest-moon-back-to-nature/evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse), [E020](../games/harvest-moon-back-to-nature/evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 - [x] Publish version 1 of the spec and write-up ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
-- [ ] Document event flags, marking each one verified or hypothesized.
+- [x] Document event flags, marking each one verified or hypothesized ([Event flags](../games/harvest-moon-back-to-nature/save-layout.md#event-flags), [E021](../games/harvest-moon-back-to-nature/evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](../games/harvest-moon-back-to-nature/evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500)).
 
 ## Later candidates
 

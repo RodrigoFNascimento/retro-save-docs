@@ -1,6 +1,6 @@
 # Save layout: Harvest Moon: Back to Nature
 
-Version 1, 2026-12-08. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
+Version 2, 2026-12-08. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
 Two Kaitai Struct specs in this folder describe the same layout for tools:
 
@@ -59,7 +59,8 @@ The game fills the first 0x6378 bytes of the image, mostly by copying fixed regi
 | 0x213A | 0x23FC | None | 0x2 | Zero in every save seen; unknown |
 | 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | Unknown |
 | 0x222C | 0x24F0 | 0x8004FF4C | 0x30 | Unknown |
-| 0x225C | 0x2521 | 0x8006C840 | 0xC4 | Part of the region that the decompilation calls flags and event flags; unknown |
+| 0x225C | 0x2521 | 0x8006C840 | 0x30 | Part of the region that the decompilation calls flags; unknown |
+| 0x228C | 0x2551 | 0x8006C870 | 0x94 | [Event flags](#event-flags) |
 | 0x2320 | 0x25E6 | 0x80070CC0 | 0xD40 | Clock and farm |
 | 0x3060 | 0x3341 | 0x80071A00 | 0x3FC | Player |
 | 0x345C | 0x3745 | 0x80071DFC | 0x2328 | Field tiles, in the decompilation; unknown |
@@ -160,6 +161,39 @@ Image offset 0x3160, save offset 0x3443, holds three signed 4-byte values: X, he
 
 The farmer's facing is 1 byte at RAM address 0x80071A38: 0 Down, 1 Left, 2 Up, and 3 Right (status: verified in live RAM). Where the save keeps it is unknown.
 
+### Event flags
+
+The event flags are 0x94 bytes from image offset 0x228C, save offset 0x2551, and RAM address 0x8006C870: 37 little-endian words of 32 bits, one bit for each of 1,184 flags. Flag `n` is bit `n mod 8` of the byte at image offset `0x228C + n div 8`, so 1 sets it. The checksum at save offset 0x257F splits the block after flag 0x16F, so convert each flag's byte with the formula in [Save image](#save-image). Status: hypothesized for the block, from the decompilation and the save mapping; the flags below are checked one by one ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)).
+
+The game sets the date and weather flags at the start of each day, not when it loads a save. If you edit the date, the old flags stay until the next morning, so set the matching flags too ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)). The decompilation's villager schedules test these flags, so stale flags may move people to another day's places; that's hypothesized.
+
+| Flags | Meaning | Status | Evidence |
+| --- | --- | --- | --- |
+| 0x0B to 0x11 | Today's weekday, from Sunday: only `0x0B + weekday` is set | Verified for Sunday, Tuesday, Wednesday, Thursday, and Saturday | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x12 to 0x16 | Today's weather: only `0x12 + ` the weather value at image offset 0x6088 is set. The decompilation names the values sunny, rain, snow, storm, and blizzard | Verified for values 0 and 1; the names are hypothesized | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far) |
+| 0x17 to 0x1A | This season, from Spring: only `0x17 + season` is set | Verified for Spring, Fall, and Winter | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x1B | The player isn't married, in the decompilation | Hypothesized; set in every save seen | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far) |
+| 0x1C to 0x20 | Married to Karen, Ann, Elli, Mary, or Popuri, in the decompilation | Hypothesized | |
+| 0x21 to 0x25 | A rival couple has married: Karen and Rick, Ann and Cliff, Elli and the doctor, Mary and Gray, Popuri and Kai, in the decompilation | Hypothesized | |
+| 0x26 to 0x2A | The same couples' wedding is today, in the decompilation | Hypothesized | |
+| 0x2B | Today has a dated event, in the decompilation | Hypothesized; set on the 1st of Spring | [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x39 to 0x3E | The greenhouse is built (0x39), then the carpenter's upgrades in the order he offers them: the chicken coop, the house, the barn, the house again, and the greenhouse, in the decompilation | Hypothesized | |
+| 0x41 | The player is married, in the decompilation | Hypothesized | |
+| 0x4E to 0x52 | The wife is pregnant, the couple has a child, and the child's three stages, in the decompilation | Hypothesized | |
+| 0x53 to 0x5A | Items fished up, among them a power berry (0x53) and a catfish (0x56), in the decompilation | Hypothesized | |
+| 0x5B to 0x5D | Sashimi, grilled fish, and sushi cooked, in the decompilation | Hypothesized | |
+| 0x63 | The mine visited, in the decompilation | Hypothesized | |
+| 0x67 to 0x6E | A kitchen utensil is due: knife, frying pan, pot, mixer, whisk, rolling pin, oven, and seasoning set, in the decompilation | Hypothesized | |
+| 0x78 to 0x95 | Today's day of the season, from the 1st: only `0x78 + day` is set | Verified for the 1st, 3rd, 4th, 5th, 11th, and 21st | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x96 | The first year. The game clears it when the year changes, not when you edit the year | Verified | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x97, 0x98, 0x9A | Today is the player's, the wife's, or the child's birthday, in the decompilation | Hypothesized | |
+| 0xE0 to 0xE4 | Karen's, Ann's, Elli's, Mary's, or Popuri's affection has passed 1,500. Each night the game sets the flag of each girl whose affection is more than 1,500: 1,501 sets it, and 1,500 doesn't | Verified for all five; the threshold was tested on Karen and Ann | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+| 0x107 | Set in every save seen | Unknown | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far) |
+| 0x1C1 | Set in every save made after the first night | Unknown | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far) |
+| 0x129, 0x22D | Set in RAM after a save loads or a night passes, and kept in a save made later that day | Unknown | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
+
+The decompilation names more flags, such as 0x02 and 0x03 for a request or an event that's running and 0x0A for sleeping. They describe the moment, and no save seen sets them: E003's RAM dump in a shop held 0x02 and 0x03 ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)). Where the game records the heart events you've seen isn't known: the decompilation names no flag for them.
+
 ## Record layouts
 
 ### Animal record
@@ -221,11 +255,11 @@ Each farm tool has the item ID `1 + 5 × kind + tier`, so IDs 1 to 25 are the fa
 
 For example, ID 13 is `1 + 5 × 2 + 2`, the silver ax.
 
-## Not in version 1
+## Not documented yet
 
 These parts of the save aren't documented yet:
 
-- Event flags, such as heart events and story milestones. The next roadmap item covers them.
+- Most event flags, among them the heart events seen. [Event flags](#event-flags) lists the flags found so far.
 - The rucksack, the storage boxes, the fridge, and power berries.
 - The villagers other than the five girls, and the other values in each villager record.
 - The field tiles, the weather, the family, and the other regions marked unknown.
@@ -233,4 +267,5 @@ These parts of the save aren't documented yet:
 
 ## Changes
 
+- **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

@@ -1,10 +1,10 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. The save's layout is hypothesized. [Save layout](save-layout.md) documents all of it.
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. So are the event flags of the date, the first year, and the girls' affection; the decompilation names more, which stay hypothesized. The save's layout is hypothesized. [Save layout](save-layout.md) documents all of it.
 
 ## Save layout
 
-[Save layout](save-layout.md) is the write-up of the save's layout, version 1: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
+[Save layout](save-layout.md) is the write-up of the save's layout, version 2: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
 
 ## Versions
 
@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E020 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E022 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -49,11 +49,15 @@ Each source below is cited for what it provides. Nothing from a source counts as
   - **Items and tools.** `src/include/items.h` numbers the items, with 0 for an empty slot. It gives each farm tool the ID `1 + 5 × kind + tier`: kinds sickle 0, hoe 1, ax 2, hammer 3, and watering can 4; tiers basic 0, copper 1, silver 2, gold 3, and mystrile 4. `src/overlay/11_GF_FARM/menu/item_storage.h` describes a stored item, in the toolbox, rucksack, boxes, or fridge, as a 6-byte record that starts with its 2-byte ID. [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) confirmed both for the toolbox. Read on 2026-12-08 at the same commit.
   - **Player and animals.** `src/overlay/11_GF_FARM/people/player.h` names the 4-byte value after money the horse-race medals, and the five 2-byte values at 0x80071A40 tool experience. `src/overlay/11_GF_FARM/animals/animals.h` lays out the animal region as ten chicken records, twenty cow and sheep records of 0xB8 bytes, a pond record, then the dog's and the horse's records of 0xF0 bytes. Each is built on the shared actor record of `src/include/actor.h`: a 2-byte kind, 0 for a free slot, then a 2-byte value, a 9-character name, a 2-byte affection value, and a birthday. `src/include/items.h` gives the kinds: 0x109 a chicken, 0x160 to 0x162 a calf, a young cow, and a cow, 0x164 and 0x165 a lamb and a sheep, 0x15E and 0x15F a pony and a horse. [E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken) and [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse) confirmed the records' kind, name, and affection for chickens, cows, sheep, and the horse. Read on 2026-12-08 at the same commit.
   - **Where the game shows them.** `src/overlay/11_GF_FARM/menu/status_pages.c` lists the horse on the first farm status page only when its kind isn't 0, and counts as cattle every record whose kind is 0x160 to 0x163. `src/main/ui/heart.c` draws a heart in some dialogue windows for Karen, Ann, Elli, Mary, and Popuri, villagers 3, 7, 9, 14, and 20, at one of seven levels: 0 below 5,000 affection, 1 from 5,000, 2 from 20,000, then one more for each 10,000 up to 6 from 60,000. `src/overlay/11_GF_FARM/menu/shop_dialogues.c` shows the medals in the medal exchange at the horse race. Hypothesized; read on 2026-12-08 at the same commit.
+  - **Event flags.** `src/main/game/event_flags.h` and `event_flags.c` keep the event flags as 37 words of 32 bits, flag n at bit (n mod 32) of word (n div 32), and name about 150 of them. `src/main/game/farm_state.h` puts the words 0x38 bytes into the game's state, at RAM 0x8006C870, and the save code copies them to image offset 0x228C. `src/overlay/11_GF_FARM/world/clock.c` sets the weekday, day, and season flags each morning and clears the first-year flag when the year changes; `world/weather.c` sets the weather flag; `people/villager.c` sets a girl's flag each night when her affection is more than 1,500. [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far) and [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) confirmed these; see [Event flags](save-layout.md#event-flags). Read on 2026-12-08 at the same commit.
+  - **Affection overnight.** `src/overlay/11_GF_FARM/people/villager.c` lowers a villager's affection or friendship each night, on a 1-in-10 roll, when you didn't talk to them that day, by 200 for a girl's affection. Six villagers never lose it. Hypothesized; read on 2026-12-08 at the same commit.
   - **Save image.** The file's type definitions give the layout of the packed block, field by field, with sizes; the image offsets in [Save image](save-layout.md#save-image) add up those sizes. A summary of the file, fetched on 2026-12-08, also said that the game moves the block forward one byte for each 127 bytes, which fits the inserted checksums. The body of the function that packs the save couldn't be read verbatim, so the order of the copies comes from [E012](evidence-log.md#e012-map-the-save-to-the-games-memory), not from the code.
 
 The legal and data policy forbids committing decompiled code. Summarize what it shows and link to the file instead.
 
 To find every file that uses a field, search the repository with GitHub's code search, such as `gh api "search/code?q=medal+repo:coalslav/hmbtn-decomp" --jq '.items[].path'`, then read the files it lists. A search for `medal` found the race screen that shows the medals, and one for `affection` found the dialogue heart ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
+
+To find what an event flag does, search for `event_flag_get(` and the flag's name, then read the function that tests it before you plan a test. A file's name can mislead: `photo_album.c` tests some flags, but only for the ending's dialogue, not to show photos.
 
 ### Cheat codes
 
@@ -107,12 +111,15 @@ No cheat list found gives the date (year, season, day).
 - Does the save copy the game's memory directly? Answered: the game builds the whole save in one RAM buffer and writes it unchanged ([E001](evidence-log.md#e001-match-ram-to-the-first-save)). That buffer isn't where the game keeps its live values: the game reuses it after saving ([E003](evidence-log.md#e003-spend-200g-without-saving)). Most of the save is a packed copy of fixed RAM regions, with a checksum byte inserted after every 127 bytes; see [Save image](save-layout.md#save-image).
 - Does the save have a checksum, and how is it computed? Answered; see [Checksum](save-layout.md#checksum).
 - What does save offset 0x7FFE hold? It's the only nonzero data byte in the last chunk, and it changed in every new save of E004 and E005. Unknown.
-- Why did one girl's affection fall by 200 overnight, Elli's in [E014](evidence-log.md#e014-save-test-values-written-to-ram) and Popuri's in [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), when the other four girls' values stayed as written? Unknown.
+- Why did one girl's affection fall by 200 overnight, Elli's in [E014](evidence-log.md#e014-save-test-values-written-to-ram) and Popuri's in [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), when the other four girls' values stayed as written? The decompilation lowers a girl's affection by 200 on a 1-in-10 roll each night that you don't talk to her; see [Decompilation](#decompilation). Hypothesized: no experiment has tested the roll.
+- Where does the save record the heart events you've seen? Unknown: the decompilation names no event flag for them.
 - Where does the save keep each tool's upgrade level? Answered: in the tool's item ID, wherever the tool is kept; see [Stored item](save-layout.md#stored-item) ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)).
 
 ## Moving the farmer
 
 In the farmhouse, the D-pad doesn't follow the screen: Right raises X, Up raises Z, and the farmer's sprite turns along the room's diagonals. To steer him in a script, press a direction for a few frames and read his position from RAM after each press, instead of judging it from the picture. To save, stand him at X −1115, Z −607, facing Left (1), and press X to open the diary next to the bed ([E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position)). "Make diary entry and then sleep" sleeps before it saves, so the save holds the next day: the day and the weekday are one higher than the clock showed ([E014](evidence-log.md#e014-save-test-values-written-to-ram)).
+
+When you save over a diary, the game asks whether to overwrite it with the cursor on "No". Press Up, then X ([E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500)).
 
 ## Load a diary
 

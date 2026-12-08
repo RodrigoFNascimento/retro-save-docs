@@ -181,6 +181,37 @@ def test_reads_the_girls_affection(image):
     assert [villagers[v.value].affection for v in V] == [65_000, 55_000, 45_000, 35_000, 25_000]
 
 
+def set_flags(image: bytearray, *flags: int) -> None:
+    for flag in flags:
+        image[0x228C + flag // 8] |= 1 << (flag % 8)
+
+
+def test_reads_the_event_flags(image):
+    # Sunday, sunny, Spring, single, a dated event, the 1st, the first year,
+    # and the affection flags of Karen and Elli.
+    set_flags(image, 0x0B, 0x12, 0x17, 0x1B, 0x2B, 0x78, 0x96, 0xE0, 0xE2)
+    flags = Image.from_bytes(bytes(image)).event_flags
+    assert len(flags.words) == 37
+    assert flags.weekday_mask == 0b1
+    assert flags.weather_mask == 0b1
+    assert flags.season_mask == 0b1
+    assert flags.single and flags.dated_event_today and flags.first_year
+    assert flags.day_mask == 0b1
+    assert flags.girls_affection_mask == 0b101
+
+
+def test_reads_the_last_day_flag_and_other_groups(image):
+    # Saturday, rain, Winter, and the 30th, which is the last day flag.
+    set_flags(image, 0x11, 0x13, 0x1A, 0x95, 0xE4)
+    flags = Image.from_bytes(bytes(image)).event_flags
+    assert flags.weekday_mask == 1 << 6
+    assert flags.weather_mask == 1 << 1
+    assert flags.season_mask == 1 << 3
+    assert flags.day_mask == 1 << 29
+    assert not flags.single and not flags.first_year
+    assert flags.girls_affection_mask == 1 << 4
+
+
 def test_reads_the_animal_records(image):
     animals = Image.from_bytes(bytes(image)).animals
     Kind = Image.AnimalKind
