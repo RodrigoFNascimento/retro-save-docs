@@ -1,0 +1,198 @@
+"""Tests for the emulator clients, against fake servers on synthetic bytes only."""
+
+from __future__ import annotations
+
+import http.server
+import re
+import socket
+import threading
+from pathlib import Path
+
+import pytest
+
+from retrosave.emulator_link import (
+    RAM_BASE,
+    RAM_SIZE,
+    GdbClient,
+    LinkError,
+    ReduxClient,
+    ram_offset,
+)
+
+LUA = Path(__file__).parents[1] / "src" / "retrosave" / "lua" / "pcsx_redux_control.lua"
+
+
+def test_ram_offset():
+    assert ram_offset(0x80071A5C) == 0x71A5C
+    assert ram_offset(0x00071A5C) == 0x71A5C
+    assert ram_offset(0xA0000010) == 0x10
+    with pytest.raises(ValueError):
+        ram_offset(0x80200000)
+
+
+def test_gdb_frame():
+    assert GdbClient.frame(b"?") == b"$?#3f"
+    assert GdbClient.frame(b"m80000000,4") == b"$m80000000,4#" + b"%02x" % (sum(b"m80000000,4") & 0xFF)
+
+
+class _FakeGdb:
+    """Answers m commands from a byte array, with one packet per reply."""
+
+    def __init__(self, memory: bytes, error_at: int | None = None) -> None:
+        self.memory = memory
+        self.error_at = error_at
+        self.commands: list[str] = []
+        self.server = socket.create_server(("127.0.0.1", 0))
+        self.port = self.server.getsockname()[1]
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def _serve(self) -> None:
+        conn, _ = self.server.accept()
+        buffer = b""
+        with conn:
+            while True:
+                match = re.search(rb"\$([^#]*)#[0-9a-f]{2}", buffer)
+                if not match:
+                    chunk = conn.recv(65536)
+                    if not chunk:
+                        return
+                    buffer += chunk
+                    continue
+                buffer = buffer[match.end():]
+                command = match.group(1).decode()
+                self.commands.append(command)
+                conn.sendall(b"+" + GdbClient.frame(self._reply(command)))
+
+    def _reply(self, command: str) -> bytes:
+        if command == "?":
+            return b"S05"
+        if command.startswith("m"):
+            address, size = (int(part, 16) for part in command[1:].split(","))
+            offset = address - RAM_BASE
+            if self.error_at is not None and offset <= self.error_at < offset + size:
+                return b"E01"
+            return self.memory[offset : offset + size].hex().encode()
+        if command.startswith("M"):
+            return b"OK"
+        return b""
+
+
+def test_gdb_reads_in_chunks():
+    memory = bytes(i & 0xFF for i in range(0x2000))
+    fake = _FakeGdb(memory)
+    with GdbClient(port=fake.port) as gdb:
+        assert gdb.halt_reason() == b"S05"
+        assert gdb.read(RAM_BASE + 0x10, 0x1800) == memory[0x10:0x1810]
+    assert [c for c in fake.commands if c.startswith("m")] == [
+        "m80000010,800", "m80000810,800", "m80001010,800"]
+
+
+def test_gdb_data_starting_with_e_is_not_an_error():
+    memory = bytes([0xE8, 0x01, 0x02, 0x03])
+    fake = _FakeGdb(memory)
+    with GdbClient(port=fake.port) as gdb:
+        assert gdb.read(RAM_BASE, 4) == memory
+
+
+def test_gdb_error_reply_raises():
+    fake = _FakeGdb(bytes(16), error_at=4)
+    with GdbClient(port=fake.port) as gdb:
+        with pytest.raises(LinkError):
+            gdb.read(RAM_BASE, 8)
+
+
+def test_gdb_write():
+    fake = _FakeGdb(bytes(16))
+    with GdbClient(port=fake.port) as gdb:
+        gdb.write(RAM_BASE + 4, b"\x01\x02")
+    assert fake.commands == ["M80000004,2:0102"]
+
+
+class _FakeRedux(http.server.BaseHTTPRequestHandler):
+    ram = bytes(RAM_SIZE)
+    frames = 0
+    requests: list[tuple[str, str, bytes]] = []
+
+    def log_message(self, *args) -> None:
+        pass
+
+    def _answer(self, body: bytes) -> None:
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        type(self).requests.append(("GET", self.path, b""))
+        if self.path == "/api/v1/cpu/ram/raw":
+            self._answer(self.ram)
+        elif self.path == "/api/v1/lua/frames":
+            type(self).frames += 5
+            self._answer(str(self.frames).encode())
+        elif self.path.startswith("/api/v1/lua/press"):
+            reply = b"ERR unknown button NOPE" if "NOPE" in self.path else b"pressed"
+            self._answer(reply)
+        else:
+            self._answer(b"ok")
+
+    def do_POST(self) -> None:
+        length = int(self.headers.get("Content-Length", 0))
+        type(self).requests.append(("POST", self.path, self.rfile.read(length)))
+        self._answer(b"")
+
+
+@pytest.fixture
+def redux():
+    _FakeRedux.requests = []
+    _FakeRedux.frames = 0
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FakeRedux)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield ReduxClient(port=server.server_address[1])
+    server.shutdown()
+    server.server_close()
+
+
+def test_redux_read_ram(redux):
+    assert redux.read_ram() == bytes(RAM_SIZE)
+
+
+def test_redux_write_ram_sends_multipart(redux):
+    redux.write_ram(0x80071A5C, b"\xAA\xBB")
+    method, path, body = _FakeRedux.requests[-1]
+    assert method == "POST"
+    assert path == "/api/v1/cpu/ram/raw?offset=465500&size=2"
+    assert b'name="file"' in body
+    assert b"\r\n\r\n\xAA\xBB\r\n--" in body
+
+
+def test_redux_press_and_wait(redux):
+    assert redux.press("cross", 4) == "pressed"
+    assert _FakeRedux.requests[-1][1] == "/api/v1/lua/press?button=CROSS&frames=4"
+    assert redux.wait_frames(8, poll=0) >= 13
+
+
+def test_redux_press_rejects_bad_names(redux):
+    with pytest.raises(ValueError):
+        redux.press("CROSS&frames=1")
+    with pytest.raises(LinkError):
+        redux.press("NOPE")
+
+
+def test_redux_reset_posts(redux):
+    redux.reset()
+    assert _FakeRedux.requests[-1][:2] == ("POST", "/api/v1/execution-flow?function=reset&type=hard")
+
+
+def test_redux_unreachable_raises_link_error():
+    with socket.create_server(("127.0.0.1", 0)) as probe:
+        port = probe.getsockname()[1]
+    with pytest.raises(LinkError):
+        ReduxClient(port=port, timeout=1).frames()
+
+
+def test_lua_script_runs_no_received_code():
+    source = LUA.read_text(encoding="utf-8")
+    code = "\n".join(line.split("--")[0] for line in source.splitlines())
+    for word in ("loadstring", "load(", "dofile", "require", "os.", "io."):
+        assert word not in code
+    assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {"frames", "press"}

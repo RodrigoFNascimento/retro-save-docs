@@ -113,11 +113,11 @@ Everything below was confirmed on Windows 11 in December 2026, with the developm
 Unpack the Windows build into `local/emulators/pcsx-redux/`. Start `pcsx-redux.exe` from that folder, so that `-portable` keeps its settings (`pcsx.json`) and save states next to the program:
 
 ```powershell
-Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-portable','-bios','..\..\bios\BIOS_FILE','-iso','..\..\games\GAME_NAME\disc\IMAGE.iso','-memcard1','memcards\CARD.mcd','-webserver','-dofile','SCRIPT.lua','-run'
+Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-portable','-bios','..\..\bios\BIOS_FILE','-iso','..\..\games\GAME_NAME\disc\IMAGE.iso','-memcard1','memcards\CARD.mcd','-webserver','-dofile','..\..\..\src\retrosave\lua\pcsx_redux_control.lua','-run'
 ```
 
 - `-bios`, `-iso`, and `-memcard1` pick the BIOS, the disc image, and the card in slot 1. It reads a raw 128 KiB `.mcd` card, such as a DuckStation card copy. Give it a copy, not the card in DuckStation's `memcards/` folder.
-- `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. `-run` starts the game.
+- `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. A path relative to the program folder works, so point it at the repository's control script rather than a copy in `local/`. The control script adds the button and frame endpoints that [`redux-control`](tooling.md#drive-pcsx-redux) uses. `-run` starts the game.
 - `-gdb` starts a GDB server on port 3333, and `-debugger` turns on the debugger it needs.
 
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
@@ -141,7 +141,7 @@ These web server endpoints worked:
 | `POST /api/v1/execution-flow?function=reset&type=hard` | Resets the console. A `GET` with the same query didn't reset it. |
 | `GET /api/v1/cd/info` | Returns the disc's serial, label, and tracks. |
 
-The web server has no endpoint for button presses, so add one in Lua. A Lua file loaded with `-dofile` can register a handler in `PCSX.WebServer.Handlers`: a handler named `press` answers `/api/v1/lua/press`. It receives the request, with its query in `request.urlData.query`, and returns a string. These Lua calls worked:
+The web server has no endpoint for button presses, so the repository's control script, `src/retrosave/lua/pcsx_redux_control.lua`, adds one in Lua. A Lua file loaded with `-dofile` can register a handler in `PCSX.WebServer.Handlers`: a handler named `press` answers `/api/v1/lua/press`. It receives the request, with its query in `request.urlData.query`, and returns a string. These Lua calls worked:
 
 - `PCSX.SIO0.slots[1].pads[1].setOverride(button)` holds a button on pad 1 until `clearOverride(button)` releases it. The button names in `PCSX.CONSTS.PAD.BUTTON` include `START`, `CROSS`, `CIRCLE`, `SQUARE`, `TRIANGLE`, `UP`, `DOWN`, `LEFT`, and `RIGHT`.
 - `PCSX.Events.createEventListener("GPU::Vsync", callback)` calls the callback once per frame, about 60 times a second for an NTSC game. Count frames there, and release each button after the number of frames it was pressed for. Keep the returned listener in a global variable: the listener stops when it's garbage collected.

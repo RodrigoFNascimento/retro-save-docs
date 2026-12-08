@@ -19,7 +19,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that watches DuckStation's `memcards` folder, copies the card after each save, and records a label. Copy the card on every change, because one save can reach the file in more than one write.
 - [x] Set up Kaitai Struct specs and tests on synthetic bytes.
 - [x] Write a script that identifies a disc image: report its size, sector format, checksums, and the serial that its `SYSTEM.CNF` boots, for matching against Redump.
-- [ ] Write scripts that drive PCSX-Redux and find values from RAM snapshots: a Lua control script with fixed web endpoints for button presses and frame counts, a tool that snapshots RAM over DuckStation's GDB server or PCSX-Redux's web server, a tool that narrows the addresses that follow a series of in-game changes, and a script that steers a character to a position read from RAM.
+- [x] Write scripts that drive PCSX-Redux and find values from RAM snapshots: a Lua control script with fixed web endpoints for button presses and frame counts, a tool that snapshots RAM over DuckStation's GDB server or PCSX-Redux's web server, a tool that narrows the addresses that follow a series of in-game changes, and a script that steers a character to a position read from RAM.
 
 ## Harvest Moon: Back to Nature
 

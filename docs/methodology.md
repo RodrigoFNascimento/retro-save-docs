@@ -43,6 +43,8 @@ Keep the title and icon frames at the start of the first block. Save offsets in 
 
 Capture the game's memory at the moment it saves, then search for long runs of bytes that the memory and the save share. Many games save by copying blocks of memory directly. If the game does, every known memory address converts to a save offset by a constant difference.
 
+To find a value that has no copy in the save yet, such as a position, take RAM snapshots as you change it in the game, and narrow them with `narrow-ram`. Mix kinds of change: after four turns of the Harvest Moon farmer, 30 addresses were left, many of them copies of the facing value. A step to the side, or a turn back to an earlier facing, removes more candidates than another turn of the same kind.
+
 If the emulator can't dump memory, use known addresses instead. Read a value such as money at a known address, search the save for the same value, and check whether several values sit at the same distance from their addresses.
 
 ### 4. Find the checksum

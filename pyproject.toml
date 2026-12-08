@@ -14,6 +14,10 @@ compare-saves = "retrosave.compare_saves:main"
 compile-specs = "retrosave.compile_specs:main"
 extract-save = "retrosave.extract_save:main"
 identify-disc = "retrosave.identify_disc:main"
+narrow-ram = "retrosave.narrow_ram:main"
+redux-control = "retrosave.redux_control:main"
+snapshot-ram = "retrosave.snapshot_ram:main"
+steer = "retrosave.steer:main"
 watch-cards = "retrosave.watch_cards:main"
 
 [dependency-groups]

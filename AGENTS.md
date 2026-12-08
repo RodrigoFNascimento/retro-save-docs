@@ -41,6 +41,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
 - Write commit messages in the Conventional Commits format.
 - Every text file uses LF line endings, as `.gitattributes` sets.
+- When a script writes Windows paths into a file, use raw strings or forward slashes. In a Python string, a path such as `src\retrosave` holds a carriage return instead of `\r`. Check edited files for stray carriage returns.
 - When a document says that a file or folder stays out of the repository, update `.gitignore` in the same change.
 - When you ask to install software, say whether the installer needs administrator rights. You can't approve the Windows administrator prompt, so the user must be ready to approve it, or the install fails.
 

@@ -135,6 +135,70 @@ The serial comes from the boot file's name, such as `SLUS_011.15` for SLUS-01115
 
 On the Harvest Moon disc image, `identify-disc` gave the same size, sector count, checksums, volume identifier, and boot line as [E006](../games/harvest-moon-back-to-nature/evidence-log.md#e006-identify-the-disc), and the serial SLUS-01115.
 
+### Drive PCSX-Redux
+
+`redux-control` runs a series of steps in PCSX-Redux through its web server: it presses buttons, waits for frames, saves and loads states, and resets the console. Start PCSX-Redux with `-webserver` and with `-dofile` pointing at the control script, `src/retrosave/lua/pcsx_redux_control.lua`, as [the emulator setup](emulator-setup.md#install-and-start-it) shows. The script adds two fixed endpoints: one presses a pad 1 button for a number of frames, and one counts frames. It runs no code that it receives, and a test checks that it has no other endpoints.
+
+Each step runs in order:
+
+- `BUTTON` or `BUTTON:FRAMES` presses a button, such as `CROSS` or `UP:4`, and waits until it's released. The default is 10 frames.
+- `wait:FRAMES` lets the game run that many frames.
+- `save:SLOT` and `load:SLOT` save or load a save state.
+- `reset` hard-resets the console.
+
+After the steps, `--screenshot FILE` saves the screen as a PNG, and each `--show ADDRESS[:SIZE]` prints the little-endian value at a RAM address, unsigned and signed, with its bytes. Sizes are 1, 2, or 4 bytes, and 4 is the default. For example, to load a state and read the farmer's position:
+
+```powershell
+uv run redux-control load:2 wait:30 --show 0x80071B00 --show 0x80071B08 --screenshot local/scratch/screen.png
+```
+
+The script prints the frame count last.
+
+### Snapshot RAM
+
+`snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
+
+```powershell
+uv run snapshot-ram local/scratch/facing facing left --from pcsx-redux
+```
+
+### Narrow RAM snapshots
+
+`narrow-ram` finds the addresses whose values follow a series of changes in the game. Take a snapshot after each change, then give rules that compare two snapshots by number:
+
+- `same:A,B` keeps the values that are equal in snapshots A and B.
+- `diff:A,B` keeps the values that differ.
+- `up:A,B` and `down:A,B` keep the values that are greater or smaller in B than in A.
+
+The script keeps the addresses that pass every rule, and prints each with its value in every snapshot. `--width` reads 1, 2, or 4-byte values, aligned to their width, and `--signed` reads them as signed. `--limit` sets how many addresses it prints, 40 by default.
+
+To find a facing value, turn the character Left, Up, Left, and Down, with a snapshot after each turn, then keep the values that change with each turn and come back with the same facing:
+
+```powershell
+uv run narrow-ram local/scratch/facing diff:1,2 same:1,3 diff:3,4 diff:2,4
+```
+
+### Steer a character
+
+`steer` walks a character in PCSX-Redux to a target position, read from two signed 32-bit values in RAM. It presses the D-pad for a few frames at a time, and reads the position after each press. It moves along the axis with the larger gap first, and tries the other axis when the character doesn't move. It stops within `--tolerance` units of the target, 12 by default, or after `--max-presses`, 200 by default. RIGHT raises X and UP raises Z by default; change that with `--x-plus`, `--x-minus`, `--z-plus`, and `--z-minus`.
+
+```powershell
+uv run steer -1115 -607 --x-address 0x80071B00 --z-address 0x80071B08
+```
+
+Give negative targets as they are, such as `-1115`. Don't put `--` before them: the options that follow it aren't read as options.
+
+The script exits with 0 when it reaches the target, and with 2 when it stops short, such as against a wall. It doesn't steer around obstacles.
+
+### What was tested with the emulators
+
+On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and DuckStation 0.1-13119:
+
+- `redux-control` loaded a save state, read the farmer's position and facing, and saved a screenshot.
+- `steer` walked the farmer from X −1320, Z −238 to the diary spot, X −1115, Z −607, in 7 presses.
+- `snapshot-ram` read RAM from both emulators.
+- After four snapshots of the farmer turning, `narrow-ram` kept 30 addresses, among them the facing value at 0x80071A38 from [E010](../games/harvest-moon-back-to-nature/evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram).
+
 ### Compile the specs
 
 Specs are Kaitai Struct `.ksy` files. Put a format that many games share, such as the memory card, in `specs/`, and a game's save layout in its folder, such as `games/GAME_NAME/save.ksy`. Each spec cites its sources and the evidence log entries behind its fields.
