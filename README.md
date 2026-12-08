@@ -18,6 +18,7 @@ The repository has the following parts:
 
 - `docs/`: project-wide guides, such as the method, emulator setup, and the data policy.
 - `games/GAME_NAME/`: one folder per game, with the game's layout, notes, and evidence log.
+- `src/retrosave/` and `tests/`: small Python scripts that extract and compare saves, and their tests. See [Tooling](docs/tooling.md).
 
 Each game folder will hold these files as work progresses:
 

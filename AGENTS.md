@@ -6,12 +6,14 @@ This is the single source of instructions for AI coding agents working in this r
 
 Retro save docs documents the save file layouts of older console games that have little or no public documentation. See [README.md](README.md) for the purpose and [docs/methodology.md](docs/methodology.md) for the method.
 
-The project contains documentation only. Don't add scripts or code until the roadmap item for them is started.
+The project contains documentation and small Python scripts that support it. Add a script only when its roadmap item is started. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts.
 
 ## Project map
 
 - `docs/`: project-wide guides: background, method, emulator setup, tooling, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md` and `evidence-log.md`.
+- `src/retrosave/`: the Python scripts, with `pyproject.toml` and `uv.lock` at the root.
+- `tests/`: tests for the scripts, which run on synthetic bytes only.
 - `local/`: your git-ignored working folder for emulators, BIOS files, disc images, memory cards, save states, and memory dumps. Never commit anything from it, and never move its files into tracked folders. [Emulator setup](docs/emulator-setup.md#local-working-folder) describes its layout.
 
 ## Rules for claims
@@ -21,6 +23,7 @@ The project contains documentation only. Don't add scripts or code until the roa
 - Mark each field verified, hypothesized, or unknown, as [the methodology](docs/methodology.md) defines them.
 - Record which release of the game each experiment used.
 - When a source can't be opened, say so, and don't present its contents as confirmed.
+- When a source page is too large to fetch whole, look for a copy that splits it into pages before you give up on it. For example, [psx-spx](https://psx-spx.consoledev.net/) splits the single-page PlayStation reference into one page per chapter.
 
 ## Data rules
 

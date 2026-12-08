@@ -1,0 +1,23 @@
+[project]
+name = "retro-save-docs"
+version = "0.1.0"
+description = "Scripts for documenting the save layouts of older console games."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+extract-save = "retrosave.extract_save:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "retrosave"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

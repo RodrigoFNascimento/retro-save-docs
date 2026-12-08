@@ -23,3 +23,7 @@
 
 # Python virtual environment. See docs/tooling.md.
 /.venv/
+
+# Python caches.
+__pycache__/
+/.pytest_cache/

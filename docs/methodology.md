@@ -32,7 +32,9 @@ Gather what's already known, and cite every source in the game's `README.md`:
 
 ### 2. Isolate the save
 
-Pull the game's save out of its container. For PlayStation, the memory card format is documented: find the game's blocks, skip the header and icon frames, and keep the data.
+Pull the game's save out of its container. For PlayStation, the memory card format is documented: find the game's blocks in the card's directory, and join them in the order the directory chains them. The [`extract-save` script](tooling.md#extract-a-save-from-a-memory-card) does this.
+
+Keep the title and icon frames at the start of the first block. Save offsets in this project count from the start of the first block, so a save's offset 0 is its title frame.
 
 ### 3. Match memory to the save
 
