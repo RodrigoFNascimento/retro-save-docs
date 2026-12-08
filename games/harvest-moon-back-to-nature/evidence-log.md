@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E007: Isolate the save on the card
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the card copies of E001 to E005: `001-first-save-incomplete`, `002-first-save-complete`, `004-loaded-state-saved-again`, and `005-day2-spent-200g-saved`.
+- **Change:** none. Each card's directory was read with `extract-save --list` and with a short Python script, using the directory layout in `specs/psx_memcard.ksy`, which follows the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/).
+- **Bytes changed:** none; this is a reading, not a pair. Results, the same on all four copies:
+  - Each card is 131,072 bytes and starts with `MC`. Every directory frame's checksum, the XOR of its first 127 bytes, matches.
+  - Directory frame 1 has state 0x51 (first block), size 32,768, filename `BASLUS-01115-FARM0`, and next pointer 1. Frames 2 and 3 have state 0x52 (middle block) and next pointers 2 and 3. Frame 4 has state 0x53 (last block) and next pointer 0xFFFF. Frames 5 to 15 have state 0xA0 (free).
+  - So the save's chain is blocks 1, 2, 3, and 4, card offsets 0x2000 to 0x9FFF. `extract-save --list` gives the same chain and size. Blocks 5 to 15 hold only 0xFF.
+  - The title frame starts with `53 43 13 04`: `SC`, then 0x13, then 4. Its title, in full-width Shift-JIS characters, names the game, the save file's number, and the in-game year and season.
+- **Conclusion:** one save takes four blocks, 32,768 bytes, in one chain on the card, as the directory records it. This agrees with E001, where the game's save buffer is 32,768 bytes, and with byte 0x03 of the title frame, which is 4 (status: verified). That byte 0x03 is the save's block count stays hypothesized, because a save of another size hasn't been seen.
+
 ## E006: Identify the disc
 
 - **Date:** 2026-12-08
