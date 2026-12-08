@@ -154,6 +154,8 @@ uv run redux-control load:2 wait:30 --show 0x80071B00 --show 0x80071B08 --screen
 
 The script prints the frame count last.
 
+To find the spot where a button opens something, such as a chest, script a search: steer to each point of a small grid, face each direction, take a screenshot, press the button, and take another. A screen that changes in more than a few percent of its bytes marks the spot. Compare the decompressed pixel data, not the PNG files. Pillow isn't one of the project's dependencies, but Python's `zlib` can decompress a PNG's pixel data, and a short script can crop and enlarge a part of a screenshot, such as a row of hearts, so that you can count it. These scripts stay in `local/`.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.

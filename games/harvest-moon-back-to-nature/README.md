@@ -1,6 +1,6 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum and the money field are verified. The save's layout and the basic fields are mapped and hypothesized; see [Save layout](#save-layout) and [Fields](#fields).
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, and the dog's and harvest sprites' hearts. The save's layout, the medals, and the girls' affection are hypothesized; see [Save layout](#save-layout) and [Fields](#fields).
 
 ## Save on the card
 
@@ -55,7 +55,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E014 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E015 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -107,8 +107,8 @@ These addresses relate to the basic fields. The cheat lists give each address an
 | --- | --- | --- |
 | Money | 0x80071A5C | "Max money" writes `967F` there and `0098` at 0x80071A5E, together 9,999,999, so money is likely 4 bytes. |
 | Medals | 0x80071A60 | Same form as money. |
-| Total earnings | 0x800711FC | Same form as money. |
-| Tool levels | 0x80071A40 to 0x80071A48 | Sickle, hoe, ax, hammer, and watering can, 2 bytes apart. |
+| Total earnings | 0x800711FC | Same form as money. [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) found that it holds this month's earnings. |
+| Tool levels | 0x80071A40 to 0x80071A48 | Sickle, hoe, ax, hammer, and watering can, 2 bytes apart. [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) found that they hold each tool's skill, not its upgrade level. |
 | Lumber, fodder, fish food, chicken feed | 0x80070D38, 0x80070D3A, 0x80070D3E, 0x80070D40 | Each set to 999. |
 | Shipped counts | 0x800711C4 to 0x800711EC | 21 values, 2 bytes apart, each set to 999. Which item each counts isn't listed. |
 | Power berries eaten | 0x800712BC | Set to 10. |
@@ -145,28 +145,29 @@ No cheat list found gives the date (year, season, day).
 - Does the save copy the game's memory directly? Answered: the game builds the whole save in one RAM buffer and writes it unchanged ([E001](evidence-log.md#e001-match-ram-to-the-first-save)). That buffer isn't where the game keeps its live values: the game reuses it after saving ([E003](evidence-log.md#e003-spend-200g-without-saving)). Most of the save is a packed copy of fixed RAM regions, with a checksum byte inserted after every 127 bytes; see [Save layout](#save-layout).
 - Does the save have a checksum, and how is it computed? Answered; see [Checksum](#checksum).
 - What does save offset 0x7FFE hold? It's the only nonzero data byte in the last chunk, and it changed in every new save of E004 and E005. Unknown.
-- Why did Elli's affection fall by 200 overnight in [E014](evidence-log.md#e014-save-test-values-written-to-ram), when the other four girls' values stayed as written? Unknown.
+- Why did one girl's affection fall by 200 overnight, Elli's in [E014](evidence-log.md#e014-save-test-values-written-to-ram) and Popuri's in [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), when the other four girls' values stayed as written? Unknown.
+- Where does the save keep each tool's upgrade level? The tool skill values aren't it ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). Unknown.
 
 ## Fields
 
 | Field | Save offset | Live RAM (dump offset) | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| Money | 0x339E, little-endian | 0x71A5C | Verified at 0x339E by an edited save; more than 2 bytes; 4 bytes hypothesized | [E003](evidence-log.md#e003-spend-200g-without-saving), [E005](evidence-log.md#e005-spend-200g-then-save), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum), [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Year, counted from 0 | 0x2617, 2 bytes | 0x70CF0 | Hypothesized | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Season: 0 Spring, 1 Summer, 2 Fall | 0x2619, 2 bytes | 0x70CF2 | Hypothesized; 3 for Winter untested | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Day of the season, counted from 0 | 0x261B, 2 bytes | 0x70CF4 | Hypothesized | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Weekday, 0 for Sunday | 0x261D, 2 bytes | 0x70CF6 | Hypothesized | [E013](evidence-log.md#e013-find-the-date) |
-| Medals | 0x33A2, 4 bytes | 0x71A60 | Hypothesized from the cheat list; saved at this offset, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Total earnings | 0x2B2D, 4 bytes | 0x711FC | Hypothesized from the cheat list; saved at this offset, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Tool levels: sickle, hoe, ax, hammer, watering can | 0x3382, 0x3384, 0x3386, 0x3388, 0x338A, 2 bytes each | 0x71A40 to 0x71A48 | Hypothesized from the cheat list; saved at these offsets, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Lumber, fodder, fish food, chicken feed | 0x265F, 0x2661, 0x2665, 0x2667, 2 bytes each | 0x70D38, 0x70D3A, 0x70D3E, 0x70D40 | Hypothesized; shown on the farm status screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Shipped counts, 21 items | 0x2AF4 to 0x2B1D, 2 bytes each; see [Shipped items](#shipped-items) | 0x711C4 to 0x711EC | Hypothesized; shown on the "Amount shipped" page | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Villager affection | Byte 6 of villager record `n`: Karen 0x2223, Ann 0x225B, Elli 0x2277, Mary 0x22BE, Popuri 0x2313, 2 bytes each | Karen 0x767A0, Ann 0x76EF0, Elli 0x77298, Mary 0x77BBC, Popuri 0x786B4 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E012](evidence-log.md#e012-map-the-save-to-the-games-memory), [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
-| Dog's hearts | 0x19BC, 1 byte | 0x759FA | Hypothesized from the cheat list; fell by one overnight | [E014](evidence-log.md#e014-save-test-values-written-to-ram) |
+| Money | 0x339E, 4 bytes, little-endian | 0x71A5C | Verified; the farm status screen shows at most 9,999,999 | [E003](evidence-log.md#e003-spend-200g-without-saving), [E005](evidence-log.md#e005-spend-200g-then-save), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Year, counted from 0 | 0x2617, 2 bytes | 0x70CF0 | Verified | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Season: 0 Spring, 1 Summer, 2 Fall, 3 Winter | 0x2619, 2 bytes | 0x70CF2 | Verified | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Day of the season, counted from 0 | 0x261B, 2 bytes | 0x70CF4 | Verified | [E013](evidence-log.md#e013-find-the-date), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Weekday, 0 for Sunday | 0x261D, 2 bytes | 0x70CF6 | Verified | [E013](evidence-log.md#e013-find-the-date), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Medals | 0x33A2, 4 bytes | 0x71A60 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| This month's earnings | 0x2B2D, 4 bytes | 0x711FC | Verified; the cheat list calls it total earnings | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Tool skill: sickle, hoe, ax, hammer, watering can | 0x3382, 0x3384, 0x3386, 0x3388, 0x338A, 2 bytes each | 0x71A40 to 0x71A48 | Verified; the "Level" page shows 6,000 as 100%; the cheat list calls these tool levels | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Lumber, fodder, fish food, chicken feed | 0x265F, 0x2661, 0x2665, 0x2667, 2 bytes each | 0x70D38, 0x70D3A, 0x70D3E, 0x70D40 | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Shipped counts, 21 items | 0x2AF4 to 0x2B1D, 2 bytes each; see [Shipped items](#shipped-items) | 0x711C4 to 0x711EC | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Villager affection | Byte 6 of villager record `n`: Karen 0x2223, Ann 0x225B, Elli 0x2277, Mary 0x22BE, Popuri 0x2313, 2 bytes each | Karen 0x767A0, Ann 0x76EF0, Elli 0x77298, Mary 0x77BBC, Popuri 0x786B4 | Hypothesized from the cheat list; saved and loaded, not seen on screen | [E012](evidence-log.md#e012-map-the-save-to-the-games-memory), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
+| Dog's hearts value | 0x19BC, 1 byte | 0x759FA | Verified; the farm status screen shows one heart for each 25; falls overnight | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Horse's hearts | 0x1AAE, 1 byte | 0x75AEA | Hypothesized from the cheat list only; no horse yet | None yet |
 | Chickens | Records of 0xB4 bytes from image offset 0x16, save offset 0x296 | From 0x74302 | Hypothesized from the cheat list only; no chickens yet | None yet |
 | Cows and sheep | Records of 0xB8 bytes from image offset 0x71E, save offset 0x9AC | From 0x74A0A | Hypothesized from the cheat list only; no livestock yet | None yet |
-| Harvest sprites' affection | Records of 0xF8 bytes from image offset 0x59D6, save offset 0x5D0B | From 0x7A64E | Hypothesized from the cheat list only | None yet |
+| Harvest sprites' affection | Records of 0xF8 bytes from image offset 0x59D6, save offset 0x5D0B, in the order Chef, Nappy, Timid, Hoggy, Staid, Bold, Aqua | From 0x7A64E | Verified for values up to 255, so 1 byte is hypothesized; the "Help" page shows one heart for each 25 | [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Farmer's facing | Unknown | 0x71A38, 1 byte: 0 Down, 1 Left, 2 Up, 3 Right | Verified in live RAM | [E010](evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram), [E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position) |
 | Farmer's position | 0x3443, hypothesized; every save so far holds the position after loading | 0x71B00, three signed 32-bit values: X, height, Z | Verified in live RAM; save offset hypothesized | [E010](evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram), [E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position) |
 
@@ -179,6 +180,16 @@ The 21 shipped counts are in the order the "Amount shipped" page shows them, rea
 ## Moving the farmer
 
 In the farmhouse, the D-pad doesn't follow the screen: Right raises X, Up raises Z, and the farmer's sprite turns along the room's diagonals. To steer him in a script, press a direction for a few frames and read his position from RAM after each press, instead of judging it from the picture. To save, stand him at X −1115, Z −607, facing Left (1), and press X to open the diary next to the bed ([E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position)). "Make diary entry and then sleep" sleeps before it saves, so the save holds the next day: the day and the weekday are one higher than the clock showed ([E014](evidence-log.md#e014-save-test-values-written-to-ram)).
+
+## Load a diary
+
+To load a diary from the title screen in PCSX-Redux, press Start on "PRESS START BUTTON", choose CONTINUE, then "MEMORY CARD slot 1", then the diary. Wait 300 to 600 frames after each choice: the game ignores buttons pressed while the screen changes. If Start seems to do nothing, take a screenshot before you press on, because the title screen can still be fading in.
+
+The diary list and the save's title, such as "Yr 2 Winter", come from the save's title frame, which the game writes when it saves. They don't change when you edit the date fields, so read an edited date from the clock after loading ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
+
+## Read the fields on screen
+
+Press Start to open the farm status screens, and press Right to turn the page. The pages show money, feed, and the dog's hearts; the shipped counts; the harvest sprites' hearts on the "Help" page; this month's earnings and expenses; and each tool's skill on the "Level" page. The toolbox opens from the chest in the farmhouse: stand at X 1017, Z 705, facing Right, and press X ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
 
 ## Evidence
 

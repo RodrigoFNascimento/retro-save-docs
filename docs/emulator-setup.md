@@ -120,6 +120,8 @@ Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-por
 - `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. A path relative to the program folder works, so point it at the repository's control script rather than a copy in `local/`. The control script adds the button and frame endpoints that [`redux-control`](tooling.md#drive-pcsx-redux) uses. `-run` starts the game.
 - `-gdb` starts a GDB server on port 3333, and `-debugger` turns on the debugger it needs.
 
+PCSX-Redux reads the card in slot 1 only when it starts. To load a different card, stop it, copy the card into `memcards/`, and start it again with that card in `-memcard1`.
+
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
 
 ### Keep the servers off the network

@@ -24,6 +24,29 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E015: Load edited saves to confirm the basic fields
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** card copy `006-pcsx-redux-diary-save-day4`, whose Diary 1 loads as "5 Thu", Spring of the first year, with 300G. Before editing, the farm status screens of E014's game, loaded from `007-pcsx-redux-ram-test-values-saved`, were read to find where each field shows.
+- **Change:** a short Python script wrote new values into copies of the card's save at the save offsets in the README, by way of image offsets, and recomputed every checksum as E008 describes. The same script, given E009's edit, rebuilt E009's card `e1-money-1234-fixed` byte for byte. Two copies:
+  - `e015-a-basic-fields`: year 1, season 3, day 19, weekday 5; money 1,000,000; medals 33; this month's earnings 24,680; tool values 600, 1,200, 3,000, 4,800, and 6,000; lumber 321, fodder 54, fish food 76, and chicken feed 98; shipped counts 300 to 320; dog 100; the seven harvest sprites' values 0, 25, 75, 100, 150, 200, and 255, 1 byte each; and affection 2,001 to 2,005 for Karen, Ann, Elli, Mary, and Popuri.
+  - `e015-b-money-byte3`: money only, set to 16,777,316, `64 00 00 01`, so that the fourth byte is 1.
+
+  Each copy was put in PCSX-Redux 33635.20261208.1.x64's slot 1 in turn, the console was started, and Diary 1 was loaded. In copy A's game, the farmer then saved to the empty Diary 2 with "Make diary entry and then sleep". That card was kept as card copy `008-e015-edited-loaded-saved-diary2`.
+- **Bytes changed:** compared with `006-pcsx-redux-diary-save-day4`, `compare-saves` counts 101 of the save's 32,768 bytes in 41 runs for copy A, and 6 bytes in 5 runs for copy B: 0x0238, 0x027F, 0x339E to 0x339F, 0x33A1, and 0x33FF. The raw cards differ in the same bytes. Results:
+  - Both copies loaded with the message that the data was loaded.
+  - After copy A loaded, all 50 edited values were in RAM at the cheat list's addresses and the addresses E013 found, unchanged.
+  - The clock showed "20 Fri", with a blue season icon of a snowy tree. The diary list before loading still showed "5th of Spring 1st Year", so it doesn't read the date fields. The save made to Diary 2 has the title "Yr 2 Winter", holds year 1, season 3, day 20, and weekday 6, and the game went on to "21 Sat".
+  - The first farm status page showed 1000000G, and chicken feed 98, fodder 54, fish food 76, and lumber 321, each beside its icon. The dog, Bob, showed 4 hearts. In E014's game, with the value 199, it showed 7.
+  - The "Amount shipped" page showed 300 to 320 in reading order.
+  - The "Help" page lists the seven harvest sprites, Chef, Nappy, Timid, Hoggy, Staid, Bold, and Aqua, in that order, with 0, 1, 3, 4, 6, 8, and 10 hearts. In E014's game, each held 50 and showed 2 hearts.
+  - The "Earnings & expenses" page showed "This month's accounts" as + 24680G and − 200G. In E014's game it showed + 54321G, the value written to 0x800711FC.
+  - The "Level" page showed the five tools at 10%, 20%, 50%, 80%, and 100%. Before this, in E014's game, live RAM writes of 100 to 500 showed 1%, 3%, 5%, 6%, and 8%, which fit one percent for each 60, rounded down. E014's values of 1 and 2 had shown 0%. The toolbox, opened from the chest at X 1017, Z 705, facing Right, still showed the plain sickle, hoe, ax, hammer, and watering can, and explained the first as "Sickle".
+  - The medals and the girls' affection appear on none of these pages. The Diary 2 save holds medals 33, and Karen, Ann, Elli, and Mary at 2,001 to 2,004. Popuri's value fell overnight by 200, to 1,805. The dog's value fell from 100 to 94.
+  - After copy B loaded, RAM held 16,777,316 at 0x80071A5C, and the farm status page showed 9999999G. A 3-byte money value would have read 100.
+- **Conclusion:** the game reads each edited field from the save, and shows it as follows (status: verified): the year counted from 0, the season counted from 0 with 3 for Winter, the day of the season counted from 0, and the weekday counted from Sunday as 0; money as 4 bytes, shown up to 9,999,999; lumber, fodder, fish food, and chicken feed; the 21 shipped counts; this month's earnings, not total earnings; each tool's skill, 6,000 for 100%, not its upgrade level; and the dog's and harvest sprites' hearts, one heart for each 25. The medals and the girls' affection load into RAM at the cheat list's addresses, but no screen shows them, so their meaning stays hypothesized. The horse, chickens, and livestock weren't tested, because the farm has none.
+
 ## E014: Save test values written to RAM
 
 - **Date:** 2026-12-08

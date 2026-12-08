@@ -33,6 +33,8 @@ Gather what's already known, and cite every source in the game's `README.md`:
 
 Two cheat lists that give the same addresses for every code they share are likely copies of each other. Don't count them as independent confirmation.
 
+A cheat code's name is a hypothesis too. Its address can be right while its name is wrong: the Harvest Moon codes for "total earnings" and "tool levels" set this month's earnings and each tool's skill ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). Check what the game shows for the value before you name the field.
+
 ### 2. Isolate the save
 
 Pull the game's save out of its container. For PlayStation, the memory card format is documented: find the game's blocks in the card's directory, and join them in the order the directory chains them. The [`extract-save` script](tooling.md#extract-a-save-from-a-memory-card) does this.
@@ -78,6 +80,10 @@ Early in a game, many fields are still zero, so a pair can't show them. Once you
 ### 6. Confirm by editing
 
 For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
+
+To find a field's size, set a byte that only the larger size would read. For example, set a money value's fourth byte to 1 and its low bytes to 100. If the game shows 100, the field is 3 bytes or fewer; Harvest Moon showed its maximum, 9,999,999, so it reads all 4 ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
+
+To check what the game writes back, save the edited game to an empty slot, not over the edited save. The card then holds both saves, and you can compare them.
 
 ### 7. Write up
 
