@@ -97,3 +97,5 @@ Save files stay out of the repository. The log describes them well enough for so
 - **Trusting remembered offsets.** AI models can state offsets from training data that are wrong or belong to another version. Every field needs evidence from this project's own experiments.
 - **Mixing versions.** Regional releases and re-releases can use different layouts. Record which version each experiment used.
 - **Changing two things at once.** Sleeping in a farming game advances the date, the weather, growth, and more. Compare against a save that made the same transition without your change.
+- **Reading every card file change as a new save.** One save can reach the card file in more than one write, minutes apart. When the card changes unexpectedly, compare it with the previous copy before deciding what happened.
+- **Analyzing before you know the order of events.** Before you interpret a set of saves and dumps, list every in-game action in order: loads, saves, purchases, and day changes. A result read against the wrong order leads to a wrong conclusion.

@@ -16,7 +16,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 
 - [ ] Write a script that extracts a single save from a PlayStation memory card image.
 - [ ] Write a script that compares two saves and lists the changed bytes.
-- [ ] Write a script that watches DuckStation's `memcards` folder, copies the card after each save, and records a label.
+- [ ] Write a script that watches DuckStation's `memcards` folder, copies the card after each save, and records a label. Copy the card on every change, because one save can reach the file in more than one write.
 - [ ] Set up Kaitai Struct specs and tests on synthetic bytes.
 
 ## Harvest Moon: Back to Nature
@@ -24,7 +24,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [ ] Identify the release: record the disc serial and the disc image's checksum, and match them against a disc database such as [Redump](http://redump.org/).
 - [ ] Collect existing knowledge: cheat codes, guides, and related memory maps.
 - [ ] Isolate the save on the memory card and record its size.
-- [ ] Match the game's memory to the save.
+- [x] Match the game's memory to the save.
 - [ ] Find and document the checksum.
 - [ ] Document the basic fields: money, date, tools, livestock, shipping, and affection.
 - [ ] Confirm every basic field by editing a save.
