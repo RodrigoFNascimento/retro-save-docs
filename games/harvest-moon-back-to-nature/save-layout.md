@@ -1,13 +1,13 @@
 # Save layout: Harvest Moon: Back to Nature
 
-Version 2, 2026-12-08. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
+Version 3 draft, 2026-12-08. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
 Two Kaitai Struct specs in this folder describe the same layout for tools:
 
 - [`hmbtn_save.ksy`](hmbtn_save.ksy): the 32,768-byte save, its chunks, and its checksums.
 - [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy): the save image, the game data left when you remove the checksums, with every field on this page.
 
-Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. Most verified fields were changed in an edited save, and the game showed the new value. Treat hypothesized fields as leads, not facts.
+Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. Most verified fields were changed in an edited save, and the game showed the new value. Most hypothesized fields, and their names, come from the [decompilation](README.md#decompilation) and fit the saves seen so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Treat them as leads, not facts. The spec gives every field; this page describes the main ones.
 
 ## Read a save
 
@@ -50,31 +50,34 @@ The save image is the 127 data bytes of each chunk from 5 to 255, joined in orde
 
 A field's image offset is fixed, but its save offset isn't regular: records that repeat every 0xB4 bytes in the image don't repeat every 0xB4 bytes in the save, and a checksum byte can split a field. The hammer's item ID in the toolbox ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)) and the tomato's shipped count are split this way. Work in image offsets, and convert at the end.
 
-The game fills the first 0x6378 bytes of the image, mostly by copying fixed regions of RAM, so a field's image offset is its RAM address minus the region's address, plus the region's image offset. Each test value that [E014](evidence-log.md#e014-save-test-values-written-to-ram) wrote into these regions was saved where this predicts. Status: hypothesized for the order and sizes of the regions; the fields below are confirmed one by one.
+The game fills the first 0x6378 bytes of the image, mostly by copying fixed regions of RAM, so a field's image offset is its RAM address minus the region's address, plus the region's image offset. The decompilation's save code gives the order and size of every copy. Each test value that [E014](evidence-log.md#e014-save-test-values-written-to-ram) wrote into these regions was saved where this predicts, and [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far) found the other regions in RAM byte for byte. Status: verified for the regions E023 compared; the fields inside them are confirmed one by one.
 
 | Image offset | Save offset | RAM address | Size | Contents |
 | --- | --- | --- | --- | --- |
-| 0x0000 | 0x0280 | 0x800742EC | 0x1F34 | Animals |
-| 0x1F34 | 0x21F2 | None | 0x206 | Villager records, 37 of 14 bytes |
-| 0x213A | 0x23FC | None | 0x2 | Zero in every save seen; unknown |
-| 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | Unknown |
-| 0x222C | 0x24F0 | 0x8004FF4C | 0x30 | Unknown |
-| 0x225C | 0x2521 | 0x8006C840 | 0x30 | Part of the region that the decompilation calls flags; unknown |
+| 0x0000 | 0x0280 | 0x800742EC | 0x1F34 | [Animals](#animals) |
+| 0x1F34 | 0x21F2 | None | 0x206 | [Villager records](#villagers), 37 of 14 bytes |
+| 0x213A | 0x23FC | None | 0x2 | Padding that the save code doesn't write |
+| 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | Run 16 of the estate's records: 10 records of 0x18 bytes |
+| 0x222C | 0x24F0 | 0x8004FF4C | 0x30 | The stamps, run 18: the shipping basket and the dog's ball |
+| 0x225C | 0x2521 | 0x8006C838 | 0x18 | The head of the game's state: the save's ID, the frame count, and flags |
+| 0x2274 | 0x2539 | 0x8006C858 | 0x18 | The RAM addresses of six of the game's tables |
 | 0x228C | 0x2551 | 0x8006C870 | 0x94 | [Event flags](#event-flags) |
-| 0x2320 | 0x25E6 | 0x80070CC0 | 0xD40 | Clock and farm |
-| 0x3060 | 0x3341 | 0x80071A00 | 0x3FC | Player |
-| 0x345C | 0x3745 | 0x80071DFC | 0x2328 | Field tiles, in the decompilation; unknown |
-| 0x5784 | 0x5AB4 | 0x80074124 | 0x188 | Unknown |
-| 0x590C | 0x5C3F | 0x800742AC | 0x40 | Requests, in the decompilation; unknown |
-| 0x594C | 0x5C80 | 0x8007A5C4 | 0x74 | Unknown |
-| 0x59C0 | 0x5CF4 | 0x8007A638 | 0x6C8 | Harvest sprites |
-| 0x6088 | 0x63CA | 0x8007AD00 | 0x178 | Weather, options, and rival weddings, in the decompilation; unknown |
-| 0x6200 | 0x6545 | 0x8007AE78 | 0x108 | Days, in the decompilation; unknown |
-| 0x6308 | 0x664F | 0x8007AF80 | 0x24 | Unknown |
-| 0x632C | 0x6673 | 0x8007AFA4 | 0x34 | Family, in the decompilation; unknown |
-| 0x6360 | 0x66A8 | 0x8007AFD8 | 0x18 | Ending, in the decompilation; unknown |
-| 0x6378 | 0x66C0 | None | 0x190C | Zero in every complete save seen; unknown |
-| 0x7C84 | 0x7FFE | None | 0x1 | Changed in every new save of [E004](evidence-log.md#e004-save-again-from-the-same-save-state) and [E005](evidence-log.md#e005-spend-200g-then-save); unknown |
+| 0x2320 | 0x25E6 | 0x80070CC0 | 0xD40 | [Clock and farm](#clock-and-farm) |
+| 0x3060 | 0x3341 | 0x80071A00 | 0x3FC | [Player](#player) |
+| 0x345C | 0x3745 | 0x80071DFC | 0x2328 | [Field tiles](#field-and-greenhouse-tiles), 25 rows of 45 |
+| 0x5784 | 0x5AB4 | 0x80074124 | 0x188 | [Greenhouse tiles](#field-and-greenhouse-tiles), 7 rows of 7 |
+| 0x590C | 0x5C3F | 0x800742AC | 0x40 | Requests |
+| 0x594C | 0x5C80 | 0x8007A5C4 | 0x74 | The table of the estate's record runs |
+| 0x59C0 | 0x5CF4 | 0x8007A638 | 0x6C8 | [Harvest sprites](#harvest-sprites) |
+| 0x6088 | 0x63CA | 0x8007AD00 | 0x4C | [Weather, options, and rival weddings](#weather-options-and-weddings) |
+| 0x60D4 | 0x6417 | None | 0x12C | Padding that the save code doesn't write |
+| 0x6200 | 0x6545 | 0x8007AE78 | 0x108 | Day counters |
+| 0x6308 | 0x664F | 0x8007AF80 | 0x24 | The sky's tint |
+| 0x632C | 0x6673 | 0x8007AFA4 | 0x34 | [Family](#family-and-ending) |
+| 0x6360 | 0x66A8 | 0x8007AFD8 | 0x18 | [Ending](#family-and-ending) |
+| 0x6378 | 0x66C0 | None | 0x190C | Past the end of the save type; not written |
+| 0x7C84 | 0x7FFE | None | 0x1 | A random byte, written on every save |
+The game doesn't write the padding at image offsets 0x213A, 0x60D4 to 0x61FF, and 0x6378 to 0x7C83: zero in every save seen. Behind 0x60D4 in RAM are the horse race bets and the minigame results, which the save leaves out. Image offset 0x225C is two copies of 0x18 bytes, from RAM 0x8006C838 and 0x8006C858; versions 1 and 2 of this page gave one copy from 0x8006C840, which E023 disproved. The last byte, at save offset 0x7FFE, is a random value from 0 to 255 that the game writes on each save and never reads, in the decompilation. Status: hypothesized ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)).
 
 ## Fields
 
@@ -108,7 +111,7 @@ When the game saves with "Make diary entry and then sleep", it sleeps first, so 
 
 | Field | Image offset | Save offset | Size | RAM address | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Toolbox, first five slots | 0x2522, every 6 bytes | 0x27EC, 0x27F2, 0x27F8, 0x27FE, 0x2805 | 6 each | 0x80070EC2 | Verified for these slots; how many slots the toolbox has is unknown | [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) |
+| Toolbox, first five slots | 0x2522, every 6 bytes | 0x27EC, 0x27F2, 0x27F8, 0x27FE, 0x2805 | 6 each | 0x80070EC2 | Verified for these slots. The decompilation gives the toolbox 64 slots, 8 boxes of 8 (hypothesized) | [E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades) |
 | Tool skill: sickle, hoe, ax, hammer, watering can | 0x30A0, every 2 bytes | 0x3382 to 0x338A | 2 each | 0x80071A40 | Verified; the "Level" page shows 6,000 as 100% | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 
 A tool's upgrade level isn't a field of its own: it's part of the tool's item ID ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)). See [Stored item](#stored-item).
@@ -133,7 +136,7 @@ The 37 villager records start at image offset 0x1F34, save offset 0x21F2. Record
 
 Each girl's affection is 2 bytes. While her dialogue waits for a button, a heart at the lower right of the text box shows her level by its color: black below 5,000, purple from 5,000, blue from 20,000, green from 30,000, yellow from 40,000, orange from 50,000, and red from 60,000. Status: verified for all five girls; the exact thresholds are hypothesized, because no value near one was tested ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
-The other villagers' indexes are unknown.
+The decompilation names every index, from 0: an unnamed record, Jeff, Sasha, Karen, Saibara, Gray, Doug, Ann, the doctor, Elli, Pastor Carter, Cliff, Basil, Anna, Mary, Barley, May, Mayor Thomas, Lillia, Rick, Popuri, Duke, Manna, Ellen, Gotz, Kai, two unnamed records, Harris, Kano, the gourmet, Louis, Greg, an unnamed record, Stu, Won, and the player's child at 36. Status: hypothesized, except the five girls.
 
 ### Animals
 
@@ -143,11 +146,13 @@ Each animal is an [animal record](#animal-record), in the animal region from ima
 | --- | --- | --- | --- | --- | --- | --- |
 | Chickens | 0x0000 | 0x0280 | 0xB4 | 10 | Verified for the first two records | [E017](evidence-log.md#e017-buy-a-chicken), [E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken) |
 | Cows and sheep | 0x0708 | 0x0996 | 0xB8 | 20 | Verified for the first two records | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse) |
-| Pond, in the decompilation | 0x1568 | 0x1813 | 0x190 | 1 | Unknown | |
+| Pond: 99 fish of 4 bytes, then a fed flag and 2 bytes of padding | 0x1568 | 0x1813 | 0x190 | 1 | Hypothesized | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far) |
 | Dog | 0x16F8 | 0x19A6 | 0xF0 | 1 | Verified for its hearts value | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
 | Horse | 0x17E8 | 0x1A98 | 0xF0 | 1 | Verified | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse) |
+| Farm actions: the items and visitors the farm places each day | 0x18D8 | 0x1B8A | 0xB0 | 6 | Hypothesized | |
+| Extra chickens, which the save code clears | 0x1CF8 | 0x1FB2 | 0xB4 | 3 | Hypothesized; zero in every save seen | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far) |
 
-Image offsets 0x18D8 to 0x1F33, the rest of the animal region, are unknown.
+The animal region ends at image offset 0x1F14 with four 4-byte farm mode slots, then a 2-byte spawn gate, five 2-byte move speeds, the pond's live fish count, and a pending track (status: hypothesized).
 
 The farm status screen counts each chicken, cow, and sheep by its record's kind, and lists each one with its name and hearts. It lists the horse on its first page only when the horse's kind isn't 0 ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken), [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
 
@@ -159,7 +164,7 @@ The seven harvest sprites have records of 0xF8 bytes from image offset 0x59C0, s
 
 Image offset 0x3160, save offset 0x3443, holds three signed 4-byte values: X, height, and Z. In live RAM, at 0x80071B00, they're the farmer's position (status: verified in live RAM). Every save seen holds the position the farmer has after loading, so what the game saves there is hypothesized ([E010](evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram), [E011](evidence-log.md#e011-save-under-pcsx-redux-steered-by-position)).
 
-The farmer's facing is 1 byte at RAM address 0x80071A38: 0 Down, 1 Left, 2 Up, and 3 Right (status: verified in live RAM). Where the save keeps it is unknown.
+The farmer's facing is at RAM address 0x80071A38: 0 Down, 1 Left, 2 Up, and 3 Right (status: verified in live RAM). The player region copies it to image offset 0x3098, save offset 0x3379, as 2 bytes, in the decompilation. Every save seen holds 0 there, so what the game saves is hypothesized ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)).
 
 ### Event flags
 
@@ -194,19 +199,66 @@ The game sets the date and weather flags at the start of each day, not when it l
 
 The decompilation names more flags, such as 0x02 and 0x03 for a request or an event that's running and 0x0A for sleeping. They describe the moment, and no save seen sets them: E003's RAM dump in a shop held 0x02 and 0x03 ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)). Where the game records the heart events you've seen isn't known: the decompilation names no flag for them.
 
+### Clock and farm
+
+The region at image offset 0x2320 starts with twelve 4-byte values that the farm's code reads when it starts: 2, 2, and zeros in every save seen. The clock follows at 0x2350: the date, then the hour, the minute, the hours and minutes since 6:00, an unused value, and the minutes since midnight, 2 bytes each. Every save seen holds 6:00, the time the day starts.
+
+The estate, the decompilation's record of the farm, fills the rest, from image offset 0x2364, save offset 0x262B. Among its fields, all hypothesized except where the tables above say verified:
+
+| Field | Image offset | Save offset | Size |
+| --- | --- | --- | --- |
+| Kitchen utensils, one bit each | 0x2364 | 0x262B | 1 |
+| House, barn, coop, and greenhouse levels | 0x2366 | 0x262D | 2 each |
+| Farm name, coded as animal names | 0x2378 | 0x263F | 18 |
+| Fish in the pond | 0x239C | 0x2663 | 2 |
+| Icebox: 64 stored items | 0x23A2 | 0x2669 | 0x180 |
+| Toolbox: 64 stored items | 0x2522 | 0x27EC | 0x180 |
+| Cabinet: 64 stored items | 0x26A2 | 0x296F | 0x180 |
+| Four more shipped counts | 0x284E | 0x2B1F | 2 each |
+| Three past seasons' earnings and expenses | 0x2864 | 0x2B35 | 8 each |
+| Two queues of 20 messages | 0x287C | 0x2B4D | 4 each |
+| Power berries eaten | 0x291C | 0x2BEE | 2 |
+| Shipping basket | 0x2920 | 0x2BF2 | 0x38 |
+| 80 cooking records | 0x2978 | 0x2C4B | 22 each |
+| Status flags, such as which buildings you don't have yet | 0x3058 | 0x3339 | 4 |
+
+### Player
+
+The player region, from image offset 0x3060, starts with the player's name, coded as animal names are. It holds stamina, fatigue, the rucksack's level, the facing, the tool skill, a happiness value, the money, and the medals, then the player's birthday at 0x30DE, save offset 0x33C0. The held tool and item, the rucksack's 8 tool slots and 8 item slots, and the item shown follow as [stored items](#stored-item) from 0x30E4, save offset 0x33C6. After the position come the farmer's recent positions, two sprite states, and the player's wedding at 0x3320, save offset 0x3607. Status: hypothesized, except the fields the tables above verify.
+
+### Field and greenhouse tiles
+
+Each tile is 8 bytes: what's on it, such as a crop, a stone, or a stump; the soil under it; a level; an unused byte; and growth flags. The field has 25 rows of 45 tiles, and the greenhouse 7 rows of 7, row by row. Status: hypothesized.
+
+### Weather, options, and weddings
+
+Image offset 0x6088 holds today's weather and tomorrow's, 2 bytes each, then six 2-byte options: the message type, vibration, stereo, a status latch, and two unused values. Five 12-byte weddings follow from 0x6098, save offset 0x63DA, one for each rival couple: a date, then the groom's and the bride's villager indexes, -1 when unset. Status: hypothesized; the weather's flag is verified ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)).
+
+### Family and ending
+
+The family region holds the wife's and the child's state: the name the wife calls the player, pregnancy and growth counters, which girl you married, and the child's name. The ending region holds the ending's route, nine offers, and the stages of ten dialogue tracks. Every save seen leaves both empty. Status: hypothesized.
+
 ## Record layouts
 
 ### Animal record
 
-The animal records start with the shared actor record that the decompilation describes. Offsets count from the start of the record.
+Every animal record, harvest sprite, and farm action starts with the same 0xAC-byte head, the decompilation's actor record. Offsets count from the start of the record.
 
 | Offset | Size | Field | Status |
 | --- | --- | --- | --- |
 | 0x00 | 2 | Kind; 0 for an empty record. See [Animal kinds](#animal-kinds). | Verified for chickens, cows, sheep, and the horse |
-| 0x02 | 2 | Unknown | Unknown |
+| 0x02 | 2 | An action's target record | Hypothesized |
 | 0x04 | 18 | Name: nine 2-byte character codes. See [Names](#names). | Verified for chickens, cows, sheep, and the horse |
 | 0x16 | 2 | Hearts value: the farm status screens show one heart for each 25. | Verified for values up to 255; the high byte is hypothesized |
-| 0x18 | The rest | The 6 bytes from 0x1A may be a date, and later bytes may be a position ([E017](evidence-log.md#e017-buy-a-chicken), [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)). | Unknown |
+| 0x18 | 2 | A wait timer | Hypothesized |
+| 0x1A | 8 | Birthday: year, season, day, and weekday, 2 bytes each | Hypothesized |
+| 0x22 | 0x12 | Facing, action, and task values, then the map and area it's in | Hypothesized |
+| 0x34 | 4 | Flags, such as fed today (bit 0) and talked to today (bit 1) | Hypothesized |
+| 0x38 | 0x40 | Position, speed, destination, and target, 16 bytes each | Hypothesized |
+| 0x78 | 0x30 | Sprite state, which holds RAM addresses | Hypothesized |
+| 0xA8 | 4 | A cue | Hypothesized |
+
+The kind's own fields follow the head, 2 bytes each: for a chicken, grazing time, days sick, and pregnancy; for a cow or sheep, graze count, days sick, growth days, pregnancy, days since shearing, and the harvest sprite that tends it; for the dog and the horse, a training value, the dog's intelligence or the horse's stamina. Status: hypothesized.
 
 The game loaded a cow, a sheep, and a horse whose records held only a kind, a name, and a hearts value, with every other byte 0 ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
 
@@ -234,14 +286,14 @@ A name is nine 2-byte character codes. Capital letters count from 0 for A, and s
 
 | Offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x00 | 4 | Two 2-byte values that the decompilation calls the birthday; they fit a season and a day counted from 0 | Unknown |
-| 0x04 | 2 | Friendship, in the decompilation | Unknown |
+| 0x00 | 4 | Birthday: a season and a day counted from 0, 2 bytes each | Hypothesized |
+| 0x04 | 2 | Friendship, 0 to 255. In the first save, 50 for most villagers and 0 for the girls | Hypothesized |
 | 0x06 | 2 | Affection | Verified for Karen, Ann, Elli, Mary, and Popuri ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)) |
-| 0x08 | 6 | Three more 2-byte values, in the decompilation | Unknown |
+| 0x08 | 6 | Flags, place flags, and the step of the day's schedule, 2 bytes each | Hypothesized |
 
 ### Stored item
 
-The toolbox keeps each item as a 6-byte record that starts with its 2-byte item ID, 0 for an empty slot. The other 4 bytes are unknown. The decompilation uses the same record for the rucksack, boxes, and fridge, which aren't located yet.
+The toolbox keeps each item as a 6-byte record: its 2-byte item ID, 0 for an empty slot, then a modifier, such as a dish's tastiness, and a count, 2 bytes each. The decompilation uses the same record for the icebox, the cabinet, and the player's hands and rucksack. Status: verified for the toolbox's item IDs; the rest is hypothesized.
 
 Each farm tool has the item ID `1 + 5 × kind + tier`, so IDs 1 to 25 are the farm tools ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)). Status: verified for the toolbox.
 
@@ -257,15 +309,15 @@ For example, ID 13 is `1 + 5 × 2 + 2`, the silver ax.
 
 ## Not documented yet
 
-These parts of the save aren't documented yet. [The roadmap](../../docs/roadmap.md#harvest-moon-back-to-nature-complete-map) plans the work to document them:
+Every byte of the save image now has a field in the spec, but most are hypothesized. [The roadmap](../../docs/roadmap.md#harvest-moon-back-to-nature-complete-map) plans the experiments to confirm them. These are still unknown:
 
 - Most event flags, among them the heart events seen. [Event flags](#event-flags) lists the flags found so far.
-- The rucksack, the storage boxes, the fridge, and power berries.
-- The villagers other than the five girls, and the other values in each villager record.
-- The field tiles, the weather, the family, and the other regions marked unknown.
+- Byte 6 of each estate record, at image offsets 0x213C and 0x222C.
+- The bytes outside the save image: the slot record and the title frame.
 - Other releases of the game.
 
 ## Changes
 
+- **Version 3 draft, 2026-12-08:** gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

@@ -244,11 +244,12 @@ Besides the three statuses, the report has two columns:
 Follow these rules when you set a status:
 
 - A status belongs to the field in its type, so it applies to every record of that type. When a field is verified for some records only, use the status that most records have: the villager record's affection is hypothesized, because only 5 of the 37 villagers were tested.
+- A status on a field of a user type caps the fields inside it: a byte is never more certain than any field that holds it. Use it when a shared type's verified fields weren't tested in this use: the harvest sprites share the animals' record head, whose kind and name were verified on animals only, so the `harvest_sprites` field is hypothesized. A field of a user type takes one status, not a list.
 - The report counts bytes, not bits, so a block of event flags has one status, whatever its flags' own statuses. The flags' statuses stay in their `doc` and in the write-up.
 
 The script reads fixed layouts only. It stops with an error on a size, position, or repeat count given as an expression, on fields with `if`, on switch types, and on specs that import other specs, such as `hmbtn_save.ksy`.
 
-On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed.
+On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed. On the version 3 draft, with the decompilation's layout and the cap rule, it counted 727 verified, 31,126 hypothesized, and 24 unknown.
 
 ## Test data
 

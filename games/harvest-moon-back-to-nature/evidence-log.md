@@ -24,6 +24,22 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E023: Check the decompilation's save layout against the saves so far
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the 11 complete saves on the card copies from E002 to E022, and the RAM dump of E001. The decompilation's save code and types, read at the commit cited in the README.
+- **Change:** none in the game. A short Python script read each region of the decompilation's save type from every save, and compared the regions of the save from E002 with the RAM of E001's dump.
+- **Bytes changed:** none; this is a comparison, not a pair. Results:
+  - Image offsets 0x60D4 to 0x61FF and 0x6378 to 0x7C83 are zero in every complete save. In E001's RAM, the bytes behind 0x60D4 to 0x61FF, from 0x8007AD4C, aren't.
+  - Image offsets 0x225C to 0x2273 match RAM 0x8006C838 to 0x8006C84F, except 5 bytes of the frame count and the last caller address. Image offsets 0x2274 to 0x228B match RAM 0x8006C858 to 0x8006C86F. E012's single copy from 0x8006C840 doesn't match: 21 of the first 24 bytes differ.
+  - The runs table at image offset 0x594C matches RAM 0x8007A5C4, and is the same in every save. Its entries 16 and 18 hold 0x8004FD6C and 0x8004FF4C, with counts 10 and 2: the RAM addresses and sizes, 0xF0 and 0x30 bytes, of the copies at image offsets 0x213C and 0x222C.
+  - The greenhouse tiles, the weather and options, the day counters, the sky tint, the family, and the ending match RAM byte for byte at the addresses in the decompilation.
+  - The slot record holds the clock's date, the farm name at image offset 0x2378, the player's name at 0x3060, and the 8 bytes at image offset 0x225C, then 0x14. Only the edited save of E015 holds a date that differs from its clock.
+  - Every save holds 6:00 as the time, 0 as the farmer's facing at image offset 0x3098, and zeros in the three extra chicken records. The last byte, 0x7C84, differs between saves.
+  - In E002's save, the villagers' friendship is 50, except 0 for the five girls and 49 for two others.
+- **Conclusion:** the decompilation's save type fits every save seen: the region at image offset 0x225C is two copies of 0x18 bytes, from RAM 0x8006C838 and 0x8006C858, not one (status: verified for the copies; the field meanings stay hypothesized). The bytes from 0x60D4 to 0x61FF and from 0x6378 aren't written by the save code (status: hypothesized).
+
 ## E022: Sleep into a new year with affection near 1,500
 
 - **Date:** 2026-12-08

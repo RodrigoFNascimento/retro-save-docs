@@ -17,14 +17,18 @@ class HmbtnSaveImage(KaitaiStruct):
     0x280 + 128 * (i div 127) + (i mod 127).
     
     The game builds the image by copying fixed regions of RAM and one record
-    for each villager (E012, E014). Each region type below is one such copy,
-    so an offset inside a region is the field's RAM address minus the
-    region's RAM address. The regions' order and sizes are hypothesized; each
-    field's own doc gives its status, and save-layout.md gives the evidence.
+    for each villager (E012, E014). The decompilation's save code gives the
+    order and size of every copy, and the type of each region; E023 found
+    each region in RAM byte for byte. Each top-level field below is one such
+    copy, so a field's RAM address is the RAM address of its copy plus the
+    field's offset in it.
     
-    Fields marked verified were changed in an edited save and read back on
-    the game's screens. Hypothesized fields fit the evidence but weren't
-    confirmed that way.
+    Each field has a -status key: verified, hypothesized, or unknown. Fields
+    marked verified were changed in an edited save and read back on the
+    game's screens. Most other fields and their names come from the
+    decompilation, and stay hypothesized until an experiment confirms them.
+    Offsets in a field's doc count from the start of its type, unless the doc
+    says image offset.
     
     .. seealso::
        Source - https://github.com/coalslav/hmbtn-decomp
@@ -63,11 +67,43 @@ class HmbtnSaveImage(KaitaiStruct):
         mystrile = 4
 
     class VillagerIndex(IntEnum):
+        unnamed_0 = 0
+        jeff = 1
+        sasha = 2
         karen = 3
+        saibara = 4
+        gray = 5
+        doug = 6
         ann = 7
+        doctor = 8
         elli = 9
+        pastor_carter = 10
+        cliff = 11
+        basil = 12
+        anna = 13
         mary = 14
+        barley = 15
+        may = 16
+        mayor_thomas = 17
+        lillia = 18
+        rick = 19
         popuri = 20
+        duke = 21
+        manna = 22
+        ellen = 23
+        gotz = 24
+        kai = 25
+        unnamed_26 = 26
+        unnamed_27 = 27
+        harris = 28
+        kano = 29
+        gourmet = 30
+        louis = 31
+        greg = 32
+        unnamed_33 = 33
+        stu = 34
+        won = 35
+        child = 36
 
     class Weekday(IntEnum):
         sunday = 0
@@ -94,10 +130,17 @@ class HmbtnSaveImage(KaitaiStruct):
             _io__raw_villagers = KaitaiStream(BytesIO(self._raw_villagers[i]))
             self.villagers.append(HmbtnSaveImage.Villager(_io__raw_villagers, self, self._root))
 
-        self.unknown_213a = self._io.read_bytes(2)
-        self.unknown_213c = self._io.read_bytes(240)
-        self.unknown_222c = self._io.read_bytes(48)
-        self.unknown_225c = self._io.read_bytes(48)
+        self.pad_213a = self._io.read_bytes(2)
+        self.estate_run_16 = []
+        for i in range(10):
+            self.estate_run_16.append(HmbtnSaveImage.EstateRecord(self._io, self, self._root))
+
+        self.stamps = []
+        for i in range(2):
+            self.stamps.append(HmbtnSaveImage.EstateRecord(self._io, self, self._root))
+
+        self.state_head = HmbtnSaveImage.StateHead(self._io, self, self._root)
+        self.table_pointers = HmbtnSaveImage.TablePointers(self._io, self, self._root)
         self._raw_event_flags = self._io.read_bytes(148)
         _io__raw_event_flags = KaitaiStream(BytesIO(self._raw_event_flags))
         self.event_flags = HmbtnSaveImage.EventFlags(_io__raw_event_flags, self, self._root)
@@ -107,22 +150,29 @@ class HmbtnSaveImage(KaitaiStruct):
         self._raw_player = self._io.read_bytes(1020)
         _io__raw_player = KaitaiStream(BytesIO(self._raw_player))
         self.player = HmbtnSaveImage.Player(_io__raw_player, self, self._root)
-        self.field_tiles = self._io.read_bytes(9000)
-        self.unknown_5784 = self._io.read_bytes(392)
-        self.requests = self._io.read_bytes(64)
-        self.unknown_594c = self._io.read_bytes(116)
+        self.field_tiles = []
+        for i in range(1125):
+            self.field_tiles.append(HmbtnSaveImage.FieldTile(self._io, self, self._root))
+
+        self.greenhouse_tiles = []
+        for i in range(49):
+            self.greenhouse_tiles.append(HmbtnSaveImage.FieldTile(self._io, self, self._root))
+
+        self.requests = HmbtnSaveImage.Requests(self._io, self, self._root)
+        self.runs = HmbtnSaveImage.Runs(self._io, self, self._root)
         self._raw_harvest_sprites = []
         self.harvest_sprites = []
         for i in range(7):
             self._raw_harvest_sprites.append(self._io.read_bytes(248))
             _io__raw_harvest_sprites = KaitaiStream(BytesIO(self._raw_harvest_sprites[i]))
-            self.harvest_sprites.append(HmbtnSaveImage.HarvestSprite(_io__raw_harvest_sprites, self, self._root))
+            self.harvest_sprites.append(HmbtnSaveImage.Helper(_io__raw_harvest_sprites, self, self._root))
 
-        self.weather_options_weddings = self._io.read_bytes(376)
-        self.days = self._io.read_bytes(264)
-        self.unknown_6308 = self._io.read_bytes(36)
-        self.family = self._io.read_bytes(52)
-        self.ending = self._io.read_bytes(24)
+        self.world = HmbtnSaveImage.World(self._io, self, self._root)
+        self.pad_60d4 = self._io.read_bytes(300)
+        self.days = HmbtnSaveImage.DayCounts(self._io, self, self._root)
+        self.sky_tint = HmbtnSaveImage.SkyTint(self._io, self, self._root)
+        self.family = HmbtnSaveImage.Family(self._io, self, self._root)
+        self.ending = HmbtnSaveImage.Ending(self._io, self, self._root)
         self.padding = self._io.read_bytes(6412)
         self.last_byte = self._io.read_u1()
 
@@ -134,33 +184,77 @@ class HmbtnSaveImage(KaitaiStruct):
             pass
             self.villagers[i]._fetch_instances()
 
+        for i in range(len(self.estate_run_16)):
+            pass
+            self.estate_run_16[i]._fetch_instances()
+
+        for i in range(len(self.stamps)):
+            pass
+            self.stamps[i]._fetch_instances()
+
+        self.state_head._fetch_instances()
+        self.table_pointers._fetch_instances()
         self.event_flags._fetch_instances()
         self.clock_and_farm._fetch_instances()
         self.player._fetch_instances()
+        for i in range(len(self.field_tiles)):
+            pass
+            self.field_tiles[i]._fetch_instances()
+
+        for i in range(len(self.greenhouse_tiles)):
+            pass
+            self.greenhouse_tiles[i]._fetch_instances()
+
+        self.requests._fetch_instances()
+        self.runs._fetch_instances()
         for i in range(len(self.harvest_sprites)):
             pass
             self.harvest_sprites[i]._fetch_instances()
 
+        self.world._fetch_instances()
+        self.days._fetch_instances()
+        self.sky_tint._fetch_instances()
+        self.family._fetch_instances()
+        self.ending._fetch_instances()
 
-    class Animal(KaitaiStruct):
-        """One animal's record. Its first bytes follow the shared actor record
-        of the decompilation.
+    class Actor(KaitaiStruct):
+        """The 0xAC-byte head that every animal, harvest sprite, and farm action
+        record starts with, the decompilation's actor record. Its fields keep
+        the status that most records give them: kind, name, and hearts were
+        confirmed on chickens, cows, sheep, and the horse (E018, E019), and
+        hearts on the dog and the harvest sprites (E015).
         """
         def __init__(self, _io, _parent=None, _root=None):
-            super(HmbtnSaveImage.Animal, self).__init__(_io)
+            super(HmbtnSaveImage.Actor, self).__init__(_io)
             self._parent = _parent
             self._root = _root
             self._read()
 
         def _read(self):
             self.kind = KaitaiStream.resolve_enum(HmbtnSaveImage.AnimalKind, self._io.read_u2le())
-            self.unknown_2 = self._io.read_u2le()
+            self.target_index = self._io.read_u2le()
             self.name = []
             for i in range(9):
                 self.name.append(self._io.read_u2le())
 
             self.hearts = self._io.read_u2le()
-            self.rest = self._io.read_bytes_full()
+            self.wait_timer = self._io.read_s2le()
+            self.birthday = HmbtnSaveImage.Date(self._io, self, self._root)
+            self.facing = self._io.read_u2le()
+            self.action = self._io.read_u2le()
+            self.task_no = self._io.read_s2le()
+            self.task_id = self._io.read_s2le()
+            self.task_time = self._io.read_s2le()
+            self.interrupt_time = self._io.read_s2le()
+            self.place = HmbtnSaveImage.Place(self._io, self, self._root)
+            self.unused_32 = self._io.read_u2le()
+            self.flags = self._io.read_u4le()
+            self.position = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.speed = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.destination = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.target = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.sprite = self._io.read_bytes(48)
+            self.cue = HmbtnSaveImage.Cue(self._io, self, self._root)
 
 
         def _fetch_instances(self):
@@ -168,11 +262,18 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(len(self.name)):
                 pass
 
+            self.birthday._fetch_instances()
+            self.place._fetch_instances()
+            self.position._fetch_instances()
+            self.speed._fetch_instances()
+            self.destination._fetch_instances()
+            self.target._fetch_instances()
+            self.cue._fetch_instances()
 
 
     class Animals(KaitaiStruct):
-        """The animal region, from RAM 0x800742EC. The record sizes and order
-        come from the decompilation; E018 and E019 confirmed the first two
+        """The animal region, from RAM 0x800742EC, in the order of the
+        decompilation's animal type. E018 and E019 confirmed the first two
         chicken records, the first two cow and sheep records, and the horse.
         """
         def __init__(self, _io, _parent=None, _root=None):
@@ -182,28 +283,37 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self._raw_chickens = []
             self.chickens = []
             for i in range(10):
-                self._raw_chickens.append(self._io.read_bytes(180))
-                _io__raw_chickens = KaitaiStream(BytesIO(self._raw_chickens[i]))
-                self.chickens.append(HmbtnSaveImage.Animal(_io__raw_chickens, self, self._root))
+                self.chickens.append(HmbtnSaveImage.Chicken(self._io, self, self._root))
 
-            self._raw_livestock = []
             self.livestock = []
             for i in range(20):
-                self._raw_livestock.append(self._io.read_bytes(184))
-                _io__raw_livestock = KaitaiStream(BytesIO(self._raw_livestock[i]))
-                self.livestock.append(HmbtnSaveImage.Animal(_io__raw_livestock, self, self._root))
+                self.livestock.append(HmbtnSaveImage.Livestock(self._io, self, self._root))
 
-            self.pond = self._io.read_bytes(400)
-            self._raw_dog = self._io.read_bytes(240)
-            _io__raw_dog = KaitaiStream(BytesIO(self._raw_dog))
-            self.dog = HmbtnSaveImage.Animal(_io__raw_dog, self, self._root)
-            self._raw_horse = self._io.read_bytes(240)
-            _io__raw_horse = KaitaiStream(BytesIO(self._raw_horse))
-            self.horse = HmbtnSaveImage.Animal(_io__raw_horse, self, self._root)
-            self.unknown_18d8 = self._io.read_bytes_full()
+            self.pond = HmbtnSaveImage.Pond(self._io, self, self._root)
+            self.pad_16f6 = self._io.read_bytes(2)
+            self.dog = HmbtnSaveImage.Pet(self._io, self, self._root)
+            self.horse = HmbtnSaveImage.Pet(self._io, self, self._root)
+            self.field_actions = []
+            for i in range(6):
+                self.field_actions.append(HmbtnSaveImage.FieldAction(self._io, self, self._root))
+
+            self.extra_chickens = []
+            for i in range(3):
+                self.extra_chickens.append(HmbtnSaveImage.Chicken(self._io, self, self._root))
+
+            self.mode_slots = []
+            for i in range(4):
+                self.mode_slots.append(HmbtnSaveImage.ModeSlot(self._io, self, self._root))
+
+            self.spawn_gate = self._io.read_u2le()
+            self.move_speeds = []
+            for i in range(5):
+                self.move_speeds.append(self._io.read_s2le())
+
+            self.fish_count = self._io.read_s2le()
+            self.pending_track = self._io.read_s2le()
 
 
         def _fetch_instances(self):
@@ -216,12 +326,99 @@ class HmbtnSaveImage(KaitaiStruct):
                 pass
                 self.livestock[i]._fetch_instances()
 
+            self.pond._fetch_instances()
             self.dog._fetch_instances()
             self.horse._fetch_instances()
+            for i in range(len(self.field_actions)):
+                pass
+                self.field_actions[i]._fetch_instances()
+
+            for i in range(len(self.extra_chickens)):
+                pass
+                self.extra_chickens[i]._fetch_instances()
+
+            for i in range(len(self.mode_slots)):
+                pass
+                self.mode_slots[i]._fetch_instances()
+
+            for i in range(len(self.move_speeds)):
+                pass
+
+
+
+    class Basket(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Basket, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.count = self._io.read_u2le()
+            self.items = []
+            for i in range(25):
+                self.items.append(self._io.read_u2le())
+
+            self.contents_value = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.items)):
+                pass
+
+
+
+    class Chicken(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Chicken, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self._raw_actor = self._io.read_bytes(172)
+            _io__raw_actor = KaitaiStream(BytesIO(self._raw_actor))
+            self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
+            self.grazing_time = self._io.read_u2le()
+            self.days_sick = self._io.read_u2le()
+            self.pregnancy = self._io.read_u2le()
+            self.unused_b2 = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+            self.actor._fetch_instances()
+
+
+    class Clock(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Clock, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.year = self._io.read_u2le()
+            self.season = KaitaiStream.resolve_enum(HmbtnSaveImage.Season, self._io.read_u2le())
+            self.day = self._io.read_u2le()
+            self.weekday = KaitaiStream.resolve_enum(HmbtnSaveImage.Weekday, self._io.read_u2le())
+            self.hour = self._io.read_s2le()
+            self.minute = self._io.read_s2le()
+            self.elapsed_hours = self._io.read_s2le()
+            self.elapsed_minutes = self._io.read_u2le()
+            self.unused_10 = self._io.read_s2le()
+            self.minute_of_day = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
 
 
     class ClockAndFarm(KaitaiStruct):
-        """The clock and farm region, from RAM 0x80070CC0."""
+        """The clock and farm region, from RAM 0x80070CC0: the decompilation's
+        saved progress.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.ClockAndFarm, self).__init__(_io)
             self._parent = _parent
@@ -229,233 +426,294 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            pass
+            self.entry_step = self._io.read_u4le()
+            self.entry_sub_step = self._io.read_u4le()
+            self.entry_args = []
+            for i in range(5):
+                self.entry_args.append(self._io.read_s4le())
+
+            self.entry_args_2 = []
+            for i in range(5):
+                self.entry_args_2.append(self._io.read_s4le())
+
+            self.clock = HmbtnSaveImage.Clock(self._io, self, self._root)
+            self.estate = HmbtnSaveImage.Estate(self._io, self, self._root)
 
 
         def _fetch_instances(self):
             pass
-            _ = self.chicken_feed
-            if hasattr(self, '_m_chicken_feed'):
+            for i in range(len(self.entry_args)):
                 pass
 
-            _ = self.day
-            if hasattr(self, '_m_day'):
+            for i in range(len(self.entry_args_2)):
                 pass
 
-            _ = self.earnings
-            if hasattr(self, '_m_earnings'):
+            self.clock._fetch_instances()
+            self.estate._fetch_instances()
+
+
+    class Cue(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Cue, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.id = self._io.read_s2le()
+            self.phase = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Date(KaitaiStruct):
+        """A date, in the clock's order."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Date, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.year = self._io.read_s2le()
+            self.season = self._io.read_s2le()
+            self.day = self._io.read_s2le()
+            self.weekday = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class DayCounts(KaitaiStruct):
+        """Day counters, in the decompilation. 0xFF stops a counter."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.DayCounts, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.counters = []
+            for i in range(128):
+                self.counters.append(self._io.read_u1())
+
+            self.counters_2 = []
+            for i in range(8):
+                self.counters_2.append(self._io.read_u1())
+
+            self.values = []
+            for i in range(128):
+                self.values.append(self._io.read_u1())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.counters)):
                 pass
 
-            _ = self.expenses
-            if hasattr(self, '_m_expenses'):
+            for i in range(len(self.counters_2)):
                 pass
 
-            _ = self.fish_food
-            if hasattr(self, '_m_fish_food'):
-                pass
-
-            _ = self.fodder
-            if hasattr(self, '_m_fodder'):
-                pass
-
-            _ = self.lumber
-            if hasattr(self, '_m_lumber'):
-                pass
-
-            _ = self.season
-            if hasattr(self, '_m_season'):
-                pass
-
-            _ = self.shipped
-            if hasattr(self, '_m_shipped'):
-                pass
-                for i in range(len(self._m_shipped)):
-                    pass
-
-
-            _ = self.toolbox
-            if hasattr(self, '_m_toolbox'):
-                pass
-                for i in range(len(self._m_toolbox)):
-                    pass
-                    self._m_toolbox[i]._fetch_instances()
-
-
-            _ = self.weekday
-            if hasattr(self, '_m_weekday'):
-                pass
-
-            _ = self.year
-            if hasattr(self, '_m_year'):
+            for i in range(len(self.values)):
                 pass
 
 
-        @property
-        def chicken_feed(self):
-            """Image offset 0x23A0. Verified (E015)."""
-            if hasattr(self, '_m_chicken_feed'):
-                return self._m_chicken_feed
 
-            _pos = self._io.pos()
-            self._io.seek(128)
-            self._m_chicken_feed = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_chicken_feed', None)
+    class Ending(KaitaiStruct):
+        """The ending, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Ending, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
 
-        @property
-        def day(self):
-            """Image offset 0x2354. The day of the season, counted from 0.
-            Verified (E013, E015).
-            """
-            if hasattr(self, '_m_day'):
-                return self._m_day
+        def _read(self):
+            self.route = self._io.read_u2le()
+            self.offers = []
+            for i in range(9):
+                self.offers.append(self._io.read_u1())
 
-            _pos = self._io.pos()
-            self._io.seek(52)
-            self._m_day = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_day', None)
+            self.pad_b = self._io.read_bytes(1)
+            self.track_stages = []
+            for i in range(10):
+                self.track_stages.append(self._io.read_u1())
 
-        @property
-        def earnings(self):
-            """Image offset 0x285C. This month's earnings. Verified (E015).
-            The values tested fit in 2 bytes, so the size, 4 bytes, comes
-            from the cheat codes and is hypothesized.
-            """
-            if hasattr(self, '_m_earnings'):
-                return self._m_earnings
+            self.track_9_visits = []
+            for i in range(2):
+                self.track_9_visits.append(self._io.read_u1())
 
-            _pos = self._io.pos()
-            self._io.seek(1340)
-            self._m_earnings = self._io.read_u4le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_earnings', None)
 
-        @property
-        def expenses(self):
-            """Image offset 0x2860. This month's expenses. Hypothesized (E017);
-            the field may be wider than 2 bytes.
-            """
-            if hasattr(self, '_m_expenses'):
-                return self._m_expenses
 
-            _pos = self._io.pos()
-            self._io.seek(1344)
-            self._m_expenses = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_expenses', None)
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.offers)):
+                pass
 
-        @property
-        def fish_food(self):
-            """Image offset 0x239E. Verified (E015)."""
-            if hasattr(self, '_m_fish_food'):
-                return self._m_fish_food
+            for i in range(len(self.track_stages)):
+                pass
 
-            _pos = self._io.pos()
-            self._io.seek(126)
-            self._m_fish_food = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_fish_food', None)
+            for i in range(len(self.track_9_visits)):
+                pass
 
-        @property
-        def fodder(self):
-            """Image offset 0x239A. Verified (E015)."""
-            if hasattr(self, '_m_fodder'):
-                return self._m_fodder
 
-            _pos = self._io.pos()
-            self._io.seek(122)
-            self._m_fodder = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_fodder', None)
 
-        @property
-        def lumber(self):
-            """Image offset 0x2398. Verified (E015)."""
-            if hasattr(self, '_m_lumber'):
-                return self._m_lumber
+    class Estate(KaitaiStruct):
+        """The farm itself, 0xCFC bytes, in the decompilation: its buildings,
+        stock, stores, shipments, books, messages, and recipes. Offsets count
+        from image offset 0x2364.
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Estate, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
 
-            _pos = self._io.pos()
-            self._io.seek(120)
-            self._m_lumber = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_lumber', None)
+        def _read(self):
+            self.utensils = self._io.read_u1()
+            self.discard_count = self._io.read_u1()
+            self.house_level = self._io.read_u2le()
+            self.barn_level = self._io.read_u2le()
+            self.coop_level = self._io.read_u2le()
+            self.greenhouse_level = self._io.read_u2le()
+            self.pending_request = self._io.read_u2le()
+            self.stamp_timer = self._io.read_s2le()
+            self.order_timer = self._io.read_s2le()
+            self.shipment_total = self._io.read_s2le()
+            self.lumber_deliveries = self._io.read_s2le()
+            self.farm_name = []
+            for i in range(9):
+                self.farm_name.append(self._io.read_u2le())
 
-        @property
-        def season(self):
-            """Image offset 0x2352. Verified (E013, E015)."""
-            if hasattr(self, '_m_season'):
-                return self._m_season
+            self.pad_26 = self._io.read_bytes(6)
+            self.estate_flags = self._io.read_u4le()
+            self.notices_seen = self._io.read_s4le()
+            self.lumber = self._io.read_u2le()
+            self.fodder = self._io.read_u2le()
+            self.pond_fish = self._io.read_s2le()
+            self.fish_food = self._io.read_u2le()
+            self.chicken_feed = self._io.read_u2le()
+            self.icebox = []
+            for i in range(64):
+                self.icebox.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
 
-            _pos = self._io.pos()
-            self._io.seek(50)
-            self._m_season = KaitaiStream.resolve_enum(HmbtnSaveImage.Season, self._io.read_u2le())
-            self._io.seek(_pos)
-            return getattr(self, '_m_season', None)
+            self.toolbox = []
+            for i in range(64):
+                self.toolbox.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
 
-        @property
-        def shipped(self):
-            """Image offset 0x2824. How many of each item you shipped, in the
-            order the "Amount shipped" page shows them: turnip, potato,
-            cucumber, strawberry, cabbage, tomato, corn, onion, pumpkin,
-            pineapple, eggplant, carrot, sweet potato, spinach, green pepper,
-            egg, milk, wool, mayonnaise, cheese, and yarn. Verified (E014,
-            E015); the item names come from the page's icons and are
-            hypothesized.
-            """
-            if hasattr(self, '_m_shipped'):
-                return self._m_shipped
+            self.cabinet = []
+            for i in range(64):
+                self.cabinet.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
 
-            _pos = self._io.pos()
-            self._io.seek(1284)
-            self._m_shipped = []
+            self.pad_4be = self._io.read_bytes(2)
+            self.shipped = []
             for i in range(21):
-                self._m_shipped.append(self._io.read_u2le())
+                self.shipped.append(self._io.read_u2le())
 
-            self._io.seek(_pos)
-            return getattr(self, '_m_shipped', None)
+            self.shipped_more = []
+            for i in range(4):
+                self.shipped_more.append(self._io.read_u2le())
 
-        @property
-        def toolbox(self):
-            """Image offset 0x2522. The toolbox's first five slots, which held the
-            five farm tools. Verified for these slots (E016). How many slots
-            the toolbox has is unknown.
-            """
-            if hasattr(self, '_m_toolbox'):
-                return self._m_toolbox
+            self.pad_4f2 = self._io.read_bytes(2)
+            self.shipped_value = self._io.read_s4le()
+            self.earnings = self._io.read_u4le()
+            self.expenses = self._io.read_u4le()
+            self.past_ledgers = []
+            for i in range(3):
+                self.past_ledgers.append(HmbtnSaveImage.Ledger(self._io, self, self._root))
 
-            _pos = self._io.pos()
-            self._io.seek(514)
-            self._m_toolbox = []
-            for i in range(5):
-                self._m_toolbox.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
+            self.message_queues = []
+            for i in range(40):
+                self.message_queues.append(HmbtnSaveImage.Message(self._io, self, self._root))
 
-            self._io.seek(_pos)
-            return getattr(self, '_m_toolbox', None)
+            self.power_berries = self._io.read_s2le()
+            self.event_bits = self._io.read_u2le()
+            self.basket = HmbtnSaveImage.Basket(self._io, self, self._root)
+            self.barn_feed_bins = []
+            for i in range(22):
+                self.barn_feed_bins.append(self._io.read_u1())
 
-        @property
-        def weekday(self):
-            """Image offset 0x2356. Verified (E013, E015)."""
-            if hasattr(self, '_m_weekday'):
-                return self._m_weekday
+            self.coop_feed_bins = []
+            for i in range(10):
+                self.coop_feed_bins.append(self._io.read_u1())
 
-            _pos = self._io.pos()
-            self._io.seek(54)
-            self._m_weekday = KaitaiStream.resolve_enum(HmbtnSaveImage.Weekday, self._io.read_u2le())
-            self._io.seek(_pos)
-            return getattr(self, '_m_weekday', None)
+            self.recipes = []
+            for i in range(80):
+                self.recipes.append(HmbtnSaveImage.Recipe(self._io, self, self._root))
 
-        @property
-        def year(self):
-            """Image offset 0x2350. Counted from 0. Verified (E013, E015)."""
-            if hasattr(self, '_m_year'):
-                return self._m_year
+            self.status_flags = self._io.read_u4le()
+            self.rucksack_timer = self._io.read_s2le()
+            self.carpenter_order = self._io.read_s2le()
 
-            _pos = self._io.pos()
-            self._io.seek(48)
-            self._m_year = self._io.read_u2le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_year', None)
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.farm_name)):
+                pass
+
+            for i in range(len(self.icebox)):
+                pass
+                self.icebox[i]._fetch_instances()
+
+            for i in range(len(self.toolbox)):
+                pass
+                self.toolbox[i]._fetch_instances()
+
+            for i in range(len(self.cabinet)):
+                pass
+                self.cabinet[i]._fetch_instances()
+
+            for i in range(len(self.shipped)):
+                pass
+
+            for i in range(len(self.shipped_more)):
+                pass
+
+            for i in range(len(self.past_ledgers)):
+                pass
+                self.past_ledgers[i]._fetch_instances()
+
+            for i in range(len(self.message_queues)):
+                pass
+                self.message_queues[i]._fetch_instances()
+
+            self.basket._fetch_instances()
+            for i in range(len(self.barn_feed_bins)):
+                pass
+
+            for i in range(len(self.coop_feed_bins)):
+                pass
+
+            for i in range(len(self.recipes)):
+                pass
+                self.recipes[i]._fetch_instances()
+
+
+
+    class EstateRecord(KaitaiStruct):
+        """One record of an estate run, 0x18 bytes, in the decompilation: an
+        item placed in a map.
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.EstateRecord, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.location = self._io.read_s2le()
+            self.item_id = self._io.read_u2le()
+            self.record_flags = self._io.read_u2le()
+            self.unknown_6 = self._io.read_u2le()
+            self.position = HmbtnSaveImage.Vector(self._io, self, self._root)
+
+
+        def _fetch_instances(self):
+            pass
+            self.position._fetch_instances()
 
 
     class EventFlags(KaitaiStruct):
@@ -582,17 +840,242 @@ class HmbtnSaveImage(KaitaiStruct):
             return getattr(self, '_m_weekday_mask', None)
 
 
-    class HarvestSprite(KaitaiStruct):
+    class Family(KaitaiStruct):
+        """The player's family, in the decompilation."""
         def __init__(self, _io, _parent=None, _root=None):
-            super(HmbtnSaveImage.HarvestSprite, self).__init__(_io)
+            super(HmbtnSaveImage.Family, self).__init__(_io)
             self._parent = _parent
             self._root = _root
             self._read()
 
         def _read(self):
-            self.unknown_0 = self._io.read_bytes(22)
-            self.hearts = self._io.read_u1()
-            self.rest = self._io.read_bytes_full()
+            self.address_mode = self._io.read_u2le()
+            self.child_growth_days = self._io.read_u2le()
+            self.pregnancy_days = self._io.read_u2le()
+            self.wife_requests = self._io.read_u2le()
+            self.pregnancy_ticks = self._io.read_s2le()
+            self.wife_index = self._io.read_s2le()
+            self.wife_villager = self._io.read_s2le()
+            self.wife_ignored_days = self._io.read_s2le()
+            self.child_level = self._io.read_s2le()
+            self.pad_12 = self._io.read_bytes(2)
+            self.child_named = self._io.read_s4le()
+            self.child_name = []
+            for i in range(9):
+                self.child_name.append(self._io.read_u2le())
+
+            self.selection = HmbtnSaveImage.Date(self._io, self, self._root)
+            self.pad_32 = self._io.read_bytes(2)
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.child_name)):
+                pass
+
+            self.selection._fetch_instances()
+
+
+    class FieldAction(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.FieldAction, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self._raw_actor = self._io.read_bytes(172)
+            _io__raw_actor = KaitaiStream(BytesIO(self._raw_actor))
+            self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
+            self.countdown = self._io.read_s2le()
+            self.pad_ae = self._io.read_bytes(2)
+
+
+        def _fetch_instances(self):
+            pass
+            self.actor._fetch_instances()
+
+
+    class FieldTile(KaitaiStruct):
+        """One 8-byte tile of the field or the greenhouse, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.FieldTile, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.value = self._io.read_u2le()
+            self.ground = self._io.read_u2le()
+            self.kind = self._io.read_u1()
+            self.unused_5 = self._io.read_u1()
+            self.growth_flags = self._io.read_u2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Fish(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Fish, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.item = self._io.read_u2le()
+            self.days = self._io.read_u2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Helper(KaitaiStruct):
+        """A harvest sprite."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Helper, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self._raw_actor = self._io.read_bytes(172)
+            _io__raw_actor = KaitaiStream(BytesIO(self._raw_actor))
+            self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
+            self.number = self._io.read_u2le()
+            self.harvest_skill = self._io.read_u2le()
+            self.water_skill = self._io.read_u2le()
+            self.animal_skill = self._io.read_u2le()
+            self.job_days = self._io.read_u2le()
+            self.item = self._io.read_u2le()
+            self.flags = self._io.read_u2le()
+            self.target_animal = self._io.read_s2le()
+            self.idle_count = self._io.read_s2le()
+            self.saved_task = []
+            for i in range(3):
+                self.saved_task.append(self._io.read_u2le())
+
+            self.pair_c4 = self._io.read_bytes(4)
+            self.item_sprite = self._io.read_bytes(48)
+
+
+        def _fetch_instances(self):
+            pass
+            self.actor._fetch_instances()
+            for i in range(len(self.saved_task)):
+                pass
+
+
+
+    class Ledger(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Ledger, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.earnings = self._io.read_s4le()
+            self.expenses = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Livestock(KaitaiStruct):
+        """A cow or a sheep."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Livestock, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self._raw_actor = self._io.read_bytes(172)
+            _io__raw_actor = KaitaiStream(BytesIO(self._raw_actor))
+            self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
+            self.graze_count = self._io.read_u2le()
+            self.days_sick = self._io.read_u2le()
+            self.growth_days = self._io.read_u2le()
+            self.pregnancy = self._io.read_u2le()
+            self.days_since_shearing = self._io.read_u2le()
+            self.helper_number = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+            self.actor._fetch_instances()
+
+
+    class Message(KaitaiStruct):
+        """A queued message, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Message, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.message = self._io.read_s2le()
+            self.kind = self._io.read_s1()
+            self.timer = self._io.read_s1()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class ModeSlot(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.ModeSlot, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.value = self._io.read_s2le()
+            self.animal = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Pet(KaitaiStruct):
+        """The dog or the horse."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Pet, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self._raw_actor = self._io.read_bytes(172)
+            _io__raw_actor = KaitaiStream(BytesIO(self._raw_actor))
+            self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
+            self.training = self._io.read_s2le()
+            self.pad_ae = self._io.read_bytes(50)
+            self.sprite_places = self._io.read_bytes(16)
+
+
+        def _fetch_instances(self):
+            pass
+            self.actor._fetch_instances()
+
+
+    class Place(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Place, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.map = self._io.read_s2le()
+            self.area = self._io.read_s2le()
 
 
         def _fetch_instances(self):
@@ -600,7 +1083,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Player(KaitaiStruct):
-        """The player region, from RAM 0x80071A00."""
+        """The player region, from RAM 0x80071A00, the decompilation's player
+        record. Offsets count from image offset 0x3060.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Player, self).__init__(_io)
             self._parent = _parent
@@ -608,102 +1093,362 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            pass
+            self.name = []
+            for i in range(9):
+                self.name.append(self._io.read_u2le())
+
+            self.stamina = self._io.read_s2le()
+            self.max_stamina = self._io.read_s2le()
+            self.fatigue = self._io.read_s2le()
+            self.tool_charge = self._io.read_s2le()
+            self.idle_frames = self._io.read_s2le()
+            self.mode_state = self._io.read_s2le()
+            self.rucksack_level = self._io.read_s2le()
+            self.item_slots = self._io.read_s2le()
+            self.talk_villager = self._io.read_s2le()
+            self.talk_animal = self._io.read_s2le()
+            self.script_running = self._io.read_s2le()
+            self.current_action = self._io.read_s2le()
+            self.woke_at = self._io.read_u2le()
+            self.slept_at = self._io.read_u2le()
+            self.countdown = self._io.read_s2le()
+            self.facing_index = self._io.read_s2le()
+            self.chick_toy = self._io.read_s2le()
+            self.cow_reins = self._io.read_s2le()
+            self.latches = self._io.read_u2le()
+            self.facing = self._io.read_u2le()
+            self.previous_facing = self._io.read_u2le()
+            self.mode = self._io.read_u2le()
+            self.previous_mode = self._io.read_s2le()
+            self.tool_skill = []
+            for i in range(5):
+                self.tool_skill.append(self._io.read_u2le())
+
+            self.pad_4a = self._io.read_bytes(2)
+            self.script_steps = self._io.read_u4le()
+            self.target = self._io.read_u4le()
+            self.target_flags = self._io.read_s4le()
+            self.happiness = self._io.read_s4le()
+            self.money = self._io.read_u4le()
+            self.medals = self._io.read_u4le()
+            self.script_held = self._io.read_s4le()
+            self.script_pressed = self._io.read_s4le()
+            self.state_flags = self._io.read_u4le()
+            self.day_counts = []
+            for i in range(6):
+                self.day_counts.append(self._io.read_s2le())
+
+            self.sound_sequence = self._io.read_bytes(2)
+            self.birthday = []
+            for i in range(2):
+                self.birthday.append(self._io.read_s2le())
+
+            self.pad_82 = self._io.read_bytes(2)
+            self.held = []
+            for i in range(2):
+                self.held.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
+
+            self.tools = []
+            for i in range(8):
+                self.tools.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
+
+            self.items = []
+            for i in range(8):
+                self.items.append(HmbtnSaveImage.StoredItem(self._io, self, self._root))
+
+            self.shown = HmbtnSaveImage.StoredItem(self._io, self, self._root)
+            self.pad_f6 = self._io.read_bytes(6)
+            self.place = HmbtnSaveImage.Place(self._io, self, self._root)
+            self.position = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.velocity = []
+            for i in range(3):
+                self.velocity.append(self._io.read_s4le())
+
+            self.pad_11c = self._io.read_bytes(4)
+            self.trail = []
+            for i in range(10):
+                self.trail.append(HmbtnSaveImage.Vector(self._io, self, self._root))
+
+            self.slow_trail = []
+            for i in range(10):
+                self.slow_trail.append(HmbtnSaveImage.Vector(self._io, self, self._root))
+
+            self.second_sprite = self._io.read_bytes(48)
+            self.sprite = self._io.read_bytes(48)
+            self.wedding = HmbtnSaveImage.Wedding(self._io, self, self._root)
+            self.cue = HmbtnSaveImage.Cue(self._io, self, self._root)
+            self.toys = []
+            for i in range(5):
+                self.toys.append(self._io.read_bytes(52))
+
+            self.trail_poses = []
+            for i in range(20):
+                self.trail_poses.append(self._io.read_u2le())
+
 
 
         def _fetch_instances(self):
             pass
-            _ = self.medals
-            if hasattr(self, '_m_medals'):
+            for i in range(len(self.name)):
                 pass
 
-            _ = self.money
-            if hasattr(self, '_m_money'):
+            for i in range(len(self.tool_skill)):
                 pass
 
-            _ = self.position
-            if hasattr(self, '_m_position'):
+            for i in range(len(self.day_counts)):
                 pass
-                for i in range(len(self._m_position)):
-                    pass
 
-
-            _ = self.tool_skill
-            if hasattr(self, '_m_tool_skill'):
+            for i in range(len(self.birthday)):
                 pass
-                for i in range(len(self._m_tool_skill)):
-                    pass
+
+            for i in range(len(self.held)):
+                pass
+                self.held[i]._fetch_instances()
+
+            for i in range(len(self.tools)):
+                pass
+                self.tools[i]._fetch_instances()
+
+            for i in range(len(self.items)):
+                pass
+                self.items[i]._fetch_instances()
+
+            self.shown._fetch_instances()
+            self.place._fetch_instances()
+            self.position._fetch_instances()
+            for i in range(len(self.velocity)):
+                pass
+
+            for i in range(len(self.trail)):
+                pass
+                self.trail[i]._fetch_instances()
+
+            for i in range(len(self.slow_trail)):
+                pass
+                self.slow_trail[i]._fetch_instances()
+
+            self.wedding._fetch_instances()
+            self.cue._fetch_instances()
+            for i in range(len(self.toys)):
+                pass
+
+            for i in range(len(self.trail_poses)):
+                pass
 
 
 
-        @property
-        def medals(self):
-            """Image offset 0x30C0. The horse race shows the value. Verified
-            (E020). The values tested fit in 2 bytes, so the size, 4 bytes,
-            comes from the cheat codes and is hypothesized.
-            """
-            if hasattr(self, '_m_medals'):
-                return self._m_medals
+    class Pond(KaitaiStruct):
+        """The pond, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Pond, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
 
-            _pos = self._io.pos()
-            self._io.seek(96)
-            self._m_medals = self._io.read_u4le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_medals', None)
+        def _read(self):
+            self.fish = []
+            for i in range(99):
+                self.fish.append(HmbtnSaveImage.Fish(self._io, self, self._root))
 
-        @property
-        def money(self):
-            """Image offset 0x30BC. The farm status screen shows at most
-            9,999,999. Verified (E009, E015).
-            """
-            if hasattr(self, '_m_money'):
-                return self._m_money
+            self.fed = self._io.read_u2le()
 
-            _pos = self._io.pos()
-            self._io.seek(92)
-            self._m_money = self._io.read_u4le()
-            self._io.seek(_pos)
-            return getattr(self, '_m_money', None)
 
-        @property
-        def position(self):
-            """Image offset 0x3160. The farmer's X, height, and Z. Verified in
-            live RAM (E010, E011); every save seen holds the position after
-            loading, so its meaning in the save is hypothesized.
-            """
-            if hasattr(self, '_m_position'):
-                return self._m_position
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.fish)):
+                pass
+                self.fish[i]._fetch_instances()
 
-            _pos = self._io.pos()
-            self._io.seek(256)
-            self._m_position = []
-            for i in range(3):
-                self._m_position.append(self._io.read_s4le())
 
-            self._io.seek(_pos)
-            return getattr(self, '_m_position', None)
 
-        @property
-        def tool_skill(self):
-            """Image offset 0x30A0. Each tool's skill, in tool_kind order: the
-            "Level" page shows 6,000 as 100%. Verified (E015).
-            """
-            if hasattr(self, '_m_tool_skill'):
-                return self._m_tool_skill
+    class Recipe(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Recipe, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
 
-            _pos = self._io.pos()
-            self._io.seek(64)
-            self._m_tool_skill = []
+        def _read(self):
+            self.id = self._io.read_u2le()
+            self.value = self._io.read_s2le()
+            self.options = self._io.read_u2le()
+            self.values = []
+            for i in range(8):
+                self.values.append(self._io.read_u2le())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.values)):
+                pass
+
+
+
+    class Request(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Request, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.value = self._io.read_s2le()
+            self.args = []
             for i in range(5):
-                self._m_tool_skill.append(self._io.read_u2le())
+                self.args.append(self._io.read_s2le())
 
-            self._io.seek(_pos)
-            return getattr(self, '_m_tool_skill', None)
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.args)):
+                pass
+
+
+
+    class Requests(KaitaiStruct):
+        """The pending requests, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Requests, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.state = self._io.read_u4le()
+            self.items = []
+            for i in range(5):
+                self.items.append(HmbtnSaveImage.Request(self._io, self, self._root))
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.items)):
+                pass
+                self.items[i]._fetch_instances()
+
+
+
+    class Runs(KaitaiStruct):
+        """The estate's 19 record runs: a RAM address and a count for each. Every
+        save seen held the same table, and entries 16 and 18 point to the
+        records copied at image offsets 0x213C and 0x222C (E023).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Runs, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.records = []
+            for i in range(19):
+                self.records.append(self._io.read_u4le())
+
+            self.counts = []
+            for i in range(19):
+                self.counts.append(self._io.read_s2le())
+
+            self.pad_72 = self._io.read_bytes(2)
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.records)):
+                pass
+
+            for i in range(len(self.counts)):
+                pass
+
+
+
+    class Settings(KaitaiStruct):
+        """The options menu's settings, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Settings, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.message_type = self._io.read_s2le()
+            self.vibration = self._io.read_s2le()
+            self.stereo = self._io.read_s2le()
+            self.status_latch = self._io.read_s2le()
+            self.unused = []
+            for i in range(2):
+                self.unused.append(self._io.read_s2le())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.unused)):
+                pass
+
+
+
+    class SkyTint(KaitaiStruct):
+        """The sky's tint, which moves toward a target color in steps, from the
+        weather's table, in the decompilation.
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.SkyTint, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.color = []
+            for i in range(3):
+                self.color.append(self._io.read_s4le())
+
+            self.step = []
+            for i in range(3):
+                self.step.append(self._io.read_s4le())
+
+            self.steps_taken = self._io.read_s4le()
+            self.steps_to_take = self._io.read_s4le()
+            self.index = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.color)):
+                pass
+
+            for i in range(len(self.step)):
+                pass
+
+
+
+    class StateHead(KaitaiStruct):
+        """The first 0x18 bytes of the game's state, in the decompilation."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.StateHead, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.save_id = self._io.read_bytes(8)
+            self.frame_count = self._io.read_u4le()
+            self.global_flags = self._io.read_u4le()
+            self.debug_flags = self._io.read_u4le()
+            self.last_caller = self._io.read_u4le()
+
+
+        def _fetch_instances(self):
+            pass
 
 
     class StoredItem(KaitaiStruct):
-        """One stored item, as the toolbox keeps it. The decompilation uses the
-        same 6-byte record for the rucksack, boxes, and fridge.
+        """One stored item, 6 bytes. The decompilation uses this record for the
+        toolbox, the icebox, the cabinet, and the player's rucksack and hands.
+        E016 confirmed its item ID in the toolbox; the other records are
+        hypothesized, so the item ID is too.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.StoredItem, self).__init__(_io)
@@ -713,7 +1458,8 @@ class HmbtnSaveImage(KaitaiStruct):
 
         def _read(self):
             self.item_id = self._io.read_u2le()
-            self.unknown_2 = self._io.read_bytes(4)
+            self.modifier = self._io.read_s2le()
+            self.count = self._io.read_s2le()
 
 
         def _fetch_instances(self):
@@ -752,7 +1498,52 @@ class HmbtnSaveImage(KaitaiStruct):
             return getattr(self, '_m_tool_tier', None)
 
 
+    class TablePointers(KaitaiStruct):
+        """The RAM addresses of six of the game's tables, in the decompilation.
+        They were the same in every save seen (E023).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.TablePointers, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.item_info = self._io.read_u4le()
+            self.picture_grids = self._io.read_u4le()
+            self.tile_rules = self._io.read_u4le()
+            self.crop_table = self._io.read_u4le()
+            self.request = self._io.read_u4le()
+            self.picture_codes = self._io.read_u4le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class Vector(KaitaiStruct):
+        """A position or a speed, 16 bytes."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Vector, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.x = self._io.read_s4le()
+            self.y = self._io.read_s4le()
+            self.z = self._io.read_s4le()
+            self.pad = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
     class Villager(KaitaiStruct):
+        """One villager's 14-byte record, which the save code builds from the
+        villager's live record.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Villager, self).__init__(_io)
             self._parent = _parent
@@ -762,17 +1553,64 @@ class HmbtnSaveImage(KaitaiStruct):
         def _read(self):
             self.birthday = []
             for i in range(2):
-                self.birthday.append(self._io.read_u2le())
+                self.birthday.append(self._io.read_s2le())
 
             self.friendship = self._io.read_u2le()
             self.affection = self._io.read_u2le()
-            self.unknown_8 = self._io.read_bytes(6)
+            self.flags = self._io.read_u2le()
+            self.place_flags = self._io.read_u2le()
+            self.step = self._io.read_u2le()
 
 
         def _fetch_instances(self):
             pass
             for i in range(len(self.birthday)):
                 pass
+
+
+
+    class Wedding(KaitaiStruct):
+        """A wedding, 12 bytes."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Wedding, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.date = HmbtnSaveImage.Date(self._io, self, self._root)
+            self.groom = self._io.read_s2le()
+            self.bride = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+            self.date._fetch_instances()
+
+
+    class World(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.World, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.weather = self._io.read_s2le()
+            self.weather_tomorrow = self._io.read_s2le()
+            self.options = HmbtnSaveImage.Settings(self._io, self, self._root)
+            self.rival_weddings = []
+            for i in range(5):
+                self.rival_weddings.append(HmbtnSaveImage.Wedding(self._io, self, self._root))
+
+
+
+        def _fetch_instances(self):
+            pass
+            self.options._fetch_instances()
+            for i in range(len(self.rival_weddings)):
+                pass
+                self.rival_weddings[i]._fetch_instances()
 
 
 

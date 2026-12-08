@@ -11,8 +11,11 @@ key, which the Kaitai Struct compiler ignores:
     -status: [verified, hypothesized]  one status for each byte of the field
 
 The statuses are verified, hypothesized, and unknown, as the README defines
-them. A byte that no field covers is undescribed, and a field that covers
-bytes but has no `-status` key counts as missing a status.
+them. A status on a field of a user type also caps the fields inside it: a
+byte is never more certain than any field that holds it, so a verified
+field inside a hypothesized one counts as hypothesized. A byte that no
+field covers is undescribed, and a field that covers bytes but has no
+`-status` key counts as missing a status.
 
 The report lists each field of the spec's top-level seq with its offset,
 size, and byte counts, then the totals. With --fields, it lists each field
@@ -34,6 +37,8 @@ from pathlib import Path
 import yaml
 
 STATUSES = ("verified", "hypothesized", "unknown")
+# From the most certain to the least.
+RANK = {status: rank for rank, status in enumerate(STATUSES)}
 UNDESCRIBED = "undescribed"
 MISSING = "no status"
 COLUMNS = (*STATUSES, UNDESCRIBED, MISSING)
@@ -134,11 +139,16 @@ class Layout:
             length = self.element_size(attr, path) * self.repeat(attr, path)
             coverage.regions.append((path, offset, length))
             offset += length
-        self.walk(root, 0, size, "", coverage)
+        self.walk(root, 0, size, "", coverage, None)
         return coverage
 
-    def walk(self, typedef: dict, start: int, size: int, prefix: str, coverage: Coverage) -> None:
-        """Mark the bytes of one instance of a type, from start, size bytes long."""
+    def walk(
+        self, typedef: dict, start: int, size: int, prefix: str, coverage: Coverage, cap: str | None
+    ) -> None:
+        """Mark the bytes of one instance of a type, from start, size bytes long.
+
+        No byte gets a status more certain than cap.
+        """
         offset = start
         for attr in typedef.get("seq") or []:
             path = f"{prefix}{attr.get('id')}"
@@ -149,7 +159,7 @@ class Layout:
                 count, element = 1, length
             else:
                 count, element = self.repeat(attr, path), self.element_size(attr, path)
-            self.place(attr, offset, element, count, path, coverage)
+            self.place(attr, offset, element, count, path, coverage, cap)
             offset += element * count
         if offset > start + size:
             raise SpecError(f"{prefix or 'root'}: the seq is longer than the type's size")
@@ -163,9 +173,12 @@ class Layout:
             count, element = self.repeat(attr, path), self.element_size(attr, path)
             if pos + element * count > size:
                 raise SpecError(f"{path}: the instance ends past the type's size")
-            self.place(attr, start + pos, element, count, path, coverage)
+            self.place(attr, start + pos, element, count, path, coverage, cap)
 
-    def place(self, attr: dict, start: int, element: int, count: int, path: str, coverage: Coverage) -> None:
+    def place(
+        self, attr: dict, start: int, element: int, count: int, path: str, coverage: Coverage,
+        cap: str | None,
+    ) -> None:
         """Mark a field's bytes with its status, then its type's fields inside it."""
         if count > 1:
             path += "[]"
@@ -178,7 +191,9 @@ class Layout:
                     coverage.missing.append(path)
                 self.mark(coverage, start, element * count, MISSING)
         else:
-            per_byte = self.per_byte(status, element, path)
+            if user_type and not isinstance(status, str):
+                raise SpecError(f"{path}: a field of a user type takes one status, not a list")
+            per_byte = [weaker(s, cap) for s in self.per_byte(status, element, path)]
             ranges = []
             for i in range(count):
                 base = start + i * element
@@ -188,8 +203,9 @@ class Layout:
             coverage.fields.setdefault(path, []).extend(ranges)
         if user_type:
             typedef = self.lookup(kind, path)
+            inner = weaker(status, cap) if status is not None else cap
             for i in range(count):
-                self.walk(typedef, start + i * element, element, f"{path}.", coverage)
+                self.walk(typedef, start + i * element, element, f"{path}.", coverage, inner)
 
     @staticmethod
     def per_byte(status: object, size: int, where: str) -> list[str]:
@@ -209,6 +225,13 @@ class Layout:
     @staticmethod
     def mark(coverage: Coverage, start: int, length: int, status: str) -> None:
         coverage.statuses[start:start + length] = [status] * length
+
+
+def weaker(status: str, cap: str | None) -> str:
+    """The less certain of a status and a cap; no cap leaves the status as it is."""
+    if cap is None or RANK.get(status, -1) >= RANK[cap]:
+        return status
+    return cap
 
 
 def measure(spec_text: str) -> Coverage:

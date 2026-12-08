@@ -80,10 +80,24 @@ def test_lists_each_repeated_field_once_with_every_range():
 
 
 def test_a_status_on_a_typed_field_covers_the_bytes_its_type_leaves():
-    spec = SPEC.replace("    type: block\n    size: 0x10\n", "    type: block\n    size: 0x10\n    -status: unknown\n")
+    spec = SPEC.replace("    type: block\n    size: 0x10\n", "    type: block\n    size: 0x10\n    -status: hypothesized\n")
     s = measure(spec).statuses
-    assert s[14:16] == ["unknown"] * 2
+    assert s[14:16] == ["hypothesized"] * 2
     assert s[16:18] == ["hypothesized"] * 2
+
+
+def test_a_status_on_a_typed_field_caps_the_fields_inside_it():
+    spec = SPEC.replace("    size: 6\n    repeat: expr\n", "    size: 6\n    -status: hypothesized\n    repeat: expr\n")
+    s = measure(spec).statuses
+    assert s[2:8] == ["hypothesized"] * 4 + ["unknown"] * 2
+    spec = SPEC.replace("    type: block\n    size: 0x10\n", "    type: block\n    size: 0x10\n    -status: unknown\n")
+    assert measure(spec).statuses[16:18] == ["unknown"] * 2
+
+
+def test_a_typed_field_takes_one_status():
+    spec = SPEC.replace("    type: block\n    size: 0x10\n", "    type: block\n    size: 0x10\n    -status: [unknown]\n")
+    with pytest.raises(SpecError, match="takes one status"):
+        measure(spec)
 
 
 def test_reports_fields_without_a_status():

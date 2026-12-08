@@ -128,13 +128,16 @@ def test_money_sits_at_its_save_offset_after_joining_the_chunks(image):
 
 def test_reads_the_clock_and_farm_fields(image):
     farm = Image.from_bytes(bytes(image)).clock_and_farm
-    assert farm.year == 1
-    assert farm.season == Image.Season.winter
-    assert farm.day == 19
-    assert farm.weekday == Image.Weekday.friday
-    assert (farm.lumber, farm.fodder, farm.fish_food, farm.chicken_feed) == (321, 54, 76, 98)
-    assert farm.shipped == list(range(300, 321))
-    assert (farm.earnings, farm.expenses) == (24_680, 1_700)
+    clock, estate = farm.clock, farm.estate
+    assert clock.year == 1
+    assert clock.season == Image.Season.winter
+    assert clock.day == 19
+    assert clock.weekday == Image.Weekday.friday
+    assert (estate.lumber, estate.fodder, estate.fish_food, estate.chicken_feed) == (321, 54, 76, 98)
+    assert estate.shipped == list(range(300, 321))
+    assert (estate.earnings, estate.expenses) == (24_680, 1_700)
+    assert len(estate.icebox) == len(estate.toolbox) == len(estate.cabinet) == 64
+    assert len(estate.recipes) == 80
 
 
 def test_reads_a_shipped_count_split_by_a_checksum(image):
@@ -143,13 +146,13 @@ def test_reads_a_shipped_count_split_by_a_checksum(image):
     assert save_offset(0x2824 + 2 * 5 + 1) == 0x2B00
     save = HmbtnSave.from_bytes(build_save(bytes(image)))
     joined = b"".join(c.data for c in save.data_chunks)
-    assert Image.from_bytes(joined).clock_and_farm.shipped[5] == 305
+    assert Image.from_bytes(joined).clock_and_farm.estate.shipped[5] == 305
 
 
 def test_reads_tool_kind_and_tier_from_the_item_id(image):
-    toolbox = Image.from_bytes(bytes(image)).clock_and_farm.toolbox
+    toolbox = Image.from_bytes(bytes(image)).clock_and_farm.estate.toolbox
     Kind, Tier = Image.ToolKind, Image.ToolTier
-    assert [(t.tool_kind, t.tool_tier) for t in toolbox] == [
+    assert [(t.tool_kind, t.tool_tier) for t in toolbox[:5]] == [
         (Kind.sickle, Tier.copper),
         (Kind.ax, Tier.silver),
         (Kind.hoe, Tier.gold),
@@ -161,7 +164,7 @@ def test_reads_tool_kind_and_tier_from_the_item_id(image):
 def test_leaves_tool_kind_unset_for_other_items(image):
     put(image, 0x2522, "H", 0)
     put(image, 0x2528, "H", 26)
-    toolbox = Image.from_bytes(bytes(image)).clock_and_farm.toolbox
+    toolbox = Image.from_bytes(bytes(image)).clock_and_farm.estate.toolbox
     for slot in toolbox[:2]:
         assert not slot.is_farm_tool
         assert slot.tool_kind is None and slot.tool_tier is None
@@ -171,14 +174,17 @@ def test_reads_the_player_fields(image):
     player = Image.from_bytes(bytes(image)).player
     assert player.tool_skill == [600, 1_200, 3_000, 4_800, 6_000]
     assert (player.money, player.medals) == (1_000_000, 1_234)
-    assert player.position == [-1115, 0, -607]
+    position = player.position
+    assert (position.x, position.y, position.z) == (-1115, 0, -607)
 
 
 def test_reads_the_girls_affection(image):
     villagers = Image.from_bytes(bytes(image)).villagers
     V = Image.VillagerIndex
+    girls = [V.karen, V.ann, V.elli, V.mary, V.popuri]
     assert len(villagers) == 37
-    assert [villagers[v.value].affection for v in V] == [65_000, 55_000, 45_000, 35_000, 25_000]
+    assert [villagers[v.value].affection for v in girls] == [65_000, 55_000, 45_000, 35_000, 25_000]
+    assert V(36) == V.child
 
 
 def set_flags(image: bytearray, *flags: int) -> None:
@@ -225,20 +231,38 @@ def test_reads_the_animal_records(image):
         (animals.horse, Kind.horse, "Ace", 150),
     ]
     for record, kind, name, hearts in rows:
-        assert record.kind == kind
-        assert record.name == encode_name(name)
-        assert record.hearts == hearts
-    assert animals.chickens[2].kind == Kind.none
+        assert record.actor.kind == kind
+        assert record.actor.name == encode_name(name)
+        assert record.actor.hearts == hearts
+    assert animals.chickens[2].actor.kind == Kind.none
+    assert len(animals.field_actions) == 6 and len(animals.extra_chickens) == 3
+    assert len(animals.pond.fish) == 99
 
 
 def test_keeps_an_unlisted_animal_kind_as_a_number(image):
     put(image, 0x0878, "H", 0x163)  # the third livestock record
     animals = Image.from_bytes(bytes(image)).animals
-    assert animals.livestock[2].kind == 0x163
+    assert animals.livestock[2].actor.kind == 0x163
+
+
+def test_reads_the_regions_after_the_player(image):
+    put(image, 0x345C, "2H", 0x16C, 2)  # the first field tile
+    put(image, 0x6088, "2h", 1, 0)  # rain today, sun tomorrow
+    put(image, 0x6098 + 8, "2h", 19, 3)  # Karen marries Rick
+    put(image, 0x594C + 4 * 16, "I", 0x8004FD6C)
+    parsed = Image.from_bytes(bytes(image))
+    assert len(parsed.field_tiles) == 25 * 45 and len(parsed.greenhouse_tiles) == 49
+    assert (parsed.field_tiles[0].value, parsed.field_tiles[0].ground) == (0x16C, 2)
+    assert (parsed.world.weather, parsed.world.weather_tomorrow) == (1, 0)
+    wedding = parsed.world.rival_weddings[0]
+    assert (wedding.groom, wedding.bride) == (19, 3)
+    assert parsed.runs.records[16] == 0x8004FD6C
+    assert len(parsed.estate_run_16) == 10 and len(parsed.stamps) == 2
+    assert parsed.pad_60d4 == bytes(0x12C)
 
 
 def test_reads_the_harvest_sprites_and_the_last_byte(image):
     parsed = Image.from_bytes(bytes(image))
-    assert [s.hearts for s in parsed.harvest_sprites] == [0, 25, 75, 100, 150, 200, 255]
+    assert [s.actor.hearts for s in parsed.harvest_sprites] == [0, 25, 75, 100, 150, 200, 255]
     assert parsed.last_byte == 0xC8
     assert parsed.padding == bytes(0x190C)

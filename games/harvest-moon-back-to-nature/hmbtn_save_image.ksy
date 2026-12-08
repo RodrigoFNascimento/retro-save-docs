@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 2
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 3 draft
   ks-version: '0.11'
   endian: le
 doc: |
@@ -11,14 +11,18 @@ doc: |
   0x280 + 128 * (i div 127) + (i mod 127).
 
   The game builds the image by copying fixed regions of RAM and one record
-  for each villager (E012, E014). Each region type below is one such copy,
-  so an offset inside a region is the field's RAM address minus the
-  region's RAM address. The regions' order and sizes are hypothesized; each
-  field's own doc gives its status, and save-layout.md gives the evidence.
+  for each villager (E012, E014). The decompilation's save code gives the
+  order and size of every copy, and the type of each region; E023 found
+  each region in RAM byte for byte. Each top-level field below is one such
+  copy, so a field's RAM address is the RAM address of its copy plus the
+  field's offset in it.
 
-  Fields marked verified were changed in an edited save and read back on
-  the game's screens. Hypothesized fields fit the evidence but weren't
-  confirmed that way.
+  Each field has a -status key: verified, hypothesized, or unknown. Fields
+  marked verified were changed in an edited save and read back on the
+  game's screens. Most other fields and their names come from the
+  decompilation, and stay hypothesized until an experiment confirms them.
+  Offsets in a field's doc count from the start of its type, unless the doc
+  says image offset.
 doc-ref:
   - https://github.com/coalslav/hmbtn-decomp
 seq:
@@ -33,25 +37,42 @@ seq:
     repeat-expr: 37
     doc: |
       Image offset 0x1F34. Element n is the villager with index n; see the
-      villager_index enum. Not a copy of one RAM region (E012).
-  - id: unknown_213a
-    -status: unknown
+      villager_index enum. The save code builds each record from six values
+      of the villager's live record, so this isn't a copy of one RAM region
+      (E012).
+  - id: pad_213a
     size: 2
-    doc: Image offset 0x213A. Unknown.
-  - id: unknown_213c
-    -status: unknown
-    size: 0xf0
-    doc: Image offset 0x213C, from RAM 0x8004FD6C. Unknown.
-  - id: unknown_222c
-    -status: unknown
-    size: 0x30
-    doc: Image offset 0x222C, from RAM 0x8004FF4C. Unknown.
-  - id: unknown_225c
-    -status: unknown
-    size: 0x30
+    -status: hypothesized
     doc: |
-      Image offset 0x225C, from RAM 0x8006C840. Part of the region that the
-      decompilation calls flags. Unknown.
+      Image offset 0x213A. Padding in the decompilation's save type, which
+      the save code doesn't write. Zero in every save seen (E023).
+  - id: estate_run_16
+    type: estate_record
+    repeat: expr
+    repeat-expr: 10
+    doc: |
+      Image offset 0x213C, 0xF0 bytes. A copy of the 10 records that the
+      runs table's entry 16 points to: RAM 0x8004FD6C in every save seen
+      (E012, E023). The decompilation doesn't name this run.
+  - id: stamps
+    type: estate_record
+    repeat: expr
+    repeat-expr: 2
+    doc: |
+      Image offset 0x222C, 0x30 bytes. A copy of the 2 records that the runs
+      table's entry 18 points to: RAM 0x8004FF4C in every save seen (E012,
+      E023). The decompilation calls them the stamps: the shipping basket,
+      then the dog's ball.
+  - id: state_head
+    type: state_head
+    doc: |
+      Image offset 0x225C, 0x18 bytes, from RAM 0x8006C838, the start of the
+      game's state (E023).
+  - id: table_pointers
+    type: table_pointers
+    doc: |
+      Image offset 0x2274, 0x18 bytes, from RAM 0x8006C858. The 8 bytes of
+      RAM between this copy and the last one aren't saved (E023).
   - id: event_flags
     type: event_flags
     size: 0x94
@@ -67,176 +88,506 @@ seq:
     size: 0x3fc
     doc: Image offset 0x3060, from RAM 0x80071A00.
   - id: field_tiles
-    -status: unknown
-    size: 0x2328
+    type: field_tile
+    repeat: expr
+    repeat-expr: 1125
     doc: |
-      Image offset 0x345C, from RAM 0x80071DFC. The decompilation calls it
-      the field tiles. Unknown.
-  - id: unknown_5784
-    -status: unknown
-    size: 0x188
-    doc: Image offset 0x5784, from RAM 0x80074124. Unknown.
+      Image offset 0x345C, 0x2328 bytes, from RAM 0x80071DFC. The farm's
+      field, 25 rows of 45 tiles, row by row, in the decompilation. The
+      decompilation puts the centre of tile (0, 0) at X -4200, Z 1400.
+  - id: greenhouse_tiles
+    type: field_tile
+    repeat: expr
+    repeat-expr: 49
+    doc: |
+      Image offset 0x5784, 0x188 bytes, from RAM 0x80074124. The
+      greenhouse, 7 rows of 7 tiles, in the decompilation, with the centre
+      of tile (0, 0) at X -1420, Z 1020.
   - id: requests
-    -status: unknown
-    size: 0x40
+    type: requests
+    doc: Image offset 0x590C, 0x40 bytes, from RAM 0x800742AC.
+  - id: runs
+    type: runs
     doc: |
-      Image offset 0x590C, from RAM 0x800742AC. The decompilation calls it
-      requests. Unknown.
-  - id: unknown_594c
-    -status: unknown
-    size: 0x74
-    doc: Image offset 0x594C, from RAM 0x8007A5C4. Unknown.
+      Image offset 0x594C, 0x74 bytes, from RAM 0x8007A5C4. The table of the
+      estate's record runs.
   - id: harvest_sprites
-    type: harvest_sprite
+    type: helper
     size: 0xf8
     repeat: expr
     repeat-expr: 7
+    -status: hypothesized
     doc: |
       Image offset 0x59C0, from RAM 0x8007A638, in the order Chef, Nappy,
-      Timid, Hoggy, Staid, Bold, and Aqua (E015).
-  - id: weather_options_weddings
-    -status: unknown
-    size: 0x178
+      Timid, Hoggy, Staid, Bold, and Aqua (E015). Byte 0x16 of each record,
+      its hearts, is verified (E015), but the rest of the actor head isn't,
+      so the records count as hypothesized.
+  - id: world
+    type: world
     doc: |
-      Image offset 0x6088, from RAM 0x8007AD00. The decompilation calls it
-      weather, options, and rival weddings. Unknown.
+      Image offset 0x6088, 0x4C bytes, from RAM 0x8007AD00: the weather,
+      the options, and the rival couples' weddings.
+  - id: pad_60d4
+    size: 0x12c
+    -status: hypothesized
+    doc: |
+      Image offsets 0x60D4 to 0x61FF. Padding in the decompilation's save
+      type, which the save code doesn't write: the horse race bets and the
+      minigame results that follow the weather in RAM aren't saved. Zero in
+      every save seen, though the RAM behind it wasn't (E023).
   - id: days
-    -status: unknown
-    size: 0x108
-    doc: |
-      Image offset 0x6200, from RAM 0x8007AE78. The decompilation calls it
-      days. Unknown.
-  - id: unknown_6308
-    -status: unknown
-    size: 0x24
-    doc: Image offset 0x6308, from RAM 0x8007AF80. Unknown.
+    type: day_counts
+    doc: Image offset 0x6200, 0x108 bytes, from RAM 0x8007AE78.
+  - id: sky_tint
+    type: sky_tint
+    doc: Image offset 0x6308, 0x24 bytes, from RAM 0x8007AF80.
   - id: family
-    -status: unknown
-    size: 0x34
-    doc: |
-      Image offset 0x632C, from RAM 0x8007AFA4. The decompilation calls it
-      family. Unknown.
+    type: family
+    doc: Image offset 0x632C, 0x34 bytes, from RAM 0x8007AFA4.
   - id: ending
-    -status: unknown
-    size: 0x18
-    doc: |
-      Image offset 0x6360, from RAM 0x8007AFD8. The decompilation calls it
-      ending. Unknown.
+    type: ending
+    doc: Image offset 0x6360, 0x18 bytes, from RAM 0x8007AFD8.
   - id: padding
-    -status: unknown
     size: 0x190c
+    -status: hypothesized
     doc: |
-      Image offsets 0x6378 to 0x7C83. Zero in every save seen. Unknown.
+      Image offsets 0x6378 to 0x7C83. Past the end of the decompilation's
+      save type, so the game doesn't write it. Zero in every complete save
+      seen (E023).
   - id: last_byte
-    -status: unknown
     type: u1
+    -status: hypothesized
     doc: |
-      Image offset 0x7C84, save offset 0x7FFE. Changed in every new save
-      of E004 and E005. Unknown.
+      Image offset 0x7C84, save offset 0x7FFE. The decompilation writes a
+      random value from 0 to 255 here each time it saves, and never reads
+      it. It changed in every new save of E004 and E005.
 types:
   animals:
     doc: |
-      The animal region, from RAM 0x800742EC. The record sizes and order
-      come from the decompilation; E018 and E019 confirmed the first two
+      The animal region, from RAM 0x800742EC, in the order of the
+      decompilation's animal type. E018 and E019 confirmed the first two
       chicken records, the first two cow and sheep records, and the horse.
     seq:
       - id: chickens
-        type: animal
-        size: 0xb4
+        type: chicken
         repeat: expr
         repeat-expr: 10
         doc: Image offset 0x0000. Verified for the first two (E018).
       - id: livestock
-        type: animal
-        size: 0xb8
+        type: livestock
         repeat: expr
         repeat-expr: 20
         doc: |
           Cows and sheep, image offset 0x0708. Verified for the first two
           (E019).
       - id: pond
-        -status: unknown
-        size: 0x190
-        doc: |
-          Image offset 0x1568. The decompilation puts a pond record here.
-          Unknown.
+        type: pond
+        doc: Image offset 0x1568.
+      - id: pad_16f6
+        size: 2
+        -status: hypothesized
+        doc: Image offset 0x16F6. Padding, in the decompilation.
       - id: dog
-        type: animal
-        size: 0xf0
-        doc: Image offset 0x16F8.
+        type: pet
+        -status: hypothesized
+        doc: |
+          Image offset 0x16F8. Its hearts were verified (E015), but not its
+          kind or name, so the record counts as hypothesized.
       - id: horse
-        type: animal
-        size: 0xf0
+        type: pet
         doc: Image offset 0x17E8. Verified (E019).
-      - id: unknown_18d8
-        -status: unknown
-        size-eos: true
-        doc: Image offsets 0x18D8 to 0x1F33. Unknown.
-  animal:
+      - id: field_actions
+        type: field_action
+        repeat: expr
+        repeat-expr: 6
+        -status: hypothesized
+        doc: |
+          Image offset 0x18D8. The decompilation's farm actions: the items
+          and visitors that the farm places each day, such as wild animals.
+      - id: extra_chickens
+        type: chicken
+        repeat: expr
+        repeat-expr: 3
+        -status: hypothesized
+        doc: |
+          Image offset 0x1CF8. Three more chicken records, which the save
+          code clears before it writes the save, in the decompilation. Zero
+          in every save seen (E023).
+      - id: mode_slots
+        type: mode_slot
+        repeat: expr
+        repeat-expr: 4
+        doc: Image offset 0x1F14. One for each farm mode, in the decompilation.
+      - id: spawn_gate
+        type: u2
+        -status: hypothesized
+      - id: move_speeds
+        type: s2
+        repeat: expr
+        repeat-expr: 5
+        -status: hypothesized
+      - id: fish_count
+        type: s2
+        -status: hypothesized
+        doc: The pond's live fish, in the decompilation.
+      - id: pending_track
+        type: s2
+        -status: hypothesized
+  actor:
     doc: |
-      One animal's record. Its first bytes follow the shared actor record
-      of the decompilation.
+      The 0xAC-byte head that every animal, harvest sprite, and farm action
+      record starts with, the decompilation's actor record. Its fields keep
+      the status that most records give them: kind, name, and hearts were
+      confirmed on chickens, cows, sheep, and the horse (E018, E019), and
+      hearts on the dog and the harvest sprites (E015).
     seq:
       - id: kind
-        -status: verified
         type: u2
         enum: animal_kind
+        -status: verified
         doc: |
           0 for an empty record. Verified for chickens, cows, sheep, and the
-          horse (E018, E019).
-      - id: unknown_2
-        -status: unknown
+          horse (E018, E019). A farm action keeps an item kind here.
+      - id: target_index
         type: u2
+        -status: hypothesized
+        doc: An action's chosen target record, in the decompilation.
       - id: name
-        -status: verified
         type: u2
         repeat: expr
         repeat-expr: 9
+        -status: verified
         doc: |
           One 2-byte code per character: capital letters count from 0 for
           A, and small letters from 0x20 for a. 0xFFFF ends the name and
           fills the rest. Verified for chickens, cows, sheep, and the horse
           (E017, E018, E019).
       - id: hearts
-        -status: [verified, hypothesized]
         type: u2
+        -status: [verified, hypothesized]
         doc: |
           Byte 0x16. The farm status screens show one heart for each 25.
-          Verified for chickens, cows, sheep, the horse, and the dog (E015,
-          E018, E019). Only values up to 255 were tested, so the high
-          byte is hypothesized.
-      - id: rest
-        -status: unknown
-        size-eos: true
-        doc: |
-          Bytes 0x18 on. The 6 bytes from 0x1A may be a date, and later
-          bytes may be a position (E017, E019). Unknown.
-  villager:
-    seq:
+          Verified for chickens, cows, sheep, the horse, the dog, and the
+          harvest sprites (E015, E018, E019). Only values up to 255 were
+          tested, so the high byte is hypothesized; the decompilation keeps
+          the value from 0 to 255.
+      - id: wait_timer
+        type: s2
+        -status: hypothesized
       - id: birthday
-        -status: unknown
+        type: date
+        doc: Byte 0x1A. The animal's birthday, in the decompilation.
+      - id: facing
+        type: u2
+        -status: hypothesized
+      - id: action
+        type: u2
+        -status: hypothesized
+        doc: The pose the record is shown in, in the decompilation.
+      - id: task_no
+        type: s2
+        -status: hypothesized
+      - id: task_id
+        type: s2
+        -status: hypothesized
+      - id: task_time
+        type: s2
+        -status: hypothesized
+      - id: interrupt_time
+        type: s2
+        -status: hypothesized
+      - id: place
+        type: place
+        doc: The map and the area the record is in.
+      - id: unused_32
+        type: u2
+        -status: hypothesized
+      - id: flags
+        type: u4
+        -status: hypothesized
+        doc: |
+          Byte 0x34. The decompilation's actor flags, such as fed today (bit
+          0), talked to today (bit 1), and adult (bit 15).
+      - id: position
+        type: vector
+      - id: speed
+        type: vector
+      - id: destination
+        type: vector
+      - id: target
+        type: vector
+      - id: sprite
+        size: 0x30
+        -status: hypothesized
+        doc: |
+          Byte 0x78. The sprite's animation state, which holds RAM
+          addresses. The save code clears the address at byte 0x8C of every
+          chicken and cow and sheep record before it writes the save.
+      - id: cue
+        type: cue
+  chicken:
+    seq:
+      - id: actor
+        type: actor
+        size: 0xac
+      - id: grazing_time
+        type: u2
+        -status: hypothesized
+      - id: days_sick
+        type: u2
+        -status: hypothesized
+      - id: pregnancy
+        type: u2
+        -status: hypothesized
+      - id: unused_b2
+        type: s2
+        -status: hypothesized
+  livestock:
+    doc: A cow or a sheep.
+    seq:
+      - id: actor
+        type: actor
+        size: 0xac
+      - id: graze_count
+        type: u2
+        -status: hypothesized
+      - id: days_sick
+        type: u2
+        -status: hypothesized
+      - id: growth_days
+        type: u2
+        -status: hypothesized
+      - id: pregnancy
+        type: u2
+        -status: hypothesized
+        doc: Days pregnant; the decompilation's birth comes after 21.
+      - id: days_since_shearing
+        type: u2
+        -status: hypothesized
+      - id: helper_number
+        type: s2
+        -status: hypothesized
+        doc: The harvest sprite that tends it, or -1, in the decompilation.
+  pet:
+    doc: The dog or the horse.
+    seq:
+      - id: actor
+        type: actor
+        size: 0xac
+      - id: training
+        type: s2
+        -status: hypothesized
+        doc: |
+          The dog's intelligence or the horse's stamina, 0 to 255, in the
+          decompilation.
+      - id: pad_ae
+        size: 0x32
+        -status: hypothesized
+      - id: sprite_places
+        size: 0x10
+        -status: hypothesized
+        doc: Where the pet's sprite parts are drawn from in video memory.
+  field_action:
+    seq:
+      - id: actor
+        type: actor
+        size: 0xac
+      - id: countdown
+        type: s2
+        -status: hypothesized
+      - id: pad_ae
+        size: 2
+        -status: hypothesized
+  helper:
+    doc: A harvest sprite.
+    seq:
+      - id: actor
+        type: actor
+        size: 0xac
+      - id: number
+        type: u2
+        -status: hypothesized
+        doc: 0 to 6.
+      - id: harvest_skill
+        type: u2
+        -status: hypothesized
+      - id: water_skill
+        type: u2
+        -status: hypothesized
+      - id: animal_skill
+        type: u2
+        -status: hypothesized
+      - id: job_days
+        type: u2
+        -status: hypothesized
+        doc: The days of work asked for, 2, 4, or 8, in the decompilation.
+      - id: item
+        type: u2
+        -status: hypothesized
+      - id: flags
+        type: u2
+        -status: hypothesized
+      - id: target_animal
+        type: s2
+        -status: hypothesized
+      - id: idle_count
+        type: s2
+        -status: hypothesized
+      - id: saved_task
         type: u2
         repeat: expr
-        repeat-expr: 2
-        doc: |
-          The decompilation calls these 4 bytes the birthday. The values
-          fit a season and a day counted from 0 (E012). Unknown.
-      - id: friendship
-        -status: unknown
-        type: u2
-        doc: The decompilation calls it friendship. Unknown.
-      - id: affection
+        repeat-expr: 3
         -status: hypothesized
+      - id: pair_c4
+        size: 4
+        -status: hypothesized
+      - id: item_sprite
+        size: 0x30
+        -status: hypothesized
+        doc: The animation state of the item the sprite carries.
+  pond:
+    doc: The pond, in the decompilation.
+    seq:
+      - id: fish
+        type: fish
+        repeat: expr
+        repeat-expr: 99
+      - id: fed
         type: u2
+        -status: hypothesized
+        doc: Bit 0 is set once the fish are fed today.
+  fish:
+    seq:
+      - id: item
+        type: u2
+        -status: hypothesized
+        doc: The item ID of a small, medium, or large fish; 0 for none.
+      - id: days
+        type: u2
+        -status: hypothesized
+        doc: |
+          The decompilation's fish grows medium after 10 days, large after
+          20, and spawns small ones after 30.
+  mode_slot:
+    seq:
+      - id: value
+        type: s2
+        -status: hypothesized
+        doc: -1 for an empty slot.
+      - id: animal
+        type: s2
+        -status: hypothesized
+        doc: The cow or sheep record the slot holds, or -1.
+  villager:
+    doc: |
+      One villager's 14-byte record, which the save code builds from the
+      villager's live record.
+    seq:
+      - id: birthday
+        type: s2
+        repeat: expr
+        repeat-expr: 2
+        -status: hypothesized
+        doc: |
+          The season and the day, counted from 0, in the decompilation. The
+          values fit (E012).
+      - id: friendship
+        type: u2
+        -status: hypothesized
+        doc: |
+          0 to 255, in the decompilation. In the first save, it was 50 for
+          most villagers and 0 for the five girls (E023).
+      - id: affection
+        type: u2
+        -status: hypothesized
         doc: |
           Byte 6. For Karen, Ann, Elli, Mary, and Popuri, the heart in her
           dialogue changes color at 5,000, 20,000, 30,000, 40,000, 50,000,
           and 60,000. Verified for those five (E020); the exact thresholds
-          are hypothesized.
-      - id: unknown_8
+          are hypothesized. Hypothesized for the other villagers.
+      - id: flags
+        type: u2
+        -status: hypothesized
+        doc: |
+          The decompilation's villager flags, such as on the map (bit 8) and
+          talked to today (bit 9).
+      - id: place_flags
+        type: u2
+        -status: hypothesized
+      - id: step
+        type: u2
+        -status: hypothesized
+        doc: The step of the villager's day schedule.
+  estate_record:
+    doc: |
+      One record of an estate run, 0x18 bytes, in the decompilation: an
+      item placed in a map.
+    seq:
+      - id: location
+        type: s2
+        -status: hypothesized
+        doc: The map the item lies in.
+      - id: item_id
+        type: u2
+        -status: hypothesized
+      - id: record_flags
+        type: u2
+        -status: hypothesized
+        doc: Bit 0 enables the record.
+      - id: unknown_6
+        type: u2
         -status: unknown
-        size: 6
-        doc: Three more 2-byte values in the decompilation. Unknown.
+      - id: position
+        type: vector
+  state_head:
+    doc: The first 0x18 bytes of the game's state, in the decompilation.
+    seq:
+      - id: save_id
+        size: 8
+        -status: hypothesized
+        doc: |
+          Two words that the decompilation doesn't name. The slot record
+          holds a copy of them, and the save code compares them when it
+          loads a save. The same in every save seen (E023).
+      - id: frame_count
+        type: u4
+        -status: hypothesized
+        doc: The frames since the game started, in the decompilation.
+      - id: global_flags
+        type: u4
+        -status: hypothesized
+      - id: debug_flags
+        type: u4
+        -status: hypothesized
+        doc: The debug menu's switches, in the decompilation.
+      - id: last_caller
+        type: u4
+        -status: hypothesized
+        doc: A RAM address of the game's code, in the decompilation.
+  table_pointers:
+    doc: |
+      The RAM addresses of six of the game's tables, in the decompilation.
+      They were the same in every save seen (E023).
+    seq:
+      - id: item_info
+        type: u4
+        -status: hypothesized
+      - id: picture_grids
+        type: u4
+        -status: hypothesized
+      - id: tile_rules
+        type: u4
+        -status: hypothesized
+      - id: crop_table
+        type: u4
+        -status: hypothesized
+      - id: request
+        type: u4
+        -status: hypothesized
+        doc: The request being run.
+      - id: picture_codes
+        type: u4
+        -status: hypothesized
   event_flags:
     doc: |
       The event flags, from RAM 0x8006C870: 37 words of 32 bits, one bit for
@@ -301,67 +652,207 @@ types:
           night, the game sets a girl's flag once her affection is more than
           1,500. Verified (E021, E022).
   clock_and_farm:
-    doc: The clock and farm region, from RAM 0x80070CC0.
-    instances:
-      year:
-        -status: verified
-        pos: 0x30
+    doc: |
+      The clock and farm region, from RAM 0x80070CC0: the decompilation's
+      saved progress.
+    seq:
+      - id: entry_step
+        type: u4
+        -status: hypothesized
+        doc: |
+          The first of the words that the farm's code reads when it starts,
+          in the decompilation. Every save seen held 2, 2, and then zeros
+          (E023).
+      - id: entry_sub_step
+        type: u4
+        -status: hypothesized
+      - id: entry_args
+        type: s4
+        repeat: expr
+        repeat-expr: 5
+        -status: hypothesized
+      - id: entry_args_2
+        type: s4
+        repeat: expr
+        repeat-expr: 5
+        -status: hypothesized
+      - id: clock
+        type: clock
+        doc: Image offset 0x2350.
+      - id: estate
+        type: estate
+        doc: Image offset 0x2364.
+  clock:
+    seq:
+      - id: year
         type: u2
-        doc: Image offset 0x2350. Counted from 0. Verified (E013, E015).
-      season:
         -status: verified
-        pos: 0x32
+        doc: Image offset 0x2350. Counted from 0. Verified (E013, E015).
+      - id: season
         type: u2
         enum: season
-        doc: Image offset 0x2352. Verified (E013, E015).
-      day:
         -status: verified
-        pos: 0x34
+        doc: Image offset 0x2352. Verified (E013, E015).
+      - id: day
         type: u2
+        -status: verified
         doc: |
           Image offset 0x2354. The day of the season, counted from 0.
           Verified (E013, E015).
-      weekday:
-        -status: verified
-        pos: 0x36
+      - id: weekday
         type: u2
         enum: weekday
+        -status: verified
         doc: Image offset 0x2356. Verified (E013, E015).
-      lumber:
-        -status: verified
-        pos: 0x78
+      - id: hour
+        type: s2
+        -status: hypothesized
+        doc: Every save seen held 6:00, the time the day starts (E023).
+      - id: minute
+        type: s2
+        -status: hypothesized
+      - id: elapsed_hours
+        type: s2
+        -status: hypothesized
+        doc: The hours since 6:00, in the decompilation.
+      - id: elapsed_minutes
         type: u2
+        -status: hypothesized
+      - id: unused_10
+        type: s2
+        -status: hypothesized
+      - id: minute_of_day
+        type: s2
+        -status: hypothesized
+        doc: The minutes since midnight; 360 is 6:00.
+  date:
+    doc: A date, in the clock's order.
+    seq:
+      - id: year
+        type: s2
+        -status: hypothesized
+      - id: season
+        type: s2
+        -status: hypothesized
+      - id: day
+        type: s2
+        -status: hypothesized
+      - id: weekday
+        type: s2
+        -status: hypothesized
+  estate:
+    doc: |
+      The farm itself, 0xCFC bytes, in the decompilation: its buildings,
+      stock, stores, shipments, books, messages, and recipes. Offsets count
+      from image offset 0x2364.
+    seq:
+      - id: utensils
+        type: u1
+        -status: hypothesized
+        doc: |
+          One bit for each kitchen tool owned, from bit 0: knife, frying
+          pan, pot, mixer, whisk, rolling pin, oven, and seasoning set.
+      - id: discard_count
+        type: u1
+        -status: hypothesized
+      - id: house_level
+        type: u2
+        -status: hypothesized
+        doc: 0 to 2.
+      - id: barn_level
+        type: u2
+        -status: hypothesized
+        doc: 0 to 3.
+      - id: coop_level
+        type: u2
+        -status: hypothesized
+        doc: 0 to 2.
+      - id: greenhouse_level
+        type: u2
+        -status: hypothesized
+        doc: 0 or 1.
+      - id: pending_request
+        type: u2
+        -status: hypothesized
+      - id: stamp_timer
+        type: s2
+        -status: hypothesized
+      - id: order_timer
+        type: s2
+        -status: hypothesized
+      - id: shipment_total
+        type: s2
+        -status: hypothesized
+      - id: lumber_deliveries
+        type: s2
+        -status: hypothesized
+      - id: farm_name
+        type: u2
+        repeat: expr
+        repeat-expr: 9
+        -status: hypothesized
+        doc: |
+          Byte 0x14. The farm's name, coded as animal names are. The slot
+          record holds a copy (E023).
+      - id: pad_26
+        size: 6
+        -status: hypothesized
+      - id: estate_flags
+        type: u4
+        -status: hypothesized
+      - id: notices_seen
+        type: s4
+        -status: hypothesized
+      - id: lumber
+        type: u2
+        -status: verified
         doc: Image offset 0x2398. Verified (E015).
-      fodder:
-        -status: verified
-        pos: 0x7a
+      - id: fodder
         type: u2
+        -status: verified
         doc: Image offset 0x239A. Verified (E015).
-      fish_food:
-        -status: verified
-        pos: 0x7e
+      - id: pond_fish
+        type: s2
+        -status: hypothesized
+        doc: Image offset 0x239C. The fish in the pond, 0 to 63.
+      - id: fish_food
         type: u2
+        -status: verified
         doc: Image offset 0x239E. Verified (E015).
-      chicken_feed:
-        -status: verified
-        pos: 0x80
+      - id: chicken_feed
         type: u2
+        -status: verified
         doc: Image offset 0x23A0. Verified (E015).
-      toolbox:
-        pos: 0x202
+      - id: icebox
         type: stored_item
         repeat: expr
-        repeat-expr: 5
+        repeat-expr: 64
         doc: |
-          Image offset 0x2522. The toolbox's first five slots, which held the
-          five farm tools. Verified for these slots (E016). How many slots
-          the toolbox has is unknown.
-      shipped:
-        -status: verified
-        pos: 0x504
+          Image offset 0x23A2. 64 stored items, which the decompilation
+          calls the icebox.
+      - id: toolbox
+        type: stored_item
+        repeat: expr
+        repeat-expr: 64
+        doc: |
+          Image offset 0x2522. The toolbox: 8 boxes of 8 slots, in the
+          decompilation. Its first five slots held the five farm tools,
+          verified (E016).
+      - id: cabinet
+        type: stored_item
+        repeat: expr
+        repeat-expr: 64
+        doc: |
+          Image offset 0x26A2. 64 stored items, which the decompilation
+          calls the cabinet.
+      - id: pad_4be
+        size: 2
+        -status: hypothesized
+      - id: shipped
         type: u2
         repeat: expr
         repeat-expr: 21
+        -status: verified
         doc: |
           Image offset 0x2824. How many of each item you shipped, in the
           order the "Amount shipped" page shows them: turnip, potato,
@@ -370,33 +861,103 @@ types:
           egg, milk, wool, mayonnaise, cheese, and yarn. Verified (E014,
           E015); the item names come from the page's icons and are
           hypothesized.
-      earnings:
-        -status: [verified, verified, hypothesized, hypothesized]
-        pos: 0x53c
+      - id: shipped_more
+        type: u2
+        repeat: expr
+        repeat-expr: 4
+        -status: hypothesized
+        doc: |
+          Image offset 0x284E. Four more shipped counts, which the
+          decompilation keeps after the first 21.
+      - id: pad_4f2
+        size: 2
+        -status: hypothesized
+      - id: shipped_value
+        type: s4
+        -status: hypothesized
+        doc: The value of today's shipment.
+      - id: earnings
         type: u4
+        -status: [verified, verified, hypothesized, hypothesized]
         doc: |
           Image offset 0x285C. This month's earnings. Verified (E015).
-          The values tested fit in 2 bytes, so the size, 4 bytes, comes
-          from the cheat codes and is hypothesized.
-      expenses:
+          The values tested fit in 2 bytes, so the size, 4 bytes, is
+          hypothesized. The decompilation keeps them signed, at most
+          9,999,999.
+      - id: expenses
+        type: u4
         -status: hypothesized
-        pos: 0x540
-        type: u2
         doc: |
-          Image offset 0x2860. This month's expenses. Hypothesized (E017);
-          the field may be wider than 2 bytes.
+          Image offset 0x2860. This month's expenses. It rose by a chicken's
+          price (E017).
+      - id: past_ledgers
+        type: ledger
+        repeat: expr
+        repeat-expr: 3
+        doc: |
+          Image offset 0x2864. Three more seasons' earnings and expenses, in
+          the decompilation, which keeps four with the current season
+          first.
+      - id: message_queues
+        type: message
+        repeat: expr
+        repeat-expr: 40
+        doc: Image offset 0x287C. Two queues of 20 messages.
+      - id: power_berries
+        type: s2
+        -status: hypothesized
+        doc: Image offset 0x291C. The power berries eaten.
+      - id: event_bits
+        type: u2
+        -status: hypothesized
+      - id: basket
+        type: basket
+        doc: Image offset 0x2920. The shipping basket.
+      - id: barn_feed_bins
+        type: u1
+        repeat: expr
+        repeat-expr: 22
+        -status: hypothesized
+      - id: coop_feed_bins
+        type: u1
+        repeat: expr
+        repeat-expr: 10
+        -status: hypothesized
+      - id: recipes
+        type: recipe
+        repeat: expr
+        repeat-expr: 80
+        doc: Image offset 0x2978. The decompilation's cooking records.
+      - id: status_flags
+        type: u4
+        -status: hypothesized
+        doc: |
+          Image offset 0x3058. Among others, which buildings and tools you
+          don't have yet, in the decompilation.
+      - id: rucksack_timer
+        type: s2
+        -status: hypothesized
+      - id: carpenter_order
+        type: s2
+        -status: hypothesized
   stored_item:
     doc: |
-      One stored item, as the toolbox keeps it. The decompilation uses the
-      same 6-byte record for the rucksack, boxes, and fridge.
+      One stored item, 6 bytes. The decompilation uses this record for the
+      toolbox, the icebox, the cabinet, and the player's rucksack and hands.
+      E016 confirmed its item ID in the toolbox; the other records are
+      hypothesized, so the item ID is too.
     seq:
       - id: item_id
-        -status: verified
         type: u2
+        -status: hypothesized
         doc: 0 for an empty slot. Verified for the farm tools (E016).
-      - id: unknown_2
-        -status: unknown
-        size: 4
+      - id: modifier
+        type: s2
+        -status: hypothesized
+        doc: A dish's tastiness or a gift's contents, in the decompilation.
+      - id: count
+        type: s2
+        -status: hypothesized
     instances:
       is_farm_tool:
         value: item_id >= 1 and item_id <= 25
@@ -410,57 +971,556 @@ types:
         enum: tool_tier
         if: is_farm_tool
         doc: The upgrade level. Verified (E016).
+  ledger:
+    seq:
+      - id: earnings
+        type: s4
+        -status: hypothesized
+      - id: expenses
+        type: s4
+        -status: hypothesized
+  message:
+    doc: A queued message, in the decompilation.
+    seq:
+      - id: message
+        type: s2
+        -status: hypothesized
+      - id: kind
+        type: s1
+        -status: hypothesized
+        doc: -1 for a free entry.
+      - id: timer
+        type: s1
+        -status: hypothesized
+  basket:
+    seq:
+      - id: count
+        type: u2
+        -status: hypothesized
+        doc: The items in the basket, at most 30.
+      - id: items
+        type: u2
+        repeat: expr
+        repeat-expr: 25
+        -status: hypothesized
+        doc: How many of each kind, in the order of the shipped counts.
+      - id: contents_value
+        type: s4
+        -status: hypothesized
+  recipe:
+    seq:
+      - id: id
+        type: u2
+        -status: hypothesized
+        doc: 0 for a free record.
+      - id: value
+        type: s2
+        -status: hypothesized
+      - id: options
+        type: u2
+        -status: hypothesized
+      - id: values
+        type: u2
+        repeat: expr
+        repeat-expr: 8
+        -status: hypothesized
   player:
-    doc: The player region, from RAM 0x80071A00.
-    instances:
-      tool_skill:
-        -status: verified
-        pos: 0x40
+    doc: |
+      The player region, from RAM 0x80071A00, the decompilation's player
+      record. Offsets count from image offset 0x3060.
+    seq:
+      - id: name
+        type: u2
+        repeat: expr
+        repeat-expr: 9
+        -status: hypothesized
+        doc: The player's name, coded as animal names are. The slot record holds a copy (E023).
+      - id: stamina
+        type: s2
+        -status: hypothesized
+      - id: max_stamina
+        type: s2
+        -status: hypothesized
+      - id: fatigue
+        type: s2
+        -status: hypothesized
+        doc: 0 to 100.
+      - id: tool_charge
+        type: s2
+        -status: hypothesized
+      - id: idle_frames
+        type: s2
+        -status: hypothesized
+      - id: mode_state
+        type: s2
+        -status: hypothesized
+      - id: rucksack_level
+        type: s2
+        -status: hypothesized
+        doc: 0 to 2. The rucksack holds 2 << rucksack_level items.
+      - id: item_slots
+        type: s2
+        -status: hypothesized
+      - id: talk_villager
+        type: s2
+        -status: hypothesized
+      - id: talk_animal
+        type: s2
+        -status: hypothesized
+      - id: script_running
+        type: s2
+        -status: hypothesized
+      - id: current_action
+        type: s2
+        -status: hypothesized
+      - id: woke_at
+        type: u2
+        -status: hypothesized
+      - id: slept_at
+        type: u2
+        -status: hypothesized
+      - id: countdown
+        type: s2
+        -status: hypothesized
+      - id: facing_index
+        type: s2
+        -status: hypothesized
+      - id: chick_toy
+        type: s2
+        -status: hypothesized
+      - id: cow_reins
+        type: s2
+        -status: hypothesized
+      - id: latches
+        type: u2
+        -status: hypothesized
+      - id: facing
+        type: u2
+        -status: hypothesized
+        doc: |
+          Byte 0x38, image offset 0x3098: 0 Down, 1 Left, 2 Up, and 3 Right.
+          Verified in live RAM at 0x80071A38 (E010). Every save seen held 0,
+          so what the game saves here is hypothesized (E023).
+      - id: previous_facing
+        type: u2
+        -status: hypothesized
+      - id: mode
+        type: u2
+        -status: hypothesized
+      - id: previous_mode
+        type: s2
+        -status: hypothesized
+      - id: tool_skill
         type: u2
         repeat: expr
         repeat-expr: 5
+        -status: verified
         doc: |
           Image offset 0x30A0. Each tool's skill, in tool_kind order: the
           "Level" page shows 6,000 as 100%. Verified (E015).
-      money:
-        -status: verified
-        pos: 0x5c
+      - id: pad_4a
+        size: 2
+        -status: hypothesized
+      - id: script_steps
         type: u4
+        -status: hypothesized
+        doc: A RAM address, in the decompilation.
+      - id: target
+        type: u4
+        -status: hypothesized
+        doc: A RAM address, in the decompilation.
+      - id: target_flags
+        type: s4
+        -status: hypothesized
+      - id: happiness
+        type: s4
+        -status: hypothesized
+        doc: 0 to 0xFFFF, in the decompilation.
+      - id: money
+        type: u4
+        -status: verified
         doc: |
           Image offset 0x30BC. The farm status screen shows at most
           9,999,999. Verified (E009, E015).
-      medals:
-        -status: [verified, verified, hypothesized, hypothesized]
-        pos: 0x60
+      - id: medals
         type: u4
+        -status: [verified, verified, hypothesized, hypothesized]
         doc: |
           Image offset 0x30C0. The horse race shows the value. Verified
           (E020). The values tested fit in 2 bytes, so the size, 4 bytes,
           comes from the cheat codes and is hypothesized.
-      position:
-        -status: hypothesized
-        pos: 0x100
+      - id: script_held
         type: s4
+        -status: hypothesized
+      - id: script_pressed
+        type: s4
+        -status: hypothesized
+      - id: state_flags
+        type: u4
+        -status: hypothesized
+      - id: day_counts
+        type: s2
         repeat: expr
-        repeat-expr: 3
+        repeat-expr: 6
+        -status: hypothesized
+        doc: Six counters of the day, each at most 15, in the decompilation.
+      - id: sound_sequence
+        size: 2
+        -status: hypothesized
+      - id: birthday
+        type: s2
+        repeat: expr
+        repeat-expr: 2
+        -status: hypothesized
+        doc: Image offset 0x30DE. The season and the day, counted from 0.
+      - id: pad_82
+        size: 2
+        -status: hypothesized
+      - id: held
+        type: stored_item
+        repeat: expr
+        repeat-expr: 2
+        doc: Image offset 0x30E4. The tool in hand, then the item carried.
+      - id: tools
+        type: stored_item
+        repeat: expr
+        repeat-expr: 8
+        doc: Image offset 0x30F0. The tool slots of the rucksack.
+      - id: items
+        type: stored_item
+        repeat: expr
+        repeat-expr: 8
+        doc: Image offset 0x3120. The item slots of the rucksack.
+      - id: shown
+        type: stored_item
+        doc: The item being shown or used.
+      - id: pad_f6
+        size: 6
+        -status: hypothesized
+      - id: place
+        type: place
+        doc: Image offset 0x315C.
+      - id: position
+        type: vector
         doc: |
           Image offset 0x3160. The farmer's X, height, and Z. Verified in
           live RAM (E010, E011); every save seen holds the position after
           loading, so its meaning in the save is hypothesized.
-  harvest_sprite:
+      - id: velocity
+        type: s4
+        repeat: expr
+        repeat-expr: 3
+        -status: hypothesized
+      - id: pad_11c
+        size: 4
+        -status: hypothesized
+      - id: trail
+        type: vector
+        repeat: expr
+        repeat-expr: 10
+        doc: The farmer's last positions, in the decompilation.
+      - id: slow_trail
+        type: vector
+        repeat: expr
+        repeat-expr: 10
+      - id: second_sprite
+        size: 0x30
+        -status: hypothesized
+      - id: sprite
+        size: 0x30
+        -status: hypothesized
+      - id: wedding
+        type: wedding
+        doc: Image offset 0x3320. The player's own wedding.
+      - id: cue
+        type: cue
+      - id: toys
+        size: 0x34
+        repeat: expr
+        repeat-expr: 5
+        -status: hypothesized
+        doc: The sprites of the toys the farmer carries.
+      - id: trail_poses
+        type: u2
+        repeat: expr
+        repeat-expr: 20
+        -status: hypothesized
+        doc: An animation and a facing for each point of slow_trail.
+  field_tile:
+    doc: One 8-byte tile of the field or the greenhouse, in the decompilation.
     seq:
-      - id: unknown_0
-        -status: unknown
-        size: 0x16
-      - id: hearts
-        -status: verified
+      - id: value
+        type: u2
+        -status: hypothesized
+        doc: What's on the tile, such as a crop, a stone, or a stump.
+      - id: ground
+        type: u2
+        -status: hypothesized
+        doc: The soil under it, from untilled to watered and sown.
+      - id: kind
         type: u1
+        -status: hypothesized
+      - id: unused_5
+        type: u1
+        -status: hypothesized
+      - id: growth_flags
+        type: u2
+        -status: hypothesized
+        doc: Bit 15 skips one day's growth.
+  requests:
+    doc: The pending requests, in the decompilation.
+    seq:
+      - id: state
+        type: u4
+        -status: hypothesized
+      - id: items
+        type: request
+        repeat: expr
+        repeat-expr: 5
+  request:
+    seq:
+      - id: value
+        type: s2
+        -status: hypothesized
+        doc: -1 for an empty slot.
+      - id: args
+        type: s2
+        repeat: expr
+        repeat-expr: 5
+        -status: hypothesized
+  runs:
+    doc: |
+      The estate's 19 record runs: a RAM address and a count for each. Every
+      save seen held the same table, and entries 16 and 18 point to the
+      records copied at image offsets 0x213C and 0x222C (E023).
+    seq:
+      - id: records
+        type: u4
+        repeat: expr
+        repeat-expr: 19
+        -status: hypothesized
+      - id: counts
+        type: s2
+        repeat: expr
+        repeat-expr: 19
+        -status: hypothesized
+      - id: pad_72
+        size: 2
+        -status: hypothesized
+  world:
+    seq:
+      - id: weather
+        type: s2
+        -status: hypothesized
         doc: |
-          Byte 0x16. The "Help" page shows one heart for each 25. Verified
-          for values up to 255 (E015); its size, 1 byte, is hypothesized.
-      - id: rest
-        -status: unknown
-        size-eos: true
+          Image offset 0x6088. Today's weather: 0 sunny and 1 rain, then
+          snow, storm, and blizzard, in the decompilation. The game sets
+          event flag 0x12 plus this value each morning (E021).
+      - id: weather_tomorrow
+        type: s2
+        -status: hypothesized
+      - id: options
+        type: settings
+      - id: rival_weddings
+        type: wedding
+        repeat: expr
+        repeat-expr: 5
+        doc: |
+          Image offset 0x6098. Karen and Rick, Ann and Cliff, Elli and the
+          doctor, Mary and Gray, and Popuri and Kai.
+  settings:
+    doc: The options menu's settings, in the decompilation.
+    seq:
+      - id: message_type
+        type: s2
+        -status: hypothesized
+      - id: vibration
+        type: s2
+        -status: hypothesized
+        doc: 1 when the controller vibrates.
+      - id: stereo
+        type: s2
+        -status: hypothesized
+        doc: 1 for stereo, 0 for mono.
+      - id: status_latch
+        type: s2
+        -status: hypothesized
+      - id: unused
+        type: s2
+        repeat: expr
+        repeat-expr: 2
+        -status: hypothesized
+  wedding:
+    doc: A wedding, 12 bytes.
+    seq:
+      - id: date
+        type: date
+      - id: groom
+        type: s2
+        -status: hypothesized
+        doc: A villager index, or -1.
+      - id: bride
+        type: s2
+        -status: hypothesized
+        doc: A villager index, or -1.
+  day_counts:
+    doc: Day counters, in the decompilation. 0xFF stops a counter.
+    seq:
+      - id: counters
+        type: u1
+        repeat: expr
+        repeat-expr: 128
+        -status: hypothesized
+      - id: counters_2
+        type: u1
+        repeat: expr
+        repeat-expr: 8
+        -status: hypothesized
+      - id: values
+        type: u1
+        repeat: expr
+        repeat-expr: 128
+        -status: hypothesized
+        doc: |
+          Values kept by meaning. Value 3 is the year of an invitation, plus
+          one.
+  sky_tint:
+    doc: |
+      The sky's tint, which moves toward a target color in steps, from the
+      weather's table, in the decompilation.
+    seq:
+      - id: color
+        type: s4
+        repeat: expr
+        repeat-expr: 3
+        -status: hypothesized
+        doc: Red, green, and blue.
+      - id: step
+        type: s4
+        repeat: expr
+        repeat-expr: 3
+        -status: hypothesized
+      - id: steps_taken
+        type: s4
+        -status: hypothesized
+      - id: steps_to_take
+        type: s4
+        -status: hypothesized
+      - id: index
+        type: s4
+        -status: hypothesized
+  family:
+    doc: The player's family, in the decompilation.
+    seq:
+      - id: address_mode
+        type: u2
+        -status: hypothesized
+        doc: |
+          Which name the wife calls the player: 0 his name, then the two
+          pet names.
+      - id: child_growth_days
+        type: u2
+        -status: hypothesized
+      - id: pregnancy_days
+        type: u2
+        -status: hypothesized
+      - id: wife_requests
+        type: u2
+        -status: hypothesized
+      - id: pregnancy_ticks
+        type: s2
+        -status: hypothesized
+      - id: wife_index
+        type: s2
+        -status: hypothesized
+      - id: wife_villager
+        type: s2
+        -status: hypothesized
+      - id: wife_ignored_days
+        type: s2
+        -status: hypothesized
+      - id: child_level
+        type: s2
+        -status: hypothesized
+      - id: pad_12
+        size: 2
+        -status: hypothesized
+      - id: child_named
+        type: s4
+        -status: hypothesized
+      - id: child_name
+        type: u2
+        repeat: expr
+        repeat-expr: 9
+        -status: hypothesized
+      - id: selection
+        type: date
+        doc: The date the bride was chosen.
+      - id: pad_32
+        size: 2
+        -status: hypothesized
+  ending:
+    doc: The ending, in the decompilation.
+    seq:
+      - id: route
+        type: u2
+        -status: hypothesized
+        doc: The ending's route, 0 to 16.
+      - id: offers
+        type: u1
+        repeat: expr
+        repeat-expr: 9
+        -status: hypothesized
+        doc: |
+          Nine offers: 0 free, 1 offered, 2 accepted, 3 paid, and 0xFF
+          closed.
+      - id: pad_b
+        size: 1
+        -status: hypothesized
+      - id: track_stages
+        type: u1
+        repeat: expr
+        repeat-expr: 10
+        -status: hypothesized
+        doc: The stage of each of the ending's ten dialogue tracks.
+      - id: track_9_visits
+        type: u1
+        repeat: expr
+        repeat-expr: 2
+        -status: hypothesized
+  vector:
+    doc: A position or a speed, 16 bytes.
+    seq:
+      - id: x
+        type: s4
+        -status: hypothesized
+      - id: y
+        type: s4
+        -status: hypothesized
+        doc: The height.
+      - id: z
+        type: s4
+        -status: hypothesized
+      - id: pad
+        type: s4
+        -status: hypothesized
+  place:
+    seq:
+      - id: map
+        type: s2
+        -status: hypothesized
+      - id: area
+        type: s2
+        -status: hypothesized
+  cue:
+    seq:
+      - id: id
+        type: s2
+        -status: hypothesized
+        doc: -1 when idle.
+      - id: phase
+        type: s2
+        -status: hypothesized
 enums:
   animal_kind:
     0: none
@@ -492,11 +1552,53 @@ enums:
       id: sheep
       doc: Verified (E019).
   villager_index:
-    3: karen
-    7: ann
-    9: elli
-    14: mary
-    20: popuri
+    0: unnamed_0
+    1: jeff
+    2: sasha
+    3:
+      id: karen
+      doc: Verified for her affection (E020).
+    4: saibara
+    5: gray
+    6: doug
+    7:
+      id: ann
+      doc: Verified for her affection (E020).
+    8: doctor
+    9:
+      id: elli
+      doc: Verified for her affection (E020).
+    10: pastor_carter
+    11: cliff
+    12: basil
+    13: anna
+    14:
+      id: mary
+      doc: Verified for her affection (E020).
+    15: barley
+    16: may
+    17: mayor_thomas
+    18: lillia
+    19: rick
+    20:
+      id: popuri
+      doc: Verified for her affection (E020).
+    21: duke
+    22: manna
+    23: ellen
+    24: gotz
+    25: kai
+    26: unnamed_26
+    27: unnamed_27
+    28: harris
+    29: kano
+    30: gourmet
+    31: louis
+    32: greg
+    33: unnamed_33
+    34: stu
+    35: won
+    36: child
   season:
     0: spring
     1: summer

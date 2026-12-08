@@ -33,6 +33,8 @@ Gather what's already known, and cite every source in the game's `README.md`:
 
 Two cheat lists that give the same addresses for every code they share are likely copies of each other. Don't count them as independent confirmation.
 
+A decompilation's struct sizes check themselves. Lay its save type out in the spec, field by field: the sizes should add up to the save's size, and put the fields you've already verified at their offsets. Harvest Moon's types added up to the save image's 31,877 bytes exactly, and agreed with every verified field ([E023](../games/harvest-moon-back-to-nature/evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)).
+
 A cheat code's name is a hypothesis too. Its address can be right while its name is wrong: the Harvest Moon codes for "total earnings" and "tool levels" set this month's earnings and each tool's skill ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). Check what the game shows for the value before you name the field.
 
 ### 2. Isolate the save
@@ -48,6 +50,8 @@ Capture the game's memory at the moment it saves, then search for long runs of b
 To find a value that has no copy in the save yet, such as a position, take RAM snapshots as you change it in the game, and narrow them with `narrow-ram`. Mix kinds of change: after four turns of the Harvest Moon farmer, 30 addresses were left, many of them copies of the facing value. A step to the side, or a turn back to an earlier facing, removes more candidates than another turn of the same kind.
 
 A checksum inside the save can hide a direct copy. If the distance between matching runs of the save and RAM drifts by one byte at a fixed interval, the game inserts a checksum byte at that interval. Remove those bytes, then match again: the Harvest Moon save turned into a packed copy of fixed RAM regions once its last byte of every 128 was removed ([E012](../games/harvest-moon-back-to-nature/evidence-log.md#e012-map-the-save-to-the-games-memory)).
+
+Confirm a mapping byte by byte, not by its edges. A run that matches at its start and end can still be two copies with a gap between them: Harvest Moon's 0x30 bytes at image offset 0x225C seemed one copy of RAM, but are two copies of 0x18 bytes with 8 bytes of RAM left out between them ([E023](../games/harvest-moon-back-to-nature/evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Compare each region with a RAM dump taken at the moment of the save, and count the bytes that differ.
 
 If the emulator can't dump memory, use known addresses instead. Read a value such as money at a known address, search the save for the same value, and check whether several values sit at the same distance from their addresses.
 
