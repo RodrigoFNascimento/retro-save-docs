@@ -1,6 +1,6 @@
 # Emulator setup
 
-This page describes how to set up an emulator for documenting PlayStation saves. DuckStation is the main emulator; another emulator helps with one step that DuckStation doesn't cover.
+This page describes how to set up an emulator for documenting PlayStation saves. DuckStation is the main emulator, and it covers every step of the method.
 
 ## Local working folder
 
@@ -27,13 +27,14 @@ To run DuckStation as a portable install, create an empty file named `portable.t
 
 ## DuckStation
 
-DuckStation covers most of the method in [Methodology](methodology.md):
+DuckStation covers the method in [Methodology](methodology.md):
 
 - **One memory card per game.** DuckStation can give each game its own memory card. Each card is a raw 128 KB image (`.mcd`, the same layout as `.mcr`) that holds only that game's saves, so comparing two cards mostly shows changes in the save itself.
 - **Save states** let you branch many experiments from one point in the game.
 - **Cheat codes** let you jump forward or set values.
 - **A memory card editor** exports a single save from a card when you need it on its own. Open it from **Tools > Memory Card Editor**.
 - **A memory scanner** confirms where the running game keeps a value. Open it from **Tools > Memory Scanner**.
+- **A RAM dump** saves the game's full memory to a file. See [Dump the game's memory](#dump-the-games-memory).
 
 The menu locations on this page were confirmed with DuckStation 0.1-13119 on Windows.
 
@@ -49,11 +50,21 @@ Each in-game save overwrites the same card file, and loading a save state doesn'
 
 A planned script will watch the `memcards` folder, copy the card each time it changes, and prompt for the label.
 
+### Dump the game's memory
+
+Step 3 of the method compares the game's memory with its save. DuckStation writes the PlayStation's full 2 MB of main RAM to a file:
+
+1. Open **Settings > Advanced**, and under **Interface Settings** turn on **Show Debug Menu**. A **Debug** menu appears in the menu bar.
+1. While the game runs, choose **Debug > Dump RAM...**, and save the file in the game's `dumps/` folder.
+
+The dump is a raw 2,097,152-byte file: offset 0 in the file is address 0 of main RAM. To capture memory at the moment the game saves, pause the game right after the save completes, then dump. Give the dump the same number and label as the card copy from the same save, such as `001-shipped-one-turnip.bin`.
+
+The **Debug** menu also has **Dump VRAM...** and **Dump SPU RAM...**. **Tools > Memory Editor** shows and searches memory but doesn't export it.
+
+This was confirmed with DuckStation 0.1-13119 on Windows: a dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. TODO(verify): whether a hotkey can trigger the dump.
+
 ## What DuckStation doesn't cover
 
 DuckStation has no scripting, so in-game actions are done by hand. With save states, each experiment takes a minute or two.
 
-DuckStation also has no simple way to dump the game's full memory, which step 3 of the method uses. TODO(verify): DuckStation 0.1-13119 has a **Tools > Memory Editor**, which may be able to export memory; this project hasn't tested it yet. Until someone does, you have two options:
-
-- Use known memory addresses from cheat codes instead of a full dump, as step 3 of the method describes.
-- Do that one step in an emulator that can dump memory, such as [BizHawk](https://tasvideos.org/BizHawk) or [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux). A DuckStation card is a standard raw card image, so it works in either. Both also support Lua scripting, which can automate in-game actions if that becomes useful.
+If you need scripting, [BizHawk](https://tasvideos.org/BizHawk) and [PCSX-Redux](https://github.com/grumpycoders/pcsx-redux) both support Lua, which can automate in-game actions. A DuckStation card is a standard raw card image, so it works in either.
