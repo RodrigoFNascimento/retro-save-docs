@@ -42,7 +42,7 @@ To try a spec without installing anything, use the [Kaitai Struct Web IDE](https
 
 ## Scripts
 
-The scripts live in `src/retrosave/`, and their tests in `tests/`. Run the tests from the root of the repository:
+The scripts live in `src/retrosave/`, and their tests in `tests/`. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. Run the tests from the root of the repository:
 
 ```powershell
 uv run pytest
@@ -69,6 +69,28 @@ The output is the save's blocks joined in the order the directory chains them. O
 The script reports problems that leave the save readable as warnings, such as a frame checksum that doesn't match or a directory size that disagrees with the block chain. It stops with an error when it can't follow the chain. It refuses to overwrite an output file unless you pass `--force`.
 
 With DuckStation 0.1-13119, `extract-save` read all four Harvest Moon card copies of E001 to E005 without warnings. Its output for `002-first-save-complete` matched card offsets 0x2000 to 0x9FFF byte for byte.
+
+### Compare two saves
+
+`compare-saves` compares two files and lists the bytes that differ, grouped into runs of adjacent offsets. Each input can be a save from `extract-save`, a memory dump, or a raw card image. It reads a card image as the save it holds, so offsets count from the save's title frame, as in `extract-save`'s output.
+
+To compare the saves on two card copies:
+
+```powershell
+uv run compare-saves local/games/GAME_NAME/cards/001-BEFORE.mcd local/games/GAME_NAME/cards/002-AFTER.mcd
+```
+
+Each line gives a run's offset, its length, and its old and new bytes in hexadecimal. The last line counts the bytes that differ and the runs they fall in. Use these options to narrow the output:
+
+- `--start` and `--length` compare only part of the files, such as the save's buffer in a memory dump. They take decimal or `0x` hexadecimal values, and the output keeps offsets from the start of the file.
+- `--gap` joins runs separated by at most this many unchanged bytes.
+- `--max-bytes` sets how many bytes each side of a line shows before it's shortened. The default is 16.
+- `--name` picks the save when a card holds more than one, as in `extract-save`.
+- `--raw` compares card images byte for byte, instead of the saves they hold.
+
+When the inputs differ in size, the script warns and compares only the length they share.
+
+On the Harvest Moon card copies and dumps of E002 to E005, `compare-saves` gave the same changed bytes and counts as the evidence log, except for one count in E003, which the log had taken over the first 27,392 bytes only. The log now gives the count over all 32,768 bytes.
 
 ## Test data
 

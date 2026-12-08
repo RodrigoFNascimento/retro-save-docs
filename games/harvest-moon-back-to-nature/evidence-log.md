@@ -57,7 +57,7 @@ Replace the following placeholders:
 - **Change:** bought wine for 200G, leaving 300G, without saving. Paused in the shop, and RAM was dumped as `003-spent-200g-no-save.bin`. No new save was made; the only card write in this time is the late write that E002 describes.
 - **Bytes changed:** compared with RAM dump `001-first-save.bin`:
   - Dump offset 0x71A5C: `F4 01 00 00` (500) → `2C 01 00 00` (300). It's the only location that went from 500 to 300; the others that now hold 300 held unrelated values before.
-  - 21,068 of the 32,768 bytes at dump offsets 0x137830 to 0x13F82F changed, so the game reuses the memory that it builds the save in.
+  - 26,158 of the 32,768 bytes at dump offsets 0x137830 to 0x13F82F changed, so the game reuses the memory that it builds the save in.
   - Save offset 0x339E holds 500 (`F4 01`) in the first save, and that value appears nowhere else in the save.
 - **Conclusion:** hypothesized: money is a little-endian value at dump offset 0x71A5C while the game runs, and at save offset 0x339E in the save. Its size, 2 or 4 bytes, is unknown. To verify it, save after spending, and check that the save holds the new amount. The save isn't built in the memory where the game keeps its live values (status: hypothesized).
 

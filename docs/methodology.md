@@ -54,7 +54,7 @@ Work through one group of fields at a time:
 1. Make one change in the game, such as shipping one item or giving one gift.
 1. Save, and keep a copy of the save labeled with the change.
 1. Reload the same save state, make a different single change, and save again.
-1. Compare each save against the save made from the same state with no change.
+1. Compare each save against the save made from the same state with no change. The [`compare-saves` script](tooling.md#compare-two-saves) lists the bytes that changed.
 
 Record each pair and its result in the evidence log.
 
@@ -89,7 +89,7 @@ Each game's `evidence-log.md` has one entry per experiment. Each entry records:
 - The date.
 - The starting point: which save or save state.
 - The single change made in the game, or the bytes edited.
-- The bytes that changed, with offsets and old and new values.
+- The bytes that changed, with offsets and old and new values. Make each count of changed bytes with the [`compare-saves` script](tooling.md#compare-two-saves), not by hand, and say which offsets it covers. A count taken over only part of a range is easy to misreport as the whole.
 - The conclusion, and the field status it supports.
 
 Save files stay out of the repository. The log describes them well enough for someone else to repeat the experiment with their own copy of the game.
