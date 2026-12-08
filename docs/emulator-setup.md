@@ -50,6 +50,8 @@ Each in-game save overwrites the same card file, and loading a save state doesn'
 
 A planned script will watch the `memcards` folder, copy the card each time it changes, and prompt for the label.
 
+Keep save states the same way. DuckStation writes them to its `savestates/` folder under names that don't describe the moment, such as `SLUS-01115_1.sav`. Copy each state you want to keep to the game's `states/` folder, with a number and label, such as `000-before-first-save.sav`.
+
 ### Dump the game's memory
 
 Step 3 of the method compares the game's memory with its save. DuckStation writes the PlayStation's full 2 MB of main RAM to a file:
@@ -57,11 +59,13 @@ Step 3 of the method compares the game's memory with its save. DuckStation write
 1. Open **Settings > Advanced**, and under **Interface Settings** turn on **Show Debug Menu**. A **Debug** menu appears in the menu bar.
 1. While the game runs, choose **Debug > Dump RAM...**, and save the file in the game's `dumps/` folder.
 
-The dump is a raw 2,097,152-byte file: offset 0 in the file is address 0 of main RAM. To capture memory at the moment the game saves, pause the game right after the save completes, then dump. Give the dump the same number and label as the card copy from the same save, such as `001-shipped-one-turnip.bin`.
+The dump is a raw 2,097,152-byte file: offset 0 in the file is address 0 of main RAM. To capture memory at the moment the game saves, pause the game while it shows its message that the save is done, then dump. Give the dump the same number and label as the card copy from the same save, such as `001-shipped-one-turnip.bin`.
+
+DuckStation has no hotkey for the dump: searching **Settings > Hotkeys** for "dump" finds nothing. Use the menu each time.
 
 The **Debug** menu also has **Dump VRAM...** and **Dump SPU RAM...**. **Tools > Memory Editor** shows and searches memory but doesn't export it.
 
-This was confirmed with DuckStation 0.1-13119 on Windows: a dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. TODO(verify): whether a hotkey can trigger the dump.
+This was confirmed with DuckStation 0.1-13119 on Windows. A dump made on the title screen was 2,097,152 bytes, and its first bytes matched the Memory Editor at address 0. A dump made while the game was paused on its "save is done" message still held the save's data, so the timing works. See [the Harvest Moon evidence log](../games/harvest-moon-back-to-nature/evidence-log.md).
 
 ## What DuckStation doesn't cover
 

@@ -8,12 +8,13 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Used in experiments |
 | --- | --- | --- |
-| North America | TODO(verify): probably SLUS-01115 | TODO |
+| North America | TODO(verify): probably SLUS-01115 | E001 |
 
 The serial is a hypothesis, not yet checked against the disc. It comes from a test save made in DuckStation 0.1-13119 on 2026-12-08 (card copy `001-first-save`):
 
 - The save's entry in the card directory holds the text `BASLUS-01115-FARM0`, which suggests the serial SLUS-01115.
 - DuckStation named the card file `Harvest Moon - Back to Nature (USA)_1.mcd`, so its game database matched the disc to a North American release.
+- DuckStation named a save state for this game `SLUS-01115_1.sav`.
 
 Confirm the serial from the disc image itself, as the roadmap's release item describes.
 
@@ -39,8 +40,8 @@ Add each source used, with a link and a one-line summary of what it provided:
 
 ## Open questions
 
-- How many memory card blocks does one save use?
-- Does the save copy the game's memory directly?
+- How many memory card blocks does one save use? Hypothesized: four, at card offsets 0x2000 to 0x9FFF. The count is read from the card's directory using the standard card layout, which this project hasn't checked yet. In [E001](evidence-log.md#e001-match-ram-to-the-first-save), the game wrote data to the first 27,392 bytes of that range.
+- Does the save copy the game's memory directly? Partly answered: [E001](evidence-log.md#e001-match-ram-to-the-first-save) shows that the save's first 27,392 bytes are an exact copy of one buffer in RAM. Unknown: whether the game keeps its live values in that buffer, or copies them there only when it saves. A dump made later in play, without saving, would tell.
 - Does the save have a checksum, and how is it computed?
 
 ## Evidence
