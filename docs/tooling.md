@@ -119,6 +119,22 @@ When the script starts, it reads the cards already in the folder without copying
 
 On a scratch folder, `watch-cards` copied the Harvest Moon card copies `001-first-save-incomplete`, `002-first-save-complete`, and `005-day2-spent-200g-saved` byte for byte as they were written in turn. It skipped a rewrite with the same bytes, and counted 5,376 changed bytes for the second write of E002, which is card offsets 0x8B00 to 0x9FFF. It hasn't yet been run with DuckStation writing the card.
 
+### Identify a disc image
+
+`identify-disc` reports what you need to match a disc image against [Redump](http://redump.org/): the file's size, its CRC-32, MD5, and SHA-1, its sector format and sector count, the volume identifier, and the file that `SYSTEM.CNF` boots, with the serial that the file's name gives. It reads the sectors and the ISO 9660 file system as the [psx-spx CDROM disk format](https://psx-spx.consoledev.net/cdromformat/) describes them.
+
+Give it the disc's data track, such as a `.bin` or `.iso` file:
+
+```powershell
+uv run identify-disc local/games/GAME_NAME/disc/IMAGE.bin
+```
+
+The checksums cover the whole file as it is, because Redump lists checksums of raw tracks. The script tells raw 2,352-byte sectors, whose first sector starts with the CD sync pattern, from 2,048-byte user data sectors, whatever the file's extension. A converted image with 2,048-byte sectors still gives its serial, but its checksums won't match Redump's.
+
+The serial comes from the boot file's name, such as `SLUS_011.15` for SLUS-01115. The disc doesn't store it as such, so confirm it with the Redump entry that the CRC-32 finds. When the boot file's name doesn't follow that pattern, the script warns and gives no serial.
+
+On the Harvest Moon disc image, `identify-disc` gave the same size, sector count, checksums, volume identifier, and boot line as [E006](../games/harvest-moon-back-to-nature/evidence-log.md#e006-identify-the-disc), and the serial SLUS-01115.
+
 ### Compile the specs
 
 Specs are Kaitai Struct `.ksy` files. Put a format that many games share, such as the memory card, in `specs/`, and a game's save layout in its folder, such as `games/GAME_NAME/save.ksy`. Each spec cites its sources and the evidence log entries behind its fields.

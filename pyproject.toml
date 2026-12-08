@@ -13,6 +13,7 @@ dependencies = [
 compare-saves = "retrosave.compare_saves:main"
 compile-specs = "retrosave.compile_specs:main"
 extract-save = "retrosave.extract_save:main"
+identify-disc = "retrosave.identify_disc:main"
 watch-cards = "retrosave.watch_cards:main"
 
 [dependency-groups]

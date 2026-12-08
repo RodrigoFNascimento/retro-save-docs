@@ -19,7 +19,7 @@ local/
 └── scratch/          temporary files
 ```
 
-A disc image's file extension doesn't tell you its sector format. An image named `.iso` can hold raw 2,352-byte sectors, as a `.bin` track does; the file's size divides evenly by 2,352, and each sector starts with the CD sync pattern. [Redump](http://redump.org/) lists checksums of raw tracks, so to identify a disc, hash the track file as it is, without converting it. A converted image with 2,048-byte sectors won't match.
+A disc image's file extension doesn't tell you its sector format. An image named `.iso` can hold raw 2,352-byte sectors, as a `.bin` track does; the file's size divides evenly by 2,352, and each sector starts with the CD sync pattern. [Redump](http://redump.org/) lists checksums of raw tracks, so to identify a disc, hash the track file as it is, without converting it. A converted image with 2,048-byte sectors won't match. [`identify-disc`](tooling.md#identify-a-disc-image) reports the checksums and the serial for you.
 
 Name each card copy with a three-digit number and its label, such as `001-shipped-one-turnip.mcd`. The number keeps copies in the order of the experiments, and the evidence log refers to the copy by its label.
 
