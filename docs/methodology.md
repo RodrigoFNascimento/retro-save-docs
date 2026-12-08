@@ -45,6 +45,8 @@ Capture the game's memory at the moment it saves, then search for long runs of b
 
 To find a value that has no copy in the save yet, such as a position, take RAM snapshots as you change it in the game, and narrow them with `narrow-ram`. Mix kinds of change: after four turns of the Harvest Moon farmer, 30 addresses were left, many of them copies of the facing value. A step to the side, or a turn back to an earlier facing, removes more candidates than another turn of the same kind.
 
+A checksum inside the save can hide a direct copy. If the distance between matching runs of the save and RAM drifts by one byte at a fixed interval, the game inserts a checksum byte at that interval. Remove those bytes, then match again: the Harvest Moon save turned into a packed copy of fixed RAM regions once its last byte of every 128 was removed ([E012](../games/harvest-moon-back-to-nature/evidence-log.md#e012-map-the-save-to-the-games-memory)).
+
 If the emulator can't dump memory, use known addresses instead. Read a value such as money at a known address, search the save for the same value, and check whether several values sit at the same distance from their addresses.
 
 ### 4. Find the checksum
@@ -70,6 +72,8 @@ Work through one group of fields at a time:
 1. Compare each save against the save made from the same state with no change. The [`compare-saves` script](tooling.md#compare-two-saves) lists the bytes that changed.
 
 Record each pair and its result in the evidence log.
+
+Early in a game, many fields are still zero, so a pair can't show them. Once you know how RAM maps to the save, map many fields in one save instead: write a distinct test value to each field's RAM address, such as 100 to 120 for 21 shipped counts, and save in the game. Each value should appear at the save offset the mapping predicts. Check the game's own screens before saving, such as a status page, to see what each value means. The fields stay hypothesized until an edited save confirms them ([E014](../games/harvest-moon-back-to-nature/evidence-log.md#e014-save-test-values-written-to-ram)).
 
 ### 6. Confirm by editing
 
@@ -114,5 +118,5 @@ Save files stay out of the repository. The log describes them well enough for so
 - **Changing two things at once.** Sleeping in a farming game advances the date, the weather, growth, and more. Compare against a save that made the same transition without your change.
 - **Reading every card file change as a new save.** One save can reach the card file in more than one write, minutes apart. When the card changes unexpectedly, compare it with the previous copy before deciding what happened.
 - **Analyzing before you know the order of events.** Before you interpret a set of saves and dumps, list every in-game action in order: loads, saves, purchases, and day changes. A result read against the wrong order leads to a wrong conclusion.
-- **Reading offsets by eye.** Counting bytes in a hex dump goes wrong easily: a value read as offset 0x234 was at 0x238. Find an offset with a script, and check every hypothesis by computing it from the save.
+- **Reading offsets by eye.** Counting bytes in a hex dump goes wrong easily: a value read as offset 0x234 was at 0x238. Find an offset with a script, and check every hypothesis by computing it from the save. The same goes for offsets you work out: in a table of 13 save offsets converted by hand, 12 were wrong until a script computed them. Paste offsets from a script's output.
 - **Reading a card change at boot as a save.** Booting a game can change the card file outside its save: booting Harvest Moon rewrote card offsets 0x1F80 to 0x1FFF, the last directory frame, outside the save. `watch-cards` copies that write too, so compare the save itself, not the whole card.

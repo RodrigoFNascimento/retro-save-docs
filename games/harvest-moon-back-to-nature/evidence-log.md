@@ -24,6 +24,83 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E014: Save test values written to RAM
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with card copy `006-pcsx-redux-diary-save-day4` in slot 1 and save state 2, taken after loading Diary 1 of `005-day2-spent-200g-saved`: "4 Wed, AM 6:00", 300G.
+- **Change:** a short script wrote 43 distinct test values into live RAM, at the addresses that E013 and the cheat lists in the README give, then the game was saved in the usual way: the diary, "Make diary entry and then sleep", slot 1, Diary 1, "Yes". The values:
+  - Date: 1 at 0x80070CF0, 2 at 0x80070CF2, 9 at 0x80070CF4, and 2 at 0x80070CF6.
+  - Money 123,456 at 0x80071A5C, medals 77 at 0x80071A60, and total earnings 54,321 at 0x800711FC, each 4 bytes.
+  - Tool levels 1, 2, 1, 2, 1 at 0x80071A40 to 0x80071A48, 2 bytes apart.
+  - Lumber 123, fodder 45, fish food 67, and chicken feed 89 at 0x80070D38, 0x80070D3A, 0x80070D3E, and 0x80070D40.
+  - The 21 shipped counts at 0x800711C4 to 0x800711EC, 2 bytes apart: 100 to 120 in address order.
+  - Affection 1,001 to 1,005 for Karen, Ann, Elli, Mary, and Popuri at the cheat list's addresses, 2 bytes each.
+  - Dog hearts 200 at 0x800759FA, 1 byte.
+
+  The save was kept as card copy `007-pcsx-redux-ram-test-values-saved`. Then the console was reset, and Diary 1 was loaded.
+- **Bytes changed:** compared with `006-pcsx-redux-diary-save-day4`, `compare-saves` counts 167 of the save's 32,768 bytes, in 124 runs, and the raw cards differ in the same 167 bytes. Results:
+  - Before saving, the clock showed "10 Tue" with a red season icon. The farm status screen showed 123456G, and lumber 123, fodder 45, fish food 67, and chicken feed 89, each beside its icon. Its "Amount shipped" page showed 100 to 120 in reading order, against these icons: turnip, potato, cucumber, strawberry, cabbage, tomato, corn, onion, pumpkin, pineapple, eggplant, carrot, sweet potato, spinach, green pepper, egg, milk, wool, mayonnaise, cheese, and yarn.
+  - Every chunk checksum of the new save matches.
+  - Each value written to the 0x80070CC0 and 0x80071A00 regions is at the save offset that E012's mapping predicts, with the same size, except the day and the weekday, which are one higher: the game slept before it saved. For example, money 123,456 is at 0x339E as `40 E2 01 00`, the first shipped count at 0x2AF4, and lumber at 0x265F.
+  - The save's title frame reads "Yr 2 Fall". After the reset, the diary list showed Diary 1 as "11th of Fall, 2nd Year".
+  - The girls' affection values aren't in a copied region. They're in the villager records at save offsets 0x21F2 to 0x23FB, as byte 6 to 7 of the 14-byte record whose number is the villager's index; see E012. Karen, Ann, Mary, and Popuri hold 1,001, 1,002, 1,004, and 1,005. Elli's record holds 803, 200 less than was written. Why is unknown.
+  - The dog's value is at save offset 0x19BC, the predicted offset, as 199, one less than was written.
+  - After loading, RAM held money 123,456, Karen's affection 1,001, Elli's 803, and the dog's value 199, and both farm status pages showed the same values as before saving.
+- **Conclusion:** the game saves each tested field at the save offset that E012's mapping predicts, and loads it back to the same RAM address (status: hypothesized for each field's meaning, until an edited save confirms it). Money takes more than 2 bytes, because 123,456 was saved, shown, and loaded intact; 4 bytes stays hypothesized. The 0x80070CF0 value is the year counted from 0, and 0x80070CF2 is the season counted from 0, with 2 for Fall, as the save's title and the diary list show (status: hypothesized).
+
+## E013: Find the date
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the saves on card copies `005-day2-spent-200g-saved`, which loads as "4 Wed", and `006-pcsx-redux-diary-save-day4`, which loads as "5 Thu", and save state 2 of E014.
+- **Change:** first, the two saves were compared after removing their chunk checksums, as E012 describes. Then, starting each time from save state 2, one value was written into live RAM through PCSX-Redux 33635.20261208.1.x64, and the clock in the corner of the screen was read:
+  - 0x80070CF4 set from 3 to 10.
+  - 0x80070CF6 set from 3 to 0.
+  - 0x80070CF2 set from 0 to 1.
+  - 0x80070CF0 set from 0 to 1.
+- **Bytes changed:** results:
+  - Between the two saves, two 2-byte values that sit in the 0x80070CC0 region rose by one: 0x80070CF4 and 0x80070CF6, both 3 → 4, at save offsets 0x261B and 0x261D. The days on the screen went from 4 to 5 and from Wed to Thu. E011 counts all 120 changed bytes of this pair.
+  - Setting 0x80070CF4 to 10 changed the clock to "11 Wed".
+  - Setting 0x80070CF6 to 0 changed the clock to "4 Sun".
+  - Setting 0x80070CF2 to 1 changed the season icon from a pink flower to a green one. The day and weekday stayed "4 Wed".
+  - Setting 0x80070CF0 to 1 changed nothing on the screen. E014 shows that it's the year.
+- **Conclusion:** the day of the season, counted from 0, is at 0x80070CF4, and the weekday, counted from Sunday as 0, at 0x80070CF6. The season is at 0x80070CF2. Their save offsets are 0x261B, 0x261D, and 0x2619 (status: hypothesized).
+
+## E012: Map the save to the game's memory
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the save on card copy `005-day2-spent-200g-saved`, and a snapshot of all 2 MiB of RAM taken with `snapshot-ram` from PCSX-Redux 33635.20261208.1.x64, at save state 2, right after that save was loaded.
+- **Change:** none; this is a comparison, not a pair. A short Python script looked for runs of the save that match RAM.
+- **Bytes changed:** none. Results:
+  - Matching runs drifted by one byte every 128 bytes of the save: the distance from save to RAM fell by one at each chunk checksum. With the last byte of each chunk from chunk 5 to 255 removed, the remaining 251 × 127 = 31,877 bytes form one packed block. Call it the save image. Image offset `i` is at save offset `0x280 + 128 × (i div 127) + (i mod 127)`.
+  - The image follows the save layout that the decompilation's type definitions give (see the README), with these regions copied from RAM. The decompilation names the region at 0x8006C840 flags and event flags. The first two rows match RAM outside the regions it lists, and the first of them has a second copy elsewhere in RAM. Bytes equal to the snapshot, of the region's size:
+
+    | Image offset | Save offset | RAM address | Size | Equal |
+    | --- | --- | --- | --- | --- |
+    | 0x0000 | 0x0280 | 0x800742EC | 0x1F34 | 7,810 of 7,988 |
+    | 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | all |
+    | 0x222C | 0x24F0 | 0x8004FF4C | 0x30 | all |
+    | 0x225C | 0x2521 | 0x8006C840 | 0xC4 | 175 of 196 |
+    | 0x2320 | 0x25E6 | 0x80070CC0 | 0xD40 | 3,390 of 3,392 |
+    | 0x3060 | 0x3341 | 0x80071A00 | 0x3FC | 853 of 1,020 |
+    | 0x345C | 0x3745 | 0x80071DFC | 0x2328 | all |
+    | 0x5784 | 0x5AB4 | 0x80074124 | 0x188 | all |
+    | 0x590C | 0x5C3F | 0x800742AC | 0x40 | all |
+    | 0x594C | 0x5C80 | 0x8007A5C4 | 0x74 | all |
+    | 0x59C0 | 0x5CF4 | 0x8007A638 | 0x6C8 | all |
+    | 0x6088 | 0x63CA | 0x8007AD00 | 0x178 | all |
+    | 0x6200 | 0x6545 | 0x8007AE78 | 0x108 | all |
+    | 0x6308 | 0x664F | 0x8007AF80 | 0x24 | 35 of 36 |
+    | 0x632C | 0x6673 | 0x8007AFA4 | 0x34 | all |
+    | 0x6360 | 0x66A8 | 0x8007AFD8 | 0x18 | all |
+
+  - Image offsets 0x1F34 to 0x2139, save offsets 0x21F2 to 0x23FB, hold no copy of a RAM region. They're 37 records of 14 bytes. In RAM, each girl in the cheat list has a small number 4 bytes before her affection address: 3 for Karen, 7 for Ann, 9 for Elli, 14 for Mary, and 20 for Popuri. Her affection addresses are 0x1D4 bytes apart for each step of that number, so it's an index into an array of villagers. Record number `n` starts at image offset `0x1F34 + 14 × n`. The first 4 bytes of these five records are two small 2-byte values: 2 and 14 for Karen, 1 and 16 for Ann, 0 and 15 for Elli, 3 and 19 for Mary, and 1 and 2 for Popuri.
+  - Money, at 0x80071A5C, is image offset 0x30BC, save offset 0x339E, where E009 verified it.
+  - The image ends at image offset 0x6377, save offset 0x66BF. From there to 0x7FFD, the save holds zeros and checksums.
+- **Conclusion:** the save is a packed image of fixed RAM regions and villager records, with a checksum byte inserted after every 127 bytes. A field's save offset follows from its RAM address with the table above (status: hypothesized; E014 tests it by saving known values). The decompilation names the first 4 bytes of a record the villager's birthday; the values fit a season and a day counted from 0, but this hasn't been tested (status: unknown).
+
 ## E011: Save under PCSX-Redux, steered by position
 
 - **Date:** 2026-12-08

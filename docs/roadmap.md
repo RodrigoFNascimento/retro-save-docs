@@ -28,7 +28,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Isolate the save on the memory card and record its size.
 - [x] Match the game's memory to the save.
 - [x] Find and document the checksum.
-- [ ] Document the basic fields: money, date, tools, livestock, shipping, and affection.
+- [x] Document the basic fields: money, date, tools, livestock, shipping, and affection.
 - [ ] Confirm every basic field by editing a save.
 - [ ] Publish version 1 of the spec and write-up.
 - [ ] Document event flags, marking each one verified or hypothesized.
