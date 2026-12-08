@@ -122,6 +122,14 @@ Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-por
 
 PCSX-Redux reads the card in slot 1 only when it starts. To load a different card, stop it, copy the card into `memcards/`, and start it again with that card in `-memcard1`.
 
+`pcsx-redux.exe` only launches the emulator, which runs as `pcsx-redux.main`. Stopping `pcsx-redux` leaves the emulator running, with its web server still open. Stop both:
+
+```powershell
+Stop-Process -Name pcsx-redux.main,pcsx-redux
+```
+
+Before you drive a newly started emulator, check that it owns port 8080, with `netstat -ano | Select-String "LISTENING" | Select-String ":8080 "` and `Get-Process pcsx-redux.main`. A new emulator can't open the port while an old one holds it, and `redux-control` then drives the old game without an error: in [E025](../games/harvest-moon-back-to-nature/evidence-log.md#e025-load-saves-with-an-edited-slot-record), a run meant for a new card loaded the previous card's diary.
+
 When you start it from an agent's shell, pass the program folder to `-WorkingDirectory` as a full path, and don't `Set-Location` into it first: in the Claude desktop app, a `Set-Location` in PowerShell moved the session's working folder too, and later commands ran from `local/emulators/pcsx-redux/`.
 
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.

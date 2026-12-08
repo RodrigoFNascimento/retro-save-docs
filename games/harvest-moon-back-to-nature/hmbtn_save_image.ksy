@@ -152,8 +152,9 @@ seq:
     -status: hypothesized
     doc: |
       Image offsets 0x6378 to 0x7C83. Past the end of the decompilation's
-      save type, so the game doesn't write it. Zero in every complete save
-      seen (E023).
+      save type, so the game doesn't write it, and the game zeroes the
+      whole save buffer before each save, so it's always zero. Zero in every
+      complete save seen (E023, E024).
   - id: last_byte
     type: u1
     -status: hypothesized
@@ -546,9 +547,10 @@ types:
         size: 8
         -status: hypothesized
         doc: |
-          Two words that the decompilation doesn't name. The slot record
-          holds a copy of them, and the save code compares them when it
-          loads a save. The same in every save seen (E023).
+          Two words that the decompilation doesn't name, an ID of the farm.
+          The slot record holds a copy of them, and the animal exchange
+          refuses a diary whose ID matches the game you're playing. Loading
+          a diary sets them from it. The same in every save seen (E023).
       - id: frame_count
         type: u4
         -status: hypothesized

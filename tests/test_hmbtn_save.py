@@ -111,6 +111,22 @@ def test_reads_the_chunks_and_checksums_of_a_save(image):
     assert b"".join(c.data for c in save.data_chunks) == bytes(image)
 
 
+def test_reads_the_slot_record(image):
+    raw = bytearray(build_save(bytes(image)))
+    struct.pack_into("<4h", raw, 0x200, 1, 3, 19, 5)
+    struct.pack_into("<9H", raw, 0x208, *encode_name("Sunny"))
+    struct.pack_into("<9H", raw, 0x21A, *encode_name("Pat"))
+    raw[0x22C:0x234] = bytes(range(1, 9))
+    struct.pack_into("<I", raw, 0x234, 0x14)
+    slot = HmbtnSave.from_bytes(bytes(raw)).slot_record
+    assert slot.date == [1, 3, 19, 5]
+    assert slot.farm_name == encode_name("Sunny")
+    assert slot.player_name == encode_name("Pat")
+    assert slot.save_id == bytes(range(1, 9))
+    assert slot.tag == 0x14
+    assert slot.pad_39 == bytes(0x46)
+
+
 def test_rejects_a_save_without_its_title_frame_id(image):
     raw = bytearray(build_save(bytes(image)))
     raw[0:2] = b"XX"

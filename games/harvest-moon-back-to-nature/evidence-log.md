@@ -24,6 +24,35 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E025: Load saves with an edited slot record
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1. Its one save is Diary 1 at "5 Thu" of Spring in the first year, and its slot record holds year 0, season 0, day 4, and weekday 4.
+- **Change:** a short Python script edited only the slot record of three copies, then recomputed the record's checksum at save offset 0x27F, except in card C. It left the save image, the chunk checksums, the combined checksum, and the title frame as they were. Each card was loaded in its own start of PCSX-Redux, through Continue and memory card slot 1:
+  - `e025-a-slot-date-names`: the date set to year 2, season 2, day 14, and weekday 3, the farm's name to "Qwerty", and the player's name to "Zxcvb", coded as animal names are.
+  - `e025-b-slot-tag`: the tag at 0x234 set to 0x15.
+  - `e025-c-slot-checksum`: the record's checksum at 0x27F inverted.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, card A differs in 24 bytes, all in the slot record; card B in 2, the tag and the record's checksum; and card C in 1. Results:
+  - Card A's diary list showed Diary 1 as "15th of Fall 3rd Year" and "QwertyFarm Zxcvb". The diary loaded, and the game resumed at "5 Thu" of Spring, the save image's date.
+  - Card B's diary list showed Diary 1 as before. Choosing it showed "The diary is damaged. Loading failed."
+  - With card C, the game showed "No loadable diary in MEMORY CARD slot 1" and no diary list.
+- **Conclusion:** the diary list reads the date, the farm's name, and the player's name from the slot record, and shows the year and day counted from 0 as ordinals and season 2 as Fall (status: verified). The game loads its date from the save image, not from the slot record (status: verified). A load is refused as damaged when the tag at 0x234 isn't 0x14 (status: verified for 0x15). A slot whose record fails its checksum counts as having no diary (status: verified). The list doesn't show the weekday, so this experiment doesn't test it.
+
+## E024: Read the title frame and slot record of every save
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the 11 complete saves on the card copies from E002 to E022. The decompilation's save code, `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README.
+- **Change:** none in the game. A short Python script read the title frame, the slot record, and save offset 0x7FFE of every save, and compared them with what the decompilation's save code writes.
+- **Bytes changed:** none; this is a comparison, not a pair. Results:
+  - In the decompilation, the game zeroes its whole save buffer, fills the slot record, packs the save image, inserts the chunk checksums, writes a random value from 0 to 255 to save offset 0x7FFE, and computes the checksums. Then it builds the title frame: `SC`, 0x13, 4 as the save's block count, and a title made from the slot record's date.
+  - Every save has 0x13 and 4 at title frame bytes 2 and 3, zeros after the title and in the reserved bytes from 0x44 to 0x5F, and a title of the form "HARVEST MOON FILE1 Yr 1 Spring" in full-width characters. The diary's number, the year plus 1, and the season match the slot record's date in every save.
+  - The slot record holds the date at save offset 0x200, the farm's name at 0x208, the player's name at 0x21A, the save ID at 0x22C, and 0x14 at 0x234, then the combined checksum at 0x238, zeros from 0x239 to 0x27E, and the record's checksum. The save ID is the same in every save.
+  - The value at save offset 0x7FFE differs between saves made at different times, and is the same in copies of the same save.
+  - In the decompilation, the diary list reads only the slot record, at save offset 0x200 for 0x80 bytes, and checks its checksum. It shows the diary number, the year, season, and day, the farm's name, and the player's name from it. A slot whose record fails the checksum shows as having no diary. A load is refused as damaged when any checksum fails or when the tag isn't 0x14. The animal exchange refuses a diary whose save ID matches the game you're playing.
+- **Conclusion:** the title frame, the slot record, and save offset 0x7FFE hold what the decompilation writes (status: hypothesized for each field, from the decompilation and 11 saves that fit it; no edited save has tested them). The bytes from image offset 0x6378 are never nonzero, because the game zeroes the buffer before each save (status: hypothesized).
+
 ## E023: Check the decompilation's save layout against the saves so far
 
 - **Date:** 2026-12-08

@@ -84,7 +84,11 @@ class HmbtnSave(KaitaiStruct):
 
 
     class SlotRecord(KaitaiStruct):
-        """The record's other bytes are unknown."""
+        """The decompilation's slot record. The game zeroes it, fills its first
+        0x38 bytes when it saves, then writes the two checksums. Every save
+        seen fits this (E024). The diary list reads only this record, and
+        edited records test what it shows and when a load fails (E025).
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSave.SlotRecord, self).__init__(_io)
             self._parent = _parent
@@ -92,14 +96,36 @@ class HmbtnSave(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.unknown_0 = self._io.read_bytes(56)
+            self.date = []
+            for i in range(4):
+                self.date.append(self._io.read_s2le())
+
+            self.farm_name = []
+            for i in range(9):
+                self.farm_name.append(self._io.read_u2le())
+
+            self.player_name = []
+            for i in range(9):
+                self.player_name.append(self._io.read_u2le())
+
+            self.save_id = self._io.read_bytes(8)
+            self.tag = self._io.read_u4le()
             self.combined_checksum = self._io.read_u1()
-            self.unknown_39 = self._io.read_bytes(70)
+            self.pad_39 = self._io.read_bytes(70)
             self.checksum = self._io.read_u1()
 
 
         def _fetch_instances(self):
             pass
+            for i in range(len(self.date)):
+                pass
+
+            for i in range(len(self.farm_name)):
+                pass
+
+            for i in range(len(self.player_name)):
+                pass
+
 
 
 

@@ -28,16 +28,27 @@ doc-ref:
 seq:
   - id: title
     type: psx_memcard::title_frame
-    doc: Chunk 0. The game writes 0x13, three icon frames (E007).
+    doc: |
+      Chunk 0. The game writes 0x13, three icon frames, then 4, the save's
+      block count, in the decompilation (E007). The title is
+      "HARVEST MOON FILE", the diary's number, "Yr", the year, and the
+      season, in full-width Shift JIS, from the slot record's date (E024).
+      The game doesn't read the title frame when it lists or loads diaries.
   - id: icons
     size: 0x80
     repeat: expr
     repeat-expr: 3
-    doc: Chunks 1 to 3. No game checksum covers them.
+    -status: hypothesized
+    doc: |
+      Chunks 1 to 3. No game checksum covers them. The game copies each
+      diary number's own three icon frames from the disc.
   - id: slot_record
     type: slot_record
     size: 0x80
-    doc: Chunk 4, save offsets 0x200 to 0x27F.
+    doc: |
+      Chunk 4, save offsets 0x200 to 0x27F. The diary list reads only this
+      record: it shows the date, the farm's name, and the player's name
+      from it.
   - id: data_chunks
     type: data_chunk
     size: 0x80
@@ -48,27 +59,77 @@ seq:
       n + 5.
 types:
   slot_record:
-    doc: The record's other bytes are unknown.
+    doc: |
+      The decompilation's slot record. The game zeroes it, fills its first
+      0x38 bytes when it saves, then writes the two checksums. Every save
+      seen fits this (E024). The diary list reads only this record, and
+      edited records test what it shows and when a load fails (E025).
     seq:
-      - id: unknown_0
-        size: 0x38
+      - id: date
+        type: s2
+        repeat: expr
+        repeat-expr: 4
+        -status: [verified, verified, verified, verified, verified, verified, hypothesized, hypothesized]
+        doc: |
+          Save offset 0x200. The year, season, day, and weekday when the
+          game saved, as in the clock. The diary list shows the year, the
+          season, and the day from here, with the year and day counted
+          from 0 (E025). Loading takes the date from the save image, not
+          from here. The list doesn't show the weekday, so it's untested.
+      - id: farm_name
+        type: u2
+        repeat: expr
+        repeat-expr: 9
+        -status: verified
+        doc: |
+          Save offset 0x208. A copy of the farm's name, which the diary
+          list shows with "Farm" after it (E025).
+      - id: player_name
+        type: u2
+        repeat: expr
+        repeat-expr: 9
+        -status: verified
+        doc: |
+          Save offset 0x21A. A copy of the player's name, which the diary
+          list shows (E025).
+      - id: save_id
+        size: 8
+        -status: hypothesized
+        doc: |
+          Save offset 0x22C. A copy of the save ID at image offset 0x225C.
+          The animal exchange refuses a diary whose ID matches the game
+          you're playing, as a diary of the same farm.
+      - id: tag
+        type: u4
+        -status: verified
+        doc: |
+          Save offset 0x234. 0x14 in a saved diary. The game refuses to
+          load a diary with any other value, as damaged: 0x15 was refused
+          (E025).
       - id: combined_checksum
         type: u1
+        -status: verified
         doc: |
           Save offset 0x238: the XOR of the checksums of chunks 5 to 255.
           Verified (E008, E009).
-      - id: unknown_39
+      - id: pad_39
         size: 0x46
+        -status: hypothesized
+        doc: Save offsets 0x239 to 0x27E. Zero in every save seen (E024).
       - id: checksum
         type: u1
+        -status: verified
         doc: |
           Save offset 0x27F: the XOR of the record's first 127 bytes, which
-          include the combined checksum. Verified (E008, E009).
+          include the combined checksum. Verified (E008, E009). A slot
+          whose record fails it counts as having no diary (E025).
   data_chunk:
     seq:
       - id: data
         size: 127
+        -status: verified
         doc: 127 bytes of the save image.
       - id: checksum
         type: u1
+        -status: verified
         doc: The XOR of the chunk's 127 data bytes. Verified (E008, E009).

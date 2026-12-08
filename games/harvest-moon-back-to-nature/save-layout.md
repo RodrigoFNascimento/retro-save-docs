@@ -26,10 +26,27 @@ One save takes four memory card blocks, 32,768 bytes ([E007](evidence-log.md#e00
 
 | Chunks | Save offsets | What they hold | Status |
 | --- | --- | --- | --- |
-| 0 | 0x0000 to 0x007F | The title frame of the [memory card format](../../specs/psx_memcard.ksy): `SC`, then 0x13 for three icon frames, then 4, the number of blocks ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). The title names the year and season when the game saved. It doesn't change when you edit the date fields ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). | Verified for the bytes shown; byte 0x03's meaning is hypothesized |
+| 0 | 0x0000 to 0x007F | The title frame of the [memory card format](../../specs/psx_memcard.ksy): `SC`, then 0x13 for three icon frames, then 4, the number of blocks ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). The title is "HARVEST MOON FILE", the diary's number, "Yr", the year counted from 1, and the season, in full-width characters, from the slot record's date ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). It doesn't change when you edit the date fields ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). The game doesn't read the title frame. | Verified for the bytes shown; byte 0x03's meaning and the title's source are hypothesized |
 | 1 to 3 | 0x0080 to 0x01FF | The three icon frames | Verified |
-| 4 | 0x0200 to 0x027F | The slot record, which holds the combined checksum | Verified for the checksums; its other bytes are unknown |
+| 4 | 0x0200 to 0x027F | The [slot record](#slot-record), which the diary list reads, and the combined checksum | Verified for the checksums, the date shown, the names, and the tag; the weekday, the save ID, and the zeros are hypothesized |
 | 5 to 255 | 0x0280 to 0x7FFF | 127 bytes of the save image, then the chunk's checksum | Verified |
+
+### Slot record
+
+The diary list reads only the slot record. It shows the diary number, the year, season, and day, the farm's name, and the player's name from it. Loading takes the date from the save image instead, so the record and the image can disagree ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). The game fills the record's first 0x38 bytes when it saves, and zeroes the rest except the checksums:
+
+| Save offset | Size | Field |
+| --- | --- | --- |
+| 0x200 | 8 | The date: year, season, day, and weekday, 2 bytes each, as in the clock. The list shows the year and day counted from 0 as ordinals, such as year 2, season 2, and day 14 as "15th of Fall 3rd Year" |
+| 0x208 | 18 | The farm's name, coded as animal names are. The list shows it with "Farm" after it |
+| 0x21A | 18 | The player's name |
+| 0x22C | 8 | The save ID, a copy of image offset 0x225C. The animal exchange refuses a diary whose ID matches the game you're playing |
+| 0x234 | 4 | 0x14. The game refuses to load a diary with any other value, as damaged: it refused 0x15 |
+| 0x238 | 1 | The combined checksum |
+| 0x239 | 0x46 | Zero |
+| 0x27F | 1 | The record's checksum. A slot whose record fails it counts as having no diary: with no other diary on the card, the game shows "No loadable diary" |
+
+Status: verified for the checksums, the year, season, and day, the two names, and the tag, by loading edited records ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). The weekday, the save ID, and the zeros are hypothesized, from the decompilation and 11 saves that fit it ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)): the list doesn't show the weekday, and the save ID matters only to the animal exchange.
 
 ## Checksum
 
@@ -313,11 +330,11 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 - Most event flags, among them the heart events seen. [Event flags](#event-flags) lists the flags found so far.
 - Byte 6 of each estate record, at image offsets 0x213C and 0x222C.
-- The bytes outside the save image: the slot record and the title frame.
+- Whether the animal exchange reads the slot record's save ID as the decompilation says.
 - Other releases of the game.
 
 ## Changes
 
-- **Version 3 draft, 2026-12-08:** gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
+- **Version 3 draft, 2026-12-08:** confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.
