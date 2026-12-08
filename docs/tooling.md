@@ -32,7 +32,13 @@ The scripts use these tools:
 | Compiling specs to Python parsers | The [Kaitai Struct compiler](https://kaitai.io/#download) |
 | Reading data through generated parsers | The `kaitaistruct` Python runtime |
 
-TODO(verify): the Kaitai Struct compiler's install method on Windows, and whether it needs a separate Java runtime.
+### Install the Kaitai Struct compiler
+
+The compiler runs on Java. Install Java 8 or later before the compiler; [Kaitai Struct](https://kaitai.io/#download) recommends Java 21, and either a JDK or a JRE works. On Windows, install the compiler with the `.msi` installer, which adds `kaitai-struct-compiler` to your `PATH`, or unpack the `.zip` build and add it to your `PATH` yourself. In December 2026, the stable release is 0.11.
+
+The `kaitaistruct` runtime doesn't need Java, and uv installs it with the other dependencies. Keep the runtime's version in step with the compiler's, because generated parsers only work with a matching runtime.
+
+To try a spec without installing anything, use the [Kaitai Struct Web IDE](https://ide.kaitai.io/), which runs in the browser.
 
 ## Test data
 
