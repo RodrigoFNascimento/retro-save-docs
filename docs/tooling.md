@@ -156,6 +156,8 @@ The script prints the frame count last.
 
 To find the spot where a button opens something, such as a chest, script a search: steer to each point of a small grid, face each direction, take a screenshot, press the button, and take another. A screen that changes in more than a few percent of its bytes marks the spot. Compare the decompressed pixel data, not the PNG files. Pillow isn't one of the project's dependencies, but Python's `zlib` can decompress a PNG's pixel data, and a short script can crop and enlarge a part of a screenshot, such as a row of hearts, so that you can count it. These scripts stay in `local/`.
 
+A screenshot's file size tells you at once whether a menu opened: in Harvest Moon, a PCSX-Redux screenshot of a menu took 20 to 30 KB, and one of a room about 140 KB ([E026](../games/harvest-moon-back-to-nature/evidence-log.md#e026-load-saves-with-items-in-every-store)). Stop the scan as soon as a screen opens, and close the screen before you go on. Otherwise the scan's next presses act on the menu: in E026, a scan opened the options menu at a bookshelf, and its next presses opened the configuration screen, where they could have changed a setting.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.

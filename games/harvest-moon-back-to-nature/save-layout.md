@@ -220,7 +220,7 @@ The decompilation names more flags, such as 0x02 and 0x03 for a request or an ev
 
 The region at image offset 0x2320 starts with twelve 4-byte values that the farm's code reads when it starts: 2, 2, and zeros in every save seen. The clock follows at 0x2350: the date, then the hour, the minute, the hours and minutes since 6:00, an unused value, and the minutes since midnight, 2 bytes each. Every save seen holds 6:00, the time the day starts.
 
-The estate, the decompilation's record of the farm, fills the rest, from image offset 0x2364, save offset 0x262B. Among its fields, all hypothesized except where the tables above say verified:
+The estate, the decompilation's record of the farm, fills the rest, from image offset 0x2364, save offset 0x262B. Among its fields, all hypothesized except where the tables above and [Stored item](#stored-item) say verified:
 
 | Field | Image offset | Save offset | Size |
 | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ The estate, the decompilation's record of the farm, fills the rest, from image o
 | House, barn, coop, and greenhouse levels | 0x2366 | 0x262D | 2 each |
 | Farm name, coded as animal names | 0x2378 | 0x263F | 18 |
 | Fish in the pond | 0x239C | 0x2663 | 2 |
-| Icebox: 64 stored items | 0x23A2 | 0x2669 | 0x180 |
+| Refrigerator, which its screen calls the icebox: 64 stored items | 0x23A2 | 0x2669 | 0x180 |
 | Toolbox: 64 stored items | 0x2522 | 0x27EC | 0x180 |
 | Cabinet: 64 stored items | 0x26A2 | 0x296F | 0x180 |
 | Four more shipped counts | 0x284E | 0x2B1F | 2 each |
@@ -241,7 +241,7 @@ The estate, the decompilation's record of the farm, fills the rest, from image o
 
 ### Player
 
-The player region, from image offset 0x3060, starts with the player's name, coded as animal names are. It holds stamina, fatigue, the rucksack's level, the facing, the tool skill, a happiness value, the money, and the medals, then the player's birthday at 0x30DE, save offset 0x33C0. The held tool and item, the rucksack's 8 tool slots and 8 item slots, and the item shown follow as [stored items](#stored-item) from 0x30E4, save offset 0x33C6. After the position come the farmer's recent positions, two sprite states, and the player's wedding at 0x3320, save offset 0x3607. Status: hypothesized, except the fields the tables above verify.
+The player region, from image offset 0x3060, starts with the player's name, coded as animal names are. It holds stamina, fatigue, the rucksack's level, the facing, the tool skill, a happiness value, the money, and the medals, then the player's birthday at 0x30DE, save offset 0x33C0. The held tool and item, the rucksack's 8 tool slots and 8 item slots, and the item shown follow as [stored items](#stored-item) from 0x30E4, save offset 0x33C6; the first two slots of each are verified ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). After the position come the farmer's recent positions, two sprite states, and the player's wedding at 0x3320, save offset 0x3607. Status: hypothesized, except the fields the tables above verify.
 
 ### Field and greenhouse tiles
 
@@ -310,7 +310,33 @@ A name is nine 2-byte character codes. Capital letters count from 0 for A, and s
 
 ### Stored item
 
-The toolbox keeps each item as a 6-byte record: its 2-byte item ID, 0 for an empty slot, then a modifier, such as a dish's tastiness, and a count, 2 bytes each. The decompilation uses the same record for the icebox, the cabinet, and the player's hands and rucksack. Status: verified for the toolbox's item IDs; the rest is hypothesized.
+The game keeps each item as a 6-byte record, in the toolbox, the refrigerator, the cabinet, the player's hands, and the rucksack ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)):
+
+| Byte | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x00 | 2 | Item ID, 0 for an empty slot | Verified |
+| 0x02 | 2 | Modifier: a dish's tastiness or a gift's contents, in the decompilation | Hypothesized: untested |
+| 0x04 | 2 | Count: how many of a seed or crop the slot holds, up to 99, which the screen shows as "× 7". The decompilation keeps the watering can's water here | Verified for a crop in the refrigerator; the rest is hypothesized |
+
+The toolbox, the refrigerator, and the cabinet each hold 64 records. Their screens show 8 pages of 8 slots, in two rows of four, so slot `n` is on page `n div 8 + 1`. Next to each store, the screen shows the rucksack's slots: the tool slots next to the toolbox, and the item slots next to the refrigerator and the cabinet. The rucksack holds `2 << level` tools and items, from its level at image offset 0x307E. R1 swaps the held tool with the rucksack's tool slots, and R2 the held item with its item slots. Status: verified for the slots tested and rucksack level 0 ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)).
+
+The house has a refrigerator and a cabinet from level 1, the first extension. The game loaded that house when both the house level at image offset 0x2366 and event flag 0x3B were set to 1; which one it reads is hypothesized ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)).
+
+#### Item IDs
+
+The spec's `item` enum names the 346 item IDs that the decompilation's `src/include/items.h` gives, from 0 to 0x17B, and `stored_item.item` reads a record's ID with it. These IDs showed their names on the store screens ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)):
+
+| ID | Item | ID | Item |
+| --- | --- | --- | --- |
+| 0x1A | Milker | 0x46 | Tomato |
+| 0x1B | Clippers | 0x57 | Apple |
+| 0x1C | Brush | 0x67 | Power Berry |
+| 0x1D | Bell | 0x86 | Egg |
+| 0x21 | Blue Feather | 0x8D | Milk L |
+| 0x37 | Ocarina | 0xE1 | Cake |
+| 0x38 | Fishing rod | | |
+
+Status: verified for these IDs and the farm tools; hypothesized for the others. The same ID space names what lies on a field tile, and the kinds of animals, in the decompilation.
 
 Each farm tool has the item ID `1 + 5 × kind + tier`, so IDs 1 to 25 are the farm tools ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)). Status: verified for the toolbox.
 
@@ -335,6 +361,6 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 ## Changes
 
-- **Version 3 draft, 2026-12-08:** confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
+- **Version 3 draft, 2026-12-08:** confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

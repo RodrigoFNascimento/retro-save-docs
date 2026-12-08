@@ -24,6 +24,24 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E026: Load saves with items in every store
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, house level 0, rucksack level 0. Its toolbox holds the five farm tools in slots 0 to 4, and its icebox, cabinet, hands, and rucksack are empty. The decompilation's `src/include/items.h`, `src/overlay/11_GF_FARM/menu/item_storage.c`, and `src/overlay/11_GF_FARM/estate.h`, read verbatim at the commit cited in the README.
+- **Change:** a short Python script wrote 6-byte stored item records, with modifier 0, count 1 for items and 0 for tools, and recomputed every checksum. Three cards:
+  - `e026-items`: toolbox slot 5 the milker, ID 0x1A, slot 8 the brush, 0x1C, and slot 63 the fishing rod, 0x38. Rucksack tool slots 0 and 1 the clippers, 0x1B, and the bell, 0x1D; item slots 0 and 1 a tomato, 0x46, and an egg, 0x86. Icebox slots 0, 9, and 63 an apple, 0x57, Milk L, 0x8D, and a cake, 0xE1. Cabinet slots 0, 9, and 63 a blue feather, 0x21, a power berry, 0x67, and an ocarina, 0x37.
+  - `e026-items-house1`: the same, with the estate's house level at image offset 0x2366 set to 1 and event flag 0x3B set, which the decompilation sets together when the first house extension is built.
+  - `e026-items-count`: `e026-items-house1` with icebox slot 0's count set to 7 and cabinet slot 0's count to 12.
+
+  Each card was loaded from Diary 1. Triangle on a store screen names the item under the cursor.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `e026-items` differs in the 13 records and the checksums. `e026-items-house1` differs from `e026-items` in 6 bytes: the house level, the flag byte, and four checksums. `e026-items-count` differs from it in 6 bytes. Results:
+  - With `e026-items`, R1 put the clippers in the farmer's hand and left the bell in the rucksack, and R2 put the tomato in his arms: RAM then held 0x1B at the held tool, 0x46 at the held item, and 0x86 in item slot 0.
+  - The toolbox screen, opened at the chest, shows "Equip", the held tool, the rucksack's two tool slots, and the toolbox as 8 pages of 8 slots, "1 / 8" to "8 / 8", two rows of four. Page 1 showed the five tools and "Milker" in its sixth slot, page 2 "Brush" in its first slot, and page 8 "Fishing rod" in its last slot. The rucksack slots showed "Bell", and Equip "Clippers".
+  - `e026-items-house1` loaded into the larger house, with a kitchen, a refrigerator, and a glass cabinet. At X −1587, Z 996, facing Up, Cross showed "What could be in the refrigerator?", and the screen titled "Icebox" listed the rucksack's "Tomato" and "Egg", then "Apple" with "× 1" in the first slot of page 1, "Milk L" in the second slot of page 2, and "Cake" in the last slot of page 8. At X −685, Z 1078, facing Up, Cross opened the "Cabinet" screen, with "Blue Feather" in the first slot of page 1, "Power Berry" in the second slot of page 2, and "Ocarina" in the last slot of page 8.
+  - With `e026-items-count`, the apple showed "× 7", and the blue feather showed no count. In the decompilation, the store screens draw a count only for seeds and crops, which stack up to 99.
+- **Conclusion:** the toolbox, the icebox, and the cabinet each hold 64 stored items, which the game shows as 8 pages of 8, with slot `n` on page `n div 8 + 1` (status: verified for slots 0, 5, 8, 9, and 63). The rucksack's first two tool and item slots, and the held tool and item, use the same record (status: verified at rucksack level 0). A record's first 2 bytes are the item ID, and the IDs tested name the items that `items.h` gives them (status: verified for the 13 IDs tested and the five farm tools). The count at byte 4 is the number of a crop the slot holds (status: verified for the apple in the icebox). The modifier is untested. The house at level 1 has the kitchen with the refrigerator and the cabinet (status: verified with both the house level and flag 0x3B set; which of them the game reads is hypothesized).
+
 ## E025: Load saves with an edited slot record
 
 - **Date:** 2026-12-08

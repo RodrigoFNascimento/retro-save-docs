@@ -760,7 +760,10 @@ types:
       - id: house_level
         type: u2
         -status: hypothesized
-        doc: 0 to 2.
+        doc: |
+          0 to 2. With it and event flag 0x3B set to 1, the game loaded the
+          larger house, with the kitchen, the refrigerator, and the cabinet
+          (E026). Which of the two the game reads is untested.
       - id: barn_level
         type: u2
         -status: hypothesized
@@ -830,23 +833,26 @@ types:
         repeat: expr
         repeat-expr: 64
         doc: |
-          Image offset 0x23A2. 64 stored items, which the decompilation
-          calls the icebox.
+          Image offset 0x23A2. The refrigerator, which the game's screen
+          calls the icebox: 64 stored items, shown as 8 pages of 8 slots.
+          Slot n is on page n div 8 + 1. Verified for slots 0, 9, and 63
+          (E026). The house has it from level 1.
       - id: toolbox
         type: stored_item
         repeat: expr
         repeat-expr: 64
         doc: |
-          Image offset 0x2522. The toolbox: 8 boxes of 8 slots, in the
-          decompilation. Its first five slots held the five farm tools,
-          verified (E016).
+          Image offset 0x2522. The toolbox: 64 stored items, shown as 8
+          pages of 8 slots. Its first five slots hold the five farm tools
+          (E016). Verified for slots 0 to 5, 8, and 63 (E026).
       - id: cabinet
         type: stored_item
         repeat: expr
         repeat-expr: 64
         doc: |
-          Image offset 0x26A2. 64 stored items, which the decompilation
-          calls the cabinet.
+          Image offset 0x26A2. The cabinet: 64 stored items, shown as 8
+          pages of 8 slots. Verified for slots 0, 9, and 63 (E026). The
+          house has it from level 1.
       - id: pad_4be
         size: 2
         -status: hypothesized
@@ -944,23 +950,34 @@ types:
         -status: hypothesized
   stored_item:
     doc: |
-      One stored item, 6 bytes. The decompilation uses this record for the
-      toolbox, the icebox, the cabinet, and the player's rucksack and hands.
-      E016 confirmed its item ID in the toolbox; the other records are
-      hypothesized, so the item ID is too.
+      One stored item, 6 bytes. The game uses this record for the toolbox,
+      the icebox, the cabinet, and the player's rucksack and hands (E016,
+      E026).
     seq:
       - id: item_id
         type: u2
-        -status: hypothesized
-        doc: 0 for an empty slot. Verified for the farm tools (E016).
+        -status: verified
+        doc: |
+          0 for an empty slot. The item enum names each ID. Verified for
+          the farm tools (E016) and for 13 other items (E026).
       - id: modifier
         type: s2
         -status: hypothesized
-        doc: A dish's tastiness or a gift's contents, in the decompilation.
+        doc: |
+          A dish's tastiness or a gift's contents, in the decompilation.
+          The starting tools hold 0. Untested.
       - id: count
         type: s2
         -status: hypothesized
+        doc: |
+          How many of a seed or crop the slot holds, up to 99; the store
+          screens show it as "x 7" (E026, for an apple in the icebox). For
+          the watering can, the water it holds, in the decompilation. 0 for
+          the other tools, and 1 for the other items written in E026.
     instances:
+      item:
+        value: item_id
+        enum: item
       is_farm_tool:
         value: item_id >= 1 and item_id <= 25
       tool_kind:
@@ -1182,20 +1199,29 @@ types:
         type: stored_item
         repeat: expr
         repeat-expr: 2
-        doc: Image offset 0x30E4. The tool in hand, then the item carried.
+        doc: |
+          Image offset 0x30E4. The tool in hand, then the item carried. R1
+          and R2 swap them with the rucksack's slots (E026).
       - id: tools
         type: stored_item
         repeat: expr
         repeat-expr: 8
-        doc: Image offset 0x30F0. The tool slots of the rucksack.
+        doc: |
+          Image offset 0x30F0. The tool slots of the rucksack. The toolbox
+          screen shows 2 << rucksack_level of them. Verified for slots 0
+          and 1 (E026).
       - id: items
         type: stored_item
         repeat: expr
         repeat-expr: 8
-        doc: Image offset 0x3120. The item slots of the rucksack.
+        doc: |
+          Image offset 0x3120. The item slots of the rucksack. The icebox
+          and cabinet screens show 2 << rucksack_level of them. Verified
+          for slots 0 and 1 (E026).
       - id: shown
         type: stored_item
-        doc: The item being shown or used.
+        -status: hypothesized
+        doc: The item being shown or used. Untested.
       - id: pad_f6
         size: 6
         -status: hypothesized
@@ -1614,6 +1640,382 @@ enums:
     4: thursday
     5: friday
     6: saturday
+  # Item IDs, from the decompilation's src/include/items.h. The farm tools,
+  # 1 to 25, are verified (E016), and so are the IDs marked E026; the rest
+  # are hypothesized.
+  item:
+    0x0: nothing
+    0x1: sickle
+    0x2: copper_sickle
+    0x3: silver_sickle
+    0x4: gold_sickle
+    0x5: mystrile_sickle
+    0x6: hoe
+    0x7: copper_hoe
+    0x8: silver_hoe
+    0x9: gold_hoe
+    0xa: mystrile_hoe
+    0xb: ax
+    0xc: copper_ax
+    0xd: silver_ax
+    0xe: gold_ax
+    0xf: mystrile_ax
+    0x10: hammer
+    0x11: copper_hammer
+    0x12: silver_hammer
+    0x13: gold_hammer
+    0x14: mystrile_hammer
+    0x15: watering_can
+    0x16: copper_watering_can
+    0x17: silver_watering_can
+    0x18: gold_watering_can
+    0x19: mystrile_watering_can
+    0x1a:
+      id: milker
+      doc: Verified (E026).
+    0x1b:
+      id: clippers
+      doc: Verified (E026).
+    0x1c:
+      id: brush
+      doc: Verified (E026).
+    0x1d:
+      id: bell
+      doc: Verified (E026).
+    0x1e: animal_medicine
+    0x1f: cow_miracle_potion
+    0x20: sheep_miracle_potion
+    0x21:
+      id: blue_feather
+      doc: Verified (E026).
+    0x22: turnip_seeds
+    0x23: potato_seeds
+    0x24: cucumber_seeds
+    0x25: strawberry_seeds
+    0x26: cabbage_seeds
+    0x27: tomato_seeds
+    0x28: corn_seeds
+    0x29: onion_seeds
+    0x2a: pumpkin_seeds
+    0x2b: pineapple_seeds
+    0x2c: eggplant_seeds
+    0x2d: carrot_seeds
+    0x2e: sweet_potato_seeds
+    0x2f: spinach_seeds
+    0x30: green_pepper_seeds
+    0x31: moondrop_seeds
+    0x32: pink_cat_seeds
+    0x33: magic_red_seeds
+    0x34: toy_flower_seeds
+    0x35: orange_cup_seeds
+    0x36: grass_seeds
+    0x37:
+      id: ocarina
+      doc: Verified (E026).
+    0x38:
+      id: fishing_rod
+      doc: Verified (E026).
+    0x39: fishing_pole
+    0x3a: stone
+    0x3b: big_stone
+    0x3c: rock
+    0x3d: stump
+    0x3e: branch
+    0x3f: lumber
+    0x40: weeds
+    0x41: turnip
+    0x42: potato
+    0x43: cucumber
+    0x44: strawberry
+    0x45: cabbage
+    0x46:
+      id: tomato
+      doc: Verified (E026).
+    0x47: corn
+    0x48: onion
+    0x49: pumpkin
+    0x4a: pineapple
+    0x4b: eggplant
+    0x4c: carrot
+    0x4d: sweet_potato
+    0x4e: spinach
+    0x4f: green_pepper
+    0x50: grass
+    0x51: moon_drop_flower
+    0x52: pink_cat_flower
+    0x53: blue_magic_red_flower
+    0x54: red_magic_red_flower
+    0x55: toy_flower
+    0x56: orange_cup_fruit
+    0x57:
+      id: apple
+      doc: Verified (E026).
+    0x58: bamboo_shoot
+    0x59: wild_grape
+    0x5a: mushroom
+    0x5b: poisonous_mushroom
+    0x5c: truffle
+    0x5d: blue_grass
+    0x5e: red_grass
+    0x5f: green_grass
+    0x60: mystrile
+    0x61: orichalcum
+    0x62: adamantite
+    0x63: ketchup_recipe
+    0x64: basket
+    0x65: dog_ball
+    0x66: coin
+    0x67:
+      id: power_berry
+      doc: Verified (E026).
+    0x68: fodder
+    0x69: chicken_feed
+    0x6a: fodder_06a
+    0x6b: chicken_feed_06b
+    0x6c: fish_food_06c
+    0x6d: rucksack_level_2
+    0x6e: rucksack_level_3
+    0x6f: pocketstation
+    0x70: gift_wrap
+    0x71: vase
+    0x72: knife
+    0x73: frying_pan
+    0x74: pot
+    0x75: mixer
+    0x76: whisk
+    0x77: rolling_pin
+    0x78: oven
+    0x79: seasoning_set
+    0x7a: gold_ore
+    0x7b: silver_ore
+    0x7c: copper_ore
+    0x7d: carp_print
+    0x7e: char_print
+    0x7f: catfish_print
+    0x80: squid_print
+    0x81: angler_print
+    0x82: sea_bream_print
+    0x83: beehive
+    0x84: fish_food
+    0x85: orange_cup_fruit_edible
+    0x86:
+      id: egg
+      doc: Verified (E026).
+    0x87: spa_boiled_egg
+    0x88: mayonnaise_s
+    0x89: mayonnaise_m
+    0x8a: mayonnaise_l
+    0x8b: milk_s
+    0x8c: milk_m
+    0x8d:
+      id: milk_l
+      doc: Verified (E026).
+    0x8e: cheese_s
+    0x8f: cheese_m
+    0x90: cheese_l
+    0x91: wool_s
+    0x92: wool_m
+    0x93: wool_l
+    0x94: yarn_ball_s
+    0x95: yarn_ball_m
+    0x96: yarn_ball_l
+    0x97: honey
+    0x98: sugdw_apple
+    0x99: rice_ball
+    0x9a: bread
+    0x9b: bodigizer
+    0x9c: bodigizer_xl
+    0x9d: turbojolt
+    0x9e: turbojolt_xl
+    0x9f: wine
+    0xa0: grape_juice
+    0xa1: large_fish
+    0xa2: medium_fish
+    0xa3: small_fish
+    0xa4: gift
+    0xa5: oil
+    0xa6: flour
+    0xa7: curry_powder
+    0xa8: set_meal
+    0xa9: wild_grape_wine
+    0xaa: milk
+    0xab: water
+    0xac: snowcone
+    0xad: veggie_pancake
+    0xae: fried_rice
+    0xaf: stir_fry
+    0xb0: miso_soup
+    0xb1: stew
+    0xb2: curry
+    0xb3: salad
+    0xb4: fruit_juice
+    0xb5: vegetable_juice
+    0xb6: mixed_juice
+    0xb7: sandwich
+    0xb8: pickled_turnips
+    0xb9: fries
+    0xba: pickles
+    0xbb: strawberry_jam
+    0xbc: strawberry_milk
+    0xbd: tomato_juice
+    0xbe: popcorn
+    0xbf: pumpkin_pudding
+    0xc0: happy_eggplant
+    0xc1: sweet_potato_dish
+    0xc2: roasted_potatoes
+    0xc3: greens
+    0xc4: scrambled_eggs
+    0xc5: omelet
+    0xc6: boiled_egg
+    0xc7: hot_milk
+    0xc8: butter
+    0xc9: cheesecake
+    0xca: cheese_fondue
+    0xcb: apple_jam
+    0xcc: apple_pie
+    0xcd: bamboo_rice
+    0xce: mushroom_rice
+    0xcf: truffle_rice
+    0xd0: grape_jam
+    0xd1: sushi
+    0xd2: chirashi_sushi
+    0xd3: jam_bun
+    0xd4: raisin_bread
+    0xd5: dinner_roll
+    0xd6: sashimi
+    0xd7: grilled_fish
+    0xd8: pizza
+    0xd9: pasta
+    0xda: noodles
+    0xdb: curry_noodles
+    0xdc: tempura_noodles
+    0xdd: fried_noodles
+    0xde: tempura
+    0xdf: cookie
+    0xe0: ice_cream
+    0xe1:
+      id: cake
+      doc: Verified (E026).
+    0xe2: food_fiasco
+    0xe3: milk_g
+    0xe4: cheese_g
+    0xe5: mayonnaise_g
+    0xe6: yarn_g
+    0xe7: wool_g
+    0xe8: golden_egg
+    0xe9: can
+    0xea: fries_recipe
+    0xeb: boot
+    0xec: dead_fish
+    0xed: carp
+    0xee: char
+    0xef: catfish
+    0xf0: squid
+    0xf1: angler
+    0xf2: sea_bream
+    0xf3: chocolate
+    0xf4: chocolate_cookies
+    0xf5: chocolate_cake
+    0xf6: moonview_dumplings
+    0xf7: bracelet
+    0xf8: necklace
+    0xf9: earrings
+    0xfa: bandage
+    0xfb: relaxation_tea_leaves
+    0xfc: relaxation_tea
+    0xfd: fruit_latte
+    0xfe: veggie_latte
+    0xff: mixed_latte
+    0x100: perfume
+    0x101: cliffs_photo
+    0x102: letter
+    0x103: invitation
+    0x104: woodcutter_book
+    0x105: picturebook_of_people
+    0x106: adult_dog
+    0x107: young_dog
+    0x108: cat
+    0x109: chicken
+    0x10a: chick
+    0x10b: white_rabbit
+    0x10c: brown_rabbit
+    0x10d: squirrel
+    0x10e: fox
+    0x10f: monkey
+    0x110: snake
+    0x111: crab
+    0x112: butterfly
+    0x113: butterfly_2
+    0x114: beetle
+    0x115: stag_beetle
+    0x116: cicada
+    0x117: dragonfly
+    0x118: cricket
+    0x119: lady_bug
+    0x11a: grasshopper
+    0x11b: triangle_sandwich
+    0x11c: deluxe_sandwich
+    0x11d: riceball
+    0x11e: red_bean_bun
+    0x11f: pizza_11f
+    0x120: meat
+    0x121: toast
+    0x122: normal_egg
+    0x123: good_egg
+    0x124: excellent_egg
+    0x125: popuris_egg
+    0x126: mystic_berry
+    0x127: empty_bottle
+    0x128: spring_seeds
+    0x129: summer_seeds
+    0x12a: spring_seeds_12a
+    0x12b: toy_chick
+    0x12c: cow_reins
+    0x12d: god_map
+    0x12e: ketchup
+    0x12f: rice_omelet
+    0x130: salad_130
+    0x131: apple_pie_131
+    0x132: cheese_cake
+    0x133: cookie_133
+    0x134: water_134
+    0x135: roasted_corn
+    0x136: pasta_136
+    0x137: pizza_137
+    0x138: junk_ore
+    0x139: aja_grapes
+    0x13a: dead_weed
+    0x13b: winter_stone
+    0x13c: winter_branch
+    0x13d: winter_lumber
+    0x13e: water_13e
+    0x13f: mayonnaise_maker
+    0x153: item_153
+    0x154: visitor
+    0x155: item_155
+    0x156: item_156
+    0x157: item_157
+    0x159: item_159
+    0x15b: stray_dog
+    0x15e: pony
+    0x15f: horse
+    0x160: calf
+    0x161: young_cow
+    0x162: cow
+    0x163: visiting_cow
+    0x164: lamb
+    0x165: sheep
+    0x166: visiting_sheep
+    0x167: soil
+    0x168: tilled_soil
+    0x169: watered_soil
+    0x16a: sown_soil
+    0x16b: watered_sown_soil
+    0x176: harvest_sprite
+    0x178: blue_magic_red_plant
+    0x179: red_magic_red_plant
+    0x17a: item_17a
+    0x17b: item_17b
   tool_kind:
     0: sickle
     1: hoe

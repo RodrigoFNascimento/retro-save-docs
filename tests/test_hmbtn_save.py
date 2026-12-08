@@ -186,6 +186,19 @@ def test_leaves_tool_kind_unset_for_other_items(image):
         assert slot.tool_kind is None and slot.tool_tier is None
 
 
+def test_names_stored_items_in_every_store(image):
+    put(image, 0x23A2 + 6 * 63, "Hhh", 0xE1, 0, 1)  # icebox slot 63: cake
+    put(image, 0x26A2 + 6 * 9, "Hhh", 0x67, 0, 1)  # cabinet slot 9: power berry
+    put(image, 0x3120, "Hhh", 0x46, 0, 7)  # rucksack item slot 0: seven tomatoes
+    parsed = Image.from_bytes(bytes(image))
+    estate, player = parsed.clock_and_farm.estate, parsed.player
+    Item = Image.Item
+    assert estate.icebox[63].item == Item.cake
+    assert estate.cabinet[9].item == Item.power_berry
+    assert (player.items[0].item, player.items[0].count) == (Item.tomato, 7)
+    assert estate.toolbox[0].item == Item.copper_sickle
+
+
 def test_reads_the_player_fields(image):
     player = Image.from_bytes(bytes(image)).player
     assert player.tool_skill == [600, 1_200, 3_000, 4_800, 6_000]
