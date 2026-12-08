@@ -6,7 +6,7 @@ The documentation is for people who build tools that read old saves, such as com
 
 ## Status
 
-The project is in setup. No layout is documented yet. The first game is Harvest Moon: Back to Nature (PlayStation). See [the roadmap](docs/roadmap.md).
+Version 1 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), covering its checksum and basic fields. See [the roadmap](docs/roadmap.md) for what comes next.
 
 ## Why save layouts need documenting
 

@@ -217,6 +217,8 @@ Test each spec in `tests/` by parsing synthetic bytes through its parser. A fiel
 
 `specs/psx_memcard.ksy` describes the raw PlayStation card image, from the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/). It reads the layout only; `psx_memcard.py` still checks the checksums, follows the block chains, and replaces broken sectors. On the Harvest Moon card copies of E001 to E005, its parser followed the same block chain as `extract-save`, blocks 1 to 4. The title frame showed three icon frames, and its byte 0x03 was 4, the save's block count, where psx-spx gives 1 or 2 as the usual values.
 
+`games/harvest-moon-back-to-nature/` holds two specs of one game's save, because Kaitai Struct can't join the data bytes that the save's checksum bytes interleave. `hmbtn_save.ksy` reads the save's chunks and checksums but doesn't compute them, and `hmbtn_save_image.ksy` reads the fields from the joined data bytes. On every Harvest Moon card copy and edited card of E001 to E020, the two parsers read the values that the evidence log records.
+
 ## Test data
 
 Tests run on synthetic bytes that the tests build themselves, never on real saves or card images. See [the legal and data policy](legal-and-data.md).
