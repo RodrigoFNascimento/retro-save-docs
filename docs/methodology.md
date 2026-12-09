@@ -129,7 +129,7 @@ For each game, produce these outputs:
 - A prose write-up of the layout, with each field's status.
 - Tests that check the spec against synthetic bytes.
 
-Give each field its status in the spec, with a `-status` key, as well as in the write-up, and change both together. Before you publish, run [`spec-coverage`](tooling.md#report-a-specs-coverage) on the spec. It lists any field without a status, and its counts show how much of the save is still unknown.
+Give each field its status in the spec, with a `-status` key, as well as in the write-up, and change both together. Before you publish, run [`spec-coverage`](tooling.md#report-a-specs-coverage) on the spec. It lists any field without a status, and its counts show how much of the save is still unknown. Publish a version by changing its number everywhere it appears: the write-up's first line and Changes entry, each spec's title, the game README, and the project README's status. Change every spec's title, not only the one you edited most: the Harvest Moon chunk spec still said version 1 after changes for version 3.
 
 ## Reach late-game content without a full playthrough
 
