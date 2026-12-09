@@ -1505,23 +1505,47 @@ types:
           the diary list (E023, E025).
       - id: stamina
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game loads it. Each use of the watering can took 1, and the night adds
+          7 for each hour slept plus 50, at most 127, up to max_stamina: a
+          save with 40 woke with 167 after 24 hours (E045).
       - id: max_stamina
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The cap on stamina, 0 to 255 in the decompilation. The game loads
+          it and measures stamina's bands against it: 40 of 200 set the
+          latch of stamina under 3/10 on load (E045).
       - id: fatigue
         type: s2
-        -status: hypothesized
-        doc: 0 to 100.
+        -status: verified
+        doc: |
+          0 to 100. The game loads it: an edited 75 read 74 once the house
+          showed. Each use of the watering can added 1,
+          and the night takes 2 for each hour slept plus 5: 74 woke as 21
+          after 24 hours. At bedtime, 50 or more makes the farmer oversleep:
+          74 added 240 minutes, and he woke at 10:00 and said "I
+          overslept..." (E045).
       - id: tool_charge
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The charge of the tool being swung (E042). The game clears it on
+          load: an edited 7 read 0 (E045).
       - id: idle_frames
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The frames the farmer has stood still. At 101 or more he lies down
+          and sleeps where he stands. The game loads it: an edited 291 put
+          him to sleep at once, and he lay down again after each button
+          woke him until a script wrote 0 (E045).
       - id: mode_state
         type: s2
         -status: hypothesized
+        doc: |
+          -2 in every save and after every load seen (E045). Not edited.
       - id: rucksack_level
         type: s2
         -status: verified
@@ -1532,43 +1556,78 @@ types:
       - id: item_slots
         type: s2
         -status: hypothesized
+        doc: |
+          The rucksack's item slots, which the decompilation sets with
+          rucksack_level. Every save seen holds 2 << rucksack_level. Not
+          edited (E045).
       - id: talk_villager
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The villager talked to, or -1, in the decompilation. The game
+          loads it, and the night sets it to -1 (E045).
       - id: talk_animal
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The animal talked to, in the decompilation. The game loads it, and
+          the night sets it to 0 (E045).
       - id: script_running
         type: s2
         -status: hypothesized
+        doc: 0 in every save seen. Not edited (E045).
       - id: current_action
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The item being used, in the decompilation. The game clears it
+          when an area loads: an edited 0x77 read 0 after the load (E045).
       - id: woke_at
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The minute of the day when the night ended, which the morning
+          sets: 360, 6:00, even when the farmer overslept to 10:00. The game
+          loads it and doesn't read it (E045).
       - id: slept_at
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          In the decompilation, the minute of the day when the farmer went
-          to bed. It went from 695 to 1062, 5:42 PM, when the farmer slept
-          a little after 5:20 PM (E030).
+          The minute of the day when the farmer went to bed: 1062, 5:42 PM,
+          when he slept a little after 5:20 PM (E030), and 360 for a bed
+          at 6:00. The night counts the hours slept from it and woke_at.
+          The game loads it, and the bedtime replaces it (E045).
       - id: countdown
         type: s2
         -status: hypothesized
+        doc: |
+          The frames of a walk the game takes on its own, in the
+          decompilation. The game kept an edited 0x33 through a load and a
+          night, but the walk wasn't tested (E045).
       - id: facing_index
         type: s2
         -status: hypothesized
+        doc: |
+          The facing of that walk, in the decompilation. The game kept an
+          edited 1 through a load and a night (E045).
       - id: chick_toy
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: The game clears it on load; an edited 1 read 0 (E045).
       - id: cow_reins
         type: s2
         -status: hypothesized
+        doc: 0 in every save seen. Not edited (E045).
       - id: latches
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          States that stay set until cleared. The game loads them, and sets
+          the stamina and fatigue bands from the loaded values: stamina 40 of
+          200 and fatigue 74 set bits 14 and 11. While bit 3 is set, a use of
+          the watering can adds no fatigue and no skill; with it clear, each
+          use added 1 fatigue and 40 skill. The night clears every bit
+          (E045). The other bits' meanings are the decompilation's.
       - id: facing
         type: u2
         -status: verified
@@ -1578,13 +1637,22 @@ types:
           night sets it to 0, so every save the game makes holds 0 (E030).
       - id: previous_facing
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Last frame's facing. The game rebuilds it: an edited 2 read the
+          facing, 0, after the load (E045).
       - id: mode
         type: u2
         -status: hypothesized
+        doc: |
+          What the farmer is doing: 1 in every save seen, and 0x54 then 0x2D
+          while he lay down and slept (E045). Not edited.
       - id: previous_mode
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game rebuilds it: an edited 0x31 read 1 after the load
+          (E045).
       - id: tool_skill
         type: u2
         repeat: expr
@@ -1595,22 +1663,27 @@ types:
           "Level" page shows 6,000 as 100%. Verified (E015).
       - id: pad_4a
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: Kept through a load and a night, and saved as it was (E045).
       - id: script_steps
         type: u4
         -status: hypothesized
-        doc: A RAM address, in the decompilation.
+        doc: A RAM address, in the decompilation. 0 in every save seen. Not edited.
       - id: target
         type: u4
         -status: hypothesized
-        doc: A RAM address, in the decompilation.
+        doc: A RAM address, in the decompilation. 0 in every save seen. Not edited.
       - id: target_flags
         type: s4
         -status: hypothesized
+        doc: Kept through a load and a night (E045); what reads it wasn't tested.
       - id: happiness
         type: s4
         -status: hypothesized
-        doc: 0 to 0xFFFF, in the decompilation.
+        doc: |
+          0 to 0xFFFF, in the decompilation, where only event commands and
+          the developers' debug window use it. Kept through a load and a
+          night (E045).
       - id: money
         type: u4
         -status: verified
@@ -1628,30 +1701,52 @@ types:
       - id: script_held
         type: s4
         -status: hypothesized
+        doc: |
+          The buttons a script holds for the farmer, in the decompilation.
+          Kept through a load and a night (E045).
       - id: script_pressed
         type: s4
         -status: hypothesized
+        doc: |
+          The buttons a script presses for the farmer, in the decompilation.
+          Kept through a load and a night (E045).
       - id: state_flags
         type: u4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          What the farmer is doing, a bit each, in the decompilation. On
+          load, the game cleared bit 18 and kept bits 16, 19, 24, and 31, and
+          the night kept them too. Sleeping where he stood set bits 12, 22,
+          and 29, and every save holds bits 2 and 26 (E045).
       - id: day_counts
         type: s2
         repeat: expr
         repeat-expr: 6
         -status: hypothesized
-        doc: Six counters of the day, each at most 15, in the decompilation.
+        doc: |
+          Six counters, each at most 15, which the ending's result screen
+          ranks, in the decompilation. Each night adds 1 to the third while
+          estate flag bit 27 is set: it went from 5 to 6, and from 1 to 2
+          (E045). The night kept the others; the sixth counts the hours past
+          8:00 at which the farmer wakes, but the night reached the morning's
+          step at 6:00 even when he overslept.
       - id: sound_sequence
         size: 2
         -status: hypothesized
+        doc: Kept through a load and a night (E045).
       - id: birthday
         type: s2
         repeat: expr
         repeat-expr: 2
-        -status: hypothesized
-        doc: Image offset 0x30DE. The season and the day, counted from 0.
+        -status: verified
+        doc: |
+          Image offset 0x30DE. The season and the day, counted from 0. On
+          the morning that the date matches, the game sets event flag 0x97,
+          and Popuri, at 40,000 affection, sent letter 41 (E045).
       - id: pad_82
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: Kept through a load and a night, and saved as it was (E045).
       - id: held
         type: stored_item
         repeat: expr
@@ -1677,15 +1772,21 @@ types:
           for slots 0 and 1 (E026).
       - id: shown
         type: stored_item
-        -status: hypothesized
-        doc: The item being shown or used. Untested.
+        -status: verified
+        doc: |
+          The item being shown or used. The game rebuilds it on load: an
+          edited 0x1C read 0x11B, and other loads read 0x11C to 0x11E
+          (E045).
       - id: pad_f6
         size: 6
-        -status: hypothesized
+        -status: verified
+        doc: Kept through a load and a night, and saved as it was (E045).
       - id: place
         type: place
-        -status: hypothesized
-        doc: Image offset 0x315C.
+        -status: verified
+        doc: |
+          Image offset 0x315C. The game rebuilds it from the area on load:
+          an edited 0x7FFF and 0x7FFE read 0 and 2 in the house (E045).
       - id: position
         type: saved_position
         doc: |
@@ -1700,44 +1801,60 @@ types:
         repeat: expr
         repeat-expr: 3
         -status: hypothesized
+        doc: 0 in every save seen. Not edited.
       - id: pad_11c
         size: 4
-        -status: hypothesized
+        -status: verified
+        doc: Kept through a load and a night, and saved as it was (E045).
       - id: trail
         type: vector
         repeat: expr
         repeat-expr: 10
-        -status: hypothesized
-        doc: The farmer's last positions, in the decompilation.
+        -status: verified
+        doc: |
+          The farmer's last positions, in the decompilation. The game
+          rebuilds them on load: every point, with its fourth word, read
+          the position and 0 (E045).
       - id: slow_trail
         type: vector
         repeat: expr
         repeat-expr: 10
-        -status: hypothesized
+        -status: verified
+        doc: Rebuilt on load, as trail is (E045).
       - id: second_sprite
         size: 0x30
         -status: hypothesized
+        doc: An animation block, with RAM addresses. Not edited.
       - id: sprite
         size: 0x30
         -status: hypothesized
+        doc: An animation block, with RAM addresses. Not edited.
       - id: wedding
         type: wedding
         doc: Image offset 0x3320. The player's own wedding.
       - id: cue
         type: cue
-        -status: hypothesized
+        -status: verified
+        doc: |
+          An icon over the farmer, drawn while the phase counts down. The
+          game loads it: icon 0x4444 with phase 85 kept the game on "Now
+          Loading" for more than 7,800 frames (E045).
       - id: toys
         size: 0x34
         repeat: expr
         repeat-expr: 5
         -status: hypothesized
-        doc: The sprites of the toys the farmer carries.
+        doc: |
+          The sprites of the toys the farmer carries, with RAM addresses.
+          Not edited.
       - id: trail_poses
         type: u2
         repeat: expr
         repeat-expr: 20
-        -status: hypothesized
-        doc: An animation and a facing for each point of slow_trail.
+        -status: verified
+        doc: |
+          An animation and a facing for each point of slow_trail. The game
+          rebuilds them on load (E045).
   field_tile:
     doc: |
       One 8-byte tile of the field or the greenhouse. The night's update,
