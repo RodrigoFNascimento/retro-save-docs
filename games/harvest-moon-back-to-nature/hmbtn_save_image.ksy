@@ -877,24 +877,34 @@ types:
     seq:
       - id: entry_step
         type: u4
-        -status: hypothesized
+        -status: verified
         doc: |
-          The first of the words that the farm's code reads when it starts,
-          in the decompilation. Every save seen held 2, 2, and then zeros
-          (E023).
+          The step that picks the farm code's handler, in the
+          decompilation: 2 while the farm runs. Every save seen held 2
+          (E023). The game doesn't load it: a save with 3, the step that
+          does nothing, loaded and played, and RAM held 2 (E044).
       - id: entry_sub_step
         type: u4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          A sub-step that the save screens use as their own step. The game
+          doesn't load it: after a load RAM held 3, from a save with 2 or
+          0x55, and the next save held 2 (E044).
       - id: entry_args
         type: s4
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
+        doc: |
+          No code in the decompilation reads these words. The game loads
+          them and saves them unchanged: markers stayed through a day and a
+          night (E044).
       - id: entry_args_2
         type: s4
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
+        doc: Verified with the first five (E044).
       - id: clock
         type: clock
         doc: Image offset 0x2350.
@@ -937,21 +947,36 @@ types:
         doc: The minute. Verified with the hour (E030).
       - id: elapsed_hours
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The hours since 6:00, in the decompilation. E030 set it, the
-          minutes, and the minutes since midnight to agree with the hour,
-          so which of them the game reads is untested.
+          The hours since 6:00, in the decompilation. The game loads it as
+          it is and counts it on its own: a save at 6:00 with 7 kept 7, and
+          the night sets it to 0 (E044). The decompilation picks the
+          day's light from it and times villagers by it; those weren't
+          tested.
       - id: elapsed_minutes
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The minutes into the hour. The game loads it as it is and adds 1
+          with each minute: 33 at 6:00 read 41 at 6:08. The night sets it
+          to 0 (E044).
       - id: unused_10
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          No code in the decompilation reads it, and a new game sets it to
+          0. The game loads it and saves it unchanged: 0x1234 stayed through
+          a day and a night (E044).
       - id: minute_of_day
         type: s2
-        -status: hypothesized
-        doc: The minutes since midnight; 360 is 6:00.
+        -status: verified
+        doc: |
+          The minutes since midnight; 360 is 6:00. The game loads it as it
+          is and counts it apart from the hour: 1,100 at 6:00 read 1,108 at
+          6:08, and the clock on screen showed 6:00. Entering the farm with
+          it at 1,080 or more set event flag 0x40, the evening flag. The
+          night sets it to 360 (E044).
   birthday:
     doc: An animal's birthday, in the clock's order.
     seq:
@@ -1047,19 +1072,40 @@ types:
           0 is untested.
       - id: pending_request
         type: u2
-        -status: hypothesized
+        enum: item
+        -status: verified
+        doc: |
+          The flower placed in the request box, in the decompilation. With
+          the pink cat flower, 0x52, X at the house's request box with empty
+          hands held up a pink flower and set it to 0. The night clears a
+          flower out of its season: the pink cat flower, a summer flower,
+          was cleared on a spring night (E044).
       - id: stamp_timer
         type: s2
         -status: hypothesized
+        doc: |
+          The nights left on a building job, which the decompilation counts
+          down only while event flag 0x38, a build in progress, is set. With no
+          build, 5 stayed 5 through a night (E044); a build wasn't tested.
       - id: order_timer
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The nights left on the carpenter's order: each night takes 1 from
+          it, down to 0. 3 became 2 (E044).
       - id: shipment_total
         type: s2
         -status: hypothesized
+        doc: |
+          The fish shipped, in the decompilation, which sets event flag 0x5F
+          at 200. The game kept 199 through a night (E044); shipping a fish
+          wasn't tested, because the farm has no shipping zone to walk to.
       - id: lumber_deliveries
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The lumber deliveries made today, in the decompilation. The night
+          sets it to 0: 7 became 0 (E044).
       - id: farm_name
         type: u2
         repeat: expr
@@ -1071,18 +1117,28 @@ types:
           holds a copy for the diary list (E023, E025).
       - id: pad_26
         size: 6
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding in the decompilation's type. The game loads it and saves
+          it unchanged: markers stayed through a day and a night (E044).
       - id: estate_flags
         type: u4
         -status: hypothesized
         doc: |
           The decompilation's estate flags. Bits 2 to 7 each put a fish
           mark at the bottom of the first farm status page: bits 2 and 7
-          put two (E030). The field stays hypothesized, because its other
-          bits are untested.
+          put two (E030). Bit 1, the vase, lets the request box take a
+          flower, and bit 11, the basket, cleared status flag bit 5 on
+          load. Bit 16 was set in RAM after a load and clear in the next
+          save (E044). The field stays hypothesized, because its other bits
+          are untested.
       - id: notices_seen
         type: s4
         -status: hypothesized
+        doc: |
+          One bit for each notice the game has posted once, in the
+          decompilation. Bit 30 stayed set through a day and a night
+          (E044); the notices weren't tested.
       - id: lumber
         type: u2
         -status: verified
@@ -1130,7 +1186,8 @@ types:
           house has it from level 1.
       - id: pad_4be
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: Padding, verified with pad_26 (E044).
       - id: shipped
         type: u2
         repeat: expr
@@ -1151,10 +1208,13 @@ types:
         -status: hypothesized
         doc: |
           Image offset 0x284E. Four more shipped counts, which the
-          decompilation keeps after the first 21.
+          decompilation keeps after the first 21: fish, then blue, red, and
+          green grass. The game kept 3, 4, 5, and 6 through a night (E044);
+          shipping them wasn't tested.
       - id: pad_4f2
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: Padding, verified with pad_26 (E044).
       - id: shipped_value
         type: s4
         -status: verified
@@ -1196,7 +1256,7 @@ types:
           Image offset 0x287C. Two queues of 20 messages: first the mailbox's,
           which Cross at the mailbox reads in order, then the messages still
           waiting, in the decompilation. The game moves a waiting message to
-          the mailbox when its timer runs out (E027).
+          the mailbox when its timer runs out (E027, E044).
       - id: power_berries
         type: s2
         -status: verified
@@ -1206,14 +1266,26 @@ types:
       - id: event_bits
         type: u2
         -status: hypothesized
+        doc: |
+          Bits that the event scripts set and test, in the decompilation;
+          bit 4 starts a shop's goods menu on another row. 0x10 stayed
+          through a night (E044); the shop wasn't tested.
       - id: basket
         type: basket
-        doc: Image offset 0x2920. The shipping basket.
+        doc: |
+          Image offset 0x2920. The shipping basket. The game kept an edited
+          basket through a day and a night (E044).
       - id: barn_feed_bins
         type: u1
         repeat: expr
         repeat-expr: 22
         -status: hypothesized
+        doc: |
+          Nonzero for each place in the barn that holds fodder, in the
+          decompilation, which feeds cows and sheep from them as it feeds
+          chickens from the coop's. The night clears every bin: 22 bins of
+          1 were 0 the next day (E044). The feeding wasn't tested, because
+          the farm had no cows or sheep.
       - id: coop_feed_bins
         type: u1
         repeat: expr
@@ -1237,16 +1309,29 @@ types:
           status page counts the records whose ID isn't 0 as recipes (E030).
       - id: status_flags
         type: u4
-        -status: hypothesized
+        -status: verified
         doc: |
           Image offset 0x3058. Among others, which buildings and tools you
-          don't have yet, in the decompilation.
+          don't have yet, in the decompilation, which works bits 0 to 22
+          out from other fields each time the farm starts. The game rebuilds
+          those bits on load and keeps bits 24 to 31: a save with
+          0xFF00FF00 read 0xFF7C4240 after the load, card copy 010's
+          0x7C4260 less bit 5, the basket missing, since the save had
+          estate flag bit 11 (E044). Bit 23, which the decompilation never
+          sets, was 0 before and after.
       - id: rucksack_timer
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The nights before the rucksack can be upgraded again: each night
+          takes 1 from it, down to 0. 5 became 4 (E044).
       - id: carpenter_order
         type: s2
         -status: hypothesized
+        doc: |
+          The item or building ordered from the carpenter, in the
+          decompilation. The game kept 0x123 through a night (E044); an
+          order wasn't tested.
   stored_item:
     doc: |
       One stored item, 6 bytes. The game uses this record for the toolbox,
@@ -1327,15 +1412,30 @@ types:
           (E027).
       - id: kind
         type: s1
-        -status: hypothesized
-        doc: -1 for a free entry. 2 for the daily letters (E027).
+        -status: verified
+        doc: |
+          -1 for a free entry, which the night skips and fills. 2 for the
+          daily letters (E027). A waiting message keeps its kind when it
+          moves to the mailbox: kind 5 stayed 5 (E044).
       - id: timer
         type: s1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The days a waiting message waits. The New Year letters waited 0 to
-          4 days, as the decompilation gives (E027).
+          In the waiting queue, the days left to wait: each night takes 1,
+          and at 0 the message moves to the mailbox. The New Year letters
+          waited 0 to 4 days, as the decompilation gives (E027). In the
+          mailbox, the day of the season it arrived: the night removes a
+          message whose timer is the new day, and the messages behind it
+          move up. Mailbox timers 9, 4, and 5 on a night into day 5 kept
+          the first two and removed the third, and the two messages that
+          arrived got timer 5 (E044).
   basket:
+    doc: |
+      The decompilation adds each item put in the basket to these fields,
+      and shipping the basket adds them to the shipped counts and value and
+      clears them. An edited basket stayed through a day and a night
+      (E044). Neither was tested: with the basket written into his hands,
+      the farmer stopped answering the D-pad on the farm.
     seq:
       - id: count
         type: u2

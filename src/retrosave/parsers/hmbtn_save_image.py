@@ -714,6 +714,12 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Basket(KaitaiStruct):
+        """The decompilation adds each item put in the basket to these fields,
+        and shipping the basket adds them to the shipped counts and value and
+        clears them. An edited basket stayed through a day and a night
+        (E044). Neither was tested: with the basket written into his hands,
+        the farmer stopped answering the D-pad on the farm.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Basket, self).__init__(_io)
             self._parent = _parent
@@ -969,7 +975,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.barn_level = self._io.read_u2le()
             self.coop_level = self._io.read_u2le()
             self.greenhouse_level = self._io.read_u2le()
-            self.pending_request = self._io.read_u2le()
+            self.pending_request = KaitaiStream.resolve_enum(HmbtnSaveImage.Item, self._io.read_u2le())
             self.stamp_timer = self._io.read_s2le()
             self.order_timer = self._io.read_s2le()
             self.shipment_total = self._io.read_s2le()
