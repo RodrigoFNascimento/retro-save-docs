@@ -391,3 +391,12 @@ def test_reads_an_events_done_flag(image):
     put(image, 0x228C + 0x103 // 8, "B", 1 << (0x103 % 8))  # event 8's done flag
     words = Image.from_bytes(bytes(image)).event_flags.words
     assert words[0x103 // 32] >> (0x103 % 32) & 1 == 1
+
+
+def test_reads_values_past_two_bytes(image):
+    put(image, 0x285C, "2i", 100000, 70000)  # this month's earnings and expenses
+    put(image, 0x16, "h", 300)  # the first chicken's hearts
+    parsed = Image.from_bytes(bytes(image))
+    estate = parsed.clock_and_farm.estate
+    assert (estate.earnings, estate.expenses) == (100000, 70000)
+    assert parsed.animals.chickens[0].actor.hearts == 300

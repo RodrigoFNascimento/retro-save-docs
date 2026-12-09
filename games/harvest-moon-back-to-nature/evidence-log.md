@@ -24,6 +24,24 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E035: Test the sizes, the affection thresholds, and the name codes
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` and of E020's and E034's edited cards in slot 1. The decompilation's `src/main/ui/name_entry.c`, `src/main/text/text.h`, `src/overlay/11_GF_FARM/menu/status_pages.c`, and `src/overlay/11_GF_FARM/people/player.h`, read verbatim at the commit cited in the README. In these, the name screen's letter grid gives codes from 0x00, 0x20, and 0x40, its symbol grid 28 codes, and its space key 0xFFD; the status pages draw a hearts value divided by 25; and the medals are a signed 4-byte value.
+- **Change:** a short Python script edited three cards and recomputed every checksum:
+  - `e035-sizes`: this month's earnings at image offset 0x285C set to 100,000 and expenses to 70,000, Joan's hearts, at image offset 0x16, and Chef's, at 0x59D6, to 300 each as 2-byte values, and the child named, as in E032.
+  - `e035-b-medals`: E020's card A, "18 Wed", with the medals at image offset 0x30C0 set to 100,000.
+  - Card C was E034's `e034-c-event-8-done`, at 10:00 AM on "5 Thu".
+
+  Card A was loaded from Diary 1 and the farm status pages were read. Then a script wrote three names at a time into RAM, the farm's name at 0x80070D18, the player's at 0x80071A00, and the child's at 0x8007AFBC, and the first status page was read after each. On card B, the farmer walked to Rose Square for the horse race. On card C, he walked into the Poultry Farm's house, where Popuri stood at X 1390, Z −1024, and talked to her facing Up 12 times, with her affection, at RAM address 0x800786B4, written before each talk. The game wasn't saved.
+- **Results:**
+  - The earnings page showed "+ 100000G" and "- 70000G". The chicken page showed Joan with 12 hearts, and the "Help" page showed Chef with 12 hearts, against 2 for the other sprites.
+  - The names showed codes 0x40 to 0x49 as the digits 0 to 9, and drew the symbols that the save layout's Names section lists. Codes 0x1A to 0x1D, 0x3A to 0x3D, and 0x4A to 0x4F drew nothing.
+  - Popuri's heart was black at 4,999 and purple at 5,000, purple at 19,999 and blue at 20,000, blue at 29,999 and green at 30,000, green at 39,999 and yellow at 40,000, yellow at 49,999 and orange at 50,000, and orange at 59,999 and red at 60,000. Talking didn't change her affection.
+  - On card B, RAM held 100,000 medals after the load. At Rose Square, an event ran, with flags 0x03, 0x05, and 0xB0 set, and the farmer, among the crowd and the fences, didn't reach the Mayor's counter, so the medals weren't shown.
+- **Conclusion:** the game reads at least 3 bytes of the earnings and expenses, and both bytes of a hearts value (status: verified). The affection thresholds are exactly 5,000, 20,000, 30,000, 40,000, 50,000, and 60,000 (status: verified on Popuri). The codes listed are the name characters shown (status: verified). The medals' size stays hypothesized. Flag 0xB0 is set during more than one event.
+
 ## E034: Clear and set the done flags of events
 
 - **Date:** 2026-12-09

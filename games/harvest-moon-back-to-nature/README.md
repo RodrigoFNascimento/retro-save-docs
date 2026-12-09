@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E034 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E035 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -150,6 +150,8 @@ Press Start to open the farm status screens, and press Right to turn the page. T
 Close a store screen, such as the toolbox or the icebox, with Start: Circle doesn't close it, and the presses that follow move its cursor instead ([E031](evidence-log.md#e031-load-a-larger-house-without-its-flag-and-fill-a-coop-feed-bin)). The refrigerator and the cabinet are in the kitchen of the house at level 1. In that house, stand at X −1587, Z 996, facing Up, for the refrigerator, and at X −685, Z 1078, facing Up, for the cabinet, and press X. Steer the farmer to X 791, Z 627 first, with Up, so that he doesn't catch on the table. On a store screen, Triangle names the item under the cursor, and moving past the last column turns the page; Start closes the screen ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). The bookshelf opens the options menu: at X 422, Z 1119 in the house at level 1, and at X −860, Z 1135, facing Up, in the first house. Pressing X at the TV, right of the bookshelf, turns it on instead; press Circle until its text closes. The menu's Configuration page shows the four saved settings, each one's current value undimmed. The first status page lists the wife and the child below the player, once you have them ([E032](evidence-log.md#e032-load-a-save-with-the-options-a-wife-and-a-child-edited-and-test-the-day-counters)).
 
 To read the medals, go to the horse race in Rose Square on the 18th of Spring, the date that fan guides give; the race shows how many medals you have. An edited save can start on that day: set the day to 17 and the weekday to match ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
+
+Popuri is in the Poultry Farm's house in the afternoon, at about X 1390, Z −1024: enter it by the steps below its sign, pressing Up. Press X for 3 frames to talk; a longer press can close the text at once. To test her heart at several values in one visit, write her affection to RAM address 0x800786B4 before each talk ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
 
 To read a girl's affection, talk to her: while her text waits for a button, a heart at the lower right of the text box shows her level by its color ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 

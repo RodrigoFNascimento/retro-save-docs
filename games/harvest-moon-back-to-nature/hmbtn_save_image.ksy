@@ -275,16 +275,18 @@ types:
           One 2-byte code per character: capital letters count from 0 for
           A, and small letters from 0x20 for a. 0xFFFF ends the name and
           fills the rest. Verified for chickens, cows, sheep, and the horse
-          (E017, E018, E019).
+          (E017, E018, E019). The save layout's Names section lists the
+          codes of digits and symbols (E035).
       - id: hearts
         type: u2
-        -status: [verified, hypothesized]
+        -status: verified
         doc: |
           Byte 0x16. The farm status screens show one heart for each 25.
           Verified for chickens, cows, sheep, the horse, the dog, and the
-          harvest sprites (E015, E018, E019). Only values up to 255 were
-          tested, so the high byte is hypothesized; the decompilation keeps
-          the value from 0 to 255.
+          harvest sprites (E015, E018, E019). The game reads both bytes: a
+          chicken and a harvest sprite at 300 each showed 12 hearts (E035).
+          The decompilation keeps the value from 0 to 255, so a higher value
+          comes only from an edit; that range is hypothesized.
       - id: wait_timer
         type: s2
         -status: hypothesized
@@ -543,8 +545,11 @@ types:
         doc: |
           Byte 6. For Karen, Ann, Elli, Mary, and Popuri, the heart in her
           dialogue changes color at 5,000, 20,000, 30,000, 40,000, 50,000,
-          and 60,000. Verified for those five (E020); the exact thresholds
-          are hypothesized. Hypothesized for the other villagers.
+          and 60,000: black, purple, blue, green, yellow, orange, and red.
+          Verified for those five (E020), and the exact thresholds on Popuri,
+          with each threshold and the value below it (E035). Hypothesized
+          for the other villagers, so the field stays hypothesized here; the
+          girls' entries in villager_index are verified.
       - id: flags
         type: u2
         -status: hypothesized
@@ -988,19 +993,21 @@ types:
           is hypothesized.
       - id: earnings
         type: u4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: [verified, verified, verified, hypothesized]
         doc: |
-          Image offset 0x285C. This month's earnings. Verified (E015).
-          The values tested fit in 2 bytes, so the size, 4 bytes, is
-          hypothesized. The decompilation keeps them signed, at most
-          9,999,999.
+          Image offset 0x285C. This month's earnings. Verified (E015). The
+          earnings page showed an edited 100,000 in full, so the game reads
+          at least 3 bytes (E035). The decompilation keeps them signed, at
+          most 9,999,999, which fits in 3 bytes, so the top byte is always 0
+          and hypothesized.
       - id: expenses
         type: u4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: [verified, verified, verified, hypothesized]
         doc: |
           Image offset 0x2860. This month's expenses. It rose by a chicken's
-          price (E017), and the earnings page shows it (E030). The value
-          seen fits in 2 bytes, so the size is hypothesized.
+          price (E017), and the earnings page shows it (E030), in full for
+          an edited 70,000 (E035). Its top byte is hypothesized, as for the
+          earnings.
       - id: past_ledgers
         type: ledger
         repeat: expr
