@@ -50,7 +50,7 @@ The goal is a map of every byte of the save, so that any tool can use it, not on
 - [x] Document every event flag, among them the heart events, marking each one verified, hypothesized, or unknown ([Event flags](../games/harvest-moon-back-to-nature/save-layout.md#event-flags), [E034](../games/harvest-moon-back-to-nature/evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
 - [x] Settle the sizes and ranges left hypothesized: the medals, earnings, expenses, hearts, the affection thresholds, and the name characters other than letters. The medals' size is still open, in the next item ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
 - [x] Settle the medals' size at the horse race, and the sizes of today's shipped value and the past seasons' ledgers ([E036](../games/harvest-moon-back-to-nature/evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)).
-- [ ] Publish version 3 of the spec and write-up, with every byte of the save described.
+- [x] Publish version 3 of the spec and write-up, with every byte of the save described ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
 ## Later candidates
