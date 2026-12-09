@@ -24,6 +24,25 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E042: Cook from edited records and use tools with an edited modifier and count
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring at 6:00, in the rain. In it, the house level and the utensils are 0, every cooking record is zero, the hands, the rucksack, and the refrigerator are empty, and the basic tools hold modifier 0 and count 0. The decompilation's `src/overlay/11_GF_FARM/menu/house.c` and `house.h`, `estate.h`, `menu/item_storage.c`, `people/player.c` and `player.h`, `src/include/items.h`, and `src/main/game/cooking_recipes.c`, read verbatim at the commit cited in the README. In these, a cooking record is a dish ID, a value, option bits for its utensils, and eight ingredient IDs; cooking from a record puts the dish in the hands with the record's value as its modifier; a held tool charges up to 20 times its modifier, and the charge level picks how many tiles the hoe tills and the swing's animation, from the tool's ID less the modifier plus the level; and the watering can's water is its count.
+- **Change:** a short Python script edited two cards and recomputed every checksum:
+  - `e042-a-kitchen`: house level 1; utensils 0x05, the knife and the pot; cooking record 0 salad, 0xB3, value 77, options 0x01, ingredients a turnip, 0x41; record 1 pickled turnips, 0xB8, value 5, options 0x02, a turnip and a potato, 0x42; record 20 stew, 0xB1, value 9, options 0x04, a potato. Refrigerator slot 0 a turnip, count 1. The held tool the basic hoe, 0x06, with modifier 2; rucksack tool slot 0 the watering can, 0x15, with count 3. Field rows 0 to 3, columns 0 to 11, untilled soil.
+  - `e042-b-silver-hoe`: card A with the silver hoe, 0x08, as the held tool, with modifier 2.
+
+  Each card was loaded from Diary 1. On card A, the farmer cooked from the records at the stove, stowed the dish with R2, went outside, and held Square for 70 frames north of the field, facing Down. Card B was loaded four times: the farmer cooked the salad again, and outside he held Square for 60 or 90 frames with modifier 2, or, after a script wrote the modifier in RAM, for 90 frames with 0 and for 90 and 50 frames with 1. On the last load he swapped in the watering can with R1 and pressed Square four times. Neither card was saved again.
+- **Results:**
+  - Pressing X at the stove, facing Up from X −2550, Z 996 or X −1950, Z 996, showed "Preparing to cook", then "Cook dish" and "Follow a recipe". The list showed "Salad" and "Pickled turnips"; Right twice showed "Stew" first on the next page. Triangle on Salad showed the knife in the first utensil cell and a turnip; on Pickled turnips the frying pan in the second cell, a turnip, and a potato; on Stew the pot in the third cell and a potato.
+  - X on Salad offered "Make it"; it showed "It's done!", the hands held 0xB3 with modifier 77 and count 1, and refrigerator slot 0 was empty. R2 moved the salad to rucksack item slot 0 with modifier 77. X on Pickled turnips showed "Not enough ingredients…" with the frying pan, the turnip, and the potato framed.
+  - The basic hoe with modifier 2 reached tool charge 35 and stayed raised: the player's mode stayed 0x19, the hoe's swing, and no tile changed, through 900 frames.
+  - The silver hoe with modifier 2 tilled row 0 and 1 of column 2 after 60 frames, and rows 0 to 2 after 90 frames; the rain made each tile watered, 0x169. With modifier 1 written in RAM, the charge stopped at 20, and with 0 at 1; each time the hoe stayed raised in mode 0x19, and no tile changed.
+  - R1 put the watering can in the hands with count 3, and the silver hoe in the rucksack with modifier 2. Each Square took 1 from the count: 2, 1, 0, then 0 again.
+  - No card copy holds an upgraded tool, and every saved basic tool has modifier 0.
+- **Conclusion:** a cooking record holds the dish's ID, its value, the utensils it needs by bit, and its eight ingredients, and the game lists the records in pages of 20 (status: verified; option bits 3 to 11 hypothesized). Cooking a record gives the dish its value as the stored item's modifier, and needs and uses up its ingredients (status: verified). A held farm tool's modifier caps its charge at 20 per level, and each level tills one more tile (status: verified); a modifier other than the tool's upgrade level leaves the farmer stuck in the swing. The watering can's count is its water, one per use (status: verified). A gift's modifier and how cooking anew compares a dish's value weren't tested.
+
 ## E041: Load a save with the harvest sprites' other fields edited
 
 - **Date:** 2026-12-09

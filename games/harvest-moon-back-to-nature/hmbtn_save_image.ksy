@@ -1008,7 +1008,10 @@ types:
         -status: hypothesized
         doc: |
           One bit for each kitchen tool owned, from bit 0: knife, frying
-          pan, pot, mixer, whisk, rolling pin, oven, and seasoning set.
+          pan, pot, mixer, whisk, rolling pin, oven, and seasoning set. With
+          0x05, a recipe that needs the knife could be cooked, and one that
+          needs the frying pan couldn't (E042); the other bits weren't
+          tested.
       - id: discard_count
         type: u1
         -status: verified
@@ -1225,7 +1228,13 @@ types:
         type: recipe
         repeat: expr
         repeat-expr: 80
-        doc: Image offset 0x2978. The decompilation's cooking records.
+        doc: |
+          Image offset 0x2978. The cooking records, 22 bytes each. Pressing
+          X at the kitchen's stove, in the house at level 1, and choosing
+          "Follow a recipe" lists them in four pages of 20, two columns of
+          10: record 20 is first on page 2. Triangle shows a record's
+          utensils and ingredients, and X cooks it (E042). The first farm
+          status page counts the records whose ID isn't 0 as recipes (E030).
       - id: status_flags
         type: u4
         -status: hypothesized
@@ -1252,17 +1261,27 @@ types:
           the farm tools (E016) and for 13 other items (E026).
       - id: modifier
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          A dish's tastiness or a gift's contents, in the decompilation.
-          The starting tools hold 0. Untested.
+          A dish's value, which cooking from a record copies from the
+          record, and a farm tool's charge levels: charging stops at 20
+          times the modifier, and each level makes a charged hoe till one
+          more tile. A silver hoe with 2 tilled 2 tiles after a 60-frame
+          charge and 3 after 90. Every swing with a modifier other than the
+          tool's upgrade level, a basic hoe with 2 or a silver hoe with 0 or
+          1, left the farmer stuck in the swing, so keep a tool's modifier
+          at its level, from the item ID. The modifier moves with the item
+          between the hands and the rucksack (E042). The basic tools in
+          every save hold 0. A gift's contents, in the decompilation, are
+          untested.
       - id: count
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           How many of a seed or crop the slot holds, up to 99; the store
           screens show it as "x 7" (E026, for an apple in the icebox). For
-          the watering can, the water it holds, in the decompilation. 0 for
+          the watering can, the water it holds: each use takes 1, from 3 to
+          0, and it stays at 0 (E042). A cooked dish holds 1 (E042). 0 for
           the other tools, and 1 for the other items written in E026.
     instances:
       item:
@@ -1335,21 +1354,41 @@ types:
     seq:
       - id: id
         type: u2
+        enum: item
         -status: verified
         doc: |
-          0 for a free record. The first farm status page counts the
-          records whose ID isn't 0 as recipes (E030).
+          The dish's item ID, 0 for a free record: the kitchen's recipe
+          list shows its name, such as "Salad" for 0xB3 (E042), and the
+          first farm status page counts the others as recipes (E030).
       - id: value
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The dish's value: cooking from the record puts the dish in the
+          farmer's hands with this as its modifier, 77 from 77 (E042). In
+          the decompilation, cooking the dish anew compares its value with
+          this one; that wasn't tested.
       - id: options
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The utensils the dish needs, one bit each in the order of the
+          estate's utensils: the record's page draws bit n's utensil in its
+          cell n + 1, and cooking needs each utensil it names. Verified for
+          bits 0 to 2, the knife, the frying pan, and the pot; a record
+          with bit 1, without the frying pan, couldn't be cooked, and its
+          page marked the pan (E042). Bits 7 to 11 are the seasonings, in
+          the decompilation, and bits 3 to 11 are hypothesized.
       - id: values
         type: u2
         repeat: expr
         repeat-expr: 8
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The ingredients' item IDs, 0 for none: the record's page draws
+          them in order, and cooking needs each in the rucksack or the
+          refrigerator, and uses it up. The salad's turnip left refrigerator
+          slot 0 (E042).
   player:
     doc: |
       The player region, from RAM 0x80071A00, the decompilation's player

@@ -1670,7 +1670,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.id = self._io.read_u2le()
+            self.id = KaitaiStream.resolve_enum(HmbtnSaveImage.Item, self._io.read_u2le())
             self.value = self._io.read_s2le()
             self.options = self._io.read_u2le()
             self.values = []

@@ -467,3 +467,14 @@ def test_reads_a_harvest_sprites_work_fields(image):
     assert (sprite.job_days, sprite.item, sprite.flags) == (3, Image.Item.turnip, 0x480)
     assert (sprite.target_animal, sprite.idle_count, sprite.saved_task) == (3, 1, [0, 1, 5])
     assert sprite.pair_c4 == bytes.fromhex("00000e00") and len(sprite.item_sprite) == 0x30
+
+
+def test_reads_a_cooking_record_and_a_dishs_modifier(image):
+    put(image, 0x2978 + 22 * 20, "Hhh8H", 0xB1, 9, 0x04, 0x42, 0, 0, 0, 0, 0, 0, 0)  # stew
+    put(image, 0x3120, "Hhh", 0xB3, 77, 1)  # a salad in rucksack item slot 0
+    parsed = Image.from_bytes(bytes(image))
+    stew = parsed.clock_and_farm.estate.recipes[20]
+    assert (stew.id, stew.value, stew.options) == (Image.Item.stew, 9, 0x04)
+    assert stew.values == [0x42, 0, 0, 0, 0, 0, 0, 0]
+    salad = parsed.player.items[0]
+    assert (salad.item, salad.modifier, salad.count) == (Image.Item.salad, 77, 1)
