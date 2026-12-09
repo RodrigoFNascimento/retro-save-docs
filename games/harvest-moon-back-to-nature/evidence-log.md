@@ -24,6 +24,17 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E038: Load a save with junk in the harvest sprites' kind and birthday
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with a copy of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring at 6:00. Its seven sprite records hold kind 0, birthday 0, 0, 1, 1, and area 0x28. The decompilation's `src/overlay/11_GF_FARM/people/harvest_sprites.c` and `world/scene.h`, read verbatim at the commit cited in the README, and a code search of the repository for `actor.date`. In these, area 0x28 is the sprites' home; each frame, a sprite in the farmer's area gets kind 0x176, `ITEM_HARVEST_SPRITE`; the sprite's start sets its birthday to the day's date; and only the animals' code and a debug menu for the dog and the horse read an actor's birthday.
+- **Change:** a short Python script set every sprite's kind, at byte 0, and its four birthday fields, at byte 0x1A, to 0x7FFF on card `e037-c-sprite-junk`, and recomputed every checksum. The card was loaded from Diary 1. The farmer walked outside, and a script wrote area 1, the farm, into Chef's record in RAM at 0x8007A668, then wrote 0x28 back about 120 frames later. The farmer slept and saved to Diary 2. The card was kept as card copy `027-e037-c-sprite-junk-overnight`.
+- **Results:**
+  - After the load, RAM held 0x7FFF in every sprite's kind and birthday. Outside, Chef's kind still held 0x7FFF until its area was set to 1, and 0x176 right after.
+  - The game ran through the day and the night as usual. Diary 2 holds kind 0x176 for Chef, and 0x7FFF for the other kinds and every birthday field.
+- **Conclusion:** the game writes a sprite's kind, 0x176, while the sprite shares the farmer's area, and keeps a loaded kind until then; it doesn't read a sprite's birthday (status: verified).
+
 ## E037: Load saves with junk padding, edited harvest sprites, and grass shapes
 
 - **Date:** 2026-12-09

@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E037 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E038 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 

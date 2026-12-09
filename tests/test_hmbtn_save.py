@@ -421,3 +421,11 @@ def test_reads_the_sprites_jobs_and_the_grass_flags(image):
     nappy = parsed.harvest_sprites[1]
     assert (nappy.job_days, nappy.flags & 0x7) == (5, 0x02)
     assert parsed.field_tiles[45].growth_flags & 0xF == 3
+
+
+def test_reads_a_sprites_kind_and_birthday(image):
+    put(image, 0x59C0, "H", 0x176)  # Chef's kind
+    put(image, 0x59C0 + 0x1A, "4h", 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF)  # Chef's birthday
+    chef = Image.from_bytes(bytes(image)).harvest_sprites[0].actor
+    assert chef.kind == 0x176
+    assert (chef.birthday.year, chef.birthday.day) == (0x7FFF, 0x7FFF)

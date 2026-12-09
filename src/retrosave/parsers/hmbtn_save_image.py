@@ -584,7 +584,9 @@ class HmbtnSaveImage(KaitaiStruct):
         record starts with, the decompilation's actor record. Its fields keep
         the status that most records give them: kind, name, and hearts were
         confirmed on chickens, cows, sheep, and the horse (E018, E019), and
-        hearts on the dog and the harvest sprites (E015).
+        hearts on the dog and the harvest sprites (E015). On the harvest
+        sprites, the name (E037), the kind, and the birthday (E038) were
+        tested too.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Actor, self).__init__(_io)

@@ -52,7 +52,7 @@ The goal is a map of every byte of the save, so that any tool can use it, not on
 - [x] Settle the medals' size at the horse race, and the sizes of today's shipped value and the past seasons' ledgers ([E036](../games/harvest-moon-back-to-nature/evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)).
 - [x] Publish version 3 of the spec and write-up, with every byte of the save described ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
 - [x] Verify the large hypothesized regions that one experiment can settle: the padding, the harvest sprites' records, and the field tiles. Publish the result as version 4. The sprites' kind and birthday stay open, in the next item ([E037](../games/harvest-moon-back-to-nature/evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)).
-- [ ] Verify the harvest sprites' kind and birthday, so that their records count by their own fields.
+- [x] Verify the harvest sprites' kind and birthday, so that their records count by their own fields ([E038](../games/harvest-moon-back-to-nature/evidence-log.md#e038-load-a-save-with-junk-in-the-harvest-sprites-kind-and-birthday)).
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
 ## Later candidates

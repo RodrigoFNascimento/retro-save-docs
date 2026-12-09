@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 4
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 5 draft
   ks-version: '0.11'
   endian: le
 doc: |
@@ -123,15 +123,12 @@ seq:
     size: 0xf8
     repeat: expr
     repeat-expr: 7
-    -status: hypothesized
     doc: |
       Image offset 0x59C0, from RAM 0x8007A638, in the order Chef, Nappy,
       Timid, Hoggy, Staid, Bold, and Aqua (E015). Byte 0x16 of each record,
       its hearts, is verified (E015), and so are the name and the job days,
-      on the "Help" page (E037). The actor's kind and birthday, verified on
-      animals, aren't on the sprites: every save holds kind 0, and the
-      decompilation sets it while the sprite moves. So the records count
-      as hypothesized.
+      on the "Help" page (E037), and the kind and the birthday (E038), so
+      each field keeps its own status.
   - id: world
     type: world
     doc: |
@@ -263,7 +260,9 @@ types:
       record starts with, the decompilation's actor record. Its fields keep
       the status that most records give them: kind, name, and hearts were
       confirmed on chickens, cows, sheep, and the horse (E018, E019), and
-      hearts on the dog and the harvest sprites (E015).
+      hearts on the dog and the harvest sprites (E015). On the harvest
+      sprites, the name (E037), the kind, and the birthday (E038) were
+      tested too.
     seq:
       - id: kind
         type: u2
@@ -271,7 +270,10 @@ types:
         -status: verified
         doc: |
           0 for an empty record. Verified for chickens, cows, sheep, and the
-          horse (E018, E019). A farm action keeps an item kind here.
+          horse (E018, E019). A farm action keeps an item kind here. A
+          harvest sprite's kind becomes 0x176 as soon as it shares the
+          farmer's area, whatever the save held; until then the game keeps
+          the loaded value, and saves it (E038).
       - id: target_index
         type: u2
         -status: hypothesized
@@ -302,7 +304,11 @@ types:
         -status: hypothesized
       - id: birthday
         type: birthday
-        doc: Byte 0x1A. The animal's birthday and age.
+        doc: |
+          Byte 0x1A. The animal's birthday and age. The game doesn't read a
+          harvest sprite's: 0x7FFF in all four fields of every sprite
+          changed nothing through a day and a night, and the next save kept
+          them (E038).
       - id: facing
         type: u2
         -status: hypothesized
