@@ -53,6 +53,8 @@ The goal is a map of every byte of the save, so that any tool can use it, not on
 - [x] Publish version 3 of the spec and write-up, with every byte of the save described ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
 - [x] Verify the large hypothesized regions that one experiment can settle: the padding, the harvest sprites' records, and the field tiles. Publish the result as version 4. The sprites' kind and birthday stay open, in the next item ([E037](../games/harvest-moon-back-to-nature/evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)).
 - [x] Verify the harvest sprites' kind and birthday, so that their records count by their own fields, and publish the result as version 5 ([E038](../games/harvest-moon-back-to-nature/evidence-log.md#e038-load-a-save-with-junk-in-the-harvest-sprites-kind-and-birthday)).
+- [ ] Junk-test the live state that the save copies from RAM: the animals' and the harvest sprites' positions, speeds, destinations, tasks, timers, and animation blocks. Record for each field whether the game restores it on load, rebuilds it, or ignores it.
+- [ ] Verify the remaining hypothesized fields one experiment at a time: the estate tables and counters, the player's unshown fields, the villagers' records, the requests, the day counters, the weather, the sky's tint, the family, the ending, and the event flags without a meaning. Force each state in RAM where playing to it would take too long, and record a reason for any field left hypothesized.
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
 ## Later candidates
