@@ -51,6 +51,7 @@ The goal is a map of every byte of the save, so that any tool can use it, not on
 - [x] Settle the sizes and ranges left hypothesized: the medals, earnings, expenses, hearts, the affection thresholds, and the name characters other than letters. The medals' size is still open, in the next item ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
 - [x] Settle the medals' size at the horse race, and the sizes of today's shipped value and the past seasons' ledgers ([E036](../games/harvest-moon-back-to-nature/evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)).
 - [x] Publish version 3 of the spec and write-up, with every byte of the save described ([Save layout](../games/harvest-moon-back-to-nature/save-layout.md)).
+- [ ] Verify the large hypothesized regions that one experiment can settle: the padding, the harvest sprites' records, and the field tiles. Publish the result as version 4.
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
 ## Later candidates
