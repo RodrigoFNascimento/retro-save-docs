@@ -689,7 +689,13 @@ types:
         doc: |
           The season and the day, counted from 0, in the decompilation. Every
           save seen holds the birthdays that the decompilation's new game
-          sets, for each of the 36 records it names (E027).
+          sets, for each of the 36 records it names (E027). The game loads
+          it: on Popuri's edited birthday, the day was sunny although the
+          save forecast rain, and with her birthday put back in RAM, it
+          rained. Barley's edited birthday was kept through the night (E046).
+          The decompilation reads the other villagers' birthdays only in
+          event scripts, which weren't tested, so the field stays
+          hypothesized.
       - id: friendship
         type: u2
         -status: verified
@@ -702,29 +708,43 @@ types:
           the others.
       - id: affection
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           Byte 6. For Karen, Ann, Elli, Mary, and Popuri, the heart in her
           dialogue changes color at 5,000, 20,000, 30,000, 40,000, 50,000,
           and 60,000: black, purple, blue, green, yellow, orange, and red.
           Verified for those five (E020), and the exact thresholds on Popuri,
-          with each threshold and the value below it (E035). Hypothesized
-          for the other villagers, so the field stays hypothesized here; the
-          girls' entries in villager_index are verified.
+          with each threshold and the value below it (E035); the girls'
+          entries in villager_index are verified. The game loads and saves
+          every villager's value: markers in the 32 records other than the
+          girls' were kept through a load and a night (E046). In the
+          decompilation, only the girls' affection changes.
       - id: flags
         type: u2
         -status: hypothesized
         doc: |
-          The decompilation's villager flags, such as on the map (bit 8) and
-          talked to today (bit 9). Zero in every save seen (E027).
+          The decompilation's villager flags, such as on the map (bit 8),
+          talked to today (bit 9), and an event's bonus today (bit 10). Zero
+          in every save seen (E027). The game loads them. The night adds 200
+          affection to a girl with bit 10 and 1 friendship to anyone else
+          with it; a villager with neither bit 9 nor bit 10 can lose 1
+          friendship, and two did; and it clears both bits. On load, the
+          game cleared bits 2, 4 to 7, and 14 (E046). Bits 0, 1, 3, 8, 11,
+          12, 13, and 15 weren't tested.
       - id: place_flags
         type: u2
         -status: hypothesized
-        doc: Zero in every save seen (E027).
+        doc: |
+          Zero in every save seen (E027). On load, the game cleared bits 12
+          and 13 and kept bits 0 to 3, 14, and 15, and the night kept them
+          (E046). Bits 4 to 11 weren't tested.
       - id: step
         type: u2
-        -status: hypothesized
-        doc: The step of the villager's day schedule. Zero in every save seen (E027).
+        -status: verified
+        doc: |
+          The step of the villager's day schedule. Zero in every save seen
+          (E027). The game doesn't load it: an edited 2 read 0 after the
+          load (E046).
   estate_record:
     doc: |
       One record of an estate run, 0x18 bytes, in the decompilation: an
