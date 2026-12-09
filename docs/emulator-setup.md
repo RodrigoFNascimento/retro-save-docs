@@ -163,6 +163,8 @@ The web server has no endpoint for button presses, so the repository's control s
 - `PCSX.Events.createEventListener("GPU::Vsync", callback)` calls the callback once per frame, about 60 times a second for an NTSC game. Count frames there, and release each button after the number of frames it was pressed for. Keep the returned listener in a global variable: the listener stops when it's garbage collected.
 - `PCSX.getMemPtr()` gives direct access to RAM from Lua. Cast it with the `ffi` library, which PCSX-Redux makes a global, such as `ffi.cast("int32_t*", PCSX.getMemPtr() + offset)[0]` for a signed 32-bit value. The control script reads RAM this way to walk a character and to answer `/api/v1/lua/read`.
 
+To find out what a Lua script can do, read PCSX-Redux's own source at the build you run, rather than guessing. `version.json` in the program folder names the build's commit in `changeset`. List the files at that commit with `gh api "repos/grumpycoders/pcsx-redux/git/trees/COMMIT?recursive=1"`, and read `src/core/pcsxffi.lua`, which defines the `PCSX` table, with `gh api -H "Accept: application/vnd.github.raw"`. It showed that `PCSX.getMemPtr()` and save states are open to Lua and the emulator's speed isn't, which is set in `pcsx.json` instead.
+
 Press a button for about 10 frames. Wait by counting frames, not seconds, and check the result in RAM where you can: for example, wait until money changes instead of guessing how long a load takes. Take a screenshot only to read text on the screen.
 
 ### What was tested with Harvest Moon

@@ -226,6 +226,8 @@ The script exits with 0 when it reaches the target, and with 2 when the walk end
 
 Right after the game loads a save, the character can ignore the first presses, and `steer` stops as blocked without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
+To learn a route from a person who walks the character, log the position from RAM while they walk. Start the logger, check that it has written the starting position, and only then ask the person to start walking: in E042, a logger started a moment late missed the whole walk and caught only where the farmer stopped ([E042](../games/harvest-moon-back-to-nature/evidence-log.md#e042-cook-from-edited-records-and-use-tools-with-an-edited-modifier-and-count)).
+
 ### What was tested with the emulators
 
 On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and DuckStation 0.1-13119:
