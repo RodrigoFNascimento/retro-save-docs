@@ -216,6 +216,22 @@ def test_reads_the_girls_affection(image):
     assert V(36) == V.child
 
 
+def test_reads_friendship_and_the_letters_it_sends(image):
+    put(image, 0x1F34 + 14 * 17 + 4, "H", 150)  # Mayor Thomas
+    put(image, 0x1F34 + 14 * 25 + 4, "H", 100)  # Kai
+    put(image, 0x287C, "hbb", 23, 2, 0)  # the mailbox: the Mayor's letter
+    put(image, 0x287C + 4 * 20, "hbb", 12, 2, 4)  # waiting four days: Kai's
+    for entry in [*range(1, 20), *range(21, 40)]:
+        put(image, 0x287C + 4 * entry, "hbb", 0, -1, 0)
+    parsed = Image.from_bytes(bytes(image))
+    V = Image.VillagerIndex
+    assert parsed.villagers[V.mayor_thomas.value].friendship == 150
+    assert parsed.villagers[V.kai.value].friendship == 100
+    queues = parsed.clock_and_farm.estate.message_queues
+    letters = [(m.message, m.kind, m.timer) for m in queues if m.kind != -1]
+    assert letters == [(23, 2, 0), (12, 2, 4)]
+
+
 def set_flags(image: bytearray, *flags: int) -> None:
     for flag in flags:
         image[0x228C + flag // 8] |= 1 << (flag % 8)

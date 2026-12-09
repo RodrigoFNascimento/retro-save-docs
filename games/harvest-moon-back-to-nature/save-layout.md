@@ -153,7 +153,26 @@ The 37 villager records start at image offset 0x1F34, save offset 0x21F2. Record
 
 Each girl's affection is 2 bytes. While her dialogue waits for a button, a heart at the lower right of the text box shows her level by its color: black below 5,000, purple from 5,000, blue from 20,000, green from 30,000, yellow from 40,000, orange from 50,000, and red from 60,000. Status: verified for all five girls; the exact thresholds are hypothesized, because no value near one was tested ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
-The decompilation names every index, from 0: an unnamed record, Jeff, Sasha, Karen, Saibara, Gray, Doug, Ann, the doctor, Elli, Pastor Carter, Cliff, Basil, Anna, Mary, Barley, May, Mayor Thomas, Lillia, Rick, Popuri, Duke, Manna, Ellen, Gotz, Kai, two unnamed records, Harris, Kano, the gourmet, Louis, Greg, an unnamed record, Stu, Won, and the player's child at 36. Status: hypothesized, except the five girls.
+Each villager's friendship is 2 bytes, at byte 4 of the record. On the 1st of Spring, villagers whose friendship reaches a threshold put a New Year letter in the mailbox, which stands left of the farmhouse door. The game chooses the letters after the night's changes, in which a villager you didn't talk to can lose 1 friendship. The save keeps the letters, so you can read the outcome from the next save's [message queues](#clock-and-farm) ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)):
+
+| Villager | Index | Friendship: image offset | Letter at |
+| --- | --- | --- | --- |
+| Gray | 5 | 0x1F7E | 100 |
+| Doctor | 8 | 0x1FA8 | 100 |
+| Cliff | 11 | 0x1FD2 | 200 |
+| Basil | 12 | 0x1FE0 | 150 |
+| May | 16 | 0x2018 | 150 |
+| Mayor Thomas | 17 | 0x2026 | 150, which changes his letter's text |
+| Rick | 19 | 0x2042 | 100 |
+| Duke | 21 | 0x205E | 150 |
+| Ellen | 23 | 0x207A | 100 |
+| Kai | 25 | 0x2096 | 100 |
+
+Status: verified; each villager sent the letter at the threshold, and not one below it. In the decompilation, Saibara, index 4, sends one at 150 too; that's hypothesized, because his friendship fell to 149 overnight in both tests.
+
+The decompilation names every index, from 0: an unnamed record, Jeff, Sasha, Karen, Saibara, Gray, Doug, Ann, the doctor, Elli, Pastor Carter, Cliff, Basil, Anna, Mary, Barley, May, Mayor Thomas, Lillia, Rick, Popuri, Duke, Manna, Ellen, Gotz, Kai, two unnamed records, Harris, Kano, the gourmet, Louis, Greg, an unnamed record, Stu, Won, and the player's child at 36. Status: verified for the five girls and the 10 villagers above; hypothesized for the others.
+
+The game keeps 0x1D4-byte live records from RAM 0x80076220, in the same order, with the friendship at byte 2 and the affection at byte 4 ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). The save keeps only six of their values.
 
 ### Animals
 
@@ -233,7 +252,7 @@ The estate, the decompilation's record of the farm, fills the rest, from image o
 | Cabinet: 64 stored items | 0x26A2 | 0x296F | 0x180 |
 | Four more shipped counts | 0x284E | 0x2B1F | 2 each |
 | Three past seasons' earnings and expenses | 0x2864 | 0x2B35 | 8 each |
-| Two queues of 20 messages | 0x287C | 0x2B4D | 4 each |
+| Two queues of 20 messages: the mailbox's, then those still waiting. Each is a 2-byte message number, a 1-byte kind, 2 for a letter, and a 1-byte timer of days to wait, and kind −1 marks a free entry. A letter's number picks its sender ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)) | 0x287C | 0x2B4D | 4 each |
 | Power berries eaten | 0x291C | 0x2BEE | 2 |
 | Shipping basket | 0x2920 | 0x2BF2 | 0x38 |
 | 80 cooking records | 0x2978 | 0x2C4B | 22 each |
@@ -303,10 +322,10 @@ A name is nine 2-byte character codes. Capital letters count from 0 for A, and s
 
 | Offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x00 | 4 | Birthday: a season and a day counted from 0, 2 bytes each | Hypothesized |
-| 0x04 | 2 | Friendship, 0 to 255. In the first save, 50 for most villagers and 0 for the girls | Hypothesized |
+| 0x00 | 4 | Birthday: a season and a day counted from 0, 2 bytes each. Every save seen holds the birthdays that the decompilation's new game sets, such as Fall 15 for Karen, stored as 2 and 14 ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)) | Hypothesized |
+| 0x04 | 2 | Friendship, 0 to 255 in the decompilation. In the first save, 50 for most villagers and 0 for the girls | Verified for the 10 villagers in [Villagers](#villagers) ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)) |
 | 0x06 | 2 | Affection | Verified for Karen, Ann, Elli, Mary, and Popuri ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)) |
-| 0x08 | 6 | Flags, place flags, and the step of the day's schedule, 2 bytes each | Hypothesized |
+| 0x08 | 6 | Flags, place flags, and the step of the day's schedule, 2 bytes each. Zero in every save seen ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)) | Hypothesized |
 
 ### Stored item
 
@@ -361,6 +380,6 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 ## Changes
 
-- **Version 3 draft, 2026-12-08:** confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
+- **Version 3 draft, 2026-12-08:** confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

@@ -24,6 +24,24 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E027: Sleep into a new year with friendship at the letters' thresholds
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, with friendship 48 to 50 for most villagers and 0 for the five girls. The decompilation's `src/overlay/11_GF_FARM/estate.c` and `estate.h`, `people/villager.c` and `villager.h`, `world/clock_events.c`, `event/event_commands.c`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In `estate.c`, on the 1st of Spring the game queues a New Year letter from each of 10 villagers whose friendship reaches a threshold, and a letter from the Mayor whose text depends on his: 100 for the doctor, Rick, Gray, Ellen, and Kai, 150 for Saibara, Basil, May, Mayor Thomas, and Duke, and 200 for Cliff. Each letter waits 0 to 4 days in a second queue before it reaches the mailbox.
+- **Change:** a short Python script set the date in the save image and the slot record to the 30th of Winter, a Saturday, in the first year, as in E022, set the friendship at byte 4 of 11 villager records, and recomputed every checksum. Two cards:
+  - `e027-a-at`: each of the 11 villagers exactly at their threshold: indexes 5, 8, 19, 23, and 25 at 100, 4, 12, 16, 17, and 21 at 150, and 11 at 200.
+  - `e027-b-below`: each one below: 99, 149, and 199.
+
+  Each card was loaded from Diary 1, the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2. Then the farmer walked out of the farmhouse to the red mailbox left of its door, and Cross opened it at X −4792, Z 3007, facing Left. The cards were kept as card copies `013-e027-a-new-year-letters` and `014-e027-b-new-year-letters`.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the date, the 11 friendship values, and the checksums. Results:
+  - Both cards loaded on "30 Sat" and woke on "1 Sun" of Spring. Before the night, RAM held each edited friendship at 0x80076220 + 0x1D4 × index + 2, checked for indexes 4, 8, 11, and 17.
+  - Card A's Diary 2 holds Saibara at 149, and the other 10 villagers as written: his friendship fell by 1 overnight. Its message queues at image offset 0x287C hold letters 4, 21, and 23 in the mailbox, and letters 2, 6, 10, 12, 15, 17, 19, 20, 24, 25, and 31 waiting, with timers of 1 to 4, the numbers and delays that `estate.c` gives. Letter 16, Saibara's, isn't there.
+  - Card B's Diary 2 holds the doctor at 98, Cliff at 198, and Mayor Thomas at 148, and the others as written. Its queues hold only letter 22 in the mailbox, and letters 15, 17, 19, and 31 waiting.
+  - Card A's mailbox gave three letters, signed by the doctor and Elli from the clinic, by May, then Barley, and by "Thomas & Harris". To read the waiting letters without sleeping four more nights, a script copied them from the second queue in RAM, at 0x8007126C, into the mailbox's queue at 0x8007121C. The mailbox then gave letters signed by Cliff, by Lillia, Rick, and Popuri, by Kai, by Gray, by Basil and Anna, by Manna and Duke, by Ellen, by Jeff, by Doug, and by Carter, in queue order. Message 31 was not read.
+  - Card B's mailbox gave one letter, signed "Thomas & Harris", with a different text from card A's, and then "Nothing has come...".
+- **Conclusion:** byte 4 of a villager record is the villager's friendship, and the game reads it from the save (status: verified for indexes 5, 8, 11, 12, 16, 17, 19, 21, 23, and 25). Those indexes are Gray, the doctor, Cliff, Basil, May, Mayor Thomas, Rick, Duke, Ellen, and Kai, as the decompilation names them (status: verified). The letters' thresholds are 100, 150, and 200 as the decompilation gives them: each villager at the threshold sent a letter, and none sent one below it (status: verified for those 10; Saibara's letter wasn't tested, because his friendship fell to 149 on both cards). Friendship can fall by 1 overnight before the letters are chosen (status: verified). The save keeps the message queues, and each message is a letter whose number picks its sender (status: verified for the 14 letters read).
+
 ## E026: Load saves with items in every store
 
 - **Date:** 2026-12-08

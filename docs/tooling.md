@@ -158,6 +158,10 @@ To find the spot where a button opens something, such as a chest, script a searc
 
 A screenshot's file size tells you at once whether a menu opened: in Harvest Moon, a PCSX-Redux screenshot of a menu took 20 to 30 KB, and one of a room about 140 KB ([E026](../games/harvest-moon-back-to-nature/evidence-log.md#e026-load-saves-with-items-in-every-store)). Stop the scan as soon as a screen opens, and close the screen before you go on. Otherwise the scan's next presses act on the menu: in E026, a scan opened the options menu at a bookshelf, and its next presses opened the configuration screen, where they could have changed a setting.
 
+When the action changes a value in RAM, watch that value instead of the screenshots. In Harvest Moon, the mailbox serves letters from a queue, so a scan that read the queue's first entry after each press found the mailbox's spot and facing at once, while screenshots of the open field barely changed ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
+Text boxes fill in a few characters at a time. Wait about 150 frames after each press before you take a screenshot of the text, and check that the screenshot shows text before you press again. In E027, screenshots taken 50 frames after each press showed blank boxes, and the letters they missed had to be queued and read again ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
@@ -193,6 +197,8 @@ uv run steer -1115 -607 --x-address 0x80071B00 --z-address 0x80071B08
 Give negative targets as they are, such as `-1115`. Don't put `--` before them: the options that follow it aren't read as options.
 
 The script exits with 0 when it reaches the target, and with 2 when it stops short, such as against a wall. It doesn't steer around obstacles.
+
+Right after the game loads a save, the character can ignore the first presses, and `steer` stops short after 2 presses without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
 ### What was tested with the emulators
 

@@ -99,7 +99,11 @@ To test an array, write a different value into its first element, an element on 
 
 When a person must read a value in the game, such as a heart color after a conversation, make two edited saves. Give each character a value in a different band, and give each character a different band on the second save. One visit then tests several bands, and seeing the same character on both saves shows that the value, not the character, sets what the screen shows ([E020](../games/harvest-moon-back-to-nature/evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
-To check what the game writes back, save the edited game to an empty slot, not over the edited save. The card then holds both saves, and you can compare them.
+To test a threshold, make two edited saves: one with the value exactly at the threshold, and one with it one below. A result on the first and none on the second pins the threshold from both sides. Read each result against the value in the save the game makes afterward, not the value you wrote, because the game can change it first. In Harvest Moon, a villager's friendship can fall by 1 overnight before the game picks the New Year letters, so Saibara's 150 became 149 and sent no letter ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
+To check what the game writes back, save the edited game to an empty slot, not over the edited save. The card then holds both saves, and you can compare them. In E027, the edited save in Diary 1 and the game's save after the night in Diary 2 showed which friendship values fell and which letters the game queued ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
+When the game delays an effect by several days, you can bring it forward in RAM instead of playing through the days. Move only entries that the game itself created, such as letters already waiting in a queue, and record the shortcut in the evidence log. In E027, copying the waiting letters to the mailbox's queue let the farmer read in one morning the letters that would have arrived over four days ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
 ### 7. Write up
 

@@ -39,7 +39,8 @@ seq:
       Image offset 0x1F34. Element n is the villager with index n; see the
       villager_index enum. The save code builds each record from six values
       of the villager's live record, so this isn't a copy of one RAM region
-      (E012).
+      (E012). The live records start at RAM 0x80076220, 0x1D4 bytes each,
+      with friendship at byte 2 and affection at byte 4 (E027).
   - id: pad_213a
     size: 2
     -status: hypothesized
@@ -490,14 +491,19 @@ types:
         repeat-expr: 2
         -status: hypothesized
         doc: |
-          The season and the day, counted from 0, in the decompilation. The
-          values fit (E012).
+          The season and the day, counted from 0, in the decompilation. Every
+          save seen holds the birthdays that the decompilation's new game
+          sets, for each of the 36 records it names (E027).
       - id: friendship
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           0 to 255, in the decompilation. In the first save, it was 50 for
-          most villagers and 0 for the five girls (E023).
+          most villagers and 0 for the five girls (E023). On the 1st of
+          Spring, villagers whose friendship reaches 100, 150, or 200 send a
+          New Year letter. Verified for Gray, the doctor, Cliff, Basil, May,
+          Mayor Thomas, Rick, Duke, Ellen, and Kai (E027); hypothesized for
+          the others.
       - id: affection
         type: u2
         -status: hypothesized
@@ -511,14 +517,15 @@ types:
         -status: hypothesized
         doc: |
           The decompilation's villager flags, such as on the map (bit 8) and
-          talked to today (bit 9).
+          talked to today (bit 9). Zero in every save seen (E027).
       - id: place_flags
         type: u2
         -status: hypothesized
+        doc: Zero in every save seen (E027).
       - id: step
         type: u2
         -status: hypothesized
-        doc: The step of the villager's day schedule.
+        doc: The step of the villager's day schedule. Zero in every save seen (E027).
   estate_record:
     doc: |
       One record of an estate run, 0x18 bytes, in the decompilation: an
@@ -910,7 +917,11 @@ types:
         type: message
         repeat: expr
         repeat-expr: 40
-        doc: Image offset 0x287C. Two queues of 20 messages.
+        doc: |
+          Image offset 0x287C. Two queues of 20 messages: first the mailbox's,
+          which Cross at the mailbox reads in order, then the messages still
+          waiting, in the decompilation. The game moves a waiting message to
+          the mailbox when its timer runs out (E027).
       - id: power_berries
         type: s2
         -status: hypothesized
@@ -1003,14 +1014,21 @@ types:
     seq:
       - id: message
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The message's number in its text bank. For kind 2, a letter: the
+          New Year letters are 1 to 25, and the number picks the sender
+          (E027).
       - id: kind
         type: s1
         -status: hypothesized
-        doc: -1 for a free entry.
+        doc: -1 for a free entry. 2 for the daily letters (E027).
       - id: timer
         type: s1
         -status: hypothesized
+        doc: |
+          The days a waiting message waits. The New Year letters waited 0 to
+          4 days, as the decompilation gives (E027).
   basket:
     seq:
       - id: count
@@ -1587,35 +1605,55 @@ enums:
       id: karen
       doc: Verified for her affection (E020).
     4: saibara
-    5: gray
+    5:
+      id: gray
+      doc: Verified for friendship (E027).
     6: doug
     7:
       id: ann
       doc: Verified for her affection (E020).
-    8: doctor
+    8:
+      id: doctor
+      doc: Verified for friendship (E027).
     9:
       id: elli
       doc: Verified for her affection (E020).
     10: pastor_carter
-    11: cliff
-    12: basil
+    11:
+      id: cliff
+      doc: Verified for friendship (E027).
+    12:
+      id: basil
+      doc: Verified for friendship (E027).
     13: anna
     14:
       id: mary
       doc: Verified for her affection (E020).
     15: barley
-    16: may
-    17: mayor_thomas
+    16:
+      id: may
+      doc: Verified for friendship (E027).
+    17:
+      id: mayor_thomas
+      doc: Verified for friendship (E027).
     18: lillia
-    19: rick
+    19:
+      id: rick
+      doc: Verified for friendship (E027).
     20:
       id: popuri
       doc: Verified for her affection (E020).
-    21: duke
+    21:
+      id: duke
+      doc: Verified for friendship (E027).
     22: manna
-    23: ellen
+    23:
+      id: ellen
+      doc: Verified for friendship (E027).
     24: gotz
-    25: kai
+    25:
+      id: kai
+      doc: Verified for friendship (E027).
     26: unnamed_26
     27: unnamed_27
     28: harris
