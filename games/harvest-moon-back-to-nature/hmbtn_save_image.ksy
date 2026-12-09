@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 3
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 4
   ks-version: '0.11'
   endian: le
 doc: |
@@ -43,10 +43,12 @@ seq:
       with friendship at byte 2 and affection at byte 4 (E027).
   - id: pad_213a
     size: 2
-    -status: hypothesized
+    -status: verified
     doc: |
       Image offset 0x213A. Padding in the decompilation's save type, which
       the save code doesn't write. Zero in every save seen (E023).
+      A save with junk in every padding byte loaded normally, no junk was
+      anywhere in RAM after the load, and the next save held zero (E037).
   - id: estate_run_16
     type: estate_record
     repeat: expr
@@ -125,8 +127,11 @@ seq:
     doc: |
       Image offset 0x59C0, from RAM 0x8007A638, in the order Chef, Nappy,
       Timid, Hoggy, Staid, Bold, and Aqua (E015). Byte 0x16 of each record,
-      its hearts, is verified (E015), but the rest of the actor head isn't,
-      so the records count as hypothesized.
+      its hearts, is verified (E015), and so are the name and the job days,
+      on the "Help" page (E037). The actor's kind and birthday, verified on
+      animals, aren't on the sprites: every save holds kind 0, and the
+      decompilation sets it while the sprite moves. So the records count
+      as hypothesized.
   - id: world
     type: world
     doc: |
@@ -134,12 +139,14 @@ seq:
       the options, and the rival couples' weddings.
   - id: pad_60d4
     size: 0x12c
-    -status: hypothesized
+    -status: verified
     doc: |
       Image offsets 0x60D4 to 0x61FF. Padding in the decompilation's save
       type, which the save code doesn't write: the horse race bets and the
       minigame results that follow the weather in RAM aren't saved. Zero in
       every save seen, though the RAM behind it wasn't (E023).
+      A save with junk in every padding byte loaded normally, no junk was
+      anywhere in RAM after the load, and the next save held zero (E037).
   - id: days
     type: day_counts
     doc: Image offset 0x6200, 0x108 bytes, from RAM 0x8007AE78.
@@ -154,19 +161,22 @@ seq:
     doc: Image offset 0x6360, 0x18 bytes, from RAM 0x8007AFD8.
   - id: padding
     size: 0x190c
-    -status: hypothesized
+    -status: verified
     doc: |
       Image offsets 0x6378 to 0x7C83. Past the end of the decompilation's
       save type, so the game doesn't write it, and the game zeroes the
       whole save buffer before each save, so it's always zero. Zero in every
       complete save seen (E023, E024).
+      A save with junk in every padding byte loaded normally, no junk was
+      anywhere in RAM after the load, and the next save held zero (E037).
   - id: last_byte
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
       Image offset 0x7C84, save offset 0x7FFE. The decompilation writes a
       random value from 0 to 255 here each time it saves, and never reads
-      it. It changed in every new save of E004 and E005.
+      it. It changed in every new save of E004 and E005, and a save with
+      0x5A here loaded normally and saved 0xCB next (E037).
 types:
   animals:
     doc: |
@@ -451,14 +461,21 @@ types:
         -status: hypothesized
       - id: job_days
         type: u2
-        -status: hypothesized
-        doc: The days of work asked for, 2, 4, or 8, in the decompilation.
+        -status: verified
+        doc: |
+          The days of work left. The "Help" page shows them beside the job's
+          icon, and a night of work takes one away (E037). The decompilation
+          asks for 2, 4, or 8.
       - id: item
         type: u2
         -status: hypothesized
       - id: flags
         type: u2
         -status: hypothesized
+        doc: |
+          Bits 0 to 2 are the job: harvest, water, and the animals. The "Help"
+          page shows a sickle, a watering can, and an animal icon for them
+          (verified, E037). The other bits are hypothesized.
       - id: target_animal
         type: s2
         -status: hypothesized
@@ -1473,12 +1490,14 @@ types:
           it as the days. Leftover values on tiles without a crop.
       - id: growth_flags
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           Bit 15 skips one day's growth: the night clears it instead of
           adding a day, and a harvest that leaves a regrowing crop sets it
-          (verified, E029). The low 4 bits are the shape of grown grass
-          among its neighbours, in the decompilation (hypothesized).
+          (E029). The low 4 bits pick grown grass's look among its
+          neighbours: at 0 each grass tile draws as a separate square, and
+          other values join it to the next. Bits 4 to 14 changed nothing
+          drawn, and a night kept them (E037).
   requests:
     doc: The pending requests, in the decompilation.
     seq:

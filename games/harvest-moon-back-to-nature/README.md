@@ -1,10 +1,10 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. So are the animals' counters and flags that each night updates, the pond, the field and greenhouse tiles with their crops' growth, the clock, the fields that the farm status pages show, the facing, the settings, the family's entries, the day counters, and the event flags of the date, the first year, and the girls' affection; the decompilation names more, which stay hypothesized. The decompilation also gives a field to every other byte of the save image, which fits every save seen; those fields stay hypothesized. [Save layout](save-layout.md) documents all of it.
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. So are the animals' counters and flags that each night updates, the pond, the field and greenhouse tiles with their crops' growth, the clock, the fields that the farm status pages show, the facing, the settings, the family's entries, the day counters, the event flags of the date, the first year, and the girls' affection, and the padding, which the game ignores; the decompilation names more, which stay hypothesized. The decompilation also gives a field to every other byte of the save image, which fits every save seen; those fields stay hypothesized. [Save layout](save-layout.md) documents all of it.
 
 ## Save layout
 
-[Save layout](save-layout.md) is the write-up of the save's layout, version 3: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
+[Save layout](save-layout.md) is the write-up of the save's layout, version 4: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
 
 ## Versions
 
@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E036 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E037 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 

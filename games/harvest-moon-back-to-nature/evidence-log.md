@@ -24,6 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E037: Load saves with junk padding, edited harvest sprites, and grass shapes
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring at 6:00. The decompilation's `src/overlay/11_GF_FARM/people/harvest_sprites.c` and `harvest_sprites.h`, `field/field.c` and `field.h`, and `menu/status_pages.c`, read verbatim at the commit cited in the README. In these, the "Help" page draws each sprite's name, hearts, job icon from flag bits 0 to 2, and job days; a grown grass tile, value 0x36, draws one of 8 looks picked by the low 4 bits of its growth flags; and the code tests only those bits and bit 15.
+- **Change:** a short Python script edited two cards and recomputed every checksum:
+  - `e037-padding-sprites`: every padding byte, at image offsets 0x213A, 0x60D4 to 0x61FF, and 0x6378 to 0x7C83, set to a nonzero value from its offset, and the last byte to 0x5A. Chef's name set to "Zyx", Nappy's flags at byte 0xB8 to 0x02 with job days at byte 0xB4 of 5, Timid's to 0x24 with 12, and Hoggy's to 0x01 with 3.
+  - `e037-b-grass`: field row 1, columns 0 to 11, set to grown grass, value 0x36 on ground 0x167 at stage 3, with growth flags 0 to 7, then 0x7FF0, 0x7FF1, 0x0FF2, and 0x00F3.
+
+  Each card was loaded from Diary 1. On card A, RAM was searched for the junk, the "Help" page was read, and the farmer slept and saved to Diary 2. On card B, the farmer looked at row 1 from X −2455, Z 342. Then a script wrote all 12 tiles' growth flags in RAM, first 0 and then 0x7FF0, and each time the farmer went into the house and back to the same spot, so the field was drawn again. Then he slept and saved to Diary 2. The cards were kept as card copies `025-e037-padding-sprites-overnight` and `026-e037-b-grass-overnight`.
+- **Results:**
+  - Card A loaded with no damage message. After the load, no 16-byte run of the junk was anywhere in RAM. Diary 2 holds zero in all 6,714 padding bytes, and 0xCB in the last byte.
+  - The "Help" page showed "Zyx", then Nappy with a watering can and "5 Days left", Timid with an animal icon and "12 Days left", and Hoggy with a sickle and "3 Days left". In Diary 2, Nappy's and Hoggy's days were 4 and 2, and their hearts 48, from 50. Timid's were 12 and 50.
+  - Every sprite record in card A's saves holds kind 0.
+  - With the flags as built, the grass tiles joined their neighbours in several shapes. With all flags 0, each tile drew as a separate rounded square. With all flags 0x7FF0, the view matched the one with 0. Diary 2 holds 0x7FF0 in all 12 tiles, which stayed grass at stage 3.
+- **Conclusion:** the game ignores the padding and the last byte on load, and writes zero padding and a new last byte on save (status: verified). The low 4 bits of a tile's growth flags pick grown grass's look; bits 4 to 14 change nothing drawn, and the night keeps them (status: verified). The sprites' name, job bits 0 to 2, and job days are what the "Help" page shows, and a night of work counts the days down (status: verified). The sprites' kind and birthday stay hypothesized.
+
 ## E036: Read the medals, the shipped value, and the past ledgers past 3 bytes
 
 - **Date:** 2026-12-09

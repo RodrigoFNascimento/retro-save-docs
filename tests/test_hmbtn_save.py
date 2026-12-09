@@ -411,3 +411,13 @@ def test_reads_values_past_three_bytes(image):
     assert estate.shipped_value == 16_847_216
     assert estate.past_ledgers[0].earnings == 0x01000000
     assert parsed.player.medals == 0x01000000
+
+
+def test_reads_the_sprites_jobs_and_the_grass_flags(image):
+    put(image, 0x59C0 + 0xF8 + 0xB4, "H", 5)  # Nappy's job days
+    put(image, 0x59C0 + 0xF8 + 0xB8, "H", 0x02)  # Nappy's job: watering
+    put(image, 0x345C + 8 * 45 + 6, "H", 0x7FF3)  # row 1, column 0: grass look 3
+    parsed = Image.from_bytes(bytes(image))
+    nappy = parsed.harvest_sprites[1]
+    assert (nappy.job_days, nappy.flags & 0x7) == (5, 0x02)
+    assert parsed.field_tiles[45].growth_flags & 0xF == 3
