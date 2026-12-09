@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 5 draft
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 5
   ks-version: '0.11'
   endian: le
 doc: |

@@ -261,7 +261,7 @@ Follow these rules when you set a status:
 
 The script reads fixed layouts only. It stops with an error on a size, position, or repeat count given as an expression, on fields with `if`, on switch types, and on specs that import other specs, such as `hmbtn_save.ksy`.
 
-On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed. On the version 3 draft, with the decompilation's layout and the cap rule, it counted 727 verified, 31,126 hypothesized, and 24 unknown. On version 3, published in December 2026, it counted 9,654 verified, 22,199 hypothesized, and 24 unknown, and on version 4, 18,717 verified, 13,136 hypothesized, and 24 unknown.
+On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed. On the version 3 draft, with the decompilation's layout and the cap rule, it counted 727 verified, 31,126 hypothesized, and 24 unknown. On version 3, published in December 2026, it counted 9,654 verified, 22,199 hypothesized, and 24 unknown, on version 4, 18,717 verified, 13,136 hypothesized, and 24 unknown, and on version 5, 18,913 verified, 12,940 hypothesized, and 24 unknown.
 
 ## Test data
 
