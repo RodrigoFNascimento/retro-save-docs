@@ -319,12 +319,19 @@ def test_reads_the_counters_that_each_night_updates(image):
 
 def test_reads_the_regions_after_the_player(image):
     put(image, 0x345C, "2H", 0x16C, 2)  # the first field tile
+    put(image, 0x345C + 8 * (45 + 5), "2H2BH", 0x24, 0x168, 1, 2, 0x8000)  # row 1, column 5
+    put(image, 0x5784 + 8 * 48, "2H", 0x22, 0x16A)  # the last greenhouse tile
     put(image, 0x6088, "2h", 1, 0)  # rain today, sun tomorrow
     put(image, 0x6098 + 8, "2h", 19, 3)  # Karen marries Rick
     put(image, 0x594C + 4 * 16, "I", 0x8004FD6C)
     parsed = Image.from_bytes(bytes(image))
     assert len(parsed.field_tiles) == 25 * 45 and len(parsed.greenhouse_tiles) == 49
     assert (parsed.field_tiles[0].value, parsed.field_tiles[0].ground) == (0x16C, 2)
+    Item = Image.Item
+    crop = parsed.field_tiles[50]
+    assert (crop.value, crop.ground) == (Item.cucumber_seeds, Item.tilled_soil)
+    assert (crop.stage, crop.days_watered, crop.growth_flags) == (1, 2, 0x8000)
+    assert parsed.greenhouse_tiles[48].ground == Item.sown_soil
     assert (parsed.world.weather, parsed.world.weather_tomorrow) == (1, 0)
     wedding = parsed.world.rival_weddings[0]
     assert (wedding.groom, wedding.bride) == (19, 3)

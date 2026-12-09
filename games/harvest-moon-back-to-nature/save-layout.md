@@ -266,11 +266,56 @@ The player region, from image offset 0x3060, starts with the player's name, code
 
 ### Field and greenhouse tiles
 
-Each tile is 8 bytes: what's on it, such as a crop, a stone, or a stump; the soil under it; a level; an unused byte; and growth flags. The field has 25 rows of 45 tiles, and the greenhouse 7 rows of 7, row by row. Status: hypothesized.
+The field is 25 rows of 45 tiles of 8 bytes, row by row, from image offset 0x345C, save offset 0x3745. Tile (row r, column c) is at image offset 0x345C + 8 × (45r + c), and its centre is at X −4200 + 400c, Z 1400 − 400r, in the units of the farmer's position. Row 0 is the row nearest the farmhouse, and column 0 the one nearest the mailbox. The greenhouse is 7 rows of 7 tiles from image offset 0x5784, save offset 0x5AB4, with the centre of tile (0, 0) at X −1420, Z 1020 in the decompilation. Status: verified for the field's rows and columns, which the screen showed in place, and for the record; where each greenhouse tile is in the greenhouse is hypothesized ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
+
+| Byte | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0 | 2 | What the tile holds: soil, as in the next field, the item ID of the seed of a crop growing there, or an object | Verified for the values below marked so |
+| 2 | 2 | The ground: 0x167 untilled, 0x168 tilled, 0x169 watered, 0x16A sown, 0x16B watered and sown | Verified |
+| 4 | 1 | A crop's growth stage, from 0 when sown | Verified |
+| 5 | 1 | The days a crop has been watered at its stage | Verified |
+| 6 | 2 | Growth flags: bit 15 skips one day's growth; the low 4 bits are grown grass's shape among its neighbours, in the decompilation | Verified for bit 15; the rest hypothesized |
+
+Bytes 4 and 5 hold leftover values, such as 0x67 and 1, on tiles without a crop, and the game doesn't read them there.
+
+The values a tile can hold, from the saves and the decompilation:
+
+| Value | What the tile holds | Status |
+| --- | --- | --- |
+| 0x167, 0x168, 0x169 | Untilled, tilled, or watered soil; the ground holds the same | Verified for 0x168 and 0x169 |
+| 0x22 to 0x35 | A crop, by its seed's item ID, such as 0x22 for turnips | Verified for turnips, potatoes, cucumbers, strawberries, cabbages, and tomatoes |
+| 0x36 | Grass, by the grass seeds' ID | Hypothesized |
+| 0x3A, 0x3E, 0x40 | A stone, a branch, or weeds | Verified: the screen shows them where the save puts them |
+| 0x3B, 0x3C, 0x3D | The top-left tile of a big stone, a rock, or a stump, each 2 tiles by 2 | Hypothesized |
+| 0x16C to 0x174 | The other three tiles of those, in threes: right, bottom-right, bottom-left. 0x16C to 0x16E belong to the big stone, 0x16F to 0x171 to the rock, and 0x172 to 0x174 to the stump | Hypothesized; every 2-by-2 object in the saves is laid out this way |
+| 0x3F, 0x175 | Lumber, and lumber that rain or a storm turned | Hypothesized |
+
+The screen draws a crop by its value and stage: a sown crop at stage 0 shows only seeds in the soil, a turnip at stage 1 a sprout, and a crop at its grown stage the ripe plant. A summer crop in spring shows no plant ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
+
+Each night, the game updates every field tile, and every greenhouse tile when the greenhouse level isn't 0 ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)):
+
+- A crop whose season isn't today's withers to tilled soil, 0x168, with its stage, days, and flags cleared. In the decompilation, last season's crop past stage 0 drops to stage 1 instead, and grass grows in any season.
+- Watered ground dries: 0x16B becomes 0x16A, and 0x169 becomes 0x168, in the value too when it held 0x169.
+- A crop on watered ground below its grown stage counts a day, or clears bit 15 instead when it's set. When its days reach the crop's days for that stage, the stage moves on, the days go back to 0, and the ground becomes tilled soil, 0x168, so it needs watering again.
+- An untilled tile can turn into weeds, value 0x40, at random: 1 in 128 a night in spring, in the decompilation. Each card of E029 grew 7.
+- On a morning with rain, every tilled or sown field tile's ground becomes watered, 0x169 or 0x16B, and its value stays. The greenhouse stays dry.
+
+When you pick a grown crop that regrows, its stage goes back to the crop's regrow stage and bit 15 is set, so the next watered night doesn't count: a picked cucumber went from stage 3 to stage 1 ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
+
+The decompilation's crop table, in `src/main/game/farm_tables.c`, gives each crop's season, grown stage, regrow stage, and days for each stage. E029 confirmed these:
+
+| Crop | Seed ID | Stages tested | Result |
+| --- | --- | --- | --- |
+| Turnip | 0x22 | 0 and 1 | Each moves on after 2 watered days; stage 2 is grown |
+| Potato | 0x23 | 0 | Moves on after 3 watered days |
+| Cucumber | 0x24 | 3 | Grown; picking it leaves stage 1 |
+| Strawberry | 0x25 | 3 | Grown |
+| Cabbage | 0x26 | 2 | Moves on after 5 watered days; stage 3 is grown |
+| Tomato | 0x27 | 1 | A summer crop: withers in spring |
 
 ### Weather, options, and weddings
 
-Image offset 0x6088 holds today's weather and tomorrow's, 2 bytes each, then six 2-byte options: the message type, vibration, stereo, a status latch, and two unused values. Five 12-byte weddings follow from 0x6098, save offset 0x63DA, one for each rival couple: a date, then the groom's and the bride's villager indexes, -1 when unset. Status: hypothesized; the weather's flag is verified ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)).
+Image offset 0x6088 holds today's weather and tomorrow's, 2 bytes each: 0 sunny and 1 rain, then snow, storm, and blizzard in the decompilation. The night moves tomorrow's weather to today's and rolls a new one, and a morning with rain waters the field ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)). Six 2-byte options follow: the message type, vibration, stereo, a status latch, and two unused values. Five 12-byte weddings follow from 0x6098, save offset 0x63DA, one for each rival couple: a date, then the groom's and the bride's villager indexes, -1 when unset. Status: the weather is verified for 0 and 1 ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)); the rest is hypothesized.
 
 ### Family and ending
 
@@ -433,6 +478,6 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 ## Changes
 
-- **Version 3 draft, 2026-12-08:** confirms the animal records' flags, counters, and birthdays, the pond, the fish count, and the kinds of the chick, pony, calf, young cow, and lamb, through one night's update, and finds that the chicken's "pregnancy" is its age ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The save image spec renames it `age_days`. Confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
+- **Version 3 draft, 2026-12-08:** confirms the field and greenhouse tiles, what a tile holds, crop growth, watering, rain, and harvesting, through one night on two cards and one harvest ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)). The save image spec renames the tile's `kind` to `stage` and `unused_5` to `days_watered`, reads the value and the ground as items, and names the field tile values 0x16C to 0x175. Confirms the animal records' flags, counters, and birthdays, the pond, the fish count, and the kinds of the chick, pony, calf, young cow, and lamb, through one night's update, and finds that the chicken's "pregnancy" is its age ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The save image spec renames it `age_days`. Confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

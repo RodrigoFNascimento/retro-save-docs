@@ -94,16 +94,20 @@ seq:
     repeat-expr: 1125
     doc: |
       Image offset 0x345C, 0x2328 bytes, from RAM 0x80071DFC. The farm's
-      field, 25 rows of 45 tiles, row by row, in the decompilation. The
-      decompilation puts the centre of tile (0, 0) at X -4200, Z 1400.
+      field, 25 rows of 45 tiles, row by row: tile (row r, column c) is
+      tile 45r + c, with its centre at X -4200 + 400c, Z 1400 - 400r
+      (E029).
   - id: greenhouse_tiles
     type: field_tile
     repeat: expr
     repeat-expr: 49
     doc: |
       Image offset 0x5784, 0x188 bytes, from RAM 0x80074124. The
-      greenhouse, 7 rows of 7 tiles, in the decompilation, with the centre
-      of tile (0, 0) at X -1420, Z 1020.
+      greenhouse, 7 rows of 7 tiles, row by row, in the decompilation,
+      with the centre of tile (0, 0) at X -1420, Z 1020. Tiles 0, 8, and
+      48 grew overnight as field tiles do, with the greenhouse at level 1,
+      and rain didn't water them (E029). Where each tile is in the
+      greenhouse is hypothesized.
   - id: requests
     type: requests
     doc: Image offset 0x590C, 0x40 bytes, from RAM 0x800742AC.
@@ -834,7 +838,10 @@ types:
       - id: greenhouse_level
         type: u2
         -status: hypothesized
-        doc: 0 or 1.
+        doc: |
+          0 or 1. The night grows the greenhouse's crops only when it isn't
+          0, in the decompilation. The greenhouse's crops grew at 1 (E029);
+          0 is untested.
       - id: pending_request
         type: u2
         -status: hypothesized
@@ -1345,26 +1352,58 @@ types:
         -status: hypothesized
         doc: An animation and a facing for each point of slow_trail.
   field_tile:
-    doc: One 8-byte tile of the field or the greenhouse, in the decompilation.
+    doc: |
+      One 8-byte tile of the field or the greenhouse. The night's update,
+      planting, watering, and harvesting read and set every field as the
+      decompilation's field code does (E029).
     seq:
       - id: value
         type: u2
-        -status: hypothesized
-        doc: What's on the tile, such as a crop, a stone, or a stump.
+        -status: verified
+        doc: |
+          What the tile holds: soil (0x167 to 0x169, as in ground), the item
+          ID of the seed of a crop growing there, or an object, such as a
+          stone (0x3A), a branch (0x3E), or weeds (0x40). A 2-by-2 object
+          holds its item ID in its top-left tile and 0x16C to 0x174 in the
+          other three; the item enum names these. Verified for six crops,
+          tilled and watered soil, and the stones, branches, and weeds seen
+          on screen (E029).
+        enum: item
       - id: ground
         type: u2
-        -status: hypothesized
-        doc: The soil under it, from untilled to watered and sown.
-      - id: kind
+        -status: verified
+        doc: |
+          The soil under the tile: 0x167 untilled, 0x168 tilled, 0x169
+          watered, 0x16A sown, and 0x16B watered and sown. The night dries
+          0x169 to 0x168 and 0x16B to 0x16A, and rain the next morning waters
+          the field's tilled and sown tiles; a crop that reaches its next
+          stage goes back to 0x168 (E029).
+        enum: item
+      - id: stage
         type: u1
-        -status: hypothesized
-      - id: unused_5
+        -status: verified
+        doc: |
+          A crop's growth stage, from 0 when sown to the crop's grown stage,
+          when it can be picked. The screen draws a crop by its value and
+          stage (E029). Leftover values on tiles without a crop, which the
+          game doesn't read there.
+      - id: days_watered
         type: u1
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The days a crop has been watered at its stage. Each night on
+          watered ground adds 1, and the stage moves on, with this back at
+          0, once it reaches the crop's days for that stage (E029). The
+          decompilation names it unused_5 in the type, but its code reads
+          it as the days. Leftover values on tiles without a crop.
       - id: growth_flags
         type: u2
         -status: hypothesized
-        doc: Bit 15 skips one day's growth.
+        doc: |
+          Bit 15 skips one day's growth: the night clears it instead of
+          adding a day, and a harvest that leaves a regrowing crop sets it
+          (verified, E029). The low 4 bits are the shape of grown grass
+          among its neighbours, in the decompilation (hypothesized).
   requests:
     doc: The pending requests, in the decompilation.
     seq:
@@ -1409,14 +1448,18 @@ types:
     seq:
       - id: weather
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           Image offset 0x6088. Today's weather: 0 sunny and 1 rain, then
           snow, storm, and blizzard, in the decompilation. The game sets
-          event flag 0x12 plus this value each morning (E021).
+          event flag 0x12 plus this value each morning (E021). A morning
+          with 1 waters the field (E029). Verified for 0 and 1.
       - id: weather_tomorrow
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Tomorrow's weather, coded as weather. The night moves it to
+          weather and rolls a new one (E029). Verified for 0 and 1.
       - id: options
         type: settings
       - id: rival_weddings
@@ -2115,6 +2158,29 @@ enums:
     0x169: watered_soil
     0x16a: sown_soil
     0x16b: watered_sown_soil
+    0x16c:
+      id: big_stone_right
+      doc: |
+        A field tile value, not an item: the top-right tile of a big stone.
+        0x16D is its bottom-right tile and 0x16E its bottom-left, as the
+        saves place them. Hypothesized.
+    0x16d: big_stone_bottom_right
+    0x16e: big_stone_bottom_left
+    0x16f:
+      id: rock_right
+      doc: A field tile value, placed as the big stone's. Hypothesized.
+    0x170: rock_bottom_right
+    0x171: rock_bottom_left
+    0x172:
+      id: stump_right
+      doc: A field tile value, placed as the big stone's. Hypothesized.
+    0x173: stump_bottom_right
+    0x174: stump_bottom_left
+    0x175:
+      id: field_lumber
+      doc: |
+        A field tile value: lumber that rain or a storm turned, in the
+        decompilation. Hypothesized.
     0x176: harvest_sprite
     0x178: blue_magic_red_plant
     0x179: red_magic_red_plant

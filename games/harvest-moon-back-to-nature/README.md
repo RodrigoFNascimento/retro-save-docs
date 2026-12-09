@@ -1,6 +1,6 @@
 # Harvest Moon: Back to Nature
 
-This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. So are the animals' counters and flags that each night updates, the pond, and the event flags of the date, the first year, and the girls' affection; the decompilation names more, which stay hypothesized. The decompilation also gives a field to every other byte of the save image, which fits every save seen; those fields stay hypothesized. [Save layout](save-layout.md) documents all of it.
+This folder documents the save layout of Harvest Moon: Back to Nature for the PlayStation. The checksum is verified, and so are the basic fields that the game shows on screen: the date, money, feed, shipped counts, earnings, tool skill, tool upgrades, the records of chickens, cows, sheep, and the horse, and the hearts of the dog, the harvest sprites, and the farm animals, the medals, and the girls' affection. So are the animals' counters and flags that each night updates, the pond, the field and greenhouse tiles with their crops' growth, and the event flags of the date, the first year, and the girls' affection; the decompilation names more, which stay hypothesized. The decompilation also gives a field to every other byte of the save image, which fits every save seen; those fields stay hypothesized. [Save layout](save-layout.md) documents all of it.
 
 ## Save layout
 
@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E022 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E029 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -125,6 +125,8 @@ When you save over a diary, the game asks whether to overwrite it with the curso
 
 Just after a diary loads, the farmer can ignore the first presses, so `steer` stops short where he stands. Run it again until he moves; in E027 that took two or three runs ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
+To go back into the farmhouse, steer the farmer to X −4300, Z 4032, press Left until he stops at the door, at X −4628, and press X. He can't open the door with an item in his hands: press R2 first to put it in the rucksack. Leaving the house puts him outside at X −4464, Z 4032 ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
+
 ## Load a diary
 
 To load a diary from the title screen in PCSX-Redux, press Start on "PRESS START BUTTON", choose CONTINUE, then "MEMORY CARD slot 1", then the diary. Wait 300 to 600 frames after each choice: the game ignores buttons pressed while the screen changes. If Start seems to do nothing, take a screenshot before you press on, because the title screen can still be fading in.
@@ -148,6 +150,10 @@ To read the medals, go to the horse race in Rose Square on the 18th of Spring, t
 To read a girl's affection, talk to her: while her text waits for a button, a heart at the lower right of the text box shows her level by its color ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
 To read a villager's friendship, read the New Year letter that the villager sends. Set the date to the 30th of Winter, sleep, and read the mailbox on the 1st of Spring. To leave the farmhouse, steer the farmer to X 1386, Z −1017 and press Right. Outside, steer him to X −4792, Z 3007, the spot right of the red mailbox, face Left, and press X. Each X shows the next page, and a letter ends with its senders' names. Wait about 150 frames after each X before a screenshot, because the text box fills in slowly. The letters that wait a few days stay in the save's second message queue, and you can copy them to the mailbox's queue in RAM to read them that morning ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
+## Read the field
+
+The field lies beside the farmhouse: tile (row r, column c) has its centre at X −4200 + 400c, Z 1400 − 400r, so row 0, along Z 1400, is the row nearest the house. Outside, the D-pad follows the same axes as indoors, and the screen shows a row of tiles as a line running from upper left to lower right. To see the first dozen tiles of rows 0 to 3, steer the farmer to Z 1777, just north of the field, at X −3400 or −1800. To pick a crop, stand on the tile north of it, within about 330 units of its centre, face Down, and press X. X picked a cucumber from 285 and 326 units away, and did nothing from 367 ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
 
 ## Evidence
 

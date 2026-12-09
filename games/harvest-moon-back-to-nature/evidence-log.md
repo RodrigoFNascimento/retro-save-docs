@@ -24,6 +24,50 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E029: Sleep one night on a field of test tiles
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, with today's and tomorrow's weather 1 and the greenhouse level 0. Its field holds untilled soil, stones, branches, weeds, and 2-by-2 stones, rocks, and stumps, and no crop. The decompilation's `src/overlay/11_GF_FARM/field/field.c`, `field.h`, `greenhouse.c`, and `greenhouse.h`, `world/clock_events.c` and `weather.c`, `src/include/items.h`, and `src/main/game/farm_tables.c` and `farm_tables.h`, read verbatim at the commit cited in the README. In these, each night the game grows, dries, and withers the field's crops from the tile's value, ground, and the bytes after them, with no random part except weeds on untilled, tilled, and watered tiles, and the next morning's rain waters the field.
+- **Change:** a short Python script wrote 8-byte tiles, value, ground, stage, days, and flags, into field row 1, columns 0 to 11, and greenhouse tiles 0, 8, and 48, set the greenhouse level at image offset 0x236C to 1 and today's weather to 0, and recomputed every checksum. Two cards differ only in tomorrow's weather: `e029-a-sunny` sets it to 0, and `e029-b-rain` to 1. The tiles, with the ground 0x16B, watered and sown, unless given:
+  - Columns 0 to 4, turnip seeds, 0x22: stage 0 with 1 day; stage 0 with 0 days; stage 0 with 1 day on ground 0x16A, sown and dry; stage 1 with 1 day; and stage 0 with 0 days and flag bit 15.
+  - Column 5 cucumber seeds, 0x24, stage 3 on ground 0x168, tilled. Column 6 tomato seeds, 0x27, stage 1. Column 7 tilled soil, 0x168 in both fields, and column 8 watered soil, 0x169. Column 9 potato seeds, 0x23, stage 0 with 2 days. Column 10 cabbage seeds, 0x26, stage 2 with 4 days. Column 11 strawberry seeds, 0x25, stage 3 on ground 0x168.
+  - Greenhouse tiles 0, 8, and 48: turnip seeds as in columns 0, 1, and 2.
+
+  Each card was loaded from Diary 1. The farmer walked out of the farmhouse to X −2209 above column 5, at Z 1285 on card A and 1326 on card B, faced Down, and picked the cucumber with X. He put it away with R2, went back in, slept with "Make diary entry and then sleep", and the game saved to Diary 2. The cards were kept as card copies `017-e029-a-overnight` and `018-e029-b-overnight`. On card A, screenshots of row 1 were taken from X −3398 and −1799, Z 1777, before the cucumber was picked.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 66 bytes in 37 runs for card A's Diary 1, and the two cards' Diary 1 saves differ in 4 bytes: tomorrow's weather and three checksums. Their Diary 2 saves differ in 138 bytes in 105 runs. Results:
+  - After each load, RAM held the 15 tiles as written, at 0x80071DFC + 8 × tile for the field and 0x80074124 + 8 × tile for the greenhouse.
+  - On screen, row 1 ran in a line from the farmhouse's corner of the field, in column order: soil with seeds for columns 0 to 2 and 4, a sprout for column 3, a cucumber vine for column 5, soil with seeds for column 6, plain tilled soil and darker watered soil for columns 7 and 8, soil with seeds for column 9, a cabbage head for column 10, and a strawberry plant with red berries for column 11. Rows 0 and 2 showed stones, weeds, and branches where the save holds 0x3A, 0x40, and 0x3E.
+  - Picking the cucumber put item 0x43, a cucumber, in the farmer's hands, and left column 5 at stage 3 → 1 with flag bit 15 set, its value and ground unchanged. A first X, from Z 1367, did nothing.
+  - Both games woke on "6 Fri". Each Diary 2 holds, for the test tiles, as value, ground, stage, days, and flags:
+
+    | Tile | Card A, sunny | Card B, rain |
+    | --- | --- | --- |
+    | Column 0 | 0x22, 0x168, 1, 0, 0 | 0x22, 0x169, 1, 0, 0 |
+    | Column 1 | 0x22, 0x16A, 0, 1, 0 | 0x22, 0x16B, 0, 1, 0 |
+    | Column 2 | 0x22, 0x16A, 0, 1, 0, unchanged | 0x22, 0x16B, 0, 1, 0 |
+    | Column 3 | 0x22, 0x168, 2, 0, 0 | 0x22, 0x169, 2, 0, 0 |
+    | Column 4 | 0x22, 0x16A, 0, 0, 0 | 0x22, 0x16B, 0, 0, 0 |
+    | Column 5 | 0x24, 0x168, 1, 0, 0x8000 | 0x24, 0x169, 1, 0, 0x8000 |
+    | Column 6 | 0x168, 0x168, 0, 0, 0 | 0x168, 0x169, 0, 0, 0 |
+    | Column 7 | 0x168, 0x168, unchanged | 0x168, 0x169 |
+    | Column 8 | 0x168, 0x168 | 0x168, 0x169 |
+    | Column 9 | 0x23, 0x168, 1, 0, 0 | 0x23, 0x169, 1, 0, 0 |
+    | Column 10 | 0x26, 0x168, 3, 0, 0 | 0x26, 0x169, 3, 0, 0 |
+    | Column 11 | 0x25, 0x168, 3, 0, 0, unchanged | 0x25, 0x169, 3, 0, 0 |
+    | Greenhouse 0 | 0x22, 0x168, 1, 0, 0 | The same |
+    | Greenhouse 8 | 0x22, 0x16A, 0, 1, 0 | The same |
+    | Greenhouse 48 | 0x22, 0x16A, 0, 1, 0, unchanged | The same |
+
+  - Card A's weather became 0 today and 0 tomorrow; card B's 1 today and 0 tomorrow. On each card, 7 other field tiles changed, each from untilled soil, 0x167, to weeds, 0x40, with the ground 0x167, at different tiles on the two cards. No other greenhouse tile changed.
+  - Every value in the table is the one that the decompilation's night code gives, with the crops' days from its crop table, followed on card B by the rain's watering.
+- **Conclusion:** the field and greenhouse tiles are 8-byte records, and the game reads and updates each of their fields (status: verified, for the tiles and values tested):
+  - Bytes 0 and 1 are what the tile holds: a crop as its seed's item ID, or soil as 0x168 or 0x169, which the night dries. Byte 2 is the ground, 0x168 to 0x16B, which the night dries and the rain waters. Byte 4 is the crop's stage, and byte 5 its days watered at that stage, which the decompilation's type names unused. Bit 15 of the flags at byte 6 skips one day, and a picked crop that regrows sets it.
+  - A crop on watered ground counts a day, and moves on a stage with its days back at 0 and its ground tilled once it has the crop table's days for the stage: 2 for a turnip's stages 0 and 1, 3 for a potato's stage 0, and 5 for a cabbage's stage 2. A tomato, a summer crop, withers to tilled soil in spring. The grown stages are 2 for a turnip and 3 for a cucumber, a strawberry, and a cabbage, and a picked cucumber regrows from stage 1.
+  - Tomorrow's weather becomes today's overnight, and a morning with weather 1, rain, waters every tilled and sown tile of the field, not of the greenhouse.
+  - Tile 45r + c of the field is row r, column c, at X −4200 + 400c, Z 1400 − 400r: the screen showed row 1 in column order, rows 0 and 2 beside it, and X picked column 5 from above it. Values 0x3A, 0x40, and 0x3E are a stone, weeds, and a branch.
+  - The greenhouse at level 1 grows its crops as the field does. Where tiles 0, 8, and 48 are in the greenhouse wasn't seen, so the greenhouse's layout stays hypothesized, and so do the 2-by-2 objects, grass, lumber, and the winter rules.
+
 ## E028: Sleep one night with animals whose every counter is set
 
 - **Date:** 2026-12-08

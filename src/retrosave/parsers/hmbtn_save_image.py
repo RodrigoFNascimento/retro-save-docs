@@ -392,6 +392,16 @@ class HmbtnSaveImage(KaitaiStruct):
         watered_soil = 361
         sown_soil = 362
         watered_sown_soil = 363
+        big_stone_right = 364
+        big_stone_bottom_right = 365
+        big_stone_bottom_left = 366
+        rock_right = 367
+        rock_bottom_right = 368
+        rock_bottom_left = 369
+        stump_right = 370
+        stump_bottom_right = 371
+        stump_bottom_left = 372
+        field_lumber = 373
         harvest_sprite = 374
         blue_magic_red_plant = 376
         red_magic_red_plant = 377
@@ -1269,7 +1279,10 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class FieldTile(KaitaiStruct):
-        """One 8-byte tile of the field or the greenhouse, in the decompilation."""
+        """One 8-byte tile of the field or the greenhouse. The night's update,
+        planting, watering, and harvesting read and set every field as the
+        decompilation's field code does (E029).
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.FieldTile, self).__init__(_io)
             self._parent = _parent
@@ -1277,10 +1290,10 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.value = self._io.read_u2le()
-            self.ground = self._io.read_u2le()
-            self.kind = self._io.read_u1()
-            self.unused_5 = self._io.read_u1()
+            self.value = KaitaiStream.resolve_enum(HmbtnSaveImage.Item, self._io.read_u2le())
+            self.ground = KaitaiStream.resolve_enum(HmbtnSaveImage.Item, self._io.read_u2le())
+            self.stage = self._io.read_u1()
+            self.days_watered = self._io.read_u1()
             self.growth_flags = self._io.read_u2le()
 
 
