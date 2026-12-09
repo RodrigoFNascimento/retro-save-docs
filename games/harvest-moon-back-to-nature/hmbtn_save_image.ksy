@@ -167,24 +167,25 @@ types:
   animals:
     doc: |
       The animal region, from RAM 0x800742EC, in the order of the
-      decompilation's animal type. E018 and E019 confirmed the first two
-      chicken records, the first two cow and sheep records, and the horse.
+      decompilation's animal type. E018, E019, and E028 confirmed the first
+      four chicken records, the first seven cow and sheep records, the
+      horse, and the pond, and E028 the fields that each night updates.
     seq:
       - id: chickens
         type: chicken
         repeat: expr
         repeat-expr: 10
-        doc: Image offset 0x0000. Verified for the first two (E018).
+        doc: Image offset 0x0000. Verified for the first four (E018, E028).
       - id: livestock
         type: livestock
         repeat: expr
         repeat-expr: 20
         doc: |
-          Cows and sheep, image offset 0x0708. Verified for the first two
-          (E019).
+          Cows and sheep, image offset 0x0708. Verified for the first seven
+          (E019, E028).
       - id: pond
         type: pond
-        doc: Image offset 0x1568.
+        doc: Image offset 0x1568. Verified for the first three fish (E028).
       - id: pad_16f6
         size: 2
         -status: hypothesized
@@ -193,11 +194,12 @@ types:
         type: pet
         -status: hypothesized
         doc: |
-          Image offset 0x16F8. Its hearts were verified (E015), but not its
-          kind or name, so the record counts as hypothesized.
+          Image offset 0x16F8. Its hearts and training were verified (E015,
+          E028), but not its kind or name, so the record counts as
+          hypothesized.
       - id: horse
         type: pet
-        doc: Image offset 0x17E8. Verified (E019).
+        doc: Image offset 0x17E8. Verified (E019, E028).
       - id: field_actions
         type: field_action
         repeat: expr
@@ -206,6 +208,7 @@ types:
         doc: |
           Image offset 0x18D8. The decompilation's farm actions: the items
           and visitors that the farm places each day, such as wild animals.
+          Zero in every save seen (E023, E028).
       - id: extra_chickens
         type: chicken
         repeat: expr
@@ -219,7 +222,9 @@ types:
         type: mode_slot
         repeat: expr
         repeat-expr: 4
-        doc: Image offset 0x1F14. One for each farm mode, in the decompilation.
+        doc: |
+          Image offset 0x1F14. One for each farm mode, in the decompilation.
+          Every slot holds -1 in every save seen (E028).
       - id: spawn_gate
         type: u2
         -status: hypothesized
@@ -228,10 +233,13 @@ types:
         repeat: expr
         repeat-expr: 5
         -status: hypothesized
+        doc: 12, 18, 24, 30, and 36 in every save seen (E028).
       - id: fish_count
         type: s2
-        -status: hypothesized
-        doc: The pond's live fish, in the decompilation.
+        -status: verified
+        doc: |
+          Image offset 0x1F30. The number of fish in the pond, which the
+          game counts each night (E028).
       - id: pending_track
         type: s2
         -status: hypothesized
@@ -277,8 +285,8 @@ types:
         type: s2
         -status: hypothesized
       - id: birthday
-        type: date
-        doc: Byte 0x1A. The animal's birthday, in the decompilation.
+        type: birthday
+        doc: Byte 0x1A. The animal's birthday and age.
       - id: facing
         type: u2
         -status: hypothesized
@@ -308,8 +316,12 @@ types:
         type: u4
         -status: hypothesized
         doc: |
-          Byte 0x34. The decompilation's actor flags, such as fed today (bit
-          0), talked to today (bit 1), and adult (bit 15).
+          Byte 0x34. The actor flags. E028 verified bit 0 fed today, bit 1
+          talked to today, bit 4 fed yesterday, bit 5 trained today, bit 9
+          a newborn waits to be named, bit 15 adult, and bit 16 a sheep, as
+          the night's update reads and sets them. The decompilation names
+          the others. The field stays hypothesized, because the report
+          counts bytes and most bits are untested.
       - id: position
         type: vector
       - id: speed
@@ -338,9 +350,14 @@ types:
       - id: days_sick
         type: u2
         -status: hypothesized
-      - id: pregnancy
+      - id: age_days
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0xB0. The chicken's age in days: the game sets kind chick
+          below 10 and chicken from 10, on load and each night (E028). The
+          decompilation names it a pregnancy, and treats an age below 3 as
+          an egg.
       - id: unused_b2
         type: s2
         -status: hypothesized
@@ -355,17 +372,24 @@ types:
         -status: hypothesized
       - id: days_sick
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: Byte 0xAE. 0 when healthy; it grows by 1 each night (E028).
       - id: growth_days
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: Byte 0xB0. It grows by 1 each night, up to 31 (E028).
       - id: pregnancy
         type: u2
-        -status: hypothesized
-        doc: Days pregnant; the decompilation's birth comes after 21.
+        -status: verified
+        doc: |
+          Byte 0xB2. 0 when not pregnant, then days pregnant. It grows by 1
+          each night, and at 21 goes back to 0 and sets flag bit 9 (E028).
       - id: days_since_shearing
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0xB4. It grows by 1 each night while flag bit 4 is set, and
+          only for a record with flag bit 16, a sheep (E028).
       - id: helper_number
         type: s2
         -status: hypothesized
@@ -378,10 +402,10 @@ types:
         size: 0xac
       - id: training
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The dog's intelligence or the horse's stamina, 0 to 255, in the
-          decompilation.
+          Byte 0xAC. The dog's intelligence or the horse's stamina, 0 to
+          255. It grows each night that flag bit 5 is set (E028).
       - id: pad_ae
         size: 0x32
         -status: hypothesized
@@ -456,20 +480,25 @@ types:
         repeat-expr: 99
       - id: fed
         type: u2
-        -status: hypothesized
-        doc: Bit 0 is set once the fish are fed today.
+        -status: verified
+        doc: |
+          Bit 0 is set once the fish are fed today. Only then do the fish
+          age overnight, and the night clears it (E028).
   fish:
     seq:
       - id: item
         type: u2
-        -status: hypothesized
-        doc: The item ID of a small, medium, or large fish; 0 for none.
+        -status: verified
+        doc: |
+          The item ID, 0xA3 for a small fish, 0xA2 for a medium one, and
+          0xA1 for a large one; 0 for none (E028).
       - id: days
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The decompilation's fish grows medium after 10 days, large after
-          20, and spawns small ones after 30.
+          The fish's age in days: from 10 it's medium, and from 20 large
+          (E028). In the decompilation, at 30 it goes back to 20 and may
+          spawn small fish.
   mode_slot:
     seq:
       - id: value
@@ -734,6 +763,29 @@ types:
         type: s2
         -status: hypothesized
         doc: The minutes since midnight; 360 is 6:00.
+  birthday:
+    doc: An animal's birthday, in the clock's order.
+    seq:
+      - id: year
+        type: s2
+        -status: verified
+        doc: |
+          The animal's age in years, which the farm status lists show as
+          "Age". It grows by 1 on the night that the new date reaches the
+          birthday's season and day (E028).
+      - id: season
+        type: s2
+        -status: hypothesized
+        doc: Only season 0 was tested.
+      - id: day
+        type: s2
+        -status: verified
+        doc: |
+          Counted from 0. The lists show it as it is for chickens and cows,
+          and plus 1 for sheep (E028).
+      - id: weekday
+        type: s2
+        -status: hypothesized
   date:
     doc: A date, in the clock's order.
     seq:
@@ -1570,33 +1622,47 @@ types:
 enums:
   animal_kind:
     0: none
+    0x106:
+      id: adult_dog
+      doc: From the decompilation. Hypothesized.
     0x107:
       id: dog
-      doc: Seen in the dog's record (E019). Hypothesized.
+      doc: |
+        Seen in the dog's record (E019); the decompilation names it the
+        young dog. Hypothesized.
     0x109:
       id: chicken
       doc: Verified (E018).
+    0x10a:
+      id: chick
+      doc: Verified (E028).
     0x15e:
       id: pony
-      doc: From the decompilation. Hypothesized.
+      doc: Verified (E028).
     0x15f:
       id: horse
       doc: Verified (E019).
     0x160:
       id: calf
-      doc: From the decompilation. Hypothesized.
+      doc: Verified (E028).
     0x161:
       id: young_cow
-      doc: From the decompilation. Hypothesized.
+      doc: Verified (E028).
     0x162:
       id: cow
       doc: Verified (E019).
+    0x163:
+      id: visiting_cow
+      doc: From the decompilation. Hypothesized.
     0x164:
       id: lamb
-      doc: From the decompilation. Hypothesized.
+      doc: Verified (E028).
     0x165:
       id: sheep
       doc: Verified (E019).
+    0x166:
+      id: visiting_sheep
+      doc: From the decompilation. Hypothesized.
   villager_index:
     0: unnamed_0
     1: jeff

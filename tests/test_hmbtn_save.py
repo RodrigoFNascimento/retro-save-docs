@@ -285,9 +285,36 @@ def test_reads_the_animal_records(image):
 
 
 def test_keeps_an_unlisted_animal_kind_as_a_number(image):
-    put(image, 0x0878, "H", 0x163)  # the third livestock record
+    put(image, 0x0878, "H", 0x167)  # the third livestock record
     animals = Image.from_bytes(bytes(image)).animals
-    assert animals.livestock[2].actor.kind == 0x163
+    assert animals.livestock[2].actor.kind == 0x167
+    assert not isinstance(animals.livestock[2].actor.kind, Image.AnimalKind)
+
+
+def test_reads_the_counters_that_each_night_updates(image):
+    Kind = Image.AnimalKind
+    put(image, 0x0168, "H", 0x10A)  # the third chicken: a chick
+    put(image, 0x0168 + 0xB0, "H", 6)  # its age in days
+    calf = 0x0708 + 2 * 0xB8
+    put(image, calf, "H", 0x160)
+    put(image, calf + 0x1A, "4h", 1, 0, 4, 0)  # born on the 5th of Spring, a year ago
+    put(image, calf + 0x34, "I", 0x10010)  # fed yesterday, and a sheep's bit
+    put(image, calf + 0xAE, "4H", 2, 14, 6, 3)  # sick, growth, pregnancy, shearing
+    put(image, 0x17E8 + 0xAC, "h", 52)  # the horse's training
+    put(image, 0x1568, "2H", 0xA2, 10)  # the first fish: medium, 10 days
+    put(image, 0x16F4, "H", 1)  # the pond is fed
+    put(image, 0x1F30, "h", 1)  # one fish
+    animals = Image.from_bytes(bytes(image)).animals
+    chick = animals.chickens[2]
+    assert chick.actor.kind == Kind.chick and chick.age_days == 6
+    cow = animals.livestock[2]
+    assert cow.actor.kind == Kind.calf
+    assert (cow.actor.birthday.year, cow.actor.birthday.season, cow.actor.birthday.day) == (1, 0, 4)
+    assert cow.actor.flags == 0x10010
+    assert (cow.days_sick, cow.growth_days, cow.pregnancy, cow.days_since_shearing) == (2, 14, 6, 3)
+    assert animals.horse.training == 52
+    assert (animals.pond.fish[0].item, animals.pond.fish[0].days) == (0xA2, 10)
+    assert animals.pond.fed == 1 and animals.fish_count == 1
 
 
 def test_reads_the_regions_after_the_player(image):

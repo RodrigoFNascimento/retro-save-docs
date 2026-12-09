@@ -180,17 +180,19 @@ Each animal is an [animal record](#animal-record), in the animal region from ima
 
 | Animal | Image offset | Save offset of the first record | Record size | Count | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chickens | 0x0000 | 0x0280 | 0xB4 | 10 | Verified for the first two records | [E017](evidence-log.md#e017-buy-a-chicken), [E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken) |
-| Cows and sheep | 0x0708 | 0x0996 | 0xB8 | 20 | Verified for the first two records | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse) |
-| Pond: 99 fish of 4 bytes, then a fed flag and 2 bytes of padding | 0x1568 | 0x1813 | 0x190 | 1 | Hypothesized | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far) |
-| Dog | 0x16F8 | 0x19A6 | 0xF0 | 1 | Verified for its hearts value | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
-| Horse | 0x17E8 | 0x1A98 | 0xF0 | 1 | Verified | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse) |
-| Farm actions: the items and visitors the farm places each day | 0x18D8 | 0x1B8A | 0xB0 | 6 | Hypothesized | |
+| Chickens | 0x0000 | 0x0280 | 0xB4 | 10 | Verified for the first four records | [E017](evidence-log.md#e017-buy-a-chicken), [E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
+| Cows and sheep | 0x0708 | 0x0996 | 0xB8 | 20 | Verified for the first seven records | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
+| Pond: 99 fish of 4 bytes, then a fed flag and 2 bytes of padding. See [Pond](#pond). | 0x1568 | 0x1813 | 0x190 | 1 | Verified for the first three fish and the fed flag; the padding is hypothesized | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
+| Dog | 0x16F8 | 0x19A6 | 0xF0 | 1 | Verified for its hearts value and training | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
+| Horse | 0x17E8 | 0x1A98 | 0xF0 | 1 | Verified | [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
+| Farm actions: the items and visitors the farm places each day | 0x18D8 | 0x1B8A | 0xB0 | 6 | Hypothesized; zero in every save seen | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far), [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set) |
 | Extra chickens, which the save code clears | 0x1CF8 | 0x1FB2 | 0xB4 | 3 | Hypothesized; zero in every save seen | [E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far) |
 
-The animal region ends at image offset 0x1F14 with four 4-byte farm mode slots, then a 2-byte spawn gate, five 2-byte move speeds, the pond's live fish count, and a pending track (status: hypothesized).
+The animal region ends at image offset 0x1F14 with four 4-byte farm mode slots, then a 2-byte spawn gate, five 2-byte move speeds, the pond's fish count at image offset 0x1F30, and a pending track. The game counts the fish into 0x1F30 each night (status: verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The other fields are hypothesized: in every save seen, the mode slots hold -1, the spawn gate and the pending track 0, and the move speeds 12, 18, 24, 30, and 36.
 
-The farm status screen counts each chicken, cow, and sheep by its record's kind, and lists each one with its name and hearts. It lists the horse on its first page only when the horse's kind isn't 0 ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken), [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
+The farm status screen counts each chicken, cow, and sheep by its record's kind, and lists each one with its name and hearts. It lists the horse on its first page only when the horse's kind isn't 0 ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken), [E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)). It counts calves and young cows as cows, and lambs as sheep, and draws them with a smaller icon. A pregnant cow or sheep has a red heart on its icon. Each row ends with the birthday: a season icon, the day, and "Age" with the year. The day is the birthday's day value for chickens and cows, and that value plus 1 for sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)).
+
+Each night the game updates every animal record, as [Overnight updates](#overnight-updates) describes.
 
 ### Harvest sprites
 
@@ -287,32 +289,83 @@ Every animal record, harvest sprite, and farm action starts with the same 0xAC-b
 | 0x04 | 18 | Name: nine 2-byte character codes. See [Names](#names). | Verified for chickens, cows, sheep, and the horse |
 | 0x16 | 2 | Hearts value: the farm status screens show one heart for each 25. | Verified for values up to 255; the high byte is hypothesized |
 | 0x18 | 2 | A wait timer | Hypothesized |
-| 0x1A | 8 | Birthday: year, season, day, and weekday, 2 bytes each | Hypothesized |
+| 0x1A | 2 | Birthday's year: the animal's age in years, which the lists show as "Age". It grows by 1 on the night that the new date reaches the birthday's season and day. | Verified for cows and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
+| 0x1C | 2 | Birthday's season | Hypothesized: only season 0 was tested |
+| 0x1E | 2 | Birthday's day, counted from 0 | Verified for chickens, cows, and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
+| 0x20 | 2 | Birthday's weekday | Hypothesized |
 | 0x22 | 0x12 | Facing, action, and task values, then the map and area it's in | Hypothesized |
-| 0x34 | 4 | Flags, such as fed today (bit 0) and talked to today (bit 1) | Hypothesized |
+| 0x34 | 4 | Flags. See [Animal flags](#animal-flags). | Verified for the bits that the table marks verified |
 | 0x38 | 0x40 | Position, speed, destination, and target, 16 bytes each | Hypothesized |
 | 0x78 | 0x30 | Sprite state, which holds RAM addresses | Hypothesized |
 | 0xA8 | 4 | A cue | Hypothesized |
 
-The kind's own fields follow the head, 2 bytes each: for a chicken, grazing time, days sick, and pregnancy; for a cow or sheep, graze count, days sick, growth days, pregnancy, days since shearing, and the harvest sprite that tends it; for the dog and the horse, a training value, the dog's intelligence or the horse's stamina. Status: hypothesized.
+The kind's own fields follow the head, 2 bytes each:
+
+| Offset | Chicken | Cow or sheep | Dog or horse |
+| --- | --- | --- | --- |
+| 0xAC | Grazing time (hypothesized) | Graze count; 5 or more counts as fed (hypothesized) | Training: the dog's intelligence or the horse's stamina, 0 to 255 (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
+| 0xAE | Days sick (hypothesized) | Days sick: 0 when healthy, and it grows by 1 each night (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | 0x32 bytes the decompilation doesn't use, then 0x10 bytes of sprite places (hypothesized) |
+| 0xB0 | Age in days: a chick below 10 and a chicken from 10. The decompilation names it a pregnancy. (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | Growth days, which grow by 1 each night up to 31 (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | |
+| 0xB2 | Unused (hypothesized) | Pregnancy: 0 when not pregnant, then the days since the start. It grows by 1 each night, and at 21 goes back to 0 and sets flag bit 9 (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | |
+| 0xB4 | | Days since shearing, which grows by 1 each night while flag bit 4 is set, up to 7 in the decompilation; sheep only (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | |
+| 0xB6 | | The harvest sprite that tends it, or -1 (hypothesized) | |
+
+A chicken's age sets its kind: the game sets kind 0x10A below 10 days and 0x109 from 10, on load and each night, and lists the chick with a chick icon. In the decompilation, an age below 3 is an egg. A chick's hearts don't change at night. In the decompilation, a calf's or lamb's growth days set its kind in the same way when it's drawn on the farm: a calf below 14, a young cow below 28, and a lamb below 14. Status: verified for the chickens, hypothesized for the cows and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)).
 
 The game loaded a cow, a sheep, and a horse whose records held only a kind, a name, and a hearts value, with every other byte 0 ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
+
+### Animal flags
+
+Byte 0x34 of every animal record holds 32 flags. The night's update reads and sets these ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)):
+
+| Bit | Meaning | Status |
+| --- | --- | --- |
+| 0 | Fed today. Overnight, a fed cow or sheep gains 1 hearts value and sets bit 4; an unfed one loses 10, and an unfed chicken 20. The night clears the bit. | Verified for cows and sheep, and for an unfed chicken; a fed chicken's gain, 10 in the decompilation, wasn't tested |
+| 1 | Talked to today. Overnight, a cow gains 3 and the horse 2; the decompilation gives a sheep 3 and the dog 2. The night clears the bit. | Verified for a cow and the horse |
+| 4 | Fed yesterday. A sheep's days since shearing grow only while it's set. | Verified |
+| 5 | Trained today. Overnight, the dog's or horse's training grows by 1 to 3, by its hearts, and it doesn't lose the night's 1 hearts value. The night clears the bit. | Verified for a step of 2 |
+| 9 | A newborn waits to be named: set when a pregnancy ends | Verified |
+| 15 | Adult: set when the pony grows into a horse | Verified |
+| 16 | A sheep: without it, the game updates a sheep's record as a cow's | Verified |
+
+The decompilation names other bits too, such as prize winner (bit 6), died (bit 8), held by the player (bit 17), contest entrant (bit 18), died of old age (bit 19), and adult sprite (bit 23); those stay hypothesized. Bits 21, 23, and 27 appeared in records after the game loaded them, so the game also keeps bits that only matter while it runs.
+
+### Overnight updates
+
+Each night, the game updates the animal records as the decompilation's end-of-day code does. These changes were seen ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)):
+
+- The flags change the hearts value and training, as [Animal flags](#animal-flags) lists.
+- A cow's or sheep's days sick, growth days, pregnancy, and days since shearing grow, and a chicken's age.
+- An animal's birthday year grows when the new day matches its birthday's season and day.
+- The pony becomes a horse, kind 0x15F with flag bit 15, on a night on or after its birthday in a later year.
+- The dog and the horse lose 5 hearts value when it rained and they're outside: the dog's record has area 1, the farm.
+- A fed pond's fish each gain a day. A fish of 10 days or more becomes a medium fish, and of 20 days or more a large one. The night clears the pond's fed flag and counts the fish into image offset 0x1F30.
+
+In the decompilation, the night also rolls sickness for animals with no hearts, death for animals sick for 3 days or more, and death by old age for chickens from age 3, sheep from 3, and cows from 8. These weren't tested.
+
+### Pond
+
+The pond is 99 fish of 4 bytes from image offset 0x1568, then a 2-byte fed value at 0x16F4 and 2 bytes of padding. Each fish is an item ID, 0xA3 for a small fish, 0xA2 for a medium one, and 0xA1 for a large one, or 0 for none, and a 2-byte count of days. Bit 0 of the fed value is set when you feed the fish. Status: verified for the first three fish and the fed value; the padding is hypothesized ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). In the decompilation, a fish of 30 days goes back to 20 and may spawn small fish, fewer as the pond fills.
 
 ### Animal kinds
 
 | Kind | Animal | Status |
 | --- | --- | --- |
-| 0x107 | Dog | Hypothesized: the dog's record holds it ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
+| 0x106 | Adult dog | Hypothesized, from the decompilation: the dog grows up in the Fall of the first year |
+| 0x107 | Young dog | Hypothesized: the dog's record holds it ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)), and the decompilation names it |
 | 0x109 | Chicken | Verified ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken)) |
-| 0x15E | Pony | Hypothesized, from the decompilation |
+| 0x10A | Chick | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
+| 0x15E | Pony | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x15F | Horse | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x160 | Calf | Hypothesized, from the decompilation |
-| 0x161 | Young cow | Hypothesized, from the decompilation |
+| 0x160 | Calf | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
+| 0x161 | Young cow | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x162 | Cow | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x164 | Lamb | Hypothesized, from the decompilation |
+| 0x163 | A visiting cow | Hypothesized, from the decompilation |
+| 0x164 | Lamb | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x165 | Sheep | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
+| 0x166 | A visiting sheep | Hypothesized, from the decompilation |
 
-The decompilation's farm status screen counts kinds 0x160 to 0x163 as cattle; what 0x163 is is unknown.
+The farm status screen counts the calf, the young cow, and the cow as cows, and the lamb and the sheep as sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The decompilation counts kinds 0x160 to 0x163 and 0x164 to 0x166, and names 0x163 and 0x166 the cow and sheep that visit the farm each day; those two weren't tested.
 
 ### Names
 
@@ -380,6 +433,6 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 ## Changes
 
-- **Version 3 draft, 2026-12-08:** confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
+- **Version 3 draft, 2026-12-08:** confirms the animal records' flags, counters, and birthdays, the pond, the fish count, and the kinds of the chick, pony, calf, young cow, and lamb, through one night's update, and finds that the chicken's "pregnancy" is its age ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The save image spec renames it `age_days`. Confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.
 - **Version 2, 2026-12-08:** adds the [event flags](#event-flags), from experiments E021 and E022, and splits the save image's 0xC4-byte flags region into an unknown part and the event flags. The save image spec, `hmbtn_save_image.ksy`, reads them as `event_flags`.
 - **Version 1, 2026-12-08:** the first version, covering the checksum and the basic fields, from experiments E001 to E020.

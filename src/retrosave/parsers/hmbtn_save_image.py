@@ -36,15 +36,19 @@ class HmbtnSaveImage(KaitaiStruct):
 
     class AnimalKind(IntEnum):
         none = 0
+        adult_dog = 262
         dog = 263
         chicken = 265
+        chick = 266
         pony = 350
         horse = 351
         calf = 352
         young_cow = 353
         cow = 354
+        visiting_cow = 355
         lamb = 356
         sheep = 357
+        visiting_sheep = 358
 
     class Item(IntEnum):
         nothing = 0
@@ -587,7 +591,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
             self.hearts = self._io.read_u2le()
             self.wait_timer = self._io.read_s2le()
-            self.birthday = HmbtnSaveImage.Date(self._io, self, self._root)
+            self.birthday = HmbtnSaveImage.Birthday(self._io, self, self._root)
             self.facing = self._io.read_u2le()
             self.action = self._io.read_u2le()
             self.task_no = self._io.read_s2le()
@@ -621,8 +625,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
     class Animals(KaitaiStruct):
         """The animal region, from RAM 0x800742EC, in the order of the
-        decompilation's animal type. E018 and E019 confirmed the first two
-        chicken records, the first two cow and sheep records, and the horse.
+        decompilation's animal type. E018, E019, and E028 confirmed the first
+        four chicken records, the first seven cow and sheep records, the
+        horse, and the pond, and E028 the fields that each night updates.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Animals, self).__init__(_io)
@@ -717,6 +722,25 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
 
+    class Birthday(KaitaiStruct):
+        """An animal's birthday, in the clock's order."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.Birthday, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.year = self._io.read_s2le()
+            self.season = self._io.read_s2le()
+            self.day = self._io.read_s2le()
+            self.weekday = self._io.read_s2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
     class Chicken(KaitaiStruct):
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Chicken, self).__init__(_io)
@@ -730,7 +754,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.actor = HmbtnSaveImage.Actor(_io__raw_actor, self, self._root)
             self.grazing_time = self._io.read_u2le()
             self.days_sick = self._io.read_u2le()
-            self.pregnancy = self._io.read_u2le()
+            self.age_days = self._io.read_u2le()
             self.unused_b2 = self._io.read_s2le()
 
 

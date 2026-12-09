@@ -24,6 +24,46 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E028: Sleep one night with animals whose every counter is set
+
+- **Date:** 2026-12-08
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, with today's and tomorrow's weather 1, one chicken, Joan, the dog, Bob, and no cow, sheep, horse, or fish. The decompilation's `src/include/actor.h` and `items.h`, `src/overlay/11_GF_FARM/animals/` (`animals.c`, `chicken.c`, `livestock.c`, `dog.c`, `horse.c`, and their headers), `field/pond.c` and `pond.h`, and `menu/status_pages.c`, read verbatim at the commit cited in the README. In these, each night the game updates every animal record from its flags at byte 0x34 and the 2-byte counters after its head, and the updates have no random part when no animal is sick for 3 days or more, or old.
+- **Change:** a short Python script filled records with only a kind, a name, hearts, a birthday from byte 0x1A, flags, and counters, every other byte 0, and recomputed every checksum. Two cards differ only in the daily flags: `e028-a-flags` sets fed today (bit 0), talked to today (bit 1), and trained today (bit 5) where listed, and the pond's fed value to 1; `e028-b-no-flags` leaves them clear. Each card was loaded from Diary 1, the farm status pages were read on card A, the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2. The cards were kept as card copies `015-e028-a-overnight` and `016-e028-b-overnight`.
+  - Cows and sheep, records 0 to 6 from image offset 0x708, with the counters at bytes 0xAE (days sick), 0xB0 (growth days), 0xB2 (pregnancy), and 0xB4 (days since shearing): "Aa", kind 0x162, hearts 100, born on day 9, growth 28, pregnancy 5, fed; "Bb", 0x162, 100, sick 1, growth 31, pregnancy 20, talked to; "Cc", 0x160, 50, born on day 4 a year ago, growth 13, fed; "Dd", 0x161, 50, born on day 5 a year ago, growth 27, fed; "Ee", 0x164, 50, growth 13, fed, and flag bit 16; "Ff", 0x165, 60, growth 31, pregnancy 1, shearing 3, fed yesterday (bit 4), fed, and bit 16; "Kk", the same as "Ff" without pregnancy and without bit 16.
+  - Chickens, records 1 to 3, with byte 0xAE days sick and byte 0xB0 the decompilation's "pregnancy": "Gg", kind 0x10A, hearts 50, 0xB0 9; "Hh", 0x109, 100, sick 1, 0xB0 5, fed; "Jj", 0x109, 100, 0xB0 12.
+  - The dog's record: hearts 15, byte 0xAC 40, trained. The horse's record, image offset 0x17E8: "Ii", kind 0x15E, hearts 150, born on day 3 a year ago, byte 0xAC 50, talked to and trained.
+  - The pond, image offset 0x1568: fish 0 to 2 as item 0xA3 with 9 days, 0xA2 with 19, and 0xA1 with 25.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 297 bytes in 106 runs for card A, and 288 in 97 runs for card B. Results:
+  - Both cards loaded as "5 Thu". The first farm status page showed 4 beside the chicken icon, 4 beside the cow icon, 3 beside the sheep icon, and 3 beside the fish icon, and "Ii" with 6 hearts below Bob. The chicken list showed Gg and Hh with a chick icon, and Joan and Jj with a chicken icon. The cow list showed Aa and Bb with a red heart on the cow icon, Cc and Dd with a smaller cow icon, and each row "/ 9 Age 0" for Aa and Bb, "/ 4 Age 1" for Cc, and "/ 5 Age 1" for Dd. The sheep list showed Ee with a smaller icon, Ff with a red heart, and "/10 Age 0" on every row. In RAM after the load, Hh's kind was 0x10A, and the other kinds were as written.
+  - Both games woke on "6 Fri". Each Diary 2 holds the date day 5, weekday 5. The two Diary 2 saves differ in 163 bytes. In both, after the night:
+
+    | Record | Card A | Card B |
+    | --- | --- | --- |
+    | Aa | hearts 101, growth 29, pregnancy 6, flags 0x10 | hearts 90, growth 29, pregnancy 6, flags 0 |
+    | Bb | hearts 93, sick 2, growth 31, pregnancy 0, flags 0x200 | hearts 90, the rest as card A |
+    | Cc | hearts 51, growth 14, born a year ago | hearts 40, the same |
+    | Dd | hearts 51, growth 28, born two years ago | hearts 40, the same |
+    | Ee | hearts 51, growth 14 | hearts 40, growth 14 |
+    | Ff | hearts 61, pregnancy 2, shearing 4 | hearts 50, pregnancy 2, shearing 4 |
+    | Kk | hearts 61, shearing 3 | hearts 50, shearing 3 |
+    | Gg | kind 0x109, hearts 50, 0xB0 10 | the same |
+    | Hh | kind 0x10A, hearts 100, sick 1, 0xB0 6 | the same |
+    | Jj | hearts 80, 0xB0 13 | the same |
+    | Dog | hearts 10, byte 0xAC 42 | hearts 9, byte 0xAC 40 |
+    | Horse | kind 0x15F, hearts 152, byte 0xAC 52, flag 0x8000 set | kind 0x15F, hearts 149, byte 0xAC 50, flag 0x8000 set |
+    | Pond | 0xA2 with 10 days, 0xA1 with 20, 0xA1 with 26, fed 0 | as written, fed 0 |
+
+  - In both, the 2-byte value at image offset 0x1F30 is 3; it was 0 before. The farm actions from image offset 0x18D8 and the extra chickens from 0x1CF8 are still zero, and the bytes from 0x1F14 to 0x1F2F are unchanged. Card B's tomorrow's weather was 0, and card A's 1.
+  - Every value in the table is the one the decompilation's overnight code gives, with the dog and the horse losing 5 hearts for rain only when they're outside: the dog's record has area 1, the farm, and the horse's has 0.
+- **Conclusion:** the game reads and updates these fields of the animal records each night (status: verified, for the records and values tested):
+  - Flags at byte 0x34: bit 0 fed today, which adds 1 to a cow's or sheep's hearts value and sets bit 4, fed yesterday; without it, a cow or sheep loses 10 and a chicken 20. Bit 1 talked to today, which adds 3 to a cow and 2 to the horse. Bit 5 trained today, which raises the dog's and the horse's training at byte 0xAC by a step that depends on their hearts, 2 at the values tested, and spares them the nightly loss of 1. Bit 9, set when a pregnancy ends. Bit 15, set when the pony grows up. The night clears bits 0, 1, and 5. Bit 16 makes a cow or sheep record a sheep's: only with it does the days since shearing grow.
+  - A cow's or sheep's days sick at byte 0xAE, growth days at 0xB0, which stop at 31, pregnancy at 0xB2, which ends at 21 with bit 9, and days since shearing at 0xB4, which grows while bit 4 is set.
+  - A chicken's age in days at byte 0xB0, not a pregnancy: the game shows a chick below 10 days and sets the kind to 0x10A or 0x109 from it, on load and each night. A chick's hearts don't change at night.
+  - The birthday's year is the animal's age, which the lists show as "Age", and grows on the night the new date reaches the birthday's season and day. The lists show the birthday's day as it is for chickens and cows, and plus 1 for sheep, as `status_pages.c` does.
+  - Kinds 0x10A chick, 0x15E pony, 0x160 calf, 0x161 young cow, and 0x164 lamb: the pony became a horse on a night after its birthday, in a later year, and the calf, the young cow, and the lamb count with the cows and sheep. Each fish is an item, 0xA3 small, 0xA2 medium, and 0xA1 large, and a day count that grows only when the pond's fed value is 1, with the item following the count at 10 and 20 days. The value at image offset 0x1F30 is the number of fish, counted each night.
+  - The red heart in a list marks a pregnant cow or sheep. What else the flags' other bits, the dog's kind 0x107, the chicken's days sick, and the cow's graze count and helper mean stays hypothesized.
+
 ## E027: Sleep into a new year with friendship at the letters' thresholds
 
 - **Date:** 2026-12-08
