@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E033 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E034 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -154,6 +154,10 @@ To read the medals, go to the horse race in Rose Square on the 18th of Spring, t
 To read a girl's affection, talk to her: while her text waits for a button, a heart at the lower right of the text box shows her level by its color ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
 To read a villager's friendship, read the New Year letter that the villager sends. Set the date to the 30th of Winter, sleep, and read the mailbox on the 1st of Spring. To leave the farmhouse, steer the farmer to X 1386, Z −1017 and press Right. Outside, steer him to X −4792, Z 3007, the spot right of the red mailbox, face Left, and press X. Each X shows the next page, and a letter ends with its senders' names. Wait about 150 frames after each X before a screenshot, because the text box fills in slowly. The letters that wait a few days stay in the save's second message queue, and you can copy them to the mailbox's queue in RAM to read them that morning ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+
+## Find an event's done flag
+
+Each event sets its own done flag when it starts, so to find which flag an event sets, read the 0x94 bytes of the flags from RAM address 0x8006C870 before the event and while it runs, and compare them. To reach the Poultry Farm, leave the farm by its north edge at X −3562: steer the farmer to X −3562, Z 5000, and press Up until the road loads. On the road, press Right for 80 frames, Up for 80, Right for 80, Down for 25, and Right until the Poultry Farm loads. On the 5th of Spring of the first year, its event of Popuri and Rick played as you entered, at 11:20 AM and again at 12:20 PM once its done flag was cleared ([E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
 
 ## Read the field
 

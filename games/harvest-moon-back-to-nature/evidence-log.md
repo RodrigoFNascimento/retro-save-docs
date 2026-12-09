@@ -24,6 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E034: Clear and set the done flags of events
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, 6:00 AM, rain, and event flags 0x107 and 0x1C1 set besides the date and weather flags. The decompilation's `src/main/game/event_flags.h`, and `src/overlay/11_GF_FARM/event/event_script.c` and `event_script.h`, read verbatim at the commit cited in the README. In these, the game has 451 event scripts, and starting event `n` sets flag 0xFB + `n`, its done flag, unless the request says not to. The trigger table that says where and when each event plays is data on the disc, not code, so the decompilation doesn't say which event is which.
+- **Change:** a short Python script edited three cards and recomputed every checksum:
+  - `e034-done-flags`: flags 0x107 and 0x1C1 cleared.
+  - `e034-b-ten-am`: the clock set to 10:00 AM, with 4 hours since 6:00 and 600 minutes since midnight, today's and tomorrow's weather to sunny, and the weather flags to match.
+  - `e034-c-event-8-done`: as card B, with flag 0x103 set.
+
+  A script read the 0x94 bytes of the flags from RAM address 0x8006C870 at each step. Card A was loaded from Diary 1, the farmer went outdoors and back, slept with "Make diary entry and then sleep", and the game saved to Diary 2, kept as card copy `024-e034-done-flags-overnight`. On cards B and C, loaded from Diary 1, the farmer left the farm by its north edge, at X −3562, walked right along the road, and entered the Poultry Farm at X −2610, Z 4040. On card C, flag 0x103 was then cleared in RAM, and the farmer left the Poultry Farm and entered it again.
+- **Results:**
+  - Card A: neither flag came back after the load, outdoors, or after the night, and both diaries hold them clear. No event played. The night changed only the weekday and day flags.
+  - Card B: entering the Poultry Farm at about 11:20 AM played an event in which Popuri says "Oh. I hate you Rick!!". While it ran, RAM held flags 0x02, 0x03, 0x05, 0xB0, and 0x103 set. After it, 0x103 and 0x02 stayed set, and 0x03, 0x05, and 0xB0 were clear. At noon, flag 0x3F was set.
+  - Card C: entering the Poultry Farm at 12:10 PM played no event, and nobody stood where Popuri had. After 0x103 was cleared in RAM, entering again at 12:20 PM played the same event, and set 0x103 again.
+- **Conclusion:** flags 0xFB to 0x2BD are the done flags of the game's 451 events: event `n` sets flag 0xFB + `n` when it starts, the game saves it, and a set done flag stops the event from playing again. Status: verified for event 8, the Poultry Farm event of Popuri and Rick, flag 0x103. Flags 0x107 and 0x1C1 are the done flags of events 12 and 198, which played before the first saves were made, and 0x129 and 0x22D, which E021 saw set after a load or a night, are those of events 46 and 306; which events these are is unknown. Flags 0x02, 0x03, and 0x05 are set while an event runs, and 0x3F from noon (status: verified in RAM).
+
 ## E033: Load a save with its unread tables junked
 
 - **Date:** 2026-12-09

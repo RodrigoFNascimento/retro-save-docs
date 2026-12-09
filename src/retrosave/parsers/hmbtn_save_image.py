@@ -1109,7 +1109,12 @@ class HmbtnSaveImage(KaitaiStruct):
         E022). Each mask instance holds one bit for each flag of its group,
         the group's first flag in bit 0. The game sets the date and weather
         flags at the start of each day, so they can disagree with an edited
-        date until the next morning (E021).
+        date until the next morning (E021). Flags 0xC9 to 0xFA are story flags
+        that events' triggers require, in the decompilation. Flags 0xFB to
+        0x2BD are the done flags of the game's 451 events: event n sets flag
+        0xFB + n when it starts, and a set done flag stops it from playing
+        again (E034, verified for event 8, flag 0x103). The save layout's
+        event flag table lists every flag that has a name.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.EventFlags, self).__init__(_io)

@@ -385,3 +385,9 @@ def test_reads_the_settings_family_and_day_counters(image):
     assert family.child_name[:2] == [25, 0x39]
     assert (parsed.days.counters[6], parsed.days.counters_2[0]) == (120, 5)
     assert parsed.state_head.frame_count == 1000000
+
+
+def test_reads_an_events_done_flag(image):
+    put(image, 0x228C + 0x103 // 8, "B", 1 << (0x103 % 8))  # event 8's done flag
+    words = Image.from_bytes(bytes(image)).event_flags.words
+    assert words[0x103 // 32] >> (0x103 % 32) & 1 == 1
