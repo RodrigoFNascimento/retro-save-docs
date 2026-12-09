@@ -98,7 +98,7 @@ The game doesn't write the padding at image offsets 0x213A, 0x60D4 to 0x61FF, an
 
 ## Fields
 
-Every value is little-endian and unsigned unless the table says otherwise. The RAM address is where the game keeps the field while it runs.
+Every value is little-endian and unsigned unless the table says otherwise. The RAM address is where the game keeps the field while it runs. In the save image's range, it's the image offset plus 0x8006E9A0. Work it out from the image offset before you write to RAM, and read the region back: in E036, a clock written 4 bytes too early landed on the date.
 
 ### Date
 

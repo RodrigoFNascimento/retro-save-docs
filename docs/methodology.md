@@ -119,6 +119,8 @@ When the game delays an effect by several days, you can bring it forward in RAM 
 
 To test many values on one screen, write each into RAM in turn instead of loading an edited save for each. Write the value, open the screen, and read it. In E035, writing three names at a time showed 55 character codes on three views of one status page, and writing a girl's affection before each talk tested both sides of six thresholds in one visit ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). To find where a character stands, search RAM for three 4-byte values near the player's own position: X, height, and Z.
 
+To test a field's size, pick values whose low bytes give a different result under each shorter read. A value of 0x01000000 reads as 0 in 3 bytes, and 65,536 reads as 0 in 2 bytes, so the screen shows whether the game reads the top byte. A screen that caps what it shows, such as a counter that stops at 99,999, still tells you this, because a value read as 0 shows 0 instead of the cap ([E036](../games/harvest-moon-back-to-nature/evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)).
+
 ### 7. Write up
 
 For each game, produce these outputs:
