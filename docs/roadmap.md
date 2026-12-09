@@ -21,7 +21,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that identifies a disc image: report its size, sector format, checksums, and the serial that its `SYSTEM.CNF` boots, for matching against Redump.
 - [x] Write scripts that drive PCSX-Redux and find values from RAM snapshots: a Lua control script with fixed web endpoints for button presses and frame counts, a tool that snapshots RAM over DuckStation's GDB server or PCSX-Redux's web server, a tool that narrows the addresses that follow a series of in-game changes, and a script that steers a character to a position read from RAM.
 - [ ] Make driving PCSX-Redux faster: walk a character in the Lua control script, holding the D-pad, and Circle to run on long stretches, until its position reaches the target, checked each frame; read single values from RAM instead of all of it; save a state after each card loads, to retry from it after a freeze; and run the emulator faster than real time during long waits, if its Lua interface allows.
-- [ ] Record routes: log a character's position while a person walks it somewhere, store each route as named waypoints in a file, and walk a named route with the new walking script.
+- [ ] Record routes: log a character's position while a person walks it somewhere, store each route as named waypoints in a file, and walk a named route with the new walking script. Read the current area's trigger zones, room bounds, and furniture from RAM, where the game copies them when the area loads, and list each zone's box, kind, and the facing it needs, so that a route can end at a door, a stove, or a diary without a search.
 
 ## Harvest Moon: Back to Nature
 
