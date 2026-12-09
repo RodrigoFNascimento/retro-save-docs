@@ -196,7 +196,7 @@ uv run steer -1115 -607 --x-address 0x80071B00 --z-address 0x80071B08
 
 Give negative targets as they are, such as `-1115`. Don't put `--` before them: the options that follow it aren't read as options.
 
-The script exits with 0 when it reaches the target, and with 2 when it stops short, such as against a wall. It doesn't steer around obstacles.
+The script exits with 0 when it reaches the target, and with 2 when it stops short, such as against a wall. It doesn't steer around obstacles. Outdoors, give it a route in short legs around what's in the way: in Harvest Moon, game time runs while it presses, and three runs that stopped short of a spot behind field objects took the clock from 6:00 to 9:30 ([E029](../games/harvest-moon-back-to-nature/evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
 
 Right after the game loads a save, the character can ignore the first presses, and `steer` stops short after 2 presses without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
