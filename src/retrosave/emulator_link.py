@@ -136,8 +136,8 @@ class GdbClient:
 class WalkStatus:
     """A walk's state, as the control script reports it, and the character's position.
 
-    The state is "walking", "reached", "blocked", "overshot", "timeout", or
-    "stopped". Frames counts the frames that the walk has run.
+    The state is "walking", "reached", "blocked", "overshot", "timeout",
+    "changed", or "stopped". Frames counts the frames that the walk has run.
     """
 
     state: str
@@ -157,7 +157,7 @@ class WalkStatus:
 WALK_OPTIONS = {
     "tolerance": int, "run": bool, "runmargin": int, "brake": int, "patience": int,
     "detour": int, "frames": int, "xplus": str, "xminus": str, "zplus": str, "zminus": str,
-    "runbutton": str,
+    "runbutton": str, "watch": int,
 }
 
 

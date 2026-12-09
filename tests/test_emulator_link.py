@@ -204,6 +204,8 @@ def test_redux_walk_sends_options(redux):
         "/api/v1/lua/walk?xaddr=0x80071b00&zaddr=0x80071b08&x=-1100&z=135"
         "&tolerance=21&run=1&zplus=UP")
     assert redux.walk_status() == WalkStatus("overshot", -590, 12, 61)
+    redux.walk(0x80071B00, 0x80071B08, 0, 0, watch=0x8009F790)
+    assert _FakeRedux.requests[-1][1].endswith("&watch=2148136848")
 
 
 def test_redux_walk_rejects_bad_options(redux):

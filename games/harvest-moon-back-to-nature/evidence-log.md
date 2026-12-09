@@ -24,6 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E043: Read the area's trigger zones from RAM and walk recorded routes
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at real speed, with save state 1, taken on 2026-12-09 in the house at level 1: "5 Thu" of Spring, 6:00, the farmer at X 791, Z 258, facing Down (0). The decompilation's `src/overlay/11_GF_FARM/world/scene.h`, `scene.c`, `doors.c`, `farm_probe.c`, `people/player.c`, and `src/main/game/farm_state.h`, read verbatim at the commit cited in the README. In these, the game copies the head of each area's file into one 0xBDC-byte block of RAM when the farmer enters the area: the place and scene, fifty zones of 0x2C bytes, each with flags, a kind, a facing, and a box on the X/Z plane, then the camera's clamp and the area's moving models. A pointer that follows the block always points back at it. Pressing X looks for a zone with flag 0x4000 around a point 224 units ahead of the farmer, and most kinds also need the zone's facing; walking looks for a zone without flags 0x4000, 0x2000, and 0x0008 around the farmer himself, and such a zone with flag 0x1000 also needs X and its facing.
+- **Change:** no edit. A script searched a RAM snapshot for a 4-byte value that points back 0xBEC bytes before itself. Then the new `route` script listed the zones of the house and the farm, walked the farmer to zones, and recorded and walked routes; scripted `steer` walks stood in for a person. Presses of 1 to 8 frames on the D-pad tested how the farmer turns.
+- **Bytes changed:** none.
+- **Results:**
+  - The search found one block, at 0x8009F78C. Its head read map 0, location 2, scene 0x54, which the decompilation names the house at level 1 in Spring. On the farm, the same address read map 0, location 1, scene 8, and its pointer still pointed back.
+  - The house held 10 zones. `route go cooking_menu` stopped the farmer at X −2302, Z 1015, facing Up, and X showed "Preparing to cook", then "Cook dish" and "Do not cook". `route go pick_menu` stopped him at X −2746, Z −531, facing Left, and X opened the diary's menu, "Sleep without making diary entry" first. E042's diary spot, X −2735, Z −603, lies where the zone's box puts the farmer.
+  - The house's zone 0, kind 0, no flags, box X 3240 to 3363: walking in moved the farmer to the farm at X −4464, Z 4032, the zone's entry point, before the scene changed to 8.
+  - The farm's zone 0, kind 0x50, flags 0x9000, facing Left: walking in stopped the farmer at the door, at X −4628, inside the box. Holding Left for 120 frames didn't open it; X did, and put him in the house at X 3035, Z −842, the zone's entry point. Kinds 0x60, 0x70, and 0x48 of the other exits are the decompilation's scene numbers of the barn, the coop, and a mine.
+  - A press of 1 frame left the facing as it was, twice. Presses of 2 and 3 frames turned the farmer without a step, and presses of 4 frames or more moved him 41 units.
+  - A walk to a waypoint that stopped 14 units off the recorded line was blocked at X 744 by furniture that the recorded walk had passed. A sidestep of one step passed it.
+  - `route record` turned a scripted walk from the door to the diary into 14 waypoints and a final step to zone 1, and `route walk` walked it again: X then opened the diary. A recorded walk out of the house and back in stored each door as a step into its exit zone, and walking it went out and back in. The routes `house1-door-to-diary` and `house1-diary-to-farm` in `routes.yaml` each walked end to end.
+- **Conclusion:** the current area's block is at 0x8009F78C, in the house and on the farm (status: verified). Its zones' boxes, the facing that X needs, and the 224-unit reach ahead of the farmer are as the decompilation reads them, for the stove and the diary; an exit zone's entry point is where the farmer appears in the next area; and a door with flag 0x1000 opens on X from inside its box, while one without it opens on walking in (status: verified for the zones tested). The other zone kinds' names are the decompilation's, and the camera clamp and the marker zones weren't tested (status: hypothesized). The block holds no walls or furniture, so a route needs waypoints around them.
+
 ## E042: Cook from edited records and use tools with an edited modifier and count
 
 - **Date:** 2026-12-09

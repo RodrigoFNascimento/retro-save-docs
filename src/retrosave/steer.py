@@ -43,15 +43,20 @@ class Controls:
 
 def steer(client, target: tuple[int, int], x_address: int, z_address: int,
           tolerance: int = 12, controls: Controls = Controls(), run: bool = False,
-          max_frames: int = 1800, poll: float = 0.05, timeout: float = 120.0) -> WalkStatus:
+          max_frames: int = 1800, poll: float = 0.05, timeout: float = 120.0,
+          watch: int | None = None) -> WalkStatus:
     """Walk toward the target and wait until the walk ends. Return its last status.
+
+    With a watch address, the walk ends as "changed" when the 32-bit value
+    there changes, such as the area's scene when the character walks through a door.
 
     The timeout is in seconds of real time: when the game stops, frames stop too,
     so the walk never ends on its own. Then the walk is stopped and LinkError raised.
     """
+    options = {"watch": watch} if watch is not None else {}
     client.walk(x_address, z_address, *target, tolerance=tolerance, run=run, frames=max_frames,
                 xplus=controls.x_plus, xminus=controls.x_minus,
-                zplus=controls.z_plus, zminus=controls.z_minus)
+                zplus=controls.z_plus, zminus=controls.z_minus, **options)
     deadline = time.monotonic() + timeout
     while True:
         status = client.walk_status()

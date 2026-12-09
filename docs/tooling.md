@@ -213,6 +213,7 @@ The walk ends in one of these states, which `steer` prints with the position and
 - **blocked:** neither axis moves, such as against a wall or a table.
 - **overshot:** the character crossed the target four times without stopping inside the tolerance.
 - **timeout:** the walk ran `--max-frames` frames, 1,800 by default.
+- **changed:** the 32-bit value at the walk's watch address changed. [`route`](#record-and-walk-routes) watches the area's scene this way, to stop a walk through a door when the next area loads; `steer` has no option for it.
 
 A character that moves in fixed steps can only stop at some positions. If a walk ends as overshot, give a tolerance of at least half a step. In Harvest Moon, the farmer moves 41 units at a time from a standstill, so use `--tolerance 21`.
 
@@ -226,7 +227,37 @@ The script exits with 0 when it reaches the target, and with 2 when the walk end
 
 Right after the game loads a save, the character can ignore the first presses, and `steer` stops as blocked without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
-To learn a route from a person who walks the character, log the position from RAM while they walk. Start the logger, check that it has written the starting position, and only then ask the person to start walking: in E042, a logger started a moment late missed the whole walk and caught only where the farmer stopped ([E042](../games/harvest-moon-back-to-nature/evidence-log.md#e042-cook-from-edited-records-and-use-tools-with-an-edited-modifier-and-count)).
+To learn a route from a person who walks the character, record it with [`route record`](#record-and-walk-routes).
+
+### Record and walk routes
+
+`route` reads the current area's trigger zones from RAM, walks the character to a zone, and records and walks routes that it stores by name. It knows Harvest Moon: Back to Nature's addresses and zone layout, which [E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes) found from the decompilation; another game needs its own. It walks with the control script's walk, as [`steer`](#steer-a-character) does, with `--tolerance 21` by default. Each command takes `--file`, the routes file, `games/harvest-moon-back-to-nature/routes.yaml` by default, and `--port`.
+
+`route zones` lists the zones of the area the farmer is in. The game copies them into RAM when the area loads, so the list changes with the area, the season, and the house's level. For each zone, it prints its index, kind, flags, and box, and how it acts:
+
+- **press X facing N:** pressing X acts on the zone when a point 224 units in front of the farmer is inside the box and he faces that way. The list gives where to stand. Facing 0 is Down, 1 Left, 2 Up, and 3 Right.
+- **walk in:** the zone acts when the farmer walks into its box. An exit's kind is the area it leads to, such as `exit_0x50` for the house, and the list gives where he appears there. A zone that also says **and press X** is a closed door: walk in, face that way, and press X.
+
+The kinds' names, such as `pick_menu` for the diary and `cooking_menu` for the stove, are the decompilation's. The zones hold no walls or furniture, so `route` can't steer around them.
+
+`route go ZONE` walks to a zone, given by index or by kind, such as `route go pick_menu`. For a zone that X acts on, it walks to a point 150 units back from where to stand, then walks the last stretch toward the zone, and turns with a 2-frame press if he faces the wrong way. It stops where X acts on the zone, and doesn't press X. For an exit, it walks into the box, presses X at a closed door, and waits until the next area has loaded and the farmer stands still. It walks in straight legs, so use it from an open part of the room, or at the end of a route.
+
+`route record NAME` logs the farmer's position about 30 times a second while a person walks him, until he stands still for `--idle` seconds, 5 by default. Wait until it prints `walk now` before you start walking. It keeps the corners of the path and drops the points within `--epsilon` units, 40 by default, of a straight leg, and cuts each diagonal leg into legs of 200 units, because the walk moves one axis at a time. A walk through a door becomes a step into that exit zone. A walk that ends where X acts on a zone ends with a step to that zone, and any other walk ends with the farmer's facing. `--note` stores a note. The script rewrites the routes file, so it keeps no comments.
+
+`route walk NAME` walks a stored route, and `route list` lists the stored routes. A route stores the place and scene it starts in, and `route walk` refuses to start in another place, and warns in another scene, such as another season. It walks each waypoint in turn and stops at the first that it can't reach. A waypoint also counts as reached when the walk stops blocked no farther from it than the tolerance plus one step of 41 units. When a walk stops blocked short of a waypoint, `route` steps the farmer one and two steps to either side and tries again: furniture can stop him a few units off the line that the recorded walk took.
+
+```powershell
+uv run route zones
+uv run route go pick_menu
+uv run route record house1-stove-to-diary --note "From the stove to the diary."
+uv run route walk house1-door-to-diary
+```
+
+The script exits with 0 when it's done, with 2 when a walk stops short or a zone isn't there, and with 1 when it can't reach the emulator.
+
+To tell that the character went through a door, watch both the area and the position. Harvest Moon moves the farmer to the next area's entry point before the area's scene value changes, so a walk can end blocked at coordinates of the next area while the old area still shows. `route` counts a jump of more than 400 units as a door ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
+
+Keep waypoints on the line that the person walked. The characters' collisions are tight: a walk that stopped 14 units off a recorded line was blocked by furniture that the recorded walk had passed, and a sidestep of one step got past it ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
 
 ### What was tested with the emulators
 
@@ -237,6 +268,7 @@ On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and Duck
 - After the walk moved into the control script, `steer` walked the farmer through the house at level 1, from the wake spot to the diary, in 7 legs and 259 frames, with `--tolerance 21` and `--run` on the 3 longest legs. Pressing a few frames at a time, the same route had taken several minutes.
 - With the speed set to 4, a card loaded in 31 seconds, about 243 frames a second, and the scripts' frame counts and waits worked unchanged.
 - `snapshot-ram` read RAM from both emulators.
+- `route` listed the zones of the house at level 1 and the farm, walked the farmer to the stove and the diary, where X opened each, and through the house's door both ways. It recorded scripted walks as routes, among them one through both doors, and walked them again ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
 - After four snapshots of the farmer turning, `narrow-ram` kept 30 addresses, among them the facing value at 0x80071A38 from [E010](../games/harvest-moon-back-to-nature/evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram).
 
 ### Compile the specs

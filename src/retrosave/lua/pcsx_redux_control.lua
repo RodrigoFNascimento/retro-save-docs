@@ -12,7 +12,7 @@
 --       start walking a character to a target; see start_walk for the options
 --   GET /api/v1/lua/walkstatus
 --       the walk's state, position, and frames: "walking", "reached",
---       "blocked", "overshot", "timeout", or "stopped", as in
+--       "blocked", "overshot", "timeout", "changed", or "stopped", as in
 --       "reached -1095 150 42"
 --   GET /api/v1/lua/stopwalk
 --       stop the walk and release its buttons
@@ -61,7 +61,9 @@ end
 -- gap. When that axis hasn't moved for `patience` frames, it tries the other
 -- axis, and stops as blocked when neither moves. On a long gap it also holds
 -- `runButton`, and lets go of it `runMargin` units before the target.
--- It stops as overshot when it has crossed the target four times.
+-- It stops as overshot when it has crossed the target four times, and as
+-- changed when the 32-bit value at its watch address changes, such as when the
+-- character walks through a door into another area.
 
 local function releaseWalk()
   if not walk then return end
@@ -109,6 +111,9 @@ end
 local function stepWalk()
   local x, z = readI32(walk.xaddr), readI32(walk.zaddr)
   walk.elapsed = walk.elapsed + 1
+  if walk.watch and readI32(walk.watch) ~= walk.watchValue then
+    return finishWalk("changed", x, z)
+  end
   local options = walkOptions(x, z)
   if #options == 0 then return finishWalk("reached", x, z) end
   if walk.elapsed > walk.maxFrames then return finishWalk("timeout", x, z) end
@@ -193,7 +198,8 @@ end
 -- then let go of every button for brake (6) frames;
 -- patience (8), the frames without movement before trying the other axis;
 -- detour (20), the frames on the other axis before trying the best one again;
--- frames (1800), the most frames to walk.
+-- frames (1800), the most frames to walk;
+-- watch, a RAM address whose 32-bit value ends the walk when it changes.
 local function startWalk(q)
   local xaddr, zaddr, x, z = number(q.xaddr), number(q.zaddr), number(q.x), number(q.z)
   if not (xaddr and zaddr and x and z) then return "ERR walk needs xaddr, zaddr, x, and z" end
@@ -217,6 +223,11 @@ local function startWalk(q)
   end
   if not (w.tolerance and w.runMargin and w.brake and w.patience and w.detour and w.maxFrames) then
     return "ERR walk options must be numbers"
+  end
+  if q.watch then
+    w.watch = number(q.watch)
+    if not w.watch then return "ERR watch must be an address" end
+    w.watchValue = readI32(w.watch)
   end
   w.maxFrames = math.min(w.maxFrames, 36000)
   if walk then releaseWalk() end
