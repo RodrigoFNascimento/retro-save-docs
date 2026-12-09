@@ -151,7 +151,7 @@ Close a store screen, such as the toolbox or the icebox, with Start: Circle does
 
 To read the medals, go to the horse race in Rose Square on the 18th of Spring, the date that fan guides give; the race shows how many medals you have. An edited save can start on that day: set the day to 17 and the weekday to match ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
-Popuri is in the Poultry Farm's house in the afternoon, at about X 1390, Z −1024: enter it by the steps below its sign, pressing Up. Press X for 3 frames to talk; a longer press can close the text at once. To test her heart at several values in one visit, write her affection to RAM address 0x800786B4 before each talk ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
+Popuri is in the Poultry Farm's house in the afternoon, at about X 1390, Z −1024: enter it by the steps below its sign, pressing Up. Avoid festival days for this: on the horse race's day, an event held the square and the crowd hemmed the farmer in. Press X for 3 frames to talk; a longer press can close the text at once. To test her heart at several values in one visit, write her affection to RAM address 0x800786B4 before each talk ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
 
 To read a girl's affection, talk to her: while her text waits for a button, a heart at the lower right of the text box shows her level by its color ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 

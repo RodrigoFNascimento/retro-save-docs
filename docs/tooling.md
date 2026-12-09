@@ -162,6 +162,8 @@ When the action changes a value in RAM, watch that value instead of the screensh
 
 Text boxes fill in a few characters at a time. Wait about 150 frames after each press before you take a screenshot of the text, and check that the screenshot shows text before you press again. In E027, screenshots taken 50 frames after each press showed blank boxes, and the letters they missed had to be queued and read again ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
+Talk to a character with a short press, such as `CROSS:3`. In Harvest Moon, a 10-frame press of X opened a conversation and closed it again, so the screenshot showed no text. Check that the text box is on screen before each press that closes it, by a pixel of its fill: a fixed count of closing presses got out of step and opened the next talk too soon ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). The project's environment doesn't include Pillow, so run a script that reads screenshots with `uv run --with pillow`.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.

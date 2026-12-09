@@ -117,6 +117,8 @@ Set every input of the night that the code reads, not only the fields you test. 
 
 When the game delays an effect by several days, you can bring it forward in RAM instead of playing through the days. Move only entries that the game itself created, such as letters already waiting in a queue, and record the shortcut in the evidence log. In E027, copying the waiting letters to the mailbox's queue let the farmer read in one morning the letters that would have arrived over four days ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
+To test many values on one screen, write each into RAM in turn instead of loading an edited save for each. Write the value, open the screen, and read it. In E035, writing three names at a time showed 55 character codes on three views of one status page, and writing a girl's affection before each talk tested both sides of six thresholds in one visit ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). To find where a character stands, search RAM for three 4-byte values near the player's own position: X, height, and Z.
+
 ### 7. Write up
 
 For each game, produce these outputs:
