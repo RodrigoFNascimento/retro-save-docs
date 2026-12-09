@@ -24,6 +24,26 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E040: Load a save with the animals' other fields edited
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with a copy of E019's edited card `e019-cow-sheep-horse` in slot 1: "5 Thu" of Spring at 6:00 in the rain, Joan the chicken born on day 3 of season 0, the dog Bob, kind 0x107, and a cow, Bess, and a sheep whose records hold only a kind, a name, and a hearts value. The farm actions and the extra chickens hold zero. The decompilation's `src/overlay/11_GF_FARM/animals/animals.c`, `chicken.c`, `dog.c`, and `livestock.c`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In these, the night ages an animal when its birthday's day and season match the new date, adds 1 to a nonzero days-sick count, and sets the chickens' grazing time and the cows' graze count to 0; the dog's sprite code sets the adult flags, bits 15 and 23, for any kind but 0x107; and the save code clears the extra chickens.
+- **Change:** a short Python script edited card `e040-a-animals` and recomputed every checksum:
+  - Joan: birthday season 1, day 5, weekday 0x7FFF; days sick at byte 0xAE 1; grazing time at byte 0xAC 7; byte 0xB2 0x5A5A; the place's first value, at byte 0x2E, 0x7FFF.
+  - Chicken record 1: a copy of Joan's record named "Kk", born on day 5 of season 0, with weekday 0x7FFF.
+  - Bess: area 5, birthday season 1, day 5, weekday 0x7FFF, graze count 9, and the tending sprite at byte 0xB6 5. The sheep: area 5, flags 0x10000, birthday season 0, day 5, weekday 0x7FFF, and tending sprite -1.
+  - The dog: kind 0x106 and the name "Zyx".
+  - Every farm action and extra chicken: each byte set from its offset, 0x40 to 0x7E, then the kind and the task number set to 0.
+
+  The card was loaded from Diary 1. RAM was read once the house showed, and the farm status pages were read. The farmer walked outside, RAM was read again, and he slept with "Make diary entry and then sleep" and saved to Diary 2, kept as card copy `031-e040-a-animals-overnight`. The night went to "6 Fri", day 5 of season 0.
+- **Results:**
+  - In the house, the dog's flags were 0x80C800, from 0x4800. Farm actions 2, 3, and 5 were zero, and 0, 1, and 4 held their junk. Each extra chicken held kind 0x109, no name, and no junk.
+  - The first status page listed "Zyx" under the farm's animals. The chicken list showed Joan's birthday with a blue-framed season icon and Kk's with a pink-framed one, each "/ 5 Age 1", and the cow list Bess's with Joan's icon.
+  - Outside, Bess's tending sprite was -1, and her kind 0x160, a calf; the sheep's kind was 0x164, a lamb. Kk's first place value went from 110 to 28, 31, and 14 as she walked; Joan's stayed 0x7FFF.
+  - Diary 2: Kk's and the sheep's years grew to 2; Joan's and Bess's stayed 1. Every weekday held 0x7FFF. Joan's days sick were 2, her grazing time 0, and byte 0xB2 0x5A5A. Bess's graze count was 0. The dog kept kind 0x106 and "Zyx". The extra chickens were zero, and farm actions 0, 1, and 4 still held their junk.
+- **Conclusion:** the birthday's season picks the list's icon and, with the day, the night the animal ages (status: verified). The game keeps the weekday and byte 0xB2 of a chicken record without reading them, and adds 1 to a nonzero days-sick count each night (status: verified). The dog's kind 0x106 is the adult dog, and its name is the one the status page lists (status: verified). The game doesn't load the extra chickens, and the save writes zero there (status: verified). It clears a farm action slot only when it uses it; a free slot keeps what the save held (status: verified for free slots). The night sets the grazing time and the graze count to 0, the game resets an unused tending sprite to -1, and a lamb's kind, like a calf's, follows its growth days; what the grazing counts and the tending do while the game runs wasn't tested.
+
 ## E039: Load saves with markers in the animals' and harvest sprites' live state
 
 - **Date:** 2026-12-09

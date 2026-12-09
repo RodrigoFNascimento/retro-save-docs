@@ -444,3 +444,13 @@ def test_reads_an_animals_live_state(image):
     assert (actor.position.x, actor.position.z, actor.position.pad) == (-1010, 1010, 0x5A5A0001)
     assert (actor.destination.x, actor.destination.z) == (-2001, 2001)
     assert (actor.cue.id, actor.cue.phase) == (-1, 0)
+
+
+def test_reads_the_birthday_season_and_the_extra_chickens(image):
+    put(image, 0x1A, "4h", 1, 1, 5, 0x7FFF)  # Joan's birthday: summer, day 5
+    put(image, 0x1CF8, "H", 0x109)  # the first extra chicken's kind
+    parsed = Image.from_bytes(bytes(image))
+    birthday = parsed.animals.chickens[0].actor.birthday
+    assert (birthday.season, birthday.day, birthday.weekday) == (1, 5, 0x7FFF)
+    extra = parsed.animals.extra_chickens
+    assert len(extra) == 3 and extra[0][:2] == b"\x09\x01" and len(extra[0]) == 0xB4

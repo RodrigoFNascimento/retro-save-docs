@@ -203,11 +203,9 @@ types:
         doc: Image offset 0x16F6. Padding, in the decompilation.
       - id: dog
         type: pet
-        -status: hypothesized
         doc: |
           Image offset 0x16F8. Its hearts and training were verified (E015,
-          E028), but not its kind or name, so the record counts as
-          hypothesized.
+          E028), and its kind and name (E040).
       - id: horse
         type: pet
         doc: Image offset 0x17E8. Verified (E019, E028).
@@ -221,14 +219,16 @@ types:
           and visitors that the farm places each day, such as wild animals.
           Zero in every save seen (E023, E028).
       - id: extra_chickens
-        type: chicken
+        size: 0xb4
         repeat: expr
         repeat-expr: 3
-        -status: hypothesized
+        -status: verified
         doc: |
-          Image offset 0x1CF8. Three more chicken records, which the save
-          code clears before it writes the save, in the decompilation. Zero
-          in every save seen (E023).
+          Image offset 0x1CF8. Three more chicken records in RAM, which the
+          save code clears before it writes the save, in the decompilation.
+          The game doesn't load them: junk in all three was gone by the time
+          the house showed, where the game had put three new chickens with
+          no name, and the next save held zero (E023, E040).
       - id: mode_slots
         type: mode_slot
         repeat: expr
@@ -360,7 +360,9 @@ types:
           it; the night gives each harvest sprite a new value (E039).
       - id: place
         type: place
-        doc: The map and the area the record is in.
+        doc: |
+          Byte 0x2E. The area the record is in, after a value the game
+          rewrites as the record walks.
       - id: unused_32
         type: u2
         -status: verified
@@ -430,9 +432,14 @@ types:
       - id: grazing_time
         type: u2
         -status: hypothesized
+        doc: |
+          Byte 0xAC. The night sets it to 0 (E040). In the decompilation,
+          it counts while the chicken grazes on the farm on a sunny day, and
+          5 counts as fed; that wasn't tested.
       - id: days_sick
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: Byte 0xAE. 0 when healthy; the night adds 1 to any other value (E040).
       - id: age_days
         type: u2
         -status: verified
@@ -443,7 +450,8 @@ types:
           an egg.
       - id: unused_b2
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: Byte 0xB2. The game loads it and saves it unchanged (E040).
   livestock:
     doc: A cow or a sheep.
     seq:
@@ -453,6 +461,10 @@ types:
       - id: graze_count
         type: u2
         -status: hypothesized
+        doc: |
+          Byte 0xAC. The night sets it to 0 (E040). In the decompilation,
+          it counts while the animal grazes on the farm on a sunny day, and
+          5 counts as fed; that wasn't tested.
       - id: days_sick
         type: u2
         -status: verified
@@ -476,7 +488,11 @@ types:
       - id: helper_number
         type: s2
         -status: hypothesized
-        doc: The harvest sprite that tends it, or -1, in the decompilation.
+        doc: |
+          The harvest sprite that tends it, or -1, in the decompilation. The
+          game loads it, and set a cow's 5 to -1 by the time the farmer was
+          outside, with no sprite on an animal job (E040). A sprite tending
+          an animal wasn't tested.
   pet:
     doc: The dog or the horse.
     seq:
@@ -887,8 +903,12 @@ types:
           birthday's season and day (E028).
       - id: season
         type: s2
-        -status: hypothesized
-        doc: Only season 0 was tested.
+        -status: verified
+        doc: |
+          0 spring, 1 summer, as the clock counts them. The lists draw its
+          icon, and the year grows only when the season matches too: on a
+          spring night, a chicken and a sheep born in spring aged, and a
+          chicken and a cow born in summer on the same day didn't (E040).
       - id: day
         type: s2
         -status: verified
@@ -897,7 +917,10 @@ types:
           and plus 1 for sheep (E028).
       - id: weekday
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game loads it and saves it unchanged: 0x7FFF in four animals
+          changed nothing through a day and a night (E040).
   date:
     doc: A date, in the clock's order.
     seq:
@@ -1461,6 +1484,7 @@ types:
         -status: hypothesized
       - id: place
         type: place
+        -status: hypothesized
         doc: Image offset 0x315C.
       - id: position
         type: saved_position
@@ -1861,13 +1885,25 @@ types:
           The game loads it and saves it unchanged: no record's marker
           changed through a day and a night (E039).
   place:
+    doc: Verified for the animal records' area (E038, E039); the player's is hypothesized.
     seq:
       - id: map
         type: s2
         -status: hypothesized
+        doc: |
+          The game loads it and rewrites it as the record walks: a walking
+          chicken's went from 110 to 28, 31, and 14, while a chicken that
+          stood kept 0x7FFF through a day and a night (E040). What it
+          counts is unknown; the name is the decompilation's.
       - id: area
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The area: 1 the farm, 4 the coop, 5 the barn, and 0x28 the harvest
+          sprites' home. A harvest sprite given area 1 appears on the farm
+          (E038), and the night puts an animal at its area's spot: a chicken
+          in area 4 at the coop's, a cow and a sheep in area 5 at the barn's
+          (E039).
   cue:
     doc: Verified in the animal records' head (E039); the player's is hypothesized.
     seq:
@@ -1883,12 +1919,15 @@ enums:
     0: none
     0x106:
       id: adult_dog
-      doc: From the decompilation. Hypothesized.
+      doc: |
+        The game draws the dog as an adult and sets flag bits 15 and 23 on
+        load (E040).
     0x107:
       id: dog
       doc: |
         Seen in the dog's record (E019); the decompilation names it the
-        young dog. Hypothesized.
+        young dog. Verified: every save so far holds it, and 0x106 gives the
+        adult (E040).
     0x109:
       id: chicken
       doc: Verified (E018).

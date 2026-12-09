@@ -669,7 +669,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
             self.extra_chickens = []
             for i in range(3):
-                self.extra_chickens.append(HmbtnSaveImage.Chicken(self._io, self, self._root))
+                self.extra_chickens.append(self._io.read_bytes(180))
 
             self.mode_slots = []
             for i in range(4):
@@ -703,7 +703,6 @@ class HmbtnSaveImage(KaitaiStruct):
 
             for i in range(len(self.extra_chickens)):
                 pass
-                self.extra_chickens[i]._fetch_instances()
 
             for i in range(len(self.mode_slots)):
                 pass
@@ -1466,6 +1465,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Place(KaitaiStruct):
+        """Verified for the animal records' area (E038, E039); the player's is hypothesized."""
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Place, self).__init__(_io)
             self._parent = _parent
