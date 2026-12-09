@@ -135,6 +135,8 @@ For each game, produce these outputs:
 - A prose write-up of the layout, with each field's status.
 - Tests that check the spec against synthetic bytes.
 
+When a script applies many text edits to the write-up and the spec, have it check that every edit finds its text exactly once before it writes any file. A script that wrote each file as it went stopped on a field name that appears twice in the spec, after it had already changed half the files, and the rest had to be applied by hand ([E040](../games/harvest-moon-back-to-nature/evidence-log.md#e040-load-a-save-with-the-animals-other-fields-edited)). Anchor each edit on text around it that's unique, such as the field before it.
+
 Give each field its status in the spec, with a `-status` key, as well as in the write-up, and change both together. Before you publish, run [`spec-coverage`](tooling.md#report-a-specs-coverage) on the spec. It lists any field without a status, and its counts show how much of the save is still unknown. Publish a version by changing its number everywhere it appears: the write-up's first line and Changes entry, each spec's title, the game README, and the project README's status. Change every spec's title, not only the one you edited most: the Harvest Moon chunk spec still said version 1 after changes for version 3.
 
 ## Reach late-game content without a full playthrough
