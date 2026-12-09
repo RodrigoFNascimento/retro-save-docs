@@ -168,6 +168,8 @@ Check that a load has finished before you read RAM or press buttons: take a scre
 
 When a game stops, the emulator stops counting frames too, and `redux-control` waits forever. Run each step with a time limit, such as `timeout 60 uv run redux-control wait:120`, and treat a step that runs out as a stopped game ([E039](../games/harvest-moon-back-to-nature/evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)).
 
+Don't write an item into a character's hands that the game didn't put there itself. In Harvest Moon, the farmer stopped answering the D-pad after X with a basket written into his hands, and a later test had to start again from a save state ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
+
 Talk to a character with a short press, such as `CROSS:3`. In Harvest Moon, a 10-frame press of X opened a conversation and closed it again, so the screenshot showed no text. Check that the text box is on screen before each press that closes it, by a pixel of its fill: a fixed count of closing presses got out of step and opened the next talk too soon ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). The project's environment doesn't include Pillow, so run a script that reads screenshots with `uv run --with pillow`.
 
 ### Snapshot RAM
@@ -200,6 +202,7 @@ Two settings cut the waiting:
 
 - **Run faster than real time.** In `pcsx.json`, set `SPU` → `Speed` to 4 while PCSX-Redux is stopped, because it writes the file when it closes. The emulator then runs 4 times as fast. PCSX-Redux's source says that 0 or less runs it as fast as it can; that wasn't tested. The Lua scripts can't change it, so set it back to 1 before you play by hand. The scripts count frames, not seconds, so their waits still hold. See [the emulator setup](emulator-setup.md#install-and-start-it).
 - **Retry from a save state.** After a card loads and the game reaches a room, save a state with `redux-control save:1`. When a test leaves the game stuck, load the state with `redux-control load:1` instead of loading the card again. A save state holds the whole console, so use it only to retry: an edited card's effect still needs a real load of the card.
+- **Run each test from the state.** When one load feeds several tests, load the state before each, so that one test's changes don't reach the next. In Harvest Moon, emptying the farmer's hands for the request box would otherwise have taken away the basket that the next test needed ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
 ### Steer a character
 
@@ -256,6 +259,8 @@ uv run route walk house1-door-to-diary
 The script exits with 0 when it's done, with 2 when a walk stops short or a zone isn't there, and with 1 when it can't reach the emulator.
 
 To tell that the character went through a door, watch both the area and the position. Harvest Moon moves the farmer to the next area's entry point before the area's scene value changes, so a walk can end blocked at coordinates of the next area while the old area still shows. `route` counts a jump of more than 400 units as a door ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
+
+Not every spot that the game acts on is a zone. Harvest Moon's shipping bin has none: the game ships an item that lands on the bin's ground, so `route zones` doesn't list it ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
 Keep waypoints on the line that the person walked. The characters' collisions are tight: a walk that stopped 14 units off a recorded line was blocked by furniture that the recorded walk had passed, and a sidestep of one step got past it ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
 
