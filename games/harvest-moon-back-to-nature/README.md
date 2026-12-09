@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E035 |
+| North America, original edition | SLUS-01115 | [Disc 86](http://redump.org/disc/86/) | E001 to E036 |
 
 The disc image used in every experiment matches this Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
 
@@ -151,7 +151,7 @@ Close a store screen, such as the toolbox or the icebox, with Start: Circle does
 
 To read the medals, go to the horse race in Rose Square on the 18th of Spring, the date that fan guides give; the race shows how many medals you have. An edited save can start on that day: set the day to 17 and the weekday to match ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 
-Popuri is in the Poultry Farm's house in the afternoon, at about X 1390, Z −1024: enter it by the steps below its sign, pressing Up. Avoid festival days for this: on the horse race's day, an event held the square and the crowd hemmed the farmer in. Press X for 3 frames to talk; a longer press can close the text at once. To test her heart at several values in one visit, write her affection to RAM address 0x800786B4 before each talk ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
+Popuri is in the Poultry Farm's house in the afternoon, at about X 1390, Z −1024: enter it by the steps below its sign, pressing Up. At the horse race, Rose Square opens at 10:00 AM; earlier, the Mayor sends the farmer back out. The counter's seller is reached from the square's north side: stand at about X −2458, Z 2324, facing Up, and press X. The race's bets board shows the medals ([E036](evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)). Avoid festival days for talking to the girls: on the horse race's day, an event held the square and the crowd hemmed the farmer in. Press X for 3 frames to talk; a longer press can close the text at once. To test her heart at several values in one visit, write her affection to RAM address 0x800786B4 before each talk ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)).
 
 To read a girl's affection, talk to her: while her text waits for a button, a heart at the lower right of the text box shows her level by its color ([E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves)).
 

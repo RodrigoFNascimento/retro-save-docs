@@ -400,3 +400,14 @@ def test_reads_values_past_two_bytes(image):
     estate = parsed.clock_and_farm.estate
     assert (estate.earnings, estate.expenses) == (100000, 70000)
     assert parsed.animals.chickens[0].actor.hearts == 300
+
+
+def test_reads_values_past_three_bytes(image):
+    put(image, 0x2858, "i", 0x01011170)  # today's shipped value
+    put(image, 0x2864, "2i", 0x01000000, 0)  # last season's earnings and expenses
+    put(image, 0x30C0, "i", 0x01000000)  # the medals
+    parsed = Image.from_bytes(bytes(image))
+    estate = parsed.clock_and_farm.estate
+    assert estate.shipped_value == 16_847_216
+    assert estate.past_ledgers[0].earnings == 0x01000000
+    assert parsed.player.medals == 0x01000000

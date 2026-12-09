@@ -24,6 +24,22 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E036: Read the medals, the shipped value, and the past ledgers past 3 bytes
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of E035's edited card `e035-b-medals`, "18 Wed" of Spring with 100,000 medals, and of E030's `e030-status`, at 4:30 PM on "5 Thu". The decompilation's `src/overlay/17_GF_MG1/mg1.c` and `src/overlay/11_GF_FARM/menu/status_pages.c`, read verbatim at the commit cited in the README. In these, the race's bets board draws the medals from the player record, and the earnings page draws this month's accounts capped at 9,999,999 and labels each past season from its earnings and expenses, against 2,000 and 5,000.
+- **Change:** no card was edited. A script wrote test values into RAM through `ReduxClient.write_ram` while each screen was open:
+  - On the medals card, the farmer walked to Rose Square at 8:30 AM, where the Mayor said to come back later and walked him out. He waited outside until 11:20 AM, went back in, went round the square's north side, and talked to the seller at the counter, standing at about X −2458, Z 2324 facing Up. The race began. While its bets board showed, the medals at RAM address 0x80071A60 were set to 70,000, then 0x01000000, then 65,536.
+  - On E030's card, after the load, the money at 0x80071A5C was set to 0, the shipped value at 0x800711F8 to 0x01011170 (16,847,216), and the three past seasons at 0x80071204 to earnings 0x01000000 with expenses 0, earnings 65,536 with expenses 0, and earnings 3,000 with expenses 0x01000000. The earnings page was read. The farmer walked outside and waited until after 5:00 PM.
+
+  The game wasn't saved.
+- **Results:**
+  - The bets board showed "You have 99999 medals" while RAM held 100,000, then 70,000, 99,999 for 0x01000000, and 65,536.
+  - The earnings page labeled the three past seasons "Hard worker", "Hard worker", and "Spend too much!". Under a 3-byte read the first would have had no label; under a 2-byte read the second would have had none, and under a 3-byte read the third would have read "Hard worker".
+  - At 5:00 PM the shipper said "Wow, you've got a lot here today." RAM then held money 9,999,999, the shipped value 0, and this month's earnings 16,847,216. The earnings page showed "+ 9999999G".
+- **Conclusion:** the game reads all 4 bytes of the medals, the shipped value, this month's earnings, and the past seasons' earnings and expenses (status: verified). The bets board shows at most 99,999 medals and the earnings page at most 9,999,999, but neither caps the stored value.
+
 ## E035: Test the sizes, the affection thresholds, and the name codes
 
 - **Date:** 2026-12-09

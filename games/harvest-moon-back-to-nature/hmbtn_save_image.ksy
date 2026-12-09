@@ -985,29 +985,28 @@ types:
         -status: hypothesized
       - id: shipped_value
         type: s4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: verified
         doc: |
           The value of today's shipment. When the shipper comes at 5:00 PM,
           the game adds it to the money and to this month's earnings, and
-          clears it (E030). The value tested fits in 2 bytes, so the size
-          is hypothesized.
+          clears it (E030). The game reads all 4 bytes: 0x01011170 raised
+          the money to its cap and the earnings by 16,847,216 (E036).
       - id: earnings
         type: u4
-        -status: [verified, verified, verified, hypothesized]
+        -status: verified
         doc: |
           Image offset 0x285C. This month's earnings. Verified (E015). The
-          earnings page showed an edited 100,000 in full, so the game reads
-          at least 3 bytes (E035). The decompilation keeps them signed, at
-          most 9,999,999, which fits in 3 bytes, so the top byte is always 0
-          and hypothesized.
+          earnings page showed an edited 100,000 in full (E035). The shipper
+          adds to them without a cap: they reached 16,847,216, and the page
+          showed its cap, 9,999,999, which a 3-byte read wouldn't (E036).
       - id: expenses
         type: u4
         -status: [verified, verified, verified, hypothesized]
         doc: |
           Image offset 0x2860. This month's expenses. It rose by a chicken's
           price (E017), and the earnings page shows it (E030), in full for
-          an edited 70,000 (E035). Its top byte is hypothesized, as for the
-          earnings.
+          an edited 70,000 (E035). Its top byte is hypothesized; the past
+          seasons' expenses use all 4 bytes (E036).
       - id: past_ledgers
         type: ledger
         repeat: expr
@@ -1116,15 +1115,18 @@ types:
     seq:
       - id: earnings
         type: s4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: verified
         doc: |
           The earnings page labels each season from its earnings and
           expenses: at 5,000 or more and expenses below 2,000, "Hard
-          worker" (E030). The values tested fit in 2 bytes, so the size is
-          hypothesized.
+          worker" (E030). The game reads all 4 bytes: earnings of 65,536
+          and of 0x01000000 each gave "Hard worker" (E036).
       - id: expenses
         type: s4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: verified
+        doc: |
+          The game reads all 4 bytes: expenses of 0x01000000 with earnings
+          of 3,000 gave "Spend too much!" (E036).
   message:
     doc: A queued message, in the decompilation.
     seq:
@@ -1309,11 +1311,12 @@ types:
           9,999,999. Verified (E009, E015).
       - id: medals
         type: u4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: verified
         doc: |
           Image offset 0x30C0. The horse race shows the value. Verified
-          (E020). The values tested fit in 2 bytes, so the size, 4 bytes,
-          comes from the cheat codes and is hypothesized.
+          (E020). The game reads all 4 bytes: the race's bets board showed
+          65,536 and 70,000 as they are, and 100,000 and 0x01000000 as
+          99,999, its cap (E036).
       - id: script_held
         type: s4
         -status: hypothesized
