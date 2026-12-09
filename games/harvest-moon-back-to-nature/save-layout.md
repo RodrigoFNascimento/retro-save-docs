@@ -601,7 +601,7 @@ The estate keeps 80 cooking records of 22 bytes, the recipes you've cooked, from
 | 0x04 | 2 | The utensils it needs, one bit each in the estate's utensil order; the page draws bit n's utensil in cell n + 1. Without an owned utensil it names, the dish can't be cooked, and the page marks the utensil. In the decompilation, bits 7 to 11 are the seasonings. | Verified for bits 0 to 2 |
 | 0x06 | 16 | Eight ingredients' item IDs, 0 for none. Cooking needs each in the rucksack or the refrigerator, and uses it up. | Verified |
 
-Cooking a record whose dish was salad, value 77, put a salad with modifier 77 and count 1 in the farmer's hands, and took the turnip from the refrigerator. A record that needed the frying pan, which the farm didn't have, and a potato showed "Not enough ingredients…" with the pan, the turnip, and the potato marked ([E042](evidence-log.md#e042-cook-from-edited-records-and-use-tools-with-an-edited-modifier-and-count)).
+Cooking a record whose dish was salad, value 77, put a salad with modifier 77 and count 1 in the farmer's hands, and took the turnip from the refrigerator. The next save kept the salad's modifier and the records. A record that needed the frying pan, which the farm didn't have, and a potato showed "Not enough ingredients…" with the pan, the turnip, and the potato marked ([E042](evidence-log.md#e042-cook-from-edited-records-and-use-tools-with-an-edited-modifier-and-count)).
 
 ## Not documented yet
 

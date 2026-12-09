@@ -132,6 +132,8 @@ Before you drive a newly started emulator, check that it owns port 8080, with `n
 
 When you start it from an agent's shell, pass the program folder to `-WorkingDirectory` as a full path, and don't `Set-Location` into it first: in the Claude desktop app, a `Set-Location` in PowerShell moved the session's working folder too, and later commands ran from `local/emulators/pcsx-redux/`.
 
+To play by hand with DuckStation's keys, set the keyboard keys in `pcsx.json` while PCSX-Redux is stopped, because it writes the file when it closes. Under `pads`, the first pad's `Keyboard_Pad` entries hold SDL scancodes: 4 for A, counting up through the letters, 30 to 33 for 1 to 4, 40 for Enter, 42 for Backspace, and 79 to 82 for Right, Left, Down, and Up. Keep a copy of the file first. Scripts that press buttons through the web server don't use these keys.
+
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
 
 ### Keep the servers off the network
