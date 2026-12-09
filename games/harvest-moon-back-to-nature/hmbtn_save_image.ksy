@@ -127,8 +127,9 @@ seq:
       Image offset 0x59C0, from RAM 0x8007A638, in the order Chef, Nappy,
       Timid, Hoggy, Staid, Bold, and Aqua (E015). Byte 0x16 of each record,
       its hearts, is verified (E015), and so are the name and the job days,
-      on the "Help" page (E037), and the kind and the birthday (E038), so
-      each field keeps its own status.
+      on the "Help" page (E037), the kind and the birthday (E038), and the
+      fields after the head but byte 0xC4 (E041), so each field keeps its
+      own status.
   - id: world
     type: world
     doc: |
@@ -524,24 +525,43 @@ types:
         size: 2
         -status: hypothesized
   helper:
-    doc: A harvest sprite.
+    doc: |
+      A harvest sprite. The fields after the head were tested on one card
+      through a day and a night (E041).
     seq:
       - id: actor
         type: actor
         size: 0xac
       - id: number
         type: u2
-        -status: hypothesized
-        doc: 0 to 6.
+        -status: verified
+        doc: |
+          0 to 6, the sprite's own number, which picks its spot at home and
+          its row at work. Chef given 1 and Nappy given 0 stood at each
+          other's spots in the house's RAM, and the night put Chef, on a job,
+          at Z 5600 and Nappy at Z 5800, 5800 less 200 per number (E041). In
+          the decompilation it also picks the sprite's lines; it indexes
+          tables of 7 or 8 entries, so keep it from 0 to 6.
       - id: harvest_skill
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night with job bit 0 set adds 1, up to 255: Chef's 254 became
+          255, and a sprite without the bit kept its value (E041). What the
+          skill changes in the work, the amount done in the decompilation,
+          wasn't tested.
       - id: water_skill
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night with job bit 1 set adds 1, up to 255: Nappy's 300 became
+          255 (E041).
       - id: animal_skill
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night with job bit 2 set adds 1, up to 255: Timid's 254 became
+          255, and Bold's 77, with no job, stayed 77 (E041).
       - id: job_days
         type: u2
         -status: verified
@@ -551,32 +571,73 @@ types:
           asks for 2, 4, or 8.
       - id: item
         type: u2
-        -status: hypothesized
+        enum: item
+        -status: verified
+        doc: |
+          The item the sprite carries. Aqua, given a turnip and moved to the
+          farm in RAM, was drawn holding a turnip over its head; Bold, given
+          a sickle, which has no farm picture, had 0 at once. The night sets
+          it to 0 (E041).
       - id: flags
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           Bits 0 to 2 are the job: harvest, water, and the animals. The "Help"
           page shows a sickle, a watering can, and an animal icon for them
-          (verified, E037). The other bits are hypothesized.
+          (E037). Bit 5 draws a white figure on the job icon there, and the
+          game skips the sprite: Hoggy kept a junk position, idle count, job
+          days, skill, and hearts through a day and a night (E037, E041). The
+          game clears bit 11 as soon as the house shows, and the night clears
+          bits 3, 4, 6, 8, and 9 and keeps 7 and 10: 0xFD8 became 0x7D8 and
+          then 0x480 (E041). What bits 3, 4, and 6 to 10 mean, such as bit 10
+          for a reward already given, is the decompilation's and is
+          hypothesized; bits 12 to 15 weren't set.
       - id: target_animal
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The animal record that the sprite's animal job works on, in the
+          decompilation; -1 for none. The game loaded 3 on a sprite without
+          a job and kept it through a day and a night (E041). Its use by the
+          animal job wasn't tested; it indexes the livestock, so keep it -1
+          or a record's index.
       - id: idle_count
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game sets it to 1 whenever the farmer isn't in the sprites'
+          home: Staid's 0x1234 was 1 in the house (E041). In the
+          decompilation, talks with the sprite at home count it up.
       - id: saved_task
         type: u2
         repeat: expr
         repeat-expr: 3
-        -status: hypothesized
+        -status: verified
+        doc: |
+          A task number, step, and time that the game copies back into the
+          head's task fields when the interrupt time reaches 300: Bold's 1,
+          1, 5 with interrupt time 299 became its task, step, and time once
+          the farmer was outside, and its time counted on to 9. The night
+          sets the task number to 0 for a sprite whose job ends or that has
+          none, and keeps the step and time (E041). Keep the task number 0
+          or a handler's index, 0 to 12, as the head's.
       - id: pair_c4
         size: 4
         -status: hypothesized
+        doc: |
+          A season and a day, 2 bytes each, which the decompilation sets
+          from a table for each sprite: on that date, a gift moves the
+          sprite's hearts five times as far. Not tested: the test needs a
+          gift given at the sprites' home on that date.
       - id: item_sprite
         size: 0x30
-        -status: hypothesized
-        doc: The animation state of the item the sprite carries.
+        -status: verified
+        doc: |
+          The animation state of the carried item's picture. The game binds
+          it to RAM addresses when it draws a sprite that carries an item,
+          and the night sets its 4 bytes at byte 0x14 to 0 and keeps the
+          rest. A junk block on a sprite that stayed home lasted the day
+          (E041). The save holds whatever RAM held.
   pond:
     doc: The pond, in the decompilation.
     seq:

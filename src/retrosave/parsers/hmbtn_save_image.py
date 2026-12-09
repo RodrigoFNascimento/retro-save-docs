@@ -1331,7 +1331,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Helper(KaitaiStruct):
-        """A harvest sprite."""
+        """A harvest sprite. The fields after the head were tested on one card
+        through a day and a night (E041).
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Helper, self).__init__(_io)
             self._parent = _parent
@@ -1347,7 +1349,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.water_skill = self._io.read_u2le()
             self.animal_skill = self._io.read_u2le()
             self.job_days = self._io.read_u2le()
-            self.item = self._io.read_u2le()
+            self.item = KaitaiStream.resolve_enum(HmbtnSaveImage.Item, self._io.read_u2le())
             self.flags = self._io.read_u2le()
             self.target_animal = self._io.read_s2le()
             self.idle_count = self._io.read_s2le()

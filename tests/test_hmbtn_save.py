@@ -454,3 +454,16 @@ def test_reads_the_birthday_season_and_the_extra_chickens(image):
     assert (birthday.season, birthday.day, birthday.weekday) == (1, 5, 0x7FFF)
     extra = parsed.animals.extra_chickens
     assert len(extra) == 3 and extra[0][:2] == b"\x09\x01" and len(extra[0]) == 0xB4
+
+
+def test_reads_a_harvest_sprites_work_fields(image):
+    staid = 0x59C0 + 0xF8 * 4
+    put(image, staid + 0xAC, "9H", 4, 10, 255, 77, 3, 0x41, 0x480, 3, 1)
+    put(image, staid + 0xBE, "3H", 0, 1, 5)
+    put(image, staid + 0xC4, "2H", 0, 14)
+    sprite = Image.from_bytes(bytes(image)).harvest_sprites[4]
+    assert sprite.number == 4
+    assert (sprite.harvest_skill, sprite.water_skill, sprite.animal_skill) == (10, 255, 77)
+    assert (sprite.job_days, sprite.item, sprite.flags) == (3, Image.Item.turnip, 0x480)
+    assert (sprite.target_animal, sprite.idle_count, sprite.saved_task) == (3, 1, [0, 1, 5])
+    assert sprite.pair_c4 == bytes.fromhex("00000e00") and len(sprite.item_sprite) == 0x30
