@@ -24,6 +24,41 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E031: Load a larger house without its flag, and fill a coop feed bin
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year, house level 0, event flag 0x3B clear, the kitchen utensils 0, every feed bin 0, and Joan, a chicken in the coop, with hearts 0. The decompilation's `src/overlay/11_GF_FARM/menu/house.c`, `animals/chicken.c` and `livestock.c`, and `estate.c`, read verbatim at the commit cited in the README. In these, the house's scene is picked from the house level, the cooking screen shows the owned utensils, and each night every chicken in the coop that wasn't fed that day eats from the first nonzero coop feed bin.
+- **Change:** a short Python script edited two cards and recomputed every checksum:
+  - `e031-house-bins`: the house level at image offset 0x2366 set to 1, leaving flag 0x3B clear, the utensils at 0x2364 set to 0x55, Joan's hearts to 100, and coop feed bin 9, image offset 0x2977, to 1.
+  - `e031-b-bin`: only Joan's hearts at 100 and coop feed bin 9 at 1.
+
+  Card A was loaded from Diary 1, and the farmer pressed X facing Up at points along the kitchen's wall from X −1505 to −726, at Z 996; he couldn't pass X −1505. Card B was loaded from Diary 1, the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2, kept as card copy `020-e031-b-bin-overnight`.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 9 bytes in 9 runs for card A, and 6 for card B's Diary 1: the edits and the checksums. Card B's two diaries differ in 476 bytes in 98 runs. Results:
+  - Card A loaded into the larger house, with a dining table, a kitchen, and a refrigerator, and the farmer at X 791, Z 258. X at X −1300 and −1505 opened the refrigerator, whose screen showed the rucksack's 2 item slots. Nothing else along the wall answered X, so the cooking screen, and the utensils, weren't seen.
+  - Card B's Diary 2 holds Joan's hearts at 110 and her flags with bit 4, fed yesterday, set, and every coop feed bin 0.
+- **Conclusion:** the game picks the house from the house level, whatever event flag 0x3B holds, and puts the farmer at that house's wake spot (status: verified for level 1). A coop feed bin holds feed when it isn't 0: the night fed Joan from bin 9, the last, adding 10 to her hearts and setting bit 4 as the decompilation's chicken code does, and cleared the bins (status: verified). The utensils stay hypothesized.
+
+## E030: Load a save with the status pages' fields, the clock, and the position edited
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: "5 Thu" of Spring in the first year at 6:00, 3,500G, this month's expenses 1,700, the farmer at X −90, Z 541 facing 0, and every other field below 0. Every save the game made so far holds 6:00 and this position. The decompilation's `src/overlay/11_GF_FARM/menu/status_pages.c`, `estate.c` and `estate.h`, `people/player.h` and `villager.c`, `world/clock.c` and `clock_events.c`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In these, the first farm status page shows the farm's and the player's names, the power berries, a score from the building levels, the count of recipe records, the discard count, and a mark for each of six estate flags; the earnings page labels four seasons; the shipper pays the shipped value at 5:00 PM; and the load copies the clock and the player region as they are.
+- **Change:** a short Python script edited one card, `e030-status`, and recomputed every checksum:
+  - The clock at image offset 0x2358 set to 16:30, with 10 hours and 30 minutes since 6:00 and 990 minutes since midnight.
+  - The estate: the discard count at 0x2365 to 7, the barn's and the coop's levels to 1, the farm's name to "Asdf", estate flag bits 2 and 7, the shipped value at 0x2858 to 1,234, the three past seasons at 0x2864 to earnings 6,000, 3,000, and 100 with expenses 1,000, 6,000, and 3,000, the power berries at 0x291C to 3, and the IDs of recipe records 0, 9, and 79 to 1, 2, and 3.
+  - The player: the name to "Qwer", the rucksack level at 0x307E to 1, the facing at 0x3098 to 2, and the position at 0x3160 to X 300, Z −300.
+
+  The card was loaded from Diary 1. The farm status pages were read with Start and Right, and the toolbox at the chest with X. The farmer walked outside and waited until after 5:00 PM, went back in, slept with "Make diary entry and then sleep", and the game saved to Diary 2. The card was kept as card copy `019-e030-status-overnight`.
+- **Bytes changed:** compared with `010-bought-chicken-saved`, `compare-saves` counts 67 bytes in 42 runs for Diary 1. The two diaries differ in 528 bytes in 124 runs. Results:
+  - About 900 frames after the load, RAM held the edited position, X 300, Z −300; 300 frames later, the farmer stood at X −90, Z 541. RAM held the facing 2, and the clock 16:30. The clock showed "PM 4:30", and the farmer said "I overslept...". The clock didn't move while the farmer was indoors.
+  - The first farm status page showed "Asdf Farm" as its title, "Qwer", three red berries, 40% beside the house, "3P" beside the book, 7 on the fifth row of its list, and two fish marks at the bottom.
+  - The earnings page showed this month's accounts as + 0G and − 1700G, and four rows: under the spring icon "Try harder!", then under winter "Hard worker", under fall "Spend too much!", and under summer "Play too much!?". These are the labels that `status_pages.c` picks for each row's earnings and expenses, against 2,000 and 5,000.
+  - The toolbox screen showed 4 empty tool slots beside the held tool, where E026 saw 2 at rucksack level 0.
+  - At 5:00 PM the shipper said "I'll take the produce that's in the bin." Then RAM held money 4,734, the shipped value 0, and this month's earnings 1,234.
+  - Diary 2 holds the next day, 6:00 with 0 hours and minutes since 6:00 and 360 minutes since midnight, the facing 0, the position X −90, Z 541, money 4,734, earnings 1,234, the shipped value 0, and `slept_at` 1,062, from 695. Every other edited field holds the edited value.
+- **Conclusion:** the game loads and shows these fields (status: verified): the hour and minute; the discard count; the barn's and the coop's levels, which add 20% each to the page's building score; the farm's name; estate flag bits 2 and 7, which each add a mark; the shipped value, which the shipper adds to the money and the earnings at 5:00 PM; this month's expenses and the three past seasons, the last first; the power berries; the recipe records' IDs, over all 80 records; the player's name; the rucksack level, at 2 << level tool slots; and the facing. The game doesn't keep the saved position: it moves the farmer to the house's wake spot after a load, and the night writes the wake spot and facing 0 into every save it makes (status: verified). Which of the clock's three counts after the minute the game reads, and what `slept_at` counts, stay hypothesized.
+
 ## E029: Sleep one night on a field of test tiles
 
 - **Date:** 2026-12-08

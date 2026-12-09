@@ -748,15 +748,23 @@ types:
         doc: Image offset 0x2356. Verified (E013, E015).
       - id: hour
         type: s2
-        -status: hypothesized
-        doc: Every save seen held 6:00, the time the day starts (E023).
+        -status: verified
+        doc: |
+          The hour, 0 to 23. Every save the game made held 6:00, the time
+          the day starts (E023, E030): the game saves after the night. An
+          edited save at 16:30 loaded at "PM 4:30", the farmer said "I
+          overslept...", and the shipper came at 5:00 (E030).
       - id: minute
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: The minute. Verified with the hour (E030).
       - id: elapsed_hours
         type: s2
         -status: hypothesized
-        doc: The hours since 6:00, in the decompilation.
+        doc: |
+          The hours since 6:00, in the decompilation. E030 set it, the
+          minutes, and the minutes since midnight to agree with the hour,
+          so which of them the game reads is untested.
       - id: elapsed_minutes
         type: u2
         -status: hypothesized
@@ -819,22 +827,30 @@ types:
           pan, pot, mixer, whisk, rolling pin, oven, and seasoning set.
       - id: discard_count
         type: u1
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The count on the fifth row of the list on the first farm status
+          page, at most 99 there (E030). The decompilation names it the
+          discard count.
       - id: house_level
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          0 to 2. With it and event flag 0x3B set to 1, the game loaded the
-          larger house, with the kitchen, the refrigerator, and the cabinet
-          (E026). Which of the two the game reads is untested.
+          0 to 2. At 1, the game loaded the larger house, with the kitchen,
+          the refrigerator, and the cabinet, with event flag 0x3B set (E026)
+          and without it (E031). The farmer wakes at X 791, Z 258 in it.
       - id: barn_level
         type: u2
-        -status: hypothesized
-        doc: 0 to 3.
+        -status: verified
+        doc: |
+          0 to 3. The first farm status page shows 20% for each level of
+          the house up to 2 and of the barn, the coop, and the greenhouse up
+          to 1: with the barn and the coop at 1 it showed 40% (E030). What
+          else the level changes is untested.
       - id: coop_level
         type: u2
-        -status: hypothesized
-        doc: 0 to 2.
+        -status: verified
+        doc: 0 to 2. Verified with the barn's level (E030).
       - id: greenhouse_level
         type: u2
         -status: hypothesized
@@ -861,16 +877,22 @@ types:
         type: u2
         repeat: expr
         repeat-expr: 9
-        -status: hypothesized
+        -status: verified
         doc: |
-          Byte 0x14. The farm's name, coded as animal names are. The slot
-          record holds a copy (E023).
+          Byte 0x14. The farm's name, coded as animal names are, which the
+          farm status pages show before "Farm" (E030). The slot record
+          holds a copy for the diary list (E023, E025).
       - id: pad_26
         size: 6
         -status: hypothesized
       - id: estate_flags
         type: u4
         -status: hypothesized
+        doc: |
+          The decompilation's estate flags. Bits 2 to 7 each put a fish
+          mark at the bottom of the first farm status page: bits 2 and 7
+          put two (E030). The field stays hypothesized, because its other
+          bits are untested.
       - id: notices_seen
         type: s4
         -status: hypothesized
@@ -948,8 +970,12 @@ types:
         -status: hypothesized
       - id: shipped_value
         type: s4
-        -status: hypothesized
-        doc: The value of today's shipment.
+        -status: [verified, verified, hypothesized, hypothesized]
+        doc: |
+          The value of today's shipment. When the shipper comes at 5:00 PM,
+          the game adds it to the money and to this month's earnings, and
+          clears it (E030). The value tested fits in 2 bytes, so the size
+          is hypothesized.
       - id: earnings
         type: u4
         -status: [verified, verified, hypothesized, hypothesized]
@@ -960,18 +986,20 @@ types:
           9,999,999.
       - id: expenses
         type: u4
-        -status: hypothesized
+        -status: [verified, verified, hypothesized, hypothesized]
         doc: |
           Image offset 0x2860. This month's expenses. It rose by a chicken's
-          price (E017).
+          price (E017), and the earnings page shows it (E030). The value
+          seen fits in 2 bytes, so the size is hypothesized.
       - id: past_ledgers
         type: ledger
         repeat: expr
         repeat-expr: 3
         doc: |
-          Image offset 0x2864. Three more seasons' earnings and expenses, in
-          the decompilation, which keeps four with the current season
-          first.
+          Image offset 0x2864. The three seasons before this one, the last
+          first. The earnings page shows four rows from this month back,
+          each under its season's icon, with a label from that season's
+          earnings and expenses (E030).
       - id: message_queues
         type: message
         repeat: expr
@@ -983,8 +1011,10 @@ types:
           the mailbox when its timer runs out (E027).
       - id: power_berries
         type: s2
-        -status: hypothesized
-        doc: Image offset 0x291C. The power berries eaten.
+        -status: verified
+        doc: |
+          Image offset 0x291C. The power berries eaten, which the first
+          farm status page shows as red berries (E030).
       - id: event_bits
         type: u2
         -status: hypothesized
@@ -1000,7 +1030,12 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 10
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Nonzero for each place in the coop that holds feed. At night each
+          chicken in the coop not fed that day eats from the first full
+          bin, which feeds it and clears the bin, and the night then clears
+          every bin (E031).
       - id: recipes
         type: recipe
         repeat: expr
@@ -1064,10 +1099,15 @@ types:
     seq:
       - id: earnings
         type: s4
-        -status: hypothesized
+        -status: [verified, verified, hypothesized, hypothesized]
+        doc: |
+          The earnings page labels each season from its earnings and
+          expenses: at 5,000 or more and expenses below 2,000, "Hard
+          worker" (E030). The values tested fit in 2 bytes, so the size is
+          hypothesized.
       - id: expenses
         type: s4
-        -status: hypothesized
+        -status: [verified, verified, hypothesized, hypothesized]
   message:
     doc: A queued message, in the decompilation.
     seq:
@@ -1107,8 +1147,10 @@ types:
     seq:
       - id: id
         type: u2
-        -status: hypothesized
-        doc: 0 for a free record.
+        -status: verified
+        doc: |
+          0 for a free record. The first farm status page counts the
+          records whose ID isn't 0 as recipes (E030).
       - id: value
         type: s2
         -status: hypothesized
@@ -1129,8 +1171,11 @@ types:
         type: u2
         repeat: expr
         repeat-expr: 9
-        -status: hypothesized
-        doc: The player's name, coded as animal names are. The slot record holds a copy (E023).
+        -status: verified
+        doc: |
+          The player's name, coded as animal names are, which the first
+          farm status page shows (E030). The slot record holds a copy for
+          the diary list (E023, E025).
       - id: stamina
         type: s2
         -status: hypothesized
@@ -1152,8 +1197,11 @@ types:
         -status: hypothesized
       - id: rucksack_level
         type: s2
-        -status: hypothesized
-        doc: 0 to 2. The rucksack holds 2 << rucksack_level items.
+        -status: verified
+        doc: |
+          0 to 2. The rucksack holds 2 << rucksack_level tools and as many
+          items: at 1, the toolbox screen showed 4 tool slots, where it
+          showed 2 at 0 (E026, E030).
       - id: item_slots
         type: s2
         -status: hypothesized
@@ -1175,6 +1223,10 @@ types:
       - id: slept_at
         type: u2
         -status: hypothesized
+        doc: |
+          In the decompilation, the minute of the day when the farmer went
+          to bed. It went from 695 to 1062, 5:42 PM, when the farmer slept
+          a little after 5:20 PM (E030).
       - id: countdown
         type: s2
         -status: hypothesized
@@ -1192,11 +1244,11 @@ types:
         -status: hypothesized
       - id: facing
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Byte 0x38, image offset 0x3098: 0 Down, 1 Left, 2 Up, and 3 Right.
-          Verified in live RAM at 0x80071A38 (E010). Every save seen held 0,
-          so what the game saves here is hypothesized (E023).
+          Byte 0x38, image offset 0x3098: 0 Down, 1 Left, 2 Up, and 3 Right
+          (E010). The game loads it: an edited 2 held after the load. The
+          night sets it to 0, so every save the game makes holds 0 (E030).
       - id: previous_facing
         type: u2
         -status: hypothesized
@@ -1306,11 +1358,14 @@ types:
         type: place
         doc: Image offset 0x315C.
       - id: position
-        type: vector
+        type: saved_position
         doc: |
-          Image offset 0x3160. The farmer's X, height, and Z. Verified in
-          live RAM (E010, E011); every save seen holds the position after
-          loading, so its meaning in the save is hypothesized.
+          Image offset 0x3160. The farmer's X, height, and Z (E010, E011).
+          The game saves after the night, so every save holds where the
+          farmer wakes, X -90, Z 541 in the first house. The game doesn't
+          keep it: an edited X 300, Z -300 loaded, and within 1,200 frames
+          the game moved the farmer to the house's wake spot (E030), which
+          is X 791, Z 258 in the house at level 1 (E031).
       - id: velocity
         type: s4
         repeat: expr
@@ -1628,6 +1683,22 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 2
+        -status: hypothesized
+  saved_position:
+    doc: The farmer's position, laid out as a vector.
+    seq:
+      - id: x
+        type: s4
+        -status: verified
+      - id: y
+        type: s4
+        -status: hypothesized
+        doc: The height. 0 in every save seen.
+      - id: z
+        type: s4
+        -status: verified
+      - id: pad
+        type: s4
         -status: hypothesized
   vector:
     doc: A position or a speed, 16 bytes.

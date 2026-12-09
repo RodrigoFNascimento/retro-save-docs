@@ -1544,7 +1544,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.shown = HmbtnSaveImage.StoredItem(self._io, self, self._root)
             self.pad_f6 = self._io.read_bytes(6)
             self.place = HmbtnSaveImage.Place(self._io, self, self._root)
-            self.position = HmbtnSaveImage.Vector(self._io, self, self._root)
+            self.position = HmbtnSaveImage.SavedPosition(self._io, self, self._root)
             self.velocity = []
             for i in range(3):
                 self.velocity.append(self._io.read_s4le())
@@ -1747,6 +1747,25 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(len(self.counts)):
                 pass
 
+
+
+    class SavedPosition(KaitaiStruct):
+        """The farmer's position, laid out as a vector."""
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.SavedPosition, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.x = self._io.read_s4le()
+            self.y = self._io.read_s4le()
+            self.z = self._io.read_s4le()
+            self.pad = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
 
 
     class Settings(KaitaiStruct):

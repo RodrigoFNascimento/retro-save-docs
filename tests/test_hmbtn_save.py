@@ -345,3 +345,26 @@ def test_reads_the_harvest_sprites_and_the_last_byte(image):
     assert [s.actor.hearts for s in parsed.harvest_sprites] == [0, 25, 75, 100, 150, 200, 255]
     assert parsed.last_byte == 0xC8
     assert parsed.padding == bytes(0x190C)
+
+
+def test_reads_the_estate_and_player_fields_shown_on_screen(image):
+    put(image, 0x2358, "2h", 16, 30)  # 4:30 PM
+    put(image, 0x2365, "B", 7)  # the discard count
+    put(image, 0x2368, "2H", 1, 1)  # the barn and coop levels
+    put(image, 0x2858, "i", 1234)  # the shipped value
+    put(image, 0x2864, "2i", 6000, 1000)  # last season's earnings and expenses
+    put(image, 0x291C, "h", 3)  # power berries
+    put(image, 0x296E + 9, "B", 1)  # the last coop feed bin
+    put(image, 0x2978 + 22 * 79, "H", 3)  # the last recipe record
+    put(image, 0x307E, "h", 1)  # the rucksack level
+    put(image, 0x3098, "H", 2)  # facing Up
+    put(image, 0x3160, "3i", 300, 0, -300)  # the position
+    parsed = Image.from_bytes(bytes(image))
+    clock, estate, player = parsed.clock_and_farm.clock, parsed.clock_and_farm.estate, parsed.player
+    assert (clock.hour, clock.minute) == (16, 30)
+    assert (estate.discard_count, estate.barn_level, estate.coop_level) == (7, 1, 1)
+    assert estate.shipped_value == 1234 and estate.power_berries == 3
+    assert (estate.past_ledgers[0].earnings, estate.past_ledgers[0].expenses) == (6000, 1000)
+    assert estate.coop_feed_bins[9] == 1 and estate.recipes[79].id == 3
+    assert (player.rucksack_level, player.facing) == (1, 2)
+    assert (player.position.x, player.position.z) == (300, -300)
