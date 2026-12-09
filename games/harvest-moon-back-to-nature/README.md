@@ -157,7 +157,7 @@ To read a villager's friendship, read the New Year letter that the villager send
 
 ## Find an event's done flag
 
-Each event sets its own done flag when it starts, so to find which flag an event sets, read the 0x94 bytes of the flags from RAM address 0x8006C870 before the event and while it runs, and compare them. To reach the Poultry Farm, leave the farm by its north edge at X −3562: steer the farmer to X −3562, Z 5000, and press Up until the road loads. On the road, press Right for 80 frames, Up for 80, Right for 80, Down for 25, and Right until the Poultry Farm loads. On the 5th of Spring of the first year, its event of Popuri and Rick played as you entered, at 11:20 AM and again at 12:20 PM once its done flag was cleared ([E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
+Each event sets its own done flag when it starts, so to find which flag an event sets, read the 0x94 bytes of the flags from RAM address 0x8006C870 before the event and while it runs, and compare them. To reach the Poultry Farm, leave the farm by its north edge at X −3562: steer the farmer to X −3562, Z 5000, and press Up until the road loads. On the road, press Right for 80 frames, Up for 80, Right for 80, Down for 25, and Right until the Poultry Farm loads. On the 5th of Spring of the first year, its event of Popuri and Rick played as you entered, at 11:20 AM and again at 12:20 PM once its done flag was cleared. By the time 30 presses of X had run through the event, the clock read 2:20 PM, so start an event early in its time window. To clear a flag mid-session, write its byte with `ReduxClient.write_ram` from `retrosave.emulator_link` ([E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
 
 ## Read the field
 

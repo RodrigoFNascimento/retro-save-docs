@@ -139,6 +139,8 @@ Most of a save exists from the first day, so early-game experiments cover a lot.
 
 Event flags are the hardest part: scattered bits with no obvious values. Trigger each event in a controlled pair when you can. Otherwise, switch unknown bits on in an edited save and check what changes in the game. Expect event flags to stay partly unknown, and mark them so.
 
+Look in the decompilation for a rule that maps events to flags, such as one done flag for each event. With it, read the flags in RAM while an event plays to find its flag, and clear that flag in RAM to replay the event. When an event doesn't play, rule out its time window before you credit a flag: clear the flag in RAM and try again at the same time of day. Harvest Moon's Poultry Farm event didn't play with its done flag set, and played again 10 minutes later once the flag was cleared in RAM ([E034](../games/harvest-moon-back-to-nature/evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
+
 ## Evidence log format
 
 Each game's `evidence-log.md` has one entry per experiment. Each entry records:
