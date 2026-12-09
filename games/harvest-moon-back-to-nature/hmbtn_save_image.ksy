@@ -1032,13 +1032,17 @@ types:
     seq:
       - id: year
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Counted from 0; -1 for a wedding not planned. The morning whose
+          year, season, and day match a rival wedding's holds it (E047).
       - id: season
         type: s2
-        -status: hypothesized
+        -status: verified
       - id: day
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: Counted from 0.
       - id: weekday
         type: s2
         -status: hypothesized
@@ -1851,7 +1855,10 @@ types:
         doc: An animation block, with RAM addresses. Not edited.
       - id: wedding
         type: wedding
-        doc: Image offset 0x3320. The player's own wedding.
+        -status: hypothesized
+        doc: |
+          Image offset 0x3320. The player's own wedding. The wedding type
+          was tested on the rival weddings only (E047).
       - id: cue
         type: cue
         -status: verified
@@ -1944,13 +1951,22 @@ types:
     seq:
       - id: value
         type: s2
-        -status: hypothesized
-        doc: -1 for an empty slot.
+        -status: verified
+        doc: |
+          The event request's ID, -1 for an empty slot. The game loads the
+          queue and runs its first slot: a request with ID 0 for another
+          place was dropped at once, and the next slot moved up with its
+          arguments (E047).
       - id: args
         type: s2
         repeat: expr
         repeat-expr: 5
         -status: hypothesized
+        doc: |
+          The second is the place the request is for, in the decompilation:
+          the game dropped a request whose second argument, 0x7E, wasn't the
+          house. A free slot's arguments were kept as they moved up (E047).
+          The others' meanings weren't tested.
   runs:
     doc: |
       The estate's 19 record runs: a RAM address and a count for each. Every
@@ -1997,7 +2013,9 @@ types:
         repeat-expr: 5
         doc: |
           Image offset 0x6098. Karen and Rick, Ann and Cliff, Elli and the
-          doctor, Mary and Gray, and Popuri and Kai.
+          doctor, Mary and Gray, and Popuri and Kai. A wedding planned for
+          Karen and Rick, Rick as groom and Karen as bride, set event flags
+          0x21, married, and 0x26, the wedding today, on its morning (E047).
   settings:
     doc: |
       The settings on the Configuration page of the bookshelf's menu. The
@@ -2027,7 +2045,10 @@ types:
         type: s2
         repeat: expr
         repeat-expr: 2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game keeps them and doesn't read them: 0x1234 and 0x5678 came
+          through a load and a night, and were saved (E047).
   wedding:
     doc: A wedding, 12 bytes.
     seq:
@@ -2035,12 +2056,14 @@ types:
         type: date
       - id: groom
         type: s2
-        -status: hypothesized
-        doc: A villager index, or -1.
+        -status: verified
+        doc: |
+          A villager index, or -1. On a rival wedding's day, the game set
+          flag bit 3 of the groom's and the bride's records (E047).
       - id: bride
         type: s2
-        -status: hypothesized
-        doc: A villager index, or -1.
+        -status: verified
+        doc: A villager index, or -1 (E047).
   day_counts:
     doc: |
       Day counters. Each night adds 1 to every counter that isn't 0xFF, up
@@ -2060,7 +2083,8 @@ types:
         doc: |
           Counted like the first ones, but the decompilation skips the night
           on a dated event, while a wedding offer waits, and in a storm or a
-          blizzard. Verified on a sunny night.
+          blizzard. Verified on a sunny night (E032), and in a storm, which
+          left them as they were while the first bank counted (E047).
       - id: values
         type: u1
         repeat: expr
@@ -2068,7 +2092,8 @@ types:
         -status: hypothesized
         doc: |
           Values kept by meaning. Value 3 is the year of an invitation, plus
-          one.
+          one, in the decompilation. Markers in values 64 to 127 were kept
+          through a load and a night (E047); what reads them wasn't tested.
   sky_tint:
     doc: |
       The sky's tint, which moves toward a target color in steps, from the
@@ -2078,22 +2103,29 @@ types:
         type: s4
         repeat: expr
         repeat-expr: 3
-        -status: hypothesized
-        doc: Red, green, and blue.
+        -status: verified
+        doc: |
+          Red, green, and blue. The game rebuilds the whole tint on load:
+          markers in every field read the first color of the weather's
+          table, 245760, 184320, and 30720, with every other field 0 (E047).
       - id: step
         type: s4
         repeat: expr
         repeat-expr: 3
-        -status: hypothesized
+        -status: verified
+        doc: Rebuilt on load (E047).
       - id: steps_taken
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: Rebuilt on load (E047).
       - id: steps_to_take
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: Rebuilt on load; 1 in every save seen (E047).
       - id: index
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: Rebuilt on load (E047).
   family:
     doc: The player's family, in the decompilation.
     seq:
@@ -2151,7 +2183,10 @@ types:
         doc: The child's name, coded as animal names (E032).
       - id: selection
         type: date
-        doc: The date the bride was chosen.
+        -status: hypothesized
+        doc: |
+          The date the bride was chosen. The date type was tested on the
+          rival weddings only (E047).
       - id: pad_32
         size: 2
         -status: hypothesized

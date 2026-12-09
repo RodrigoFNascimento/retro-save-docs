@@ -24,6 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E047: Sleep one night with a rival wedding, a stale request, and a storm
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring, year 0, at 6:00, in the rain, with tomorrow's weather 1. In it, the requests' state is 0 and every slot free; the unused options are 0; every rival wedding has year -1 and groom and bride -1; the second bank of day counters is all 0xFF; the day values are 0; and the sky's tint holds 245760, 184320, 30720, steps 0, steps to take 1, and index 0. The decompilation's `src/main/game/farm_state.h`, `src/overlay/11_GF_FARM/event/event_request.c`, `event/event_commands.c`, `world/clock.c`, `world/clock.h`, `world/weather.c`, `world/weather.h`, `world/clock_events.c`, `farm_init.c`, `menu/options_menu.h`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In these, the game runs the first request each frame and drops one with ID 0 whose second argument isn't the current place; the load resets the sky's tint to the first row of the weather's table; the morning sets a rival couple's married and wedding-today flags, and event flag 0x2C, when the date matches their wedding, and holding the wedding sets flag bit 3 of the groom's and bride's records; the night skips the second counter bank when the day's weather is 3 or 4; and no code reads the two unused options.
+- **Change:** a short Python script edited two cards and recomputed every checksum:
+  - `e047-a-world`: request slot 0 ID 0 with arguments 0x11, 0x7E, 0x13, 0x14, and 0x15; slot 1 free, with arguments 0x21 to 0x25; the unused options 0x1234 and 0x5678; Karen and Rick's wedding year 0, season 0, day 5, weekday 5, groom 19, Rick, and bride 3, Karen; day values 64 to 127 set to their index; and the sky's tint 0x111111, 0x222222, 0x333333, steps 4, 5, and 6, steps taken 7, steps to take 8, and index 2.
+  - `e047-b-storm`: tomorrow's weather 3, a storm, and the second counter bank 10, 20, 30, 40, 50, 60, 70, and 0xFF.
+
+  Each card was loaded from Diary 1, and RAM was read once the house showed. The farmer walked to the diary, slept with "Make diary entry and then sleep", and saved to Diary 2, kept as card copies `039-e047-a-world-overnight` and `040-e047-b-storm-overnight`.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the fields above and the checksums.
+- **Results:**
+  - Card A, in the house: request slot 0 free with arguments 0x21 to 0x25, and every other slot free with zero arguments; the unused options, the wedding, and the day values as loaded; the sky's tint 245760, 184320, 30720, and every other field 0.
+  - Card A's morning, "6 Fri", in RAM and Diary 2: event flags 0x21 and 0x26 set, and 0x2C clear; Karen's and Rick's villager flags 0x8; the wedding, the unused options, the requests, and the day values as in the house; today's weather 1, rain; the sky's tint as in the house, with steps to take 1.
+  - Card B's morning: today's weather 3; the first bank's running counters 4, 33, and 34 read 5, 34, and 35; the second bank still 10, 20, 30, 40, 50, 60, 70, and 0xFF.
+- **Conclusion:** the game holds a rival wedding on the morning its year, season, and day match, sets the couple's married and wedding-today flags, and marks the groom's and the bride's records by their indexes (status: verified). Event flag 0x2C stayed clear and the rain stayed, so the decompilation's wedding-day flag and its sunny weather weren't seen. The game loads the request queue and drops a request with ID 0 for another place (status: verified). It rebuilds the sky's tint on load (status: verified). The second counter bank skips a stormy night (status: verified). The game keeps the unused options without reading them (status: verified). The day values were kept, but what reads them wasn't tested; the requests' state, their other arguments, and the weddings' weekday weren't tested (status: hypothesized).
+
 ## E046: Sleep one night with the villagers' records edited
 
 - **Date:** 2026-12-09
