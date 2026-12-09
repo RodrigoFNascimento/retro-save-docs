@@ -54,7 +54,18 @@ The goal is a map of every byte of the save, so that any tool can use it, not on
 - [x] Verify the large hypothesized regions that one experiment can settle: the padding, the harvest sprites' records, and the field tiles. Publish the result as version 4. The sprites' kind and birthday stay open, in the next item ([E037](../games/harvest-moon-back-to-nature/evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)).
 - [x] Verify the harvest sprites' kind and birthday, so that their records count by their own fields, and publish the result as version 5 ([E038](../games/harvest-moon-back-to-nature/evidence-log.md#e038-load-a-save-with-junk-in-the-harvest-sprites-kind-and-birthday)).
 - [x] Junk-test the live state that the save copies from RAM: the animals' and the harvest sprites' positions, speeds, destinations, tasks, timers, and animation blocks. Record for each field whether the game restores it on load, rebuilds it, or ignores it ([Live state](../games/harvest-moon-back-to-nature/save-layout.md#live-state), [E039](../games/harvest-moon-back-to-nature/evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)).
-- [ ] Verify the remaining hypothesized fields one experiment at a time: the estate tables and counters, the player's unshown fields, the villagers' records, the requests, the day counters, the weather, the sky's tint, the family, the ending, and the event flags without a meaning. Force each state in RAM where playing to it would take too long, and record a reason for any field left hypothesized.
+Verify the remaining hypothesized fields one experiment at a time, in the items below. Force each state in RAM where playing to it would take too long, and record a reason for any field left hypothesized.
+
+- [ ] Verify the rest of the animal records: the dog's kind and name, the birthday's season and weekday, the place, the chickens' grazing time and days sick, the cows' graze count and tending sprite, and what the game does with the farm actions and the extra chickens.
+- [ ] Verify the rest of the harvest sprites' records: their number, skills, carried item and its sprite, flags, target animal, idle count, and saved task.
+- [ ] Verify the stored items' modifier and count, and the cooking records.
+- [ ] Verify the rest of the clock and farm region: the elapsed time, the entry step and its arguments, the estate's counters, timers, and flags, the message queues, the shipping basket, the barn's feed bins, and the status flags.
+- [ ] Verify the player's fields that no screen shows.
+- [ ] Verify the villagers' records: the birthdays, affection, flags, place flags, and schedule step.
+- [ ] Verify the requests, the second bank of day counters, the unused options, the rival weddings, and the sky's tint.
+- [ ] Verify the family's and the ending's fields.
+- [ ] Verify the state head, the table addresses that the game reads, and the event flags without a meaning.
+- [ ] Publish version 6 of the spec and write-up.
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
 ## Later candidates
