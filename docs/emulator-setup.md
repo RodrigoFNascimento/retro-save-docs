@@ -132,6 +132,8 @@ Before you drive a newly started emulator, check that it owns port 8080, with `n
 
 When you start it from an agent's shell, pass the program folder to `-WorkingDirectory` as a full path, and don't `Set-Location` into it first: in the Claude desktop app, a `Set-Location` in PowerShell moved the session's working folder too, and later commands ran from `local/emulators/pcsx-redux/`.
 
+To run faster than real time, set `Speed` under `SPU` in `pcsx.json` while PCSX-Redux is stopped: 1 is real time, and 4 ran it 4 times as fast. PCSX-Redux's source says that 0 or less runs it as fast as it can, which wasn't tested. Set it back to 1 before you play by hand.
+
 To play by hand with DuckStation's keys, set the keyboard keys in `pcsx.json` while PCSX-Redux is stopped, because it writes the file when it closes. Under `pads`, the first pad's `Keyboard_Pad` entries hold SDL scancodes: 4 for A, counting up through the letters, 30 to 33 for 1 to 4, 40 for Enter, 42 for Backspace, and 79 to 82 for Right, Left, Down, and Up. Keep a copy of the file first. Scripts that press buttons through the web server don't use these keys.
 
 On first start, it asks whether to update itself automatically. Choose **No thanks** to keep the version fixed.
@@ -159,7 +161,7 @@ The web server has no endpoint for button presses, so the repository's control s
 
 - `PCSX.SIO0.slots[1].pads[1].setOverride(button)` holds a button on pad 1 until `clearOverride(button)` releases it. The button names in `PCSX.CONSTS.PAD.BUTTON` include `START`, `CROSS`, `CIRCLE`, `SQUARE`, `TRIANGLE`, `UP`, `DOWN`, `LEFT`, and `RIGHT`.
 - `PCSX.Events.createEventListener("GPU::Vsync", callback)` calls the callback once per frame, about 60 times a second for an NTSC game. Count frames there, and release each button after the number of frames it was pressed for. Keep the returned listener in a global variable: the listener stops when it's garbage collected.
-- `PCSX.getMemPtr()` gives direct access to RAM from Lua.
+- `PCSX.getMemPtr()` gives direct access to RAM from Lua. Cast it with the `ffi` library, which PCSX-Redux makes a global, such as `ffi.cast("int32_t*", PCSX.getMemPtr() + offset)[0]` for a signed 32-bit value. The control script reads RAM this way to walk a character and to answer `/api/v1/lua/read`.
 
 Press a button for about 10 frames. Wait by counting frames, not seconds, and check the result in RAM where you can: for example, wait until money changes instead of guessing how long a load takes. Take a screenshot only to read text on the screen.
 

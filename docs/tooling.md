@@ -137,7 +137,7 @@ On the Harvest Moon disc image, `identify-disc` gave the same size, sector count
 
 ### Drive PCSX-Redux
 
-`redux-control` runs a series of steps in PCSX-Redux through its web server: it presses buttons, waits for frames, saves and loads states, and resets the console. Start PCSX-Redux with `-webserver` and with `-dofile` pointing at the control script, `src/retrosave/lua/pcsx_redux_control.lua`, as [the emulator setup](emulator-setup.md#install-and-start-it) shows. The script adds two fixed endpoints: one presses a pad 1 button for a number of frames, and one counts frames. It runs no code that it receives, and a test checks that it has no other endpoints.
+`redux-control` runs a series of steps in PCSX-Redux through its web server: it presses buttons, waits for frames, saves and loads states, and resets the console. Start PCSX-Redux with `-webserver` and with `-dofile` pointing at the control script, `src/retrosave/lua/pcsx_redux_control.lua`, as [the emulator setup](emulator-setup.md#install-and-start-it) shows. The script adds fixed endpoints: they press a pad 1 button for a number of frames, count frames, read up to 4,096 bytes of RAM, and start, report, and stop a walk for [`steer`](#steer-a-character). It runs no code that it receives, and a test checks that it has no other endpoints.
 
 Each step runs in order:
 
@@ -146,7 +146,7 @@ Each step runs in order:
 - `save:SLOT` and `load:SLOT` save or load a save state.
 - `reset` hard-resets the console.
 
-After the steps, `--screenshot FILE` saves the screen as a PNG, and each `--show ADDRESS[:SIZE]` prints the little-endian value at a RAM address, unsigned and signed, with its bytes. Sizes are 1, 2, or 4 bytes, and 4 is the default. For example, to load a state and read the farmer's position:
+After the steps, `--screenshot FILE` saves the screen as a PNG, and each `--show ADDRESS[:SIZE]` prints the little-endian value at a RAM address, unsigned and signed, with its bytes. It reads only those bytes, not all of RAM. Sizes are 1, 2, or 4 bytes, and 4 is the default. For example, to load a state and read the farmer's position:
 
 ```powershell
 uv run redux-control load:2 wait:30 --show 0x80071B00 --show 0x80071B08 --screenshot local/scratch/screen.png
@@ -194,9 +194,27 @@ To find a facing value, turn the character Left, Up, Left, and Down, with a snap
 uv run narrow-ram local/scratch/facing diff:1,2 same:1,3 diff:3,4 diff:2,4
 ```
 
+### Run faster and retry from a save state
+
+Two settings cut the waiting:
+
+- **Run faster than real time.** In `pcsx.json`, set `SPU` → `Speed` to 4 while PCSX-Redux is stopped, because it writes the file when it closes. The emulator then runs 4 times as fast. PCSX-Redux's source says that 0 or less runs it as fast as it can; that wasn't tested. The Lua scripts can't change it, so set it back to 1 before you play by hand. The scripts count frames, not seconds, so their waits still hold. See [the emulator setup](emulator-setup.md#install-and-start-it).
+- **Retry from a save state.** After a card loads and the game reaches a room, save a state with `redux-control save:1`. When a test leaves the game stuck, load the state with `redux-control load:1` instead of loading the card again. A save state holds the whole console, so use it only to retry: an edited card's effect still needs a real load of the card.
+
 ### Steer a character
 
-`steer` walks a character in PCSX-Redux to a target position, read from two signed 32-bit values in RAM. It presses the D-pad for a few frames at a time, and reads the position after each press. It moves along the axis with the larger gap first, and tries the other axis when the character doesn't move. It stops within `--tolerance` units of the target, 12 by default, or after `--max-presses`, 200 by default. RIGHT raises X and UP raises Z by default; change that with `--x-plus`, `--x-minus`, `--z-plus`, and `--z-minus`.
+`steer` walks a character in PCSX-Redux to a target position, read from two signed 32-bit values in RAM. The control script does the walking inside the emulator: each frame, it reads the position and holds the D-pad button for the axis with the larger gap, the way a person holds the D-pad. When that axis hasn't moved for 8 frames, it tries the other axis, and it goes back to the first axis after 20 frames on the other. `steer` starts the walk and waits for it to end. RIGHT raises X and UP raises Z by default; change that with `--x-plus`, `--x-minus`, `--z-plus`, and `--z-minus`.
+
+With `--run`, the walk also holds Circle while the character is more than 300 units from the target. When the run ends, it lets go of every button for 6 frames, because a character can keep running while the direction stays held.
+
+The walk ends in one of these states, which `steer` prints with the position and the frames it took:
+
+- **reached:** both coordinates are within `--tolerance` units of the target, 12 by default.
+- **blocked:** neither axis moves, such as against a wall or a table.
+- **overshot:** the character crossed the target four times without stopping inside the tolerance.
+- **timeout:** the walk ran `--max-frames` frames, 1,800 by default.
+
+A character that moves in fixed steps can only stop at some positions. If a walk ends as overshot, give a tolerance of at least half a step. In Harvest Moon, the farmer moves 41 units at a time from a standstill, so use `--tolerance 21`.
 
 ```powershell
 uv run steer -1115 -607 --x-address 0x80071B00 --z-address 0x80071B08
@@ -204,9 +222,9 @@ uv run steer -1115 -607 --x-address 0x80071B00 --z-address 0x80071B08
 
 Give negative targets as they are, such as `-1115`. Don't put `--` before them: the options that follow it aren't read as options.
 
-The script exits with 0 when it reaches the target, and with 2 when it stops short, such as against a wall. It doesn't steer around obstacles. Outdoors, give it a route in short legs around what's in the way: in Harvest Moon, game time runs while it presses, and three runs that stopped short of a spot behind field objects took the clock from 6:00 to 9:30 ([E029](../games/harvest-moon-back-to-nature/evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
+The script exits with 0 when it reaches the target, and with 2 when the walk ends any other way. It doesn't steer around obstacles. When the game stops, the walk stops counting frames too, so `steer` stops the walk and exits with 1 after 120 seconds. Outdoors, give it a route in short legs around what's in the way: in Harvest Moon, game time runs while it presses, and three runs that stopped short of a spot behind field objects took the clock from 6:00 to 9:30 ([E029](../games/harvest-moon-back-to-nature/evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
 
-Right after the game loads a save, the character can ignore the first presses, and `steer` stops short after 2 presses without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
+Right after the game loads a save, the character can ignore the first presses, and `steer` stops as blocked without moving. Run it again until the character moves: in Harvest Moon, it reached the diary on the second or third run ([E027](../games/harvest-moon-back-to-nature/evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)).
 
 ### What was tested with the emulators
 
@@ -214,6 +232,8 @@ On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and Duck
 
 - `redux-control` loaded a save state, read the farmer's position and facing, and saved a screenshot.
 - `steer` walked the farmer from X −1320, Z −238 to the diary spot, X −1115, Z −607, in 7 presses.
+- After the walk moved into the control script, `steer` walked the farmer through the house at level 1, from the wake spot to the diary, in 7 legs and 259 frames, with `--tolerance 21` and `--run` on the 3 longest legs. Pressing a few frames at a time, the same route had taken several minutes.
+- With the speed set to 4, a card loaded in 31 seconds, about 243 frames a second, and the scripts' frame counts and waits worked unchanged.
 - `snapshot-ram` read RAM from both emulators.
 - After four snapshots of the farmer turning, `narrow-ram` kept 30 addresses, among them the facing value at 0x80071A38 from [E010](../games/harvest-moon-back-to-nature/evidence-log.md#e010-find-the-farmers-position-and-facing-in-ram).
 

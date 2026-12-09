@@ -25,7 +25,6 @@ from retrosave.emulator_link import (
     LinkError,
     ReduxClient,
     parse_number,
-    ram_offset,
 )
 
 
@@ -67,16 +66,9 @@ def run_step(client: ReduxClient, step: str) -> str:
     return f"pressed {name.upper()} for {frames} frames"
 
 
-def format_values(ram: bytes, shows: list[tuple[int, int]]) -> list[str]:
-    lines = []
-    for address, size in shows:
-        offset = ram_offset(address)
-        raw = ram[offset : offset + size]
-        lines.append(
-            f"{address:#010x}: {int.from_bytes(raw, 'little')} "
-            f"(signed {int.from_bytes(raw, 'little', signed=True)}, bytes {raw.hex(' ')})"
-        )
-    return lines
+def format_value(address: int, raw: bytes) -> str:
+    return (f"{address:#010x}: {int.from_bytes(raw, 'little')} "
+            f"(signed {int.from_bytes(raw, 'little', signed=True)}, bytes {raw.hex(' ')})")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -106,8 +98,8 @@ def main(argv: list[str] | None = None) -> int:
             args.screenshot.write_bytes(client.screenshot())
             print(f"screenshot: {args.screenshot}")
         if shows:
-            for line in format_values(client.read_ram(), shows):
-                print(line)
+            for address, size in shows:
+                print(format_value(address, client.read(address, size)))
         print(f"frame {client.frames()}")
         return 0
     except (LinkError, OSError, ValueError) as error:

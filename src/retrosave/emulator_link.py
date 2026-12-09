@@ -1,8 +1,9 @@
 """Talk to a running emulator: DuckStation's GDB server or PCSX-Redux's web server.
 
 Both clients read and write the PlayStation's 2 MiB of main RAM. The PCSX-Redux
-client also presses buttons and counts frames, through the fixed endpoints that
-the control script `lua/pcsx_redux_control.lua` adds to its web server.
+client also presses buttons, counts frames, reads single values, and walks a
+character, through the fixed endpoints that the control script
+`lua/pcsx_redux_control.lua` adds to its web server.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
+from dataclasses import dataclass
 
 RAM_BASE = 0x80000000
 RAM_SIZE = 0x200000
@@ -130,6 +132,35 @@ class GdbClient:
         self._send(b"c")
 
 
+@dataclass(frozen=True)
+class WalkStatus:
+    """A walk's state, as the control script reports it, and the character's position.
+
+    The state is "walking", "reached", "blocked", "overshot", "timeout", or
+    "stopped". Frames counts the frames that the walk has run.
+    """
+
+    state: str
+    x: int
+    z: int
+    frames: int
+
+    @classmethod
+    def parse(cls, reply: str) -> WalkStatus:
+        parts = reply.split()
+        if len(parts) != 4:
+            raise LinkError(f"unexpected walk status: {reply!r}")
+        return cls(parts[0], int(parts[1]), int(parts[2]), int(parts[3]))
+
+
+# The walk options that the control script reads, with the type of each.
+WALK_OPTIONS = {
+    "tolerance": int, "run": bool, "runmargin": int, "brake": int, "patience": int,
+    "detour": int, "frames": int, "xplus": str, "xminus": str, "zplus": str, "zminus": str,
+    "runbutton": str,
+}
+
+
 class ReduxClient:
     """A client for PCSX-Redux's web server and the control script's endpoints."""
 
@@ -190,6 +221,54 @@ class ReduxClient:
         if reply.startswith("ERR"):
             raise LinkError(reply)
         return reply
+
+    def read(self, address: int, size: int = 4) -> bytes:
+        """Read up to 4096 bytes of RAM through the control script."""
+        if not 1 <= size <= 4096:
+            raise ValueError("read 1 to 4096 bytes")
+        ram_offset(address)
+        ram_offset(address + size - 1)
+        reply = self._request(f"/lua/read?address={address:#x}&size={size}").decode()
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+        data = bytes.fromhex(reply)
+        if len(data) != size:
+            raise LinkError(f"expected {size} bytes, got {len(data)}")
+        return data
+
+    def read_i32(self, address: int) -> int:
+        return int.from_bytes(self.read(address, 4), "little", signed=True)
+
+    def walk(self, x_address: int, z_address: int, x: int, z: int, **options) -> WalkStatus:
+        """Start walking a character to (x, z); the walk runs in the control script.
+
+        Options are the control script's walk options, in WALK_OPTIONS.
+        """
+        query = {"xaddr": f"{x_address:#x}", "zaddr": f"{z_address:#x}", "x": int(x), "z": int(z)}
+        for key, value in options.items():
+            kind = WALK_OPTIONS.get(key)
+            if kind is None:
+                raise ValueError(f"unknown walk option {key!r}")
+            if kind is bool:
+                query[key] = 1 if value else 0
+            elif kind is int:
+                query[key] = int(value)
+            else:
+                value = str(value).upper()
+                if not re.fullmatch(r"[A-Z0-9_]+", value):
+                    raise ValueError(f"not a button name: {value!r}")
+                query[key] = value
+        text = "&".join(f"{key}={value}" for key, value in query.items())
+        reply = self._request(f"/lua/walk?{text}").decode()
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+        return WalkStatus.parse(reply)
+
+    def walk_status(self) -> WalkStatus:
+        return WalkStatus.parse(self._request("/lua/walkstatus").decode())
+
+    def stop_walk(self) -> WalkStatus:
+        return WalkStatus.parse(self._request("/lua/stopwalk").decode())
 
     def wait_frames(self, count: int, poll: float = 0.02) -> int:
         """Wait until the game has run this many more frames."""

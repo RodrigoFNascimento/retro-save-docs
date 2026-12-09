@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from retrosave.emulator_link import RAM_BASE, RAM_SIZE
+from retrosave.emulator_link import RAM_BASE, LinkError, WalkStatus
 from retrosave.narrow_ram import describe, load_snapshots, narrow, parse_rule
-from retrosave.redux_control import format_values, parse_show, parse_step
+from retrosave.redux_control import format_value, parse_show, parse_step
 from retrosave.snapshot_ram import save_snapshot
-from retrosave.steer import Controls, choose_presses, read_position, steer
+from retrosave.steer import Controls, steer
 
 
 def _snapshot(values: dict[int, bytes], size: int = 64) -> bytes:
@@ -84,61 +84,50 @@ def test_redux_control_parsing():
         parse_show("0x80071A38:3")
 
 
-def test_format_values():
-    ram = bytearray(RAM_SIZE)
-    ram[0x100:0x104] = (-2).to_bytes(4, "little", signed=True)
-    [line] = format_values(bytes(ram), [(RAM_BASE + 0x100, 4)])
+def test_format_value():
+    line = format_value(RAM_BASE + 0x100, (-2).to_bytes(4, "little", signed=True))
     assert line == "0x80000100: 4294967294 (signed -2, bytes fe ff ff ff)"
 
 
-def test_choose_presses_larger_gap_first():
-    controls = Controls()
-    assert choose_presses(0, 0, 100, -30, 12, controls) == [("RIGHT", 8), ("DOWN", 4)]
-    assert choose_presses(0, 0, -5, 200, 12, controls) == [("UP", 8)]
-    assert choose_presses(0, 0, 12, -12, 12, controls) == []
+class _FakeWalker:
+    """Answers walk requests with a fixed series of statuses."""
+
+    def __init__(self, statuses: list[str]) -> None:
+        self.statuses = [WalkStatus.parse(s) for s in statuses]
+        self.walks: list[tuple] = []
+        self.stopped = False
+
+    def walk(self, *args, **options):
+        self.walks.append((args, options))
+        return self.statuses[0]
+
+    def walk_status(self):
+        return self.statuses.pop(0) if len(self.statuses) > 1 else self.statuses[0]
+
+    def stop_walk(self):
+        self.stopped = True
+        return WalkStatus("stopped", 0, 0, 0)
 
 
-class _FakeGame:
-    """A character on a grid that moves 10 units per press, with a wall at x = 50."""
-
-    def __init__(self, x: int, z: int) -> None:
-        self.x, self.z = x, z
-        self.presses: list[str] = []
-
-    def read_ram(self) -> bytes:
-        ram = bytearray(RAM_SIZE)
-        ram[0x100:0x104] = self.x.to_bytes(4, "little", signed=True)
-        ram[0x108:0x10C] = self.z.to_bytes(4, "little", signed=True)
-        return bytes(ram)
-
-    def tap(self, button: str, frames: int, settle: int = 2) -> None:
-        self.presses.append(button)
-        step = {"RIGHT": (10, 0), "LEFT": (-10, 0), "UP": (0, 10), "DOWN": (0, -10)}[button]
-        if self.x + step[0] <= 50:
-            self.x += step[0]
-            self.z += step[1]
+def test_steer_waits_until_the_walk_ends():
+    walker = _FakeWalker(["walking 0 0 0", "walking 10 0 5", "reached 40 0 9"])
+    status = steer(walker, (40, 0), RAM_BASE + 0x100, RAM_BASE + 0x108, tolerance=21,
+                   controls=Controls(z_plus="DOWN", z_minus="UP"), run=True, poll=0)
+    assert status == WalkStatus("reached", 40, 0, 9)
+    [(args, options)] = walker.walks
+    assert args == (RAM_BASE + 0x100, RAM_BASE + 0x108, 40, 0)
+    assert options["tolerance"] == 21 and options["run"] is True
+    assert (options["zplus"], options["zminus"]) == ("DOWN", "UP")
 
 
-def test_read_position_signed():
-    game = _FakeGame(-1115, -607)
-    assert read_position(game.read_ram(), RAM_BASE + 0x100, RAM_BASE + 0x108) == (-1115, -607)
+def test_steer_reports_a_blocked_walk():
+    walker = _FakeWalker(["walking 0 0 0", "blocked 50 0 30"])
+    status = steer(walker, (200, 0), RAM_BASE + 0x100, RAM_BASE + 0x108, poll=0)
+    assert status.state == "blocked" and status.x == 50
 
 
-def test_steer_reaches_target():
-    game = _FakeGame(0, 0)
-    position, presses, reached = steer(game, (-40, 30), RAM_BASE + 0x100, RAM_BASE + 0x108,
-                                       tolerance=5)
-    assert reached and position == (-40, 30) and presses == 7
-
-
-def test_steer_stops_when_blocked():
-    game = _FakeGame(0, 0)
-    position, _, reached = steer(game, (200, 0), RAM_BASE + 0x100, RAM_BASE + 0x108)
-    assert not reached and position == (50, 0)
-
-
-def test_steer_gives_up_after_max_presses():
-    game = _FakeGame(0, 0)
-    _, presses, reached = steer(game, (0, 500), RAM_BASE + 0x100, RAM_BASE + 0x108,
-                                max_presses=3)
-    assert not reached and presses == 3
+def test_steer_stops_a_walk_that_never_ends():
+    walker = _FakeWalker(["walking 0 0 0"])
+    with pytest.raises(LinkError):
+        steer(walker, (200, 0), RAM_BASE + 0x100, RAM_BASE + 0x108, poll=0, timeout=0)
+    assert walker.stopped

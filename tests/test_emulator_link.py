@@ -16,6 +16,7 @@ from retrosave.emulator_link import (
     GdbClient,
     LinkError,
     ReduxClient,
+    WalkStatus,
     ram_offset,
 )
 
@@ -129,6 +130,12 @@ class _FakeRedux(http.server.BaseHTTPRequestHandler):
         elif self.path == "/api/v1/lua/frames":
             type(self).frames += 5
             self._answer(str(self.frames).encode())
+        elif self.path.startswith("/api/v1/lua/read"):
+            self._answer(b"ERR size must be 1 to 4096" if "size=0" in self.path else b"fe00ffff")
+        elif self.path.startswith("/api/v1/lua/walk?"):
+            self._answer(b"walking -5 7 0")
+        elif self.path == "/api/v1/lua/walkstatus":
+            self._answer(b"overshot -590 12 61")
         elif self.path.startswith("/api/v1/lua/press"):
             reply = b"ERR unknown button NOPE" if "NOPE" in self.path else b"pressed"
             self._answer(reply)
@@ -178,6 +185,34 @@ def test_redux_press_rejects_bad_names(redux):
         redux.press("NOPE")
 
 
+def test_redux_read_values(redux):
+    assert redux.read(0x80071B00, 4) == bytes.fromhex("fe00ffff")
+    assert _FakeRedux.requests[-1][1] == "/api/v1/lua/read?address=0x80071b00&size=4"
+    assert redux.read_i32(0x80071B00) == int.from_bytes(bytes.fromhex("fe00ffff"), "little",
+                                                         signed=True)
+    with pytest.raises(ValueError):
+        redux.read(0x801FFFFE, 4)  # runs past the end of RAM
+    with pytest.raises(ValueError):
+        redux.read(0x80071B00, 0)
+
+
+def test_redux_walk_sends_options(redux):
+    status = redux.walk(0x80071B00, 0x80071B08, -1100, 135, tolerance=21, run=True,
+                        zplus="up")
+    assert status == WalkStatus("walking", -5, 7, 0)
+    assert _FakeRedux.requests[-1][1] == (
+        "/api/v1/lua/walk?xaddr=0x80071b00&zaddr=0x80071b08&x=-1100&z=135"
+        "&tolerance=21&run=1&zplus=UP")
+    assert redux.walk_status() == WalkStatus("overshot", -590, 12, 61)
+
+
+def test_redux_walk_rejects_bad_options(redux):
+    with pytest.raises(ValueError):
+        redux.walk(0x80071B00, 0x80071B08, 0, 0, speed=2)
+    with pytest.raises(ValueError):
+        redux.walk(0x80071B00, 0x80071B08, 0, 0, xplus="UP&x=1")
+
+
 def test_redux_reset_posts(redux):
     redux.reset()
     assert _FakeRedux.requests[-1][:2] == ("POST", "/api/v1/execution-flow?function=reset&type=hard")
@@ -195,4 +230,5 @@ def test_lua_script_runs_no_received_code():
     code = "\n".join(line.split("--")[0] for line in source.splitlines())
     for word in ("loadstring", "load(", "dofile", "require", "os.", "io."):
         assert word not in code
-    assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {"frames", "press"}
+    assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {
+        "frames", "press", "read", "walk", "walkstatus", "stopwalk"}
