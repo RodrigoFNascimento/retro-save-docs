@@ -593,8 +593,11 @@ types:
           a diary sets them from it. The same in every save seen (E023).
       - id: frame_count
         type: u4
-        -status: hypothesized
-        doc: The frames since the game started, in the decompilation.
+        -status: verified
+        doc: |
+          The frames since the game started. The game loads it and counts on
+          from it: an edited 1,000,000 read 1,000,073 in RAM soon after the
+          load, and the next save held 1,001,406 (E033).
       - id: global_flags
         type: u4
         -status: hypothesized
@@ -609,20 +612,22 @@ types:
   table_pointers:
     doc: |
       The RAM addresses of six of the game's tables, in the decompilation.
-      They were the same in every save seen (E023).
+      They were the same in every save seen (E023). The game saves the first
+      four and doesn't load them: a save with them edited loaded and played
+      normally, and the next save held the usual addresses (E033).
     seq:
       - id: item_info
         type: u4
-        -status: hypothesized
+        -status: verified
       - id: picture_grids
         type: u4
-        -status: hypothesized
+        -status: verified
       - id: tile_rules
         type: u4
-        -status: hypothesized
+        -status: verified
       - id: crop_table
         type: u4
-        -status: hypothesized
+        -status: verified
       - id: request
         type: u4
         -status: hypothesized
@@ -1484,18 +1489,21 @@ types:
     doc: |
       The estate's 19 record runs: a RAM address and a count for each. Every
       save seen held the same table, and entries 16 and 18 point to the
-      records copied at image offsets 0x213C and 0x222C (E023).
+      records copied at image offsets 0x213C and 0x222C (E023). The game
+      saves the table and doesn't load it: a save with it zeroed loaded and
+      played normally, RAM kept the usual table, and the next save held it
+      again (E033).
     seq:
       - id: records
         type: u4
         repeat: expr
         repeat-expr: 19
-        -status: hypothesized
+        -status: verified
       - id: counts
         type: s2
         repeat: expr
         repeat-expr: 19
-        -status: hypothesized
+        -status: verified
       - id: pad_72
         size: 2
         -status: hypothesized
@@ -1525,22 +1533,30 @@ types:
           Image offset 0x6098. Karen and Rick, Ann and Cliff, Elli and the
           doctor, Mary and Gray, and Popuri and Kai.
   settings:
-    doc: The options menu's settings, in the decompilation.
+    doc: |
+      The settings on the Configuration page of the bookshelf's menu. The
+      page shows the loaded value of each, and the night keeps them (E032).
     seq:
       - id: message_type
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          "Move main character": 0 to 2 for Type 1 to Type 3. Verified for 0
+          and 2.
       - id: vibration
         type: s2
-        -status: hypothesized
-        doc: 1 when the controller vibrates.
+        -status: verified
+        doc: 1 when the controller vibrates, "ON". Verified for 0 and 1.
       - id: stereo
         type: s2
-        -status: hypothesized
-        doc: 1 for stereo, 0 for mono.
+        -status: verified
+        doc: 1 for stereo, 0 for mono. Verified for 0 and 1.
       - id: status_latch
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          "Show clock": 1 for Yes, 0 for No. The decompilation calls it the
+          status latch. Verified for 0 and 1.
       - id: unused
         type: s2
         repeat: expr
@@ -1560,18 +1576,25 @@ types:
         -status: hypothesized
         doc: A villager index, or -1.
   day_counts:
-    doc: Day counters, in the decompilation. 0xFF stops a counter.
+    doc: |
+      Day counters. Each night adds 1 to every counter that isn't 0xFF, up
+      to 120; 0xFF stops a counter (E032). Events read and reset them, in
+      the decompilation.
     seq:
       - id: counters
         type: u1
         repeat: expr
         repeat-expr: 128
-        -status: hypothesized
+        -status: verified
       - id: counters_2
         type: u1
         repeat: expr
         repeat-expr: 8
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Counted like the first ones, but the decompilation skips the night
+          on a dated event, while a wedding offer waits, and in a storm or a
+          blizzard. Verified on a sunny night.
       - id: values
         type: u1
         repeat: expr
@@ -1628,10 +1651,17 @@ types:
         -status: hypothesized
       - id: wife_index
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          -1 for none, or 0 to 4: Karen, Ann, Elli, Mary, and Popuri, in the
+          decompilation. The first farm status page shows the wife's name
+          and portrait from it. Verified for -1 and 0 (E032).
       - id: wife_villager
         type: s2
         -status: hypothesized
+        doc: |
+          The wife's villager index. The first farm status page reads her
+          affection from it, in the decompilation.
       - id: wife_ignored_days
         type: s2
         -status: hypothesized
@@ -1643,12 +1673,16 @@ types:
         -status: hypothesized
       - id: child_named
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          1 once the child is named: the first farm status page then shows
+          the child's name (E032). Verified for 0 and 1.
       - id: child_name
         type: u2
         repeat: expr
         repeat-expr: 9
-        -status: hypothesized
+        -status: verified
+        doc: The child's name, coded as animal names (E032).
       - id: selection
         type: date
         doc: The date the bride was chosen.

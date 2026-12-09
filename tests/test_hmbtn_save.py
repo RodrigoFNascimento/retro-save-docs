@@ -368,3 +368,20 @@ def test_reads_the_estate_and_player_fields_shown_on_screen(image):
     assert estate.coop_feed_bins[9] == 1 and estate.recipes[79].id == 3
     assert (player.rucksack_level, player.facing) == (1, 2)
     assert (player.position.x, player.position.z) == (300, -300)
+
+
+def test_reads_the_settings_family_and_day_counters(image):
+    put(image, 0x608C, "4h", 2, 0, 0, 0)  # Type 3, vibration off, mono, no clock
+    put(image, 0x6336, "2h", 0, 3)  # Karen as the wife
+    put(image, 0x6340, "i", 1)  # the child is named
+    put(image, 0x6344, "2H", 25, 0x39)  # the child's name, "Zz"
+    put(image, 0x6206, "B", 120)  # day counter 6 at its cap
+    put(image, 0x6280, "B", 5)  # the second bank's first counter
+    put(image, 0x2264, "I", 1000000)  # the frame count
+    parsed = Image.from_bytes(bytes(image))
+    options, family = parsed.world.options, parsed.family
+    assert (options.message_type, options.vibration, options.stereo, options.status_latch) == (2, 0, 0, 0)
+    assert (family.wife_index, family.wife_villager, family.child_named) == (0, 3, 1)
+    assert family.child_name[:2] == [25, 0x39]
+    assert (parsed.days.counters[6], parsed.days.counters_2[0]) == (120, 5)
+    assert parsed.state_head.frame_count == 1000000

@@ -24,6 +24,33 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E033: Load a save with its unread tables junked
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with a copy of card copy `010-bought-chicken-saved` in slot 1: the frame count 95,546, the four table addresses at image offset 0x2274 0x8004B1A4, 0x80049B1C, 0x8004AFBC, and 0x8004B044, and the runs table at image offset 0x594C as in every save seen. The decompilation's `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In it, the save code writes the frame count, the four table addresses, and the runs table, and the load code restores the frame count but not the other two.
+- **Change:** a short Python script set the frame count at image offset 0x2264 to 1,000,000, the four table addresses to 0x11111111, 0x22222222, 0x33333333, and 0x44444444, and the runs table's 0x74 bytes to 0, and recomputed every checksum: card `e033-unread`. The save was loaded from Diary 1, RAM was read, the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2, kept as card copy `023-e033-unread-overnight`.
+- **Results:**
+  - The farm loaded and played normally. Soon after the load, RAM address 0x8006C840 held 1,000,073, and the runs table's first entry, at RAM address 0x8007A5C4, held 0x8004ED04, its usual value, not 0.
+  - Diary 2 holds the frame count 1,001,406, the four usual table addresses, and the runs table exactly as in `010-bought-chicken-saved`.
+- **Conclusion:** the game loads the frame count and counts on from it (status: verified). It saves the four table addresses and the runs table but doesn't load them, so their values in a save don't matter to the game (status: verified).
+
+## E032: Load a save with the options, a wife, and a child edited, and test the day counters
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, with copies of card copy `010-bought-chicken-saved` in slot 1: the options at image offset 0x608C 0, 1, 1, and 1, the wife index -1, no child, and nine running day counters, each counter before them 0xFF. The decompilation's `src/overlay/11_GF_FARM/menu/options_menu.c`, `people/family.c` and `family.h`, `event/event_request.c`, `menu/status_pages.c`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In these, the Configuration page dims every setting but the current one, the first farm status page shows the wife's name and portrait from the wife index and the child's name when the child is named, and each night adds 1 to every day counter that isn't 0xFF, up to 120.
+- **Change:** a short Python script edited two cards and recomputed every checksum:
+  - `e032-options-family`: the options set to 2, 0, 0, and 0, the wife index at image offset 0x6336 to 0 and the wife's villager index to 3, Karen, and, at 0x6340, the child named flag to 1 and the child's name to "Zz".
+  - `e032-b-counters`: day counter 6, image offset 0x6206, set to 120, counter 12, 0x620C, to 119, the first counter of the second bank, 0x6280, to 5, and today's and tomorrow's weather to sunny.
+
+  Each card was loaded from Diary 1. On card A, the first farm status page was read, and the farmer opened the menu of the bookshelf at X −860, Z 1135, facing Up, and its Configuration page, and closed it without a change. On each card, the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2, kept as card copies `021-e032-options-family-overnight` and `022-e032-b-counters-overnight`.
+- **Results:**
+  - Card A: the status page listed "Karen" with her portrait under the player, and "Zz" below her. The Configuration page showed "Type 3", "OFF", "Mono", and, for "Show clock", "No" undimmed. RAM from address 0x8007AD04 held 2, 0, 0, and 0. Diary 2 holds the same options and family values.
+  - Card A's night added 1 to each of the nine running counters and left the others at 0xFF.
+  - Card B's Diary 2 holds counter 6 at 120, counter 12 at 120, and the second bank's first counter at 6.
+- **Conclusion:** the four settings are, in order, "Move main character", 0 to 2 for Type 1 to Type 3, the vibration, stereo or mono, and "Show clock", which the decompilation calls the status latch. The game loads them, and the night keeps them (status: verified). The wife index picks the wife the status page shows, and the child's named flag and name give the child's entry (status: verified). Each night adds 1 to every day counter that isn't 0xFF, up to 120, in both banks on a sunny day (status: verified).
+
 ## E031: Load a larger house without its flag, and fill a coop feed bin
 
 - **Date:** 2026-12-09

@@ -870,7 +870,10 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class DayCounts(KaitaiStruct):
-        """Day counters, in the decompilation. 0xFF stops a counter."""
+        """Day counters. Each night adds 1 to every counter that isn't 0xFF, up
+        to 120; 0xFF stops a counter (E032). Events read and reset them, in
+        the decompilation.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.DayCounts, self).__init__(_io)
             self._parent = _parent
@@ -1719,7 +1722,10 @@ class HmbtnSaveImage(KaitaiStruct):
     class Runs(KaitaiStruct):
         """The estate's 19 record runs: a RAM address and a count for each. Every
         save seen held the same table, and entries 16 and 18 point to the
-        records copied at image offsets 0x213C and 0x222C (E023).
+        records copied at image offsets 0x213C and 0x222C (E023). The game
+        saves the table and doesn't load it: a save with it zeroed loaded and
+        played normally, RAM kept the usual table, and the next save held it
+        again (E033).
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Runs, self).__init__(_io)
@@ -1769,7 +1775,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Settings(KaitaiStruct):
-        """The options menu's settings, in the decompilation."""
+        """The settings on the Configuration page of the bookshelf's menu. The
+        page shows the loaded value of each, and the night keeps them (E032).
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Settings, self).__init__(_io)
             self._parent = _parent
@@ -1911,7 +1919,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
     class TablePointers(KaitaiStruct):
         """The RAM addresses of six of the game's tables, in the decompilation.
-        They were the same in every save seen (E023).
+        They were the same in every save seen (E023). The game saves the first
+        four and doesn't load them: a save with them edited loaded and played
+        normally, and the next save held the usual addresses (E033).
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.TablePointers, self).__init__(_io)
