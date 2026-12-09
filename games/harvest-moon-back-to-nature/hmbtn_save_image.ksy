@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 5
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 6 draft
   ks-version: '0.11'
   endian: le
 doc: |
@@ -262,7 +262,10 @@ types:
       confirmed on chickens, cows, sheep, and the horse (E018, E019), and
       hearts on the dog and the harvest sprites (E015). On the harvest
       sprites, the name (E037), the kind, and the birthday (E038) were
-      tested too.
+      tested too. The live state, from the wait timer to the cue, was
+      tested on a chicken, a cow, a sheep, the dog, the horse, and the
+      harvest sprites (E039): the game loads every field of it as saved,
+      and then rebuilds some fields while it runs and keeps the others.
     seq:
       - id: kind
         type: u2
@@ -301,7 +304,11 @@ types:
           comes only from an edit; that range is hypothesized.
       - id: wait_timer
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x18. The game loads it, and counts it down to 0 while the
+          record walks: a cow's 265 and the horse's 267 were 0 outdoors.
+          A record that doesn't walk keeps it, and the save keeps it (E039).
       - id: birthday
         type: birthday
         doc: |
@@ -311,29 +318,55 @@ types:
           them (E038).
       - id: facing
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x22, 0 to 3. The game loads it and turns the record as it
+          moves. A harvest sprite at home is back at its saved spot and
+          facing by the time the house shows, whatever the save held (E039).
       - id: action
         type: u2
-        -status: hypothesized
-        doc: The pose the record is shown in, in the decompilation.
+        -status: verified
+        doc: |
+          Byte 0x24. The pose the record is shown in, in the decompilation.
+          The game loads it, and the record's task code rewrites it while
+          it runs (E039).
       - id: task_no
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x26. The record's task, which picks its handler from a table
+          of about 20. The game loads it and uses it at once: 0x30 in the
+          chicken's record and 0x31 in the dog's stopped the emulator as the
+          house appeared, and the saved values didn't (E039).
       - id: task_id
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x28. The task's step. The game loads it, and the task code
+          rewrites it; the night sets a harvest sprite's to 0 (E039).
       - id: task_time
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x2A. The task step's tick count. The game loads it, and the
+          task code rewrites it; the night sets a harvest sprite's to 0
+          (E039).
       - id: interrupt_time
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x2C. Counts up by 1 each frame while the record runs, and
+          picks a new task from 300, in the decompilation. The game loads
+          it; the night gives each harvest sprite a new value (E039).
       - id: place
         type: place
         doc: The map and the area the record is in.
       - id: unused_32
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Byte 0x32. The game loads it and saves it unchanged; nothing
+          rewrote 0x5A00 to 0x5A0B through a day and a night (E039).
       - id: flags
         type: u4
         -status: hypothesized
@@ -346,21 +379,49 @@ types:
           counts bytes and most bits are untested.
       - id: position
         type: vector
+        doc: |
+          Byte 0x38. The game loads it, and an animal walks on from there.
+          The night moves each animal to a fixed spot: the chicken in the
+          coop to X -760, Z -600, the dog to X -1800, Z 3100, a cow and a
+          sheep in the barn to X 1980, and the horse to X 5000, Z 2700. A
+          harvest sprite at home is back at its saved spot by the time the
+          house shows (E039).
       - id: speed
         type: vector
+        doc: |
+          Byte 0x48. The game loads it; a record that stands gets 0, and one
+          that walks gets its step, which the save keeps (E039).
       - id: destination
         type: vector
+        doc: |
+          Byte 0x58. The game loads it and saves it unchanged: no record's
+          marker changed through a day and a night (E039).
       - id: target
         type: vector
+        doc: |
+          Byte 0x68. The game loads it, and a walking record sets it 400
+          units ahead of its position; otherwise it's kept and saved (E039).
       - id: sprite
         size: 0x30
-        -status: hypothesized
+        -status: verified
         doc: |
           Byte 0x78. The sprite's animation state, which holds RAM
-          addresses. The save code clears the address at byte 0x8C of every
-          chicken and cow and sheep record before it writes the save.
+          addresses. The game loads it, and rebuilds it when it draws the
+          record or starts its scene: the dog's by the time the house
+          showed, a cow's, a sheep's, and the horse's outdoors, and a harvest
+          sprite's when it shared the farmer's area. A record the game
+          doesn't draw keeps a junk block and saves it, and the night
+          rebuilt the chicken's. The save holds 0 in the 4 bytes at byte
+          0x8C of the chicken's, the cow's, the sheep's, and the horse's
+          records; the decompilation's save code clears them for chickens,
+          cows, and sheep (E039).
       - id: cue
         type: cue
+        doc: |
+          Byte 0xA8. The game loads it. The chicken's and the dog's junk
+          cues were back at -1 and 0 by the time the house showed; a harvest
+          sprite kept its junk cue and saved it, and its phase counted down
+          once the sprite shared the farmer's area (E039).
   chicken:
     seq:
       - id: actor
@@ -608,6 +669,7 @@ types:
         -status: unknown
       - id: position
         type: vector
+        -status: hypothesized
   state_head:
     doc: The first 0x18 bytes of the game's state, in the decompilation.
     seq:
@@ -1421,11 +1483,13 @@ types:
         type: vector
         repeat: expr
         repeat-expr: 10
+        -status: hypothesized
         doc: The farmer's last positions, in the decompilation.
       - id: slow_trail
         type: vector
         repeat: expr
         repeat-expr: 10
+        -status: hypothesized
       - id: second_sprite
         size: 0x30
         -status: hypothesized
@@ -1437,6 +1501,7 @@ types:
         doc: Image offset 0x3320. The player's own wedding.
       - id: cue
         type: cue
+        -status: hypothesized
       - id: toys
         size: 0x34
         repeat: expr
@@ -1775,21 +1840,26 @@ types:
         type: s4
         -status: hypothesized
   vector:
-    doc: A position or a speed, 16 bytes.
+    doc: |
+      A position or a speed, 16 bytes. Verified in the animal records'
+      head (E039); its other uses cap it at hypothesized.
     seq:
       - id: x
         type: s4
-        -status: hypothesized
+        -status: verified
       - id: y
         type: s4
-        -status: hypothesized
+        -status: verified
         doc: The height.
       - id: z
         type: s4
-        -status: hypothesized
+        -status: verified
       - id: pad
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game loads it and saves it unchanged: no record's marker
+          changed through a day and a night (E039).
   place:
     seq:
       - id: map
@@ -1799,14 +1869,15 @@ types:
         type: s2
         -status: hypothesized
   cue:
+    doc: Verified in the animal records' head (E039); the player's is hypothesized.
     seq:
       - id: id
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: -1 when idle.
       - id: phase
         type: s2
-        -status: hypothesized
+        -status: verified
 enums:
   animal_kind:
     0: none

@@ -1,6 +1,6 @@
 # Save layout: Harvest Moon: Back to Nature
 
-Version 5, 2026-12-09. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
+Version 6 draft, 2026-12-09. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
 Two Kaitai Struct specs in this folder describe the same layout for tools:
 
@@ -397,16 +397,23 @@ Every animal record, harvest sprite, and farm action starts with the same 0xAC-b
 | 0x02 | 2 | An action's target record | Hypothesized |
 | 0x04 | 18 | Name: nine 2-byte character codes. See [Names](#names). | Verified for chickens, cows, sheep, and the horse |
 | 0x16 | 2 | Hearts value: the farm status screens show one heart for each 25. | Verified: a chicken at 300 showed 12 hearts ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). The decompilation keeps it from 0 to 255; that range is hypothesized |
-| 0x18 | 2 | A wait timer | Hypothesized |
+| 0x18 | 2 | Wait timer: the game counts it down to 0 while the record walks. | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
 | 0x1A | 2 | Birthday's year: the animal's age in years, which the lists show as "Age". It grows by 1 on the night that the new date reaches the birthday's season and day. | Verified for cows and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x1C | 2 | Birthday's season | Hypothesized: only season 0 was tested |
 | 0x1E | 2 | Birthday's day, counted from 0 | Verified for chickens, cows, and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x20 | 2 | Birthday's weekday | Hypothesized |
-| 0x22 | 0x12 | Facing, action, and task values, then the map and area it's in | Hypothesized |
+| 0x22 | 2 | Facing, 0 to 3 | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x24 | 2 | Action: the pose the record is shown in | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x26 | 2 | Task number: the index of the record's task handler in a table. The game reads it at once: a value past the table stopped the game. | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x28 | 2 | Task step | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x2A | 2 | Task time | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x2C | 2 | Interrupt time, which counts up each frame while the record runs | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x2E | 4 | The map and area it's in | Hypothesized |
+| 0x32 | 2 | Unused: loaded and saved unchanged | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
 | 0x34 | 4 | Flags. See [Animal flags](#animal-flags). | Verified for the bits that the table marks verified |
-| 0x38 | 0x40 | Position, speed, destination, and target, 16 bytes each | Hypothesized |
-| 0x78 | 0x30 | Sprite state, which holds RAM addresses | Hypothesized |
-| 0xA8 | 4 | A cue | Hypothesized |
+| 0x38 | 0x40 | Position, speed, destination, and target: each an X, a height, a Z, and a fourth value that the game loads and saves unchanged, 4 bytes each | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0x78 | 0x30 | Sprite state, which holds RAM addresses | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
+| 0xA8 | 4 | Cue: an id, -1 when idle, and a phase | Verified ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)) |
 
 The kind's own fields follow the head, 2 bytes each:
 
@@ -419,9 +426,19 @@ The kind's own fields follow the head, 2 bytes each:
 | 0xB4 | | Days since shearing, which grows by 1 each night while flag bit 4 is set, up to 7 in the decompilation; sheep only (verified, [E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) | |
 | 0xB6 | | The harvest sprite that tends it, or -1 (hypothesized) | |
 
-A chicken's age sets its kind: the game sets kind 0x10A below 10 days and 0x109 from 10, on load and each night, and lists the chick with a chick icon. In the decompilation, an age below 3 is an egg. A chick's hearts don't change at night. In the decompilation, a calf's or lamb's growth days set its kind in the same way when it's drawn on the farm: a calf below 14, a young cow below 28, and a lamb below 14. Status: verified for the chickens, hypothesized for the cows and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)).
+A chicken's age sets its kind: the game sets kind 0x10A below 10 days and 0x109 from 10, on load and each night, and lists the chick with a chick icon. In the decompilation, an age below 3 is an egg. A chick's hearts don't change at night. In the decompilation, a calf's or lamb's growth days set its kind in the same way when it's drawn on the farm: a calf below 14, a young cow below 28, and a lamb below 14. Status: verified for the chickens, hypothesized for the cows and sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). Outdoors, the game gave a cow and a sheep, both at growth day 0, the calf's kind, 0x160; the sheep's flags lacked bit 16 (status: verified for a calf, [E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)).
 
 The game loaded a cow, a sheep, and a horse whose records held only a kind, a name, and a hearts value, with every other byte 0 ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
+
+#### Live state
+
+Bytes 0x18 to 0x33 and 0x38 to 0xAB hold the record's live state, which the game copies from RAM. The game loads all of it as saved, and then treats each field in one of three ways ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)):
+
+- **Used at once:** the task number. The game indexes a table of task handlers with it: 0x30 in a chicken's record and 0x31 in the dog's stopped the game as the house appeared after the load. Keep the saved value when you edit a record.
+- **Rebuilt as the game runs:** the record's task code rewrites the facing, the action, the task step, the task time, the interrupt time, the speed, and the wait timer as the record moves, and the target when it walks: the horse's became a point 400 units from its position. An animal walks on from its loaded position, and the night moves it to a fixed spot: the chicken in the coop to X −760, Z −600, the dog to X −1800, Z 3100, a cow and a sheep in the barn to X 1980, and the horse to X 5000, Z 2700. A harvest sprite at home is back at its own spot and facing by the time the house shows. The game rebuilds the sprite block when it draws the record, and the cue when the record's task restarts.
+- **Kept:** bytes 0x32, the destination, and each vector's fourth value. A record that doesn't walk keeps its wait timer and target, and one that isn't drawn keeps its sprite block and cue: a harvest sprite that stayed home all day saved a junk block and cue.
+
+The save holds 0 in the 4 bytes at byte 0x8C of the chicken's, the cow's, the sheep's, and the horse's records, where RAM holds an address ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)).
 
 ### Animal flags
 
@@ -564,6 +581,7 @@ Every byte of the save image now has a field in the spec, but most are hypothesi
 
 ## Changes
 
+- **Version 6 draft, 2026-12-09:** confirms how the game treats the live state in the animal records' head: what it loads, rebuilds, and keeps ([E039](evidence-log.md#e039-load-saves-with-markers-in-the-animals-and-harvest-sprites-live-state)). The save image spec counts 23,929 bytes verified, 7,924 hypothesized, and 24 unknown.
 - **Version 5, 2026-12-09:** confirms how the game treats the harvest sprites' kind and birthday, so their records count by their own fields ([E038](evidence-log.md#e038-load-a-save-with-junk-in-the-harvest-sprites-kind-and-birthday)). The save image spec counts 18,913 bytes verified, 12,940 hypothesized, and 24 unknown.
 - **Version 4, 2026-12-09:** confirms that the game ignores the padding and the last byte, what the growth flags' low 4 bits and bits 4 to 14 do, and the harvest sprites' names, job bits, and job days ([E037](evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)). The save image spec counts 18,717 bytes verified, 13,136 hypothesized, and 24 unknown.
 - **Version 3, 2026-12-09:** describes every byte of the save, from experiments E023 to E036: the save image spec gives all 31,877 bytes of the image a field, 9,654 of them verified, 22,199 hypothesized, and 24 unknown. Confirms that the medals, today's shipped value, and the past seasons' ledgers are 4 bytes each ([E036](evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)). Confirms the sizes of the earnings, the expenses, and the hearts values, the exact affection thresholds, and the codes of digits and symbols in names ([E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). Gives every event flag that the decompilation or a save names a row, and confirms that flags 0xFB to 0x2BD are the events' done flags ([E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events)). Confirms the four settings, the wife's and the child's entries on the status page, the day counters, and the frame count, and finds that the game doesn't load the table addresses at 0x2274 or the runs table ([E032](evidence-log.md#e032-load-a-save-with-the-options-a-wife-and-a-child-edited-and-test-the-day-counters), [E033](evidence-log.md#e033-load-a-save-with-its-unread-tables-junked)). Confirms the clock's hour and minute, nine estate fields, among them the farm's name, the past seasons' ledgers, the shipped value, and the coop's feed bins, and the player's name, rucksack level, and facing, and finds that the game doesn't load the saved position ([E030](evidence-log.md#e030-load-a-save-with-the-status-pages-fields-the-clock-and-the-position-edited), [E031](evidence-log.md#e031-load-a-larger-house-without-its-flag-and-fill-a-coop-feed-bin)). The save image spec reads the player's position as `saved_position`. Confirms the field and greenhouse tiles, what a tile holds, crop growth, watering, rain, and harvesting, through one night on two cards and one harvest ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)). The save image spec renames the tile's `kind` to `stage` and `unused_5` to `days_watered`, reads the value and the ground as items, and names the field tile values 0x16C to 0x175. Confirms the animal records' flags, counters, and birthdays, the pond, the fish count, and the kinds of the chick, pony, calf, young cow, and lamb, through one night's update, and finds that the chicken's "pregnancy" is its age ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The save image spec renames it `age_days`. Confirms the villagers' friendship and 10 more villager indexes through the New Year letters, and the message queues ([E027](evidence-log.md#e027-sleep-into-a-new-year-with-friendship-at-the-letters-thresholds)). Confirms the stored item record in every store, the 64 slots of the toolbox, refrigerator, and cabinet, and 13 item IDs, and names every item ID in the spec ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)). Confirms what the diary list reads from the slot record, and when a load fails ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). Describes the slot record, the title, and save offset 0x7FFE ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). Gives every byte of the save image a field, from the decompilation's save code, and checks the layout against the saves so far ([E023](evidence-log.md#e023-check-the-decompilations-save-layout-against-the-saves-so-far)). Corrects image offset 0x225C, which is two copies of RAM, not one. The save image spec renames and nests fields: for example, an animal's kind is `actor.kind`, and the date is under `clock_and_farm.clock`.

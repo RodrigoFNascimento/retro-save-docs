@@ -429,3 +429,18 @@ def test_reads_a_sprites_kind_and_birthday(image):
     chef = Image.from_bytes(bytes(image)).harvest_sprites[0].actor
     assert chef.kind == 0x176
     assert (chef.birthday.year, chef.birthday.day) == (0x7FFF, 0x7FFF)
+
+
+def test_reads_an_animals_live_state(image):
+    dog = 0x16F8
+    put(image, dog + 0x18, "h", 257)  # wait timer
+    put(image, dog + 0x22, "Hh", 2, 13)  # facing, then the action
+    put(image, dog + 0x26, "h", 13)  # task number
+    put(image, dog + 0x38, "4i", -1010, 0, 1010, 0x5A5A0001)  # position
+    put(image, dog + 0x58, "4i", -2001, 0, 2001, 0x5A5A0201)  # destination
+    put(image, dog + 0xA8, "2h", -1, 0)  # cue
+    actor = Image.from_bytes(bytes(image)).animals.dog.actor
+    assert (actor.wait_timer, actor.facing, actor.action, actor.task_no) == (257, 2, 13, 13)
+    assert (actor.position.x, actor.position.z, actor.position.pad) == (-1010, 1010, 0x5A5A0001)
+    assert (actor.destination.x, actor.destination.z) == (-2001, 2001)
+    assert (actor.cue.id, actor.cue.phase) == (-1, 0)

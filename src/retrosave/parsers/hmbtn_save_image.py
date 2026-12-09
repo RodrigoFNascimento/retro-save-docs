@@ -586,7 +586,10 @@ class HmbtnSaveImage(KaitaiStruct):
         confirmed on chickens, cows, sheep, and the horse (E018, E019), and
         hearts on the dog and the harvest sprites (E015). On the harvest
         sprites, the name (E037), the kind, and the birthday (E038) were
-        tested too.
+        tested too. The live state, from the wait timer to the cue, was
+        tested on a chicken, a cow, a sheep, the dog, the horse, and the
+        harvest sprites (E039): the game loads every field of it as saved,
+        and then rebuilds some fields while it runs and keeps the others.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Actor, self).__init__(_io)
@@ -837,6 +840,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Cue(KaitaiStruct):
+        """Verified in the animal records' head (E039); the player's is hypothesized."""
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Cue, self).__init__(_io)
             self._parent = _parent
@@ -1950,7 +1954,9 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Vector(KaitaiStruct):
-        """A position or a speed, 16 bytes."""
+        """A position or a speed, 16 bytes. Verified in the animal records'
+        head (E039); its other uses cap it at hypothesized.
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Vector, self).__init__(_io)
             self._parent = _parent
