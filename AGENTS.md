@@ -48,4 +48,4 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 
 ## Lessons learned
 
-Keep what you learn in the repository, not in a tool's private memory. When you finish a roadmap item, list what you learned, name the file each lesson belongs in, and ask the user before writing or committing the lessons.
+Keep what you learn in the repository, not in a tool's private memory. When you finish a roadmap item, list what you learned, name the file each lesson belongs in, and ask the user before writing or committing the lessons. Among the lessons, include ways to make the process more efficient and use fewer tokens: steps you repeated by hand that a script or a tool option could do, calls you could have batched, output you read in full that a summary would have covered, and experiments you had to run again. For each, say whether it is a note in the docs or a change to a script, which needs its own roadmap item.
