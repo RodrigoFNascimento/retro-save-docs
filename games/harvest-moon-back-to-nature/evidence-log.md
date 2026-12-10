@@ -24,6 +24,18 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E064: Swing the ax at the old cedar
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with E062's card `e062-f89` loaded from Diary 1: "5 Thu" of Spring, the event bits 0. The decompilation's `estate.c`, `field/field.h`, `people/player.h`, and `event/event_commands.c`, read verbatim at the commit cited in the README. In these, an ax's hit on an estate record of item 0x174 sets the gift-pending status and trigger mode 5, instead of clearing the record. Event 279's trigger, in sections 64 to 67 and 231, wants mode 5 from 11:00 to 4:59. Its script, read with its branch targets, tests script variable 0x107, event flag 0xD7, for 0 and sets it; shows a message with a choice; on the first answer brings Gotz, villager 24, who waits until the farmer leaves the area; and on the second shows one message and sets event bit 9, 0x200.
+- **Change:** `route go` walked the farmer to area 0x48, and the user walked him on through area 0x44 to area 0x40, `route zones`' scene 0x40. A search of RAM found one estate record of item 0x174, at 0x8004FD24: location 14, the area's, flags 0x41F, at X −7653, Z 5600. A script wrote the farmer's position, X −7653, height −280, Z 5850, facing Down, and the mystrile ax, 0x0F, as the held tool, with modifier 4, its tier, and pressed Square. The first try, with modifier 0, left the farmer stuck in the ax's swing, player mode 0x1B, with player flag bit 29 set; writing the mode 1 and clearing the bit freed him. Between the two runs, the farmer left for area 0x44 and came back, and event flag 0xD7 was cleared in RAM. The game wasn't saved.
+- **Bytes changed:** none on the card; the edits were in RAM.
+- **Results:**
+  - First run: the screen faded to white, and the cedar asked whether the farmer was cutting it down, said it had stood there for 100 years, and offered "Cut down" and "Don't cut down". With "Cut down", Gotz walked up and told the farmer not to cut the cedar. Flag 0xD7 was set and the event bits stayed 0. A second swing while Gotz stood there brought only his "Go away now!".
+  - Second run, after leaving the area: the same lines and choice. With "Don't cut down", the cedar thanked the farmer, and the event bits became 0x200. A line about the solitary cedar tree followed. The record of item 0x174 stayed as it was.
+- **Conclusion:** event bit 9, 0x200, records that the farmer spared the old cedar in area 0x40 when it spoke (status: verified for bit 9). Cutting it down instead brings Gotz and leaves the bit clear.
+
 ## E063: Make offerings at the goddess's spring
 
 - **Date:** 2026-12-10

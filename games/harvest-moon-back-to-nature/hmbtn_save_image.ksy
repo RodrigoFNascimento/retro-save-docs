@@ -1479,7 +1479,9 @@ types:
           letting her take them set the bit; 89 flowers brought no one
           (E062). Bit 8, 0x100, records the goddess's offering: with the
           second day value at 5, a turnip thrown into her spring brought
-          her and set the bit (E063). Bits 2, 5, and 9 are untested.
+          her and set the bit (E063). Bit 9, 0x200, records that the
+          farmer spared the old cedar when an ax's swing made it speak
+          (E064). Bits 2 and 5 are untested.
       - id: basket
         type: basket
         doc: |
