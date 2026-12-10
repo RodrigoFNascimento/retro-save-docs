@@ -1,7 +1,7 @@
 """List what Harvest Moon: Back to Nature's disc does with each event flag.
 
 Usage:
-    event-flags DISC DECOMP [--events] [--flag N ...]
+    event-flags DISC DECOMP [--events] [--flag N ...] [--why EVENT]
 
 Reads the game's archive, A_FILE.BIN, from the disc image DISC, and two tables
 from a checkout of the coalslav/hmbtn-decomp decompilation at DECOMP: the start
@@ -22,7 +22,9 @@ reads that release only. It finds the flags in three kinds of data:
 
 The report lists each flag that the data names, and the flags that nothing on
 the disc names. With --events, it lists each event's trigger entries instead,
-decoded. With --flag, it lists only the flags given.
+decoded. With --flag, it lists only the flags given. With --why, it reads RAM
+from PCSX-Redux and checks each of EVENT's triggers in the current area's
+section against it, test by test, to show why the event didn't start.
 
 The decompilation's C code names more flags than the disc's data. Its use of
 them isn't read here: search the C code for event_flag_get and event_flag_set.
@@ -157,7 +159,8 @@ class Trigger:
             parts.append(f"year {_bound(year_min)} to {_bound(year_max)}, from 0")
         if days is not None:
             first, span = days[0] + 1, min(days[1], 29)
-            parts.append(f"day {first}" if span == 0 else f"days {first} to {first + span}")
+            parts.append(f"day {first} of the season, from 1" if span == 0
+                         else f"days {first} to {first + span} of the season, from 1")
         if hours is not None:
             start, count = hours
             if count == 0:
@@ -448,7 +451,28 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--events", action="store_true", help="list each event's triggers instead")
     parser.add_argument("--flag", type=lambda text: int(text, 0), action="append",
                         help="list only this flag; repeat for more")
+    parser.add_argument("--why", type=lambda text: int(text, 0), metavar="EVENT",
+                        help="check EVENT's triggers in the current area against RAM from PCSX-Redux")
     return parser
+
+
+def format_why(report: Report, event: int, ram: bytes) -> list[str]:
+    """Each of `event`'s triggers in the current area's section, checked against `ram`."""
+    from retrosave.trigger_check import AREA, RAM_BASE, explain, format_checks, read_live_state
+
+    section = struct.unpack_from("<i", ram, AREA - RAM_BASE + 4)[0]
+    state = read_live_state(ram)
+    entries = [trigger for where, trigger in report.triggers.get(event, []) if where == section]
+    lines = [f"event {event} in section {section}, place {state.location}:"]
+    if not entries:
+        others = sorted({where for where, _ in report.triggers.get(event, [])})
+        lines.append("  no trigger here; sections with one: "
+                     + (", ".join(str(where) for where in others) or "none"))
+        return lines
+    for number, trigger in enumerate(entries, 1):
+        lines.append(f"trigger {number}: {trigger.describe()}")
+        lines.extend(format_checks(explain(trigger, state)))
+    return lines
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -460,6 +484,15 @@ def main(argv: list[str] | None = None) -> int:
     except (DiscError, EventDataError, OSError, struct.error) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    if args.why is not None:
+        from retrosave.emulator_link import LinkError, ReduxClient
+        try:
+            ram = ReduxClient().read_ram()
+        except (LinkError, OSError) as error:
+            print(f"error: can't read RAM from PCSX-Redux: {error}", file=sys.stderr)
+            return 1
+        print("\n".join(format_why(report, args.why, ram)))
+        return 0
     print(f"scripts: {report.scripts}, sections: {report.sections}, events with triggers: {len(report.triggers)}")
     lines = format_events(report) if args.events else format_flags(report, args.flag)
     print("\n".join(lines))

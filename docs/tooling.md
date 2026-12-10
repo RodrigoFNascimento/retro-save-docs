@@ -279,7 +279,7 @@ Keep waypoints on the line that the person walked. The characters' collisions ar
 
 ### List what the disc does with each event flag
 
-`event-flags` reads Harvest Moon: Back to Nature's event data from the disc and lists, for each event flag, what names it: the event scripts that set, clear, or test it, the events' triggers that need it set or clear, the event whose done flag it is, and the treasure zones that set it. It ends with the flags that nothing on the disc names. With `--events`, it lists each event's trigger entries instead, decoded: the place, the hours and days, the seasons, weekdays, and weather, the affection a villager needs, and the done and story flags. With `--flag`, it lists only the flags you give.
+`event-flags` reads Harvest Moon: Back to Nature's event data from the disc and lists, for each event flag, what names it: the event scripts that set, clear, or test it, the events' triggers that need it set or clear, the event whose done flag it is, and the treasure zones that set it. It ends with the flags that nothing on the disc names. With `--events`, it lists each event's trigger entries instead, decoded: the place, the hours and days, the seasons, weekdays, and weather, the affection a villager needs, and the done and story flags. With `--flag`, it lists only the flags you give. With `--why EVENT`, it reads RAM from PCSX-Redux, takes the current area's section from the area head, and checks each of the event's triggers there against RAM, test by test, in the game's order: the request-busy flag, the area flags, the year, day, and hour, the place, the done and story flags, the season, weekday, and weather, and the done flag. Each test shows `pass`, `FAIL`, or `?` for one it doesn't read, such as a variable, a bond, or the trigger mode, which the game posts only at that moment, such as mode 2 on entering an area. Run it in the area where the event should start, right after you enter.
 
 The script needs a checkout of the [decompilation](../games/harvest-moon-back-to-nature/README.md#decompilation) at the commit the README cites, because it reads two tables from its C source: where each script starts in the archive, and the farm's section table. Clone it outside the repository, and don't commit any of it:
 
@@ -289,11 +289,12 @@ git -C ..\hmbtn-decomp checkout a2dd23e4554154bb34a4c8a09d1a74b4039028dc
 uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso ..\hmbtn-decomp
 uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso ..\hmbtn-decomp --events
 uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso ..\hmbtn-decomp --flag 0x10F
+uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso ..\hmbtn-decomp --why 414
 ```
 
 It reads the archive, `A_FILE.BIN`, and its directory, `A_FILE.HDT`, from the disc image's file system, so it works on raw and on 2,048-byte images. It reads the data only, as the decompilation's code reads it; the decompilation's code names more flags, such as the date's, which you find by searching it for `event_flag_get` and `event_flag_set`. The decompilation matches SLUS-01115 only: another release needs its own tables.
 
-A trigger's place is the area the farmer comes from, for an event that starts when he enters an area: Mary's visit, at place 2, the house, starts as he walks out onto the farm. Sections come in groups of four, one for each season, and a section's number in the list is its index in the section table ([E050](../games/harvest-moon-back-to-nature/evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
+A trigger's day counts from 1, the way the game's calendar shows it, while the date in RAM counts from 0: a trigger on day 1 needs day index 0 ([E066](../games/harvest-moon-back-to-nature/evidence-log.md#e066-win-the-summer-swimming-race)). A trigger's place is the area the farmer comes from, for an event that starts when he enters an area: Mary's visit, at place 2, the house, starts as he walks out onto the farm. Sections come in groups of four, one for each season, and a section's number in the list is its index in the section table ([E050](../games/harvest-moon-back-to-nature/evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
 
 On the Harvest Moon disc image, in December 2026, it read 439 scripts and 255 sections, found trigger entries for 313 events, and listed 392 flags; 792 flags were named by nothing on the disc.
 
