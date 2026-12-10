@@ -24,6 +24,27 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E048: Sleep one night as a married farmer, and watch TV on Saturday
+
+- **Date:** 2026-12-09
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring, year 0, at 6:00, in the house at level 0. In it, event flag 0x1B, single, is set and 0x41, married, clear; the family's fields are 0 but the wife index, -1; the ending's are 0; and Karen's and Ann's affection is 0. The decompilation's `src/overlay/11_GF_FARM/people/family.c`, `world/clock.c`, `world/clock_events.c`, `event/messages.c`, `menu/shop_dialogues.c`, `event/event_commands.c`, and `src/main/game/farm_state.h`, read verbatim at the commit cited in the README. In these, each night while flag 0x41 is set, the game counts the days the wife wasn't talked to, the pregnancy's ticks and days, the wife's requests while her affection is at most 15,000, and the child's growth and level; the morning sets flag 0x99 on the selection date's season and day, and flag 0x9A on villager 36's birthday while there's no child, unless flag 0x1B is set; and turning on the TV on a Saturday, outside the four scenes of the house at level 0, stamps the date into the ending's route and advances its offers once.
+- **Change:** a short Python script edited four cards and recomputed every checksum. Each clears flag 0x1B and sets flag 0x41:
+  - `e048-a-child`: flags 0x4F, child, and 0x50, child level 0; the family's fields 2, 59, 0, 1, 12, 0, 3, 7, and 0, from the address mode to the child's level; the selection date year 0, season 0, day 5, weekday 5; and Karen's affection 10,000.
+  - `e048-b-pregnant`: flag 0x4E, pregnant; the family's fields 1, 59, 4, 1, 30, 1, 7, 0, and 0; the selection date season 1, day 5; Ann's affection 20,000; and villager 36's birthday season 0, day 5.
+  - `e048-c-ending`: the family's fields 0, 0, 0, 0, 12, 0, 3, 0, and 0; the selection date season 0, day 5; Karen's affection 65,000; the weekday 5, Friday; the ending's route 0x1234, offers 2, 0, 0, 3, and five 0s, its pad byte 0xAB, its track stages 1 to 10, and its visits 2 and 1.
+  - `e048-d-ending-house1`: card C's edits, with the house level 1 and event flag 0x3B set.
+
+  Each card was loaded from Diary 1, and RAM was read once the house showed. The farmer walked to the diary, slept with "Make diary entry and then sleep", and saved to Diary 2, kept as card copies `041-e048-a-child-overnight`, `042-e048-b-pregnant-overnight`, `043-e048-c-ending-overnight`, and `044-e048-d-ending-overnight`. With cards C and D, the farmer then turned on the TV, at the house's `message_machine` zone; with card C, he also went through its four channels.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the fields above and the checksums.
+- **Results:**
+  - Every card, in the house: the family's and the ending's fields as written.
+  - Card A's morning, "6 Fri", in RAM and Diary 2: the growth days 60, the child's level 1, the wife's requests 2, the ignored days 8, the pregnancy ticks still 12; flags 0x50 clear, and 0x51, 0x4D, 0xAF, and 0x99 set.
+  - Card B's morning: the pregnancy days 5, the ignored days 1, the wife's requests still 1, the ticks still 30, the growth days still 59; flag 0x9A set and 0x99 clear.
+  - Card C's morning, "6 Sat": the ticks 13, the ignored days 1; flag 0x4E clear; the ending's fields as loaded. After the TV's four channels, the ending's fields were unchanged, in scene 0x50.
+  - Card D, in scene 0x54: the ending's fields as loaded in the morning. Once the TV was turned on, the route read 5, and the offers 0, 1, 0, 3, and five 0s; the tracks, the pad byte, and the visits were unchanged.
+- **Conclusion:** the night updates the family only while flag 0x41 is set, as the decompilation says: the growth days, the child's level, the pregnancy days and ticks, the wife's requests, and the ignored days count by its rules, and the night reads the wife's affection through the wife's villager index (status: verified). The morning sets flag 0x99 on the selection date's season and day, and 0x9A on villager 36's birthday (status: verified). The TV's Saturday step stamps the date into the ending's route and advances the offers, and only outside the house at level 0 (status: verified). The address mode, the ending's tracks, its pad byte, and its visits were only kept, and the ending's own use of the route wasn't tested (status: hypothesized).
+
 ## E047: Sleep one night with a rival wedding, a stale request, and a storm
 
 - **Date:** 2026-12-09

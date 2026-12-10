@@ -2134,19 +2134,36 @@ types:
         -status: hypothesized
         doc: |
           Which name the wife calls the player: 0 his name, then the two
-          pet names.
+          pet names, in the decompilation. Values 1 and 2 were kept through
+          a load and a night; the wife's words weren't checked (E048).
       - id: child_growth_days
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Days since the child was named. Each night adds 1 while the couple
+          has a child, up to 300 in the decompilation; at 60 the child
+          reaches level 1: 59 read 60, and the child's level and flags
+          changed. Without a child, 59 was kept (E048).
       - id: pregnancy_days
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night adds 1 while event flag 0x4E, pregnant, is set: 4 read
+          5 (E048).
       - id: wife_requests
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night adds 1, up to 3 in the decompilation, while the wife's
+          affection is at most 15,000, and sets event flags 0x4D and 0xAF:
+          1 read 2 at 10,000 affection, and stayed 1 at 20,000 (E048).
       - id: pregnancy_ticks
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Each night adds 1 up to 30 while the couple has no child: 12 read
+          13. Only at 30 can the pregnancy start, so 65,000 affection
+          started none at 12. With a child, 12 was kept (E048).
       - id: wife_index
         type: s2
         -status: verified
@@ -2156,16 +2173,23 @@ types:
           and portrait from it. Verified for -1 and 0 (E032).
       - id: wife_villager
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The wife's villager index. The first farm status page reads her
-          affection from it, in the decompilation.
+          The wife's villager index. The night reads her affection from it:
+          with index 7, Ann, at 20,000 and Karen at 0, the wife's requests
+          didn't count (E048).
       - id: wife_ignored_days
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Days the wife wasn't talked to. Each night adds 1 unless event
+          flag 0x4B is set, which resets it: 7 read 8, and 0 read 1 (E048).
       - id: child_level
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          0 to 2. Set to 1 when the growth days reach 60, with event flag
+          0x51 set and 0x50 cleared (E048).
       - id: pad_12
         size: 2
         -status: hypothesized
@@ -2183,10 +2207,10 @@ types:
         doc: The child's name, coded as animal names (E032).
       - id: selection
         type: date
-        -status: hypothesized
         doc: |
-          The date the bride was chosen. The date type was tested on the
-          rival weddings only (E047).
+          The date the bride was chosen. On its season and day, the morning
+          sets event flag 0x99 while the player is married: Spring 6 set it,
+          and Summer 6 didn't (E048).
       - id: pad_32
         size: 2
         -status: hypothesized
@@ -2195,30 +2219,44 @@ types:
     seq:
       - id: route
         type: u2
-        -status: hypothesized
-        doc: The ending's route, 0 to 16.
+        -status: verified
+        doc: |
+          Two uses. Until the ending, the offers' day stamp: year times 120,
+          plus season times 30, plus the day. Turning on the TV on a
+          Saturday writes today's stamp, and the offers advance once a day:
+          0x1234 read 5 on Spring 6 (E048). The ending writes its route, 0
+          to 16, in the decompilation; that wasn't tested.
       - id: offers
         type: u1
         repeat: expr
         repeat-expr: 9
-        -status: hypothesized
+        -status: verified
         doc: |
           Nine offers: 0 free, 1 offered, 2 accepted, 3 paid, and 0xFF
-          closed.
+          closed. Turning on the TV on a Saturday, in the house at level 1,
+          freed accepted offer 0 and offered offer 1, and left paid offer 3:
+          2, 0, 0, 3 read 0, 1, 0, 3. In the house at level 0, nothing
+          changed, as in the decompilation (E048).
       - id: pad_b
         size: 1
         -status: hypothesized
+        doc: 0xAB was kept through a load and a night (E048).
       - id: track_stages
         type: u1
         repeat: expr
         repeat-expr: 10
         -status: hypothesized
-        doc: The stage of each of the ending's ten dialogue tracks.
+        doc: |
+          The stage of each of the ending's ten dialogue tracks, in the
+          decompilation. Markers 1 to 10 were kept through a load and a
+          night; what reads them, the photo album's ending, wasn't tested
+          (E048).
       - id: track_9_visits
         type: u1
         repeat: expr
         repeat-expr: 2
         -status: hypothesized
+        doc: 2 and 1 were kept through a load and a night (E048).
   saved_position:
     doc: The farmer's position, laid out as a vector.
     seq:
