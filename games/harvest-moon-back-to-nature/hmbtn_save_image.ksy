@@ -251,8 +251,12 @@ types:
         repeat: expr
         repeat-expr: 4
         doc: |
-          Image offset 0x1F14. One for each farm mode, in the decompilation.
-          Every slot holds -1 in every save seen (E028).
+          Image offset 0x1F14. Slots 0 and 1 hold a coming birth in the barn,
+          and slots 2 and 3 an egg in the incubator; the second of each pair
+          needs the barn's or the coop's upgrade, in the decompilation. The
+          morning after the birth or the hatching, the naming event builds
+          the newborn in the slot's record, and sets the slot to -1 once it
+          has a name (E028, E053).
       - id: spawn_gate
         type: u2
         -status: verified
@@ -265,14 +269,14 @@ types:
         type: s2
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
         doc: |
-          12, 18, 24, 30, and 36 in every save seen (E028). The game loads
-          them and keeps them (E052). In the decompilation, a harvest sprite
-          at work at a crop walks at twice the speed that its skill picks,
-          one entry for each 52 points. Sprites walking to work moved as
-          fast with entry 4 at 36 as at 100 (E052); the work at a crop needs
-          a planted field, which wasn't tested.
+          12, 18, 24, 30, and 36 in every save seen (E028). A harvest sprite
+          at work on its job walks at twice the entry that its skill picks,
+          one entry for each 52 points. The speed sets how often it takes a
+          step: with entry 4 at 100, a watering sprite's step counter peaked
+          at 6 instead of 16, and it watered 46 tiles where it watered 29
+          at 36. Walking to work doesn't use them (E052, E053).
       - id: fish_count
         type: s2
         -status: verified
@@ -528,12 +532,13 @@ types:
           only for a record with flag bit 16, a sheep (E028).
       - id: helper_number
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The harvest sprite that tends it, or -1, in the decompilation. The
-          game loads it, and set a cow's 5 to -1 by the time the farmer was
-          outside, with no sprite on an animal job (E040). A sprite tending
-          an animal wasn't tested.
+          The harvest sprite that tends it, or -1. A sprite on the animal
+          job writes its number here only while the animal's action runs,
+          which gives the milk to that sprite: Timid took a cow's milk while
+          the field read -1 in every read. The game set a saved 5 to -1 by
+          the time the farmer was outside (E040, E053).
   pet:
     doc: The dog or the horse.
     seq:
@@ -568,11 +573,12 @@ types:
         size: 0xac
       - id: countdown
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          0xFF when the game places the action, in every action seen
-          (E052). In the decompilation, the dog's and the farmer's actions
-          can take some off, and a stray dog at 0 leaves.
+          0xFF when the game places the action (E052). A stray dog at 0
+          leaves: one set to 0 in RAM turned to leave and was gone within
+          an hour of game time (E053). In the decompilation, the dog's and
+          the farmer's actions can take some off.
       - id: pad_ae
         size: 2
         -status: hypothesized
@@ -722,12 +728,19 @@ types:
     seq:
       - id: value
         type: s2
-        -status: hypothesized
-        doc: -1 for an empty slot.
+        -status: verified
+        doc: |
+          The record that the coming animal takes: in slots 0 and 1, the
+          livestock record of a newborn calf or lamb, and in slots 2 and 3,
+          the chicken record of a chick hatching from the incubator. -1 for
+          an empty slot (E053).
       - id: animal
         type: s2
-        -status: hypothesized
-        doc: The cow or sheep record the slot holds, or -1.
+        -status: verified
+        doc: |
+          In slots 0 and 1, the mother's livestock record, which the
+          naming event's text names; in slots 2 and 3, the egg's kind,
+          where 2 gives the chick flag bit 30. -1 for an empty slot (E053).
   villager:
     doc: |
       One villager's 14-byte record, which the save code builds from the
