@@ -408,6 +408,12 @@ class HmbtnSaveImage(KaitaiStruct):
         item_17a = 378
         item_17b = 379
 
+    class RequestState(IntEnum):
+        start = 0
+        run = 1
+        finish = 2
+        load_wait = 3
+
     class Season(IntEnum):
         spring = 0
         summer = 1
@@ -875,7 +881,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.year = self._io.read_s2le()
             self.season = self._io.read_s2le()
             self.day = self._io.read_s2le()
-            self.weekday = self._io.read_s2le()
+            self.weekday = KaitaiStream.resolve_enum(HmbtnSaveImage.Weekday, self._io.read_s2le())
 
 
         def _fetch_instances(self):
@@ -1272,7 +1278,7 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(9):
                 self.child_name.append(self._io.read_u2le())
 
-            self.selection = HmbtnSaveImage.Date(self._io, self, self._root)
+            self.selection = HmbtnSaveImage.SelectionDate(self._io, self, self._root)
             self.pad_32 = self._io.read_bytes(2)
 
 
@@ -1722,7 +1728,11 @@ class HmbtnSaveImage(KaitaiStruct):
 
 
     class Requests(KaitaiStruct):
-        """The pending requests, in the decompilation."""
+        """The pending requests: the events waiting to run, first slot first. A
+        trigger or a script queues an event in the first free slot, and the
+        game runs the first slot until its script ends, then moves the next
+        slots up (E047, E068).
+        """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Requests, self).__init__(_io)
             self._parent = _parent
@@ -1730,7 +1740,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.state = self._io.read_u4le()
+            self.state = KaitaiStream.resolve_enum(HmbtnSaveImage.RequestState, self._io.read_u4le())
             self.items = []
             for i in range(5):
                 self.items.append(HmbtnSaveImage.Request(self._io, self, self._root))
@@ -1794,6 +1804,27 @@ class HmbtnSaveImage(KaitaiStruct):
             self.y = self._io.read_s4le()
             self.z = self._io.read_s4le()
             self.pad = self._io.read_s4le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
+    class SelectionDate(KaitaiStruct):
+        """The date the bride was chosen, in the clock's order: a copy of the
+        clock's date, taken when the bride is set, in the decompilation.
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(HmbtnSaveImage.SelectionDate, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.year = self._io.read_s2le()
+            self.season = self._io.read_s2le()
+            self.day = self._io.read_s2le()
+            self.weekday = KaitaiStream.resolve_enum(HmbtnSaveImage.Weekday, self._io.read_s2le())
 
 
         def _fetch_instances(self):

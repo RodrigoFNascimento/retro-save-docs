@@ -1171,8 +1171,11 @@ types:
         type: s2
         -status: verified
         doc: |
-          Counted from 0; -1 for a wedding not planned. The morning whose
-          year, season, and day match a rival wedding's holds it (E047).
+          Counted from 0; -1 for a wedding not planned. The night holds a
+          rival wedding once the new date reaches its year, season, and
+          day: on the day itself (E047), or later, when a date 3 days past
+          was held on the next night (E068). In the decompilation, Popuri
+          and Kai's wedding is held only on the day itself.
       - id: season
         type: s2
         -status: verified
@@ -1182,7 +1185,39 @@ types:
         doc: Counted from 0.
       - id: weekday
         type: s2
+        enum: weekday
+        -status: verified
+        doc: |
+          Written when the wedding is held, and read by nothing in the
+          decompilation. Holding a rival wedding stamps the whole date with
+          the new day's: a wedding set for day 2 with weekday 0x77 read day
+          5 and weekday 5, Friday, the next morning, and the save held them
+          (E068).
+  selection_date:
+    doc: |
+      The date the bride was chosen, in the clock's order: a copy of the
+      clock's date, taken when the bride is set, in the decompilation.
+    seq:
+      - id: year
+        type: s2
         -status: hypothesized
+        doc: |
+          Read by nothing in the decompilation, which compares only the
+          season and the day; no test changed it.
+      - id: season
+        type: s2
+        -status: verified
+        doc: E048.
+      - id: day
+        type: s2
+        -status: verified
+        doc: Counted from 0 (E048).
+      - id: weekday
+        type: s2
+        enum: weekday
+        -status: hypothesized
+        doc: |
+          Read by nothing in the decompilation; no test changed it.
   estate:
     doc: |
       The farm itself, 0xCFC bytes, in the decompilation: its buildings,
@@ -2205,11 +2240,26 @@ types:
           other values join it to the next. Bits 4 to 14 changed nothing
           drawn, and a night kept them (E037).
   requests:
-    doc: The pending requests, in the decompilation.
+    doc: |
+      The pending requests: the events waiting to run, first slot first. A
+      trigger or a script queues an event in the first free slot, and the
+      game runs the first slot until its script ends, then moves the next
+      slots up (E047, E068).
     seq:
       - id: state
         type: u4
-        -status: hypothesized
+        enum: request_state
+        -status: verified
+        doc: |
+          The first request's step. The game loads it and runs that step:
+          with 0, a request for event 287 started its script, set the
+          event's done flag, and moved to 1 while the script ran; with 3,
+          it read the script and ran it without the start, so the done flag
+          stayed clear and the arguments kept their values. With 1 or 2 and
+          that request queued, the load stayed on "Now Loading" for more
+          than 5,000 frames. With 1 or 2 and the queue free, the game loaded
+          normally and kept the value. A finished script sets it back to 0,
+          and every save the game made held 0 (E068).
       - id: items
         type: request
         repeat: expr
@@ -2223,17 +2273,27 @@ types:
           The event request's ID, -1 for an empty slot. The game loads the
           queue and runs its first slot: a request with ID 0 for another
           place was dropped at once, and the next slot moved up with its
-          arguments (E047).
+          arguments (E047). Every request seen had ID 0, the event script
+          request, which is the only entry of the decompilation's handler
+          table (E068).
       - id: args
         type: s2
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
         doc: |
-          The second is the place the request is for, in the decompilation:
-          the game dropped a request whose second argument, 0x7E, wasn't the
-          house. A free slot's arguments were kept as they moved up (E047).
-          The others' meanings weren't tested.
+          The event, the place, whether to skip the done flag, and two
+          values that the start clears. The first is the event whose
+          script runs: 287 ran event 287's offer in the house, where its
+          trigger never fires, and its script wrote day value 2. The
+          second is the place the request is for: the game dropped a
+          request whose second argument, 0x7E, wasn't the house (E047),
+          and ran one with 2, the house. When 1 is the third, the start
+          leaves the event's done flag clear; with 0, it set flag 0x21A,
+          event 287's. A repeatable trigger queued event 287 with 1. The
+          start clears the second, the fourth, and the fifth: markers
+          0x3333 and 0x4444 read 0 while the script ran (E068). A free
+          slot's arguments were kept as they moved up (E047).
   runs:
     doc: |
       The estate's 19 record runs: a RAM address and a count for each. Every
@@ -2282,7 +2342,9 @@ types:
           Image offset 0x6098. Karen and Rick, Ann and Cliff, Elli and the
           doctor, Mary and Gray, and Popuri and Kai. A wedding planned for
           Karen and Rick, Rick as groom and Karen as bride, set event flags
-          0x21, married, and 0x26, the wedding today, on its morning (E047).
+          0x21, married, and 0x26, the wedding today, on its morning (E047),
+          and a wedding whose date had passed was held on the next night
+          (E068).
   settings:
     doc: |
       The settings on the Configuration page of the bookshelf's menu. The
@@ -2356,11 +2418,19 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 128
-        -status: hypothesized
+        -status: verified
         doc: |
-          Values kept by meaning. Value 3 is the year of an invitation, plus
-          one, in the decompilation. Markers in values 64 to 127 were kept
-          through a load and a night (E047); what reads them wasn't tested.
+          Values that event scripts and triggers keep, each by its index.
+          Value 2 counts the traveling salesman's flower vase offers: event
+          287, as the farmer leaves the house, needs it below 4, and its
+          script adds 1 when you don't buy and sets it to 4 when you do. With
+          3, the event played; with 4, it didn't. Its script set 4 from
+          0x10 on a purchase and 0x11 from 0x10 on a refusal (E068). In the
+          decompilation, value 3 is the year of an invitation, plus one, and
+          on the disc, scripts 154, 182, 148, and 353 to 404 read or write
+          values 0, 1, 4, and 5 the same way; nothing names values 6 to 127.
+          Markers in values 64 to 127 were kept through a load and a night
+          (E047).
   sky_tint:
     doc: |
       The sky's tint, which moves toward a target color in steps, from the
@@ -2473,7 +2543,7 @@ types:
         -status: verified
         doc: The child's name, coded as animal names (E032).
       - id: selection
-        type: date
+        type: selection_date
         doc: |
           The date the bride was chosen. On its season and day, the morning
           sets event flag 0x99 while the player is married: Spring 6 set it,
@@ -2721,6 +2791,12 @@ enums:
     4: thursday
     5: friday
     6: saturday
+  # The event request's step, from the decompilation's farm_state.h (E068).
+  request_state:
+    0: start
+    1: run
+    2: finish
+    3: load_wait
   # Item IDs, from the decompilation's src/include/items.h. The farm tools,
   # 1 to 25, are verified (E016), and so are the IDs marked E026; the rest
   # are hypothesized.

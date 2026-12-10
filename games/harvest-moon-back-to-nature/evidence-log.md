@@ -24,6 +24,37 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E068: Load event requests in each state, test day value 2 at the salesman's offer, and hold a past wedding
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring, year 0, at 6:00, in the rain, in the house at level 0, with 3,500 G. In it, the requests' state is 0 and every slot free, day value 2 is 0, first-bank counter 25 is 31 on loading, and every rival wedding is unset. The decompilation's `src/main/game/farm_state.h`, `src/overlay/11_GF_FARM/event/event_request.c`, `event_script.c`, `event_script.h`, `event_commands.c`, `farm_main.c`, `farm_init.c`, `field/field.c`, `estate.c`, `world/clock.c`, `world/clock.h`, `world/clock_events.c`, `people/family.h`, and `people/family.c`, read verbatim in a clone at the commit cited in the README. In these:
+  - The request state is the first request's step: 0 start, 1 run, 2 finish, and 3 load wait. The handler table that a request's ID indexes has one entry, which runs that step. The start sets the done flag of the event that the first argument names, unless the third argument is 1, and clears the second, fourth, and fifth arguments. Then it reads the script and moves to run, or to load wait while the script is read in the background. The finish moves to 0 and frees the slot. Loading the farm in the house runs the first request.
+  - A trigger queues its event with the current place as the second argument, and with 1 as the third for a repeatable entry.
+  - Event 287's trigger, as the farmer leaves the house, needs sunny weather, first-bank counter 25 at 30 or more, the house at level 2, 5,000 G, and day value 2 below 4. On the disc, its script sets day value 2 to 4, and takes 5,000 G, or sets counter 25 to 0 and adds 1 to day value 2. Scripts 148, 154, 182, and 353 to 404 read or write day values 4, 0, 1, and 5 with the same steps, and the code writes value 3 when it gives an invitation.
+  - The night holds a rival wedding whose date is today or past, Popuri and Kai's only on the day itself, stamps its date with the new day's, weekday included, and sets the couple's married and wedding-today flags. Nothing reads a wedding's weekday.
+- **Change:** a short Python script edited these cards and recomputed every checksum. The request cards put event 287 for the house in slot 0, ID 0 with arguments 287, 2, the third argument given, 0x3333, and 0x4444, and day value 2 at 0x10.
+  - `e068-a-req0`: request state 0, third argument 1.
+  - `e068-b-req0-done`: request state 0, third argument 0.
+  - `e068-c-req2`, `e068-d-req3`, and `e068-e-req1`: request state 2, 3, and 1, third argument 0.
+  - `e068-i-state2-free` and `e068-j-state1-free`: request state 2 and 1, with every slot free.
+  - `e068-f-value3` and `e068-g-value4`: today's weather 0, the house level 2, 6,000 G, counter 25 at 30, and day value 2 at 3 and at 4.
+  - `e068-h-wedding`: Karen and Rick's wedding at year 0, season 0, day 2, weekday 0x77, groom 19, Rick, and bride 3, Karen.
+
+  Each card was loaded from Diary 1, and RAM was read once a room or an event showed. With cards F and G, a script wrote the farmer's position next to the house's door, X 3000 and Z 800, because the walk to the door was blocked in the larger house, and Right took him out. With card H, the farmer slept with "Make diary entry and then sleep" and saved to Diary 2, kept as card copy `064-e068-h-wedding-overnight`.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the fields above and the checksums.
+- **Results:**
+  - Card A, in the house: the traveling salesman stood in the dark beside the farmer and said "You have a wonderful house. I brought something special for you…", then offered a flower vase for 5,000 G. While he talked, the request state read 1, and slot 0 read ID 0, with arguments 287, 0, 1, 0, and 0; flag 0x21A, event 287's done flag, was clear. "Buy" was chosen with 3,500 G: the money read 0, and day value 2 read 4. The state read 0, slot 0 was free, and flag 0x21A stayed clear.
+  - Card B: the same event, with flag 0x21A set as it began. "Don't buy" was chosen: day value 2 read 0x11, counter 25 read 0, and the money stayed 3,500.
+  - Card C: "Now Loading" for more than 5,000 frames, with the state 2 and slot 0 as loaded, markers included.
+  - Card D: the salesman's offer, with the state 1, slot 0's arguments 287, 2, 0, 0x3333, and 0x4444, and flag 0x21A clear. After "Don't buy", day value 2 read 0x11, the state 0, slot 0 was free, and flag 0x21A was still clear.
+  - Card E: "Now Loading" for more than 5,000 frames, with the state 1 and slot 0 as loaded.
+  - Cards I and J: the house showed after the usual load, with the state 2 and 1 as loaded and every slot free.
+  - Card F: as the farmer stepped out, the salesman's offer started, with the state 1 and slot 0's arguments 287, 0, and 1. "Buy" was chosen: the money went from 6,000 to 1,000, day value 2 read 4, and counter 25 stayed 30.
+  - Card G: the farmer stepped out at 6:00, and no event started by 6:10, with day value 2 at 4 and the money 6,000.
+  - Card H, in the house: the wedding as loaded, and flags 0x21 and 0x26 clear. After the night, "6 Fri", day 5 and weekday 5, the wedding read year 0, season 0, day 5, and weekday 5, with groom 19 and bride 3, and flags 0x21 and 0x26 were set. Diary 2 held the same wedding and a free request queue with state 0.
+- **Conclusion:** the request state is the first request's step, which the game loads and resumes: 0 starts the request's event, 3 reads its script and runs it without the start, and 1 or 2 with a request queued keeps the load from finishing (status: verified). A request's first argument is the event whose script runs, the second the place, and a third of 1 keeps the start from setting the event's done flag; the start clears the second, fourth, and fifth (status: verified). Day value 2 counts the salesman's vase offers: event 287 plays only while it's below 4, and its script adds 1 on a refusal and sets 4 on a purchase (status: verified); the scripts read the other day values the same way. The night holds a rival wedding once its date has come or passed, and stamps the wedding's date, weekday included, with the new day's (status: verified).
+
 ## E067: Load saves with the player's last hidden fields edited
 
 - **Date:** 2026-12-10
