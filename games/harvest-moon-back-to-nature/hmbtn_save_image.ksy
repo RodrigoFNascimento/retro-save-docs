@@ -757,7 +757,7 @@ types:
         type: s2
         repeat: expr
         repeat-expr: 2
-        -status: hypothesized
+        -status: verified
         doc: |
           The season and the day, counted from 0, in the decompilation. Every
           save seen holds the birthdays that the decompilation's new game
@@ -765,9 +765,10 @@ types:
           it: on Popuri's edited birthday, the day was sunny although the
           save forecast rain, and with her birthday put back in RAM, it
           rained. Barley's edited birthday was kept through the night (E046).
-          The decompilation reads the other villagers' birthdays only in
-          event scripts, which weren't tested, so the field stays
-          hypothesized.
+          On Barley's edited birthday, a gift moved his friendship 15
+          instead of 3, and he spoke of his birthday (E055). Each villager's
+          talk script on the disc checks that villager's birthday the same
+          way, but those of records 0, 27, 30, and 33 (E055).
       - id: friendship
         type: u2
         -status: verified
@@ -793,23 +794,25 @@ types:
           decompilation, only the girls' affection changes.
       - id: flags
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The decompilation's villager flags, such as on the map (bit 8),
-          talked to today (bit 9), and an event's bonus today (bit 10). Zero
-          in every save seen (E027). The game loads them. The night adds 200
-          affection to a girl with bit 10 and 1 friendship to anyone else
-          with it; a villager with neither bit 9 nor bit 10 can lose 1
-          friendship, and two did; and it clears both bits. On load, the
-          game cleared bits 2, 4 to 7, and 14 (E046). Bits 0, 1, 3, 8, 11,
-          12, 13, and 15 weren't tested.
+          The decompilation's villager flags. Zero in every save seen
+          (E027). The game loads them. Bit 8 is set while the villager is in
+          the farmer's area, bits 11 and 12 during a talk with the farmer,
+          bit 9 after one, and bit 10 when the villager takes a gift (E055).
+          The
+          night adds 200 affection to a girl with bit 10 and 1 friendship to
+          anyone else with it; a villager with neither bit 9 nor bit 10 can
+          lose 1 friendship, and two did; and it clears both bits. On load,
+          the game clears bits 0, 1, 2, 4 to 7, and 13 to 15, and keeps bit
+          3, which the decompilation calls a wedding role (E046, E055).
       - id: place_flags
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Zero in every save seen (E027). On load, the game cleared bits 12
-          and 13 and kept bits 0 to 3, 14, and 15, and the night kept them
-          (E046). Bits 4 to 11 weren't tested.
+          Zero in every save seen (E027). On load, the game clears bits 12
+          and 13 and keeps bits 0 to 11, 14, and 15, and the night keeps them
+          (E046, E055). No code reads bits 0 to 11, in the decompilation.
       - id: step
         type: u2
         -status: verified

@@ -24,6 +24,28 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E055: Give Barley a gift on and off his birthday, and load villager flag bits not yet tested
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. Cards J and K start from card `e052-d-gate` of E052: "6 Fri" of Spring, with the date's day stored as 5, at 9:50, sunny. In it, Barley, villager 15, has birthday (0, 16) and friendship 49. Card L starts from Diary 2 of card copy `031-e040-a-animals-overnight`, the same morning at 6:00, where every villager's flags and place flags are 0. The decompilation's `src/overlay/11_GF_FARM/event/event_commands.c`, `event_script.c`, `event_script.h`, `people/villager.h`, and `people/villager.c`, read verbatim at the commit cited in the README, and the event scripts in the disc's archive, read with a script built on `event-flags`. In these:
+  - Step type 94 of an event script returns 1 when today is the birthday of the villager its command names, read from the villager's live record.
+  - Event scripts 351 to 386 hold such steps. Script 350 + n checks villager n's birthday, for villagers 1 to 26, 28, 29, 31, 32, 34, and 36; scripts 380 and 383 check Karen's instead, and 385 Ann's. Scripts 387 to 400 check Ann's, Elli's, Mary's, Popuri's, and Won's, villager 35. Nothing checks records 0, 27, 30, and 33.
+  - In Barley's script, 365, the step after a gift checks his birthday and then sets a value with the operand 5, before his friendship is changed.
+  - The villager flags name bit 0 an event pending, bit 1 an event started, bit 3 a wedding role, bit 8 on the map, bit 11 present, bit 12 in an event, and bit 15 just reset; bit 13 has no name. No code reads place flag bits 0 to 11.
+- **Change:** a short Python script built three cards and recomputed every checksum:
+  - `e054-k-barley`: a turnip, item 0x41, as the carried item.
+  - `e054-j-barley-bday`: card K with Barley's birthday set to (0, 5), today.
+  - `e054-l-flags`: Barley's flags set to 0xA000, bits 13 and 15, and his place flags to 0x0FF0, bits 4 to 11; Basil's, villager 12, flags to 0x3; Duke's, villager 21, to 0x8; and Kai's, villager 25, place flags to 0x0FF0.
+
+  Cards J and K were loaded from Diary 1. The farmer walked to the ranch, area 0x1C, and into Barley's house, place 9. A script wrote the farmer's position 250 units from Barley, facing him, and pressed X; RAM was read after each press of the lines that followed. Card L was loaded, RAM was read when the house showed, and the farmer made a diary entry in Diary 2, which ran the night before the save, kept as card copy `059-e055-l-flags-saved`.
+- **Bytes changed:** each card's Diary 1 differs from its starting point in the fields above and the checksums.
+- **Results:**
+  - Card K: in RAM, Barley's flags were 0 while the farmer was on the farm and 0x4180 in his house, bits 7, 8, and 14. When the farmer pressed X, they became 0x5B80, adding bits 9, 11, and 12. Barley took the turnip, his friendship went from 49 to 52, and his flags read 0x4784, then 0x4780, with bit 10 set.
+  - Card J: RAM held Barley's birthday as (0, 5). Given the turnip, he said "A birthday present? So that's why May gathered flowers…", and his friendship went from 49 to 64.
+  - Card L, in the house: Basil's flags were 0 and Barley's 0, so bits 0, 1, 13, and 15 were gone. Duke's flags held 0x8, and Barley's and Kai's place flags 0x0FF0. Diary 2 held the same values.
+- **Conclusion:** the game reads a villager's saved birthday: on Barley's, a gift moved his friendship five times as far, 15 instead of 3, and he spoke of his birthday (status: verified). On the disc, every villager's talk script but those of records 0, 27, 30, and 33 checks the birthday the same way. Villager flag bit 8 is set while the villager is in the farmer's area, bits 11 and 12 while the farmer talks with him, and bit 10 when he takes a gift. The load clears bits 0, 1, 13, and 15 and keeps bit 3, which the night keeps too (status: verified). Place flag bits 4 to 11 are kept through a load and a night, and no code reads them (status: verified).
+
 ## E054: Give harvest sprites gifts on and off their date, and follow a sprite on the animal job
 
 - **Date:** 2026-12-10
