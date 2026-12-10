@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E061: Load saves with each fish mark bit of the estate flags set alone
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The decompilation's `menu/status_pages.c` and `estate.h`, read verbatim at the commit cited in the README. In these, the first farm status page draws one mark at the bottom for each of estate flag bits 2 to 7 that is set, left to right, each with its own picture; `estate.h` names the bits after six catch items. E030 tested bits 2 and 7 together.
+- **Change:** a short Python script built five cards from card copy 031's Diary 1, "5 Thu" of Spring, whose estate flags are 0x08004000, with bits 2 to 7 clear, and recomputed every checksum: `e061-b3`, `e061-b4`, `e061-b5`, and `e061-b6`, each with one of bits 3 to 6 set, and `e061-all`, with bits 2 to 7 set. Each card was loaded from Diary 1, and Start opened the first farm status page in the house. The game wasn't saved.
+- **Bytes changed:** each card's Diary 1 differs from card copy 031's in the estate flags and the checksums.
+- **Results:**
+  - RAM after each load held the edited bits, with bit 16 set as in E044.
+  - `e061-b3` to `e061-b6`: the page showed one fish mark at the bottom, below the hearts' row, in the first place, and each card's mark was a different picture.
+  - `e061-all`: the page showed six fish marks side by side, each a different picture.
+- **Conclusion:** each of estate flag bits 2 to 7 puts its own fish mark on the first farm status page (status: verified). Which catch each mark stands for, as the decompilation names them, is hypothesized.
+
 ## E060: Load and sleep with the estate flags' last bits and the notices' high bytes set
 
 - **Date:** 2026-12-10

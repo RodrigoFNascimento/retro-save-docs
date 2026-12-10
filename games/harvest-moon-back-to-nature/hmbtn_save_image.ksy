@@ -1289,7 +1289,7 @@ types:
           it unchanged: markers stayed through a day and a night (E044).
       - id: estate_flags
         type: u4
-        -status: [hypothesized, verified, verified, verified]
+        -status: verified
         doc: |
           The decompilation's estate flags. Bits 2 to 7 each put a fish
           mark at the bottom of the first farm status page: bits 2 and 7
@@ -1307,8 +1307,8 @@ types:
           farm, bit 22 adds 10 G to honey, and the greenhouse's build sets
           bit 13. The night keeps bits 0, 12, 25, and 28 to 31, which
           nothing in the decompilation reads but bit 25, an event's
-          condition (E060). The first byte stays hypothesized, because bits 3
-          to 6 each show a mark but weren't each tested.
+          condition (E060). Each of bits 3 to 6 alone put one mark, each a
+          different picture, and bits 2 to 7 together six (E061).
       - id: notices_seen
         type: s4
         -status: verified
