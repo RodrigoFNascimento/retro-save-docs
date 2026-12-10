@@ -174,6 +174,8 @@ Don't write an item into a character's hands that the game didn't put there itse
 
 A loaded idle count can keep a character from moving. In Harvest Moon, a save whose idle frames were 101 or more put the farmer to sleep on the floor as soon as the house showed, and he lay down again after each press that woke him; neither the D-pad nor `route` moved him. Write 0 to the idle frames, at 0x80071A1A, then wake him with a press ([E045](../games/harvest-moon-back-to-nature/evidence-log.md#e045-load-saves-with-the-players-hidden-fields-edited)).
 
+In a list of saves, a press right after a message closes can be lost, and the next press then confirms the wrong row. Take a screenshot of the cursor before you confirm a row: in E049, a press of Up after a refusal was lost, and the game read the same diary again ([E049](../games/harvest-moon-back-to-nature/evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)).
+
 Talk to a character with a short press, such as `CROSS:3`. In Harvest Moon, a 10-frame press of X opened a conversation and closed it again, so the screenshot showed no text. Check that the text box is on screen before each press that closes it, by a pixel of its fill: a fixed count of closing presses got out of step and opened the next talk too soon ([E035](../games/harvest-moon-back-to-nature/evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes)). The project's environment doesn't include Pillow, so run a script that reads screenshots with `uv run --with pillow`.
 
 ### Snapshot RAM
@@ -264,6 +266,8 @@ uv run route walk house1-door-to-diary
 The script exits with 0 when it's done, with 2 when a walk stops short or a zone isn't there, and with 1 when it can't reach the emulator.
 
 To tell that the character went through a door, watch both the area and the position. Harvest Moon moves the farmer to the next area's entry point before the area's scene value changes, so a walk can end blocked at coordinates of the next area while the old area still shows. `route` counts a jump of more than 400 units as a door ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
+
+Prefer `route go` to an exit over steering to a door by coordinates. In Harvest Moon, with the house at level 0, steering to the farmhouse door and pressing Left didn't take the farmer inside, and `route go exit_0x50` did ([E049](../games/harvest-moon-back-to-nature/evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)).
 
 Not every spot that the game acts on is a zone. Harvest Moon's shipping bin has none: the game ships an item that lands on the bin's ground, so `route zones` doesn't list it ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
