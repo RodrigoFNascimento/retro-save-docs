@@ -127,7 +127,7 @@ To walk the farmer to a door, the stove, or the diary, read where it is from the
 
 Most areas exist four times on the disc, as four sections in a row, one for each season, and some zones exist in one season only: the power berry of section 71 lies only in Winter's areas. To reach one, edit the season in the save, with its season flags. An exit zone's kind is the section it leads to, so the sections' exits make a map you can search for a path before you walk ([E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
 
-On the farm, the door zones lead to the house, area 0x50, the barn, 0x5C, the cow barn, 0x60, and the chicken coop, 0x70. `route go` can't walk to the coop or the barns from the house: the straight path runs into a building. Write the farmer's position in RAM into the door's zone, facing the door, and press X ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
+On the farm, the door zones lead to the house, area 0x50, the chicken coop, 0x70, and two other buildings, 0x5C and 0x60. `route go` can't walk to the coop or those buildings from the house: the straight path runs into a building. Write the farmer's position in RAM into the door's zone, facing the door, and press X ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
 
 "Make diary entry and then sleep" runs the night first and saves the next morning, at 6:00. Changes made overnight, such as a laid egg, are already in that save ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
 
