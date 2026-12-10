@@ -356,6 +356,7 @@ The cow reins, happiness, the sound sequence, and four of the six day counts sta
 | The player's birthday: a season and a day counted from 0. On that morning the game sets event flag 0x97, and Popuri, at 40,000 affection, sent a letter | 0x30DE | 0x33C0 | 2 each | Verified ([E045](evidence-log.md#e045-load-saves-with-the-players-hidden-fields-edited)) |
 | [Position](#farmers-position): X, height, and Z, 4 bytes each, then 4 bytes of padding | 0x3160 | 0x3443 | 16 | Verified for X and Z ([E030](evidence-log.md#e030-load-a-save-with-the-status-pages-fields-the-clock-and-the-position-edited), [E031](evidence-log.md#e031-load-a-larger-house-without-its-flag-and-fill-a-coop-feed-bin)) |
 | The animation block that an event binds for the farmer: the game keeps it, and draws him from it while state flag bit 20 is set | 0x32F0 | 0x35D6 | 0x30 | Verified ([E067](evidence-log.md#e067-load-saves-with-the-players-last-hidden-fields-edited)) |
+| Five toy records: 4 bytes that the game keeps, then a toy's animation block, which the game rebuilds on load | 0x3330 | 0x3617 | 0x34 each | Verified ([E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)) |
 
 ### Field and greenhouse tiles
 
@@ -433,7 +434,7 @@ Each night while the player is married, which event flag 0x41 marks, the game up
 
 | Field | Image offset | Save offset | Size | Status |
 | --- | --- | --- | --- | --- |
-| Name the wife calls the player: 0 his name, 1 and 2 the pet names, in the decompilation | 0x632C | 0x6673 | 2 | Hypothesized; kept |
+| Name the wife calls the player, which her lines insert: 0 his name, 1 "Honey", and 2 "Darling". Asked what she should call you, the answers "Dear", "Honey", and "Darling" set 0, 1, and 2 | 0x632C | 0x6673 | 2 | Verified ([E048](evidence-log.md#e048-sleep-one-night-as-a-married-farmer-and-watch-tv-on-saturday), [E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)) |
 | Child's growth days: +1 a night while the couple has a child, and level 1 at 60 | 0x632E | 0x6675 | 2 | Verified |
 | Pregnancy days: +1 a night while event flag 0x4E is set | 0x6330 | 0x6677 | 2 | Verified |
 | Wife's requests: +1 a night while her affection is at most 15,000, which sets event flags 0x4D and 0xAF | 0x6332 | 0x6679 | 2 | Verified |
@@ -443,7 +444,11 @@ Each night while the player is married, which event flag 0x41 marks, the game up
 | Child's level, 0 to 2 | 0x633C | 0x6684 | 2 | Verified for 0 and 1 |
 | Date the bride was chosen: on its season and day, the morning sets event flag 0x99 | 0x6356 | 0x669E | 8 | Verified for the season and the day |
 
-The ending region, from image offset 0x6360, save offset 0x66A8, holds the ending's route, nine offers, and the stages of ten dialogue tracks. Every save seen leaves it 0. Until the ending, the route's 2 bytes are the offers' day stamp: when you turn on the TV on a Saturday in the house at level 1 or above, the game writes today's stamp, year × 120 + season × 30 + day, and advances the offers once. An accepted or paid offer is released, as 0 or 0xFF, and the next free one, from 0x6362, save offset 0x66AA, is offered ([E048](evidence-log.md#e048-sleep-one-night-as-a-married-farmer-and-watch-tv-on-saturday)). Status: verified for the stamp and the offers. The tracks, from 0x636C, save offset 0x66B4, were kept through a load and a night, and stay hypothesized.
+The game keeps the family's two padding values, at 0x633E and 0x635E: 0x1212 and 0x3232 came through a load and a night, and were saved ([E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
+
+The ending region, from image offset 0x6360, save offset 0x66A8, holds the ending's route, nine offers, and the stages of the library's ten bookshelves. Every save seen leaves it 0. Until the ending, the route's 2 bytes are the offers' day stamp: when you turn on the TV on a Saturday in the house at level 1 or above, the game writes today's stamp, year × 120 + season × 30 + day, and advances the offers once. An accepted or paid offer is released, as 0 or 0xFF, and the next free one, from 0x6362, save offset 0x66AA, is offered ([E048](evidence-log.md#e048-sleep-one-night-as-a-married-farmer-and-watch-tv-on-saturday)). On the morning of Spring 1 in year 3, event 347, the ending, writes the route over the stamp: the married bride's slot, 0 to 4, or a number from 10 to 16 for the first shortfall it finds, or 5 plus the favorite bride's slot. Its script then branches on the route. Married to Ann, the route read 1, and the mayor took the farmer to a gathering in the square. Single with few shipments, it read 13, and the mayor asked him to leave the village ([E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
+
+The decompilation calls the ten stages from 0x636C, save offset 0x66B4, the ending's tracks, but they belong to the library's ten bookshelves, tracks 0 to 4 upstairs and 5 to 9 on the ground floor. X at a shelf shows the text of its stored stage, and moves the stage on by the shelf's rule, which the spec gives. Shelf 9 also counts, in the two bytes at 0x6376, its reads while flag 0x13D or 0x143 is set, and while Mary's affection is at least 55,000. Shelf 5 at stage 3 showed "Village Festivals - 3 -" and moved to 4 ([E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)). Status: verified.
 
 ### Requests and the sky
 
@@ -682,7 +687,7 @@ To cook a dish anew from a record, choose the record, then "Try a slight variati
 
 ## Not documented yet
 
-Every byte of the save image has a field in the spec, and 30,332 of its 31,877 bytes, 95.2 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
+Every byte of the save image has a field in the spec, and 30,611 of its 31,877 bytes, 96.0 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
 - Other releases of the game.

@@ -2172,10 +2172,14 @@ types:
         size: 0x34
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
         doc: |
-          The sprites of the toys the farmer carries, with RAM addresses.
-          Not edited.
+          Five records of 4 bytes, then the animation block of a toy that
+          the farmer carries, with RAM addresses. The game draws the first
+          while the chick's toy is set, in the decompilation. It keeps each
+          record's first 4 bytes and rebuilds the block on load: markers
+          read the blocks that card copy 010 holds, while the first 4 bytes
+          kept theirs through a load and a night, and were saved (E069).
       - id: trail_poses
         type: u2
         repeat: expr
@@ -2468,11 +2472,14 @@ types:
     seq:
       - id: address_mode
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Which name the wife calls the player: 0 his name, then the two
-          pet names, in the decompilation. Values 1 and 2 were kept through
-          a load and a night; the wife's words weren't checked (E048).
+          The name the wife calls the player, which her lines insert: 0 his
+          name, 1 "Honey", and 2 "Darling". Values 1 and 2 were kept through
+          a load and a night (E048). When Karen asks what to call you, the
+          answers "Dear", "Honey", and "Darling" set 0, 1, and 2, and her
+          next line began with the player's name, "Honey", and "Darling"
+          (E069).
       - id: child_growth_days
         type: u2
         -status: verified
@@ -2529,7 +2536,10 @@ types:
           0x51 set and 0x50 cleared (E048).
       - id: pad_12
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding. The game keeps it: 0x1212 came through a load and a
+          night, and was saved (E069).
       - id: child_named
         type: s4
         -status: verified
@@ -2550,7 +2560,10 @@ types:
           and Summer 6 didn't (E048).
       - id: pad_32
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding. The game keeps it: 0x3232 came through a load and a
+          night, and was saved (E069).
   ending:
     doc: The ending, in the decompilation.
     seq:
@@ -2561,8 +2574,13 @@ types:
           Two uses. Until the ending, the offers' day stamp: year times 120,
           plus season times 30, plus the day. Turning on the TV on a
           Saturday writes today's stamp, and the offers advance once a day:
-          0x1234 read 5 on Spring 6 (E048). The ending writes its route, 0
-          to 16, in the decompilation; that wasn't tested.
+          0x1234 read 5 on Spring 6 (E048). Then the ending's route, 0 to
+          16: on the morning of Spring 1 in year 3, event 347 writes it from
+          the farm, and its script branches on it. Married to Ann, 0x1234
+          read 1, the slot of the wife, and the mayor took the farmer to a
+          gathering in the square; single, with two villagers' friendship
+          at 50 and few shipments, it read 13, and the mayor asked the
+          farmer to leave the village for the few crops he sold (E069).
       - id: offers
         type: u1
         repeat: expr
@@ -2576,24 +2594,43 @@ types:
           changed, as in the decompilation (E048).
       - id: pad_b
         size: 1
-        -status: hypothesized
-        doc: 0xAB was kept through a load and a night (E048).
-      - id: track_stages
+        -status: verified
+        doc: |
+          Padding, which nothing reads in the decompilation: 0xAB was kept
+          through a load and a night (E048).
+      - id: book_stages
         type: u1
         repeat: expr
         repeat-expr: 10
-        -status: hypothesized
+        -status: verified
         doc: |
-          The stage of each of the ending's ten dialogue tracks, in the
-          decompilation. Markers 1 to 10 were kept through a load and a
-          night; what reads them, the photo album's ending, wasn't tested
-          (E048).
-      - id: track_9_visits
+          The stage of each of the library's ten bookshelves, which the
+          decompilation calls the ending's tracks. X at a shelf, a zone of
+          kind 35 whose value is the shelf's index, shows the text of the
+          stored stage and moves the stage on by the shelf's rule, in the
+          decompilation. 0 sets 1. Shelves 4, 5, 7, and 8 count up to 2, 5,
+          7, and 3 and go back to 1. Shelves 0 to 2 stay at 1 until a flag
+          is set, then alternate 1 and 2; shelf 3 does the same with 10
+          fish in the pond, and moves through texts 3 to 5 once its event's
+          flag is set. Shelf 6 shows text 5 in Spring and 2 in Fall
+          without moving, and otherwise goes 1, 3, 4. Loaded 0, 2, 1, 2, 1, 3,
+          3, 4, 2, and 1, the ten shelves read 1, 1, 1, 1, 2, 4, 3, 5, 3,
+          and 5 after one read each, on Spring 5, with Mary at 55,000
+          affection. Shelf 5 at 3 showed "Village Festivals - 3 -", and
+          shelf 8 at 2 "Creatures of the Mountain - 2 -" (E069). Markers 1
+          to 10 were kept through a load and a night (E048).
+      - id: book_9_visits
         type: u1
         repeat: expr
         repeat-expr: 2
-        -status: hypothesized
-        doc: 2 and 1 were kept through a load and a night (E048).
+        -status: verified
+        doc: |
+          Shelf 9's two counts, up to 2: the first while flag 0x13D or
+          0x143 is set, the second while Mary's affection is at least
+          55,000. Under 2, a read adds 1 and shows book 3 or 5; at 2, the
+          shelf alternates books 3 and 4, or 5 and 6. With Mary at 55,000,
+          0 and 1 read 0 and 2, and the stage 5 (E069). 2 and 1 were kept
+          through a load and a night (E048).
   saved_position:
     doc: The farmer's position, laid out as a vector.
     seq:

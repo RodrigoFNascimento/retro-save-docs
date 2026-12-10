@@ -24,6 +24,32 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E069: Choose the wife's name for the player, read the library's shelves, load toy markers, and reach the ending
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring, year 0, at 6:00, single, in the house at level 0. In it, the address mode, the family's padding, and the ending's fields are 0, every villager's friendship is at most 50, villagers 18 and 22 at 50, and few items have been shipped. The decompilation's `src/main/text/text.c`, `src/main/game/farm_state.h`, `src/overlay/11_GF_FARM/people/family.h`, `family.c`, `people/player.c`, `people/player.h`, `farm_init.c`, `farm_main.c`, `farm_frame.c`, `menu/photo_album.c`, `world/scene.h`, `event/event_commands.c`, and `event/event_commands.h`, read verbatim in a clone at the commit cited in the README. In these:
+  - Text insert 15 shows the player's name, "Honey", or "Darling" for address mode 0, 1, or 2. Scripts 80 to 84, one for each bride, set the mode to the answer's number less 1.
+  - Loading the farm binds each toy record's animation block anew; nothing writes the 4 bytes before it.
+  - X at a zone of kind 35, in place 0x15, shows the text of that zone's track at its stage and moves the stage on by the track's rule. The disc's area data holds ten such zones in sections 160 to 163, map 19, place 0x15, one for each track: tracks 0 to 4 upstairs and 5 to 9 on the ground floor, in the same boxes.
+  - Event 347 starts as the farmer wakes in the house on Spring 1 of year 3. Its script first writes the ending's route: the married bride's slot, 0 to 4, or else 10 for 10 discards, 12 when no villager's friendship reaches 50, 13 for fewer than 11 shipments, 14 for a bare field, 15 with no sweetheart, 16 for an unloved dog, or 5 plus the favorite bride's slot. Then it reads the route back and branches on it.
+- **Change:** a short Python script edited these cards and recomputed every checksum:
+  - `e069-a-address`: the address mode 2, and request slot 0 ID 0 with arguments 80, 2, and 1, for event 80, Karen's question.
+  - `e069-b-toys`: bytes counting up from 0x10, past 0xFF to 0x13, through the five toy records, image offsets 0x3330 to 0x3433, and the family's padding 0x1212 at 0x633E and 0x3232 at 0x635E.
+  - `e069-c-library`: the track stages 0, 2, 1, 2, 1, 3, 3, 4, 2, and 1, the visits 0 and 1, Mary's affection 55,000, and the clock at 13:00.
+  - `e069-d-ending`: year 2, Winter, day 29, the last night of year 2, and the route 0x1234.
+  - `e069-e-ending-ann`: card D's edits, with flag 0x1B, single, cleared, and flags 0x1D, married to Ann, and 0x41, married, set.
+
+  Each card was loaded from Diary 1, and RAM was read once a room showed. With card A, a save state was taken at Karen's question, and each answer was chosen from it. With card B, the farmer slept with "Make diary entry and then sleep" and saved to Diary 2, kept as card copy `065-e069-b-toys-overnight`. With card C, `route go` walked the farmer through areas 0x0, 0x20, and 0x24 to the library, area 0xA0, where event 10, Mary's welcome, started and ran while he walked about. A save state was taken after he talked to her. The walk to the shelves was blocked, so a script wrote the farmer's position at each shelf, X −1629, −1800, −1600, −1073, and −69, Z −978, 85, 1008, 1700, and 1700, with height 0 on the ground floor and −1440 upstairs. X was pressed once, then again until the text box closed. With cards D and E, the farmer slept with "Sleep without making diary entry", and X advanced the morning's text. The game wasn't saved, except with card B.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the fields above and the checksums.
+- **Results:**
+  - Card A: the address mode 2 in the house. Karen asked "What do you want to be called?" with "Dear", "Honey", and "Darling". After "Dear", the mode read 0, and her next line began with the player's name; after "Honey", 1, and "Honey". A first try at "Darling" read 1 and showed "Honey"; with the presses made separately, "Darling" read 2, and the line began with "Darling".
+  - Card B, in the house: each toy record's first 4 bytes held the markers, and its other 0x30 bytes the same values as in card copy 010, with addresses from 0x8009A3F8. The family's padding read 0x1212 and 0x3232. Diary 2 held the same toy records and padding.
+  - Card C: each shelf showed a book. Shelf 5, at stage 3, showed "Village Festivals - 3 -", and shelf 8, at stage 2, "Creatures of the Mountain - 2 -". After one read each, the stages read 1, 1, 1, 1, 2, 4, 3, 5, 3, and 5, and the visits 0 and 2. Flags 0x63, 0x64, and 0x65 were clear.
+  - Card D: on Spring 1 of year 3, event 347 ran in front of the house, and the route read 13. The mayor said that the farmer had hardly had any crops to sell, and that the village had decided to ask him to leave.
+  - Card E: event 347 ran, and the route read 1. The mayor asked the farmer to come with him, and everybody had gathered in the square.
+- **Conclusion:** the address mode picks the name that the wife's lines insert: 0 the player's name, 1 "Honey", and 2 "Darling" (status: verified). The game rebuilds each toy's animation block on load, and keeps the 4 bytes before it and the family's padding (status: verified). The ten "track" stages are the library's bookshelves: each read shows the text of the stored stage, and moves the stage on by the decompilation's rule for that shelf; shelf 9's second count rises while Mary's affection is at least 55,000 (status: verified). Event 347, on Spring 1 of year 3, writes the ending's route over the TV's day stamp, from the marriage and the farm, and its script branches on it (status: verified).
+
 ## E068: Load event requests in each state, test day value 2 at the salesman's offer, and hold a past wedding
 
 - **Date:** 2026-12-10

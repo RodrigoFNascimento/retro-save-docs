@@ -942,13 +942,13 @@ class HmbtnSaveImage(KaitaiStruct):
                 self.offers.append(self._io.read_u1())
 
             self.pad_b = self._io.read_bytes(1)
-            self.track_stages = []
+            self.book_stages = []
             for i in range(10):
-                self.track_stages.append(self._io.read_u1())
+                self.book_stages.append(self._io.read_u1())
 
-            self.track_9_visits = []
+            self.book_9_visits = []
             for i in range(2):
-                self.track_9_visits.append(self._io.read_u1())
+                self.book_9_visits.append(self._io.read_u1())
 
 
 
@@ -957,10 +957,10 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(len(self.offers)):
                 pass
 
-            for i in range(len(self.track_stages)):
+            for i in range(len(self.book_stages)):
                 pass
 
-            for i in range(len(self.track_9_visits)):
+            for i in range(len(self.book_9_visits)):
                 pass
 
 
