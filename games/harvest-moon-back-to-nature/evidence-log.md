@@ -24,6 +24,47 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E057: Sleep with a build due, a notice due, the greenhouse at 0, and the barn's bins, and load a carpenter order and the estate flags
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with Diary 1 of card copy `031-e040-a-animals-overnight`: "5 Thu" of Spring at 6:00. Its cow, 0x162, and its sheep, 0x165, are in the barn, area 5, with flags 0 and 0x10000. The house, barn, coop, and greenhouse levels are 0, the barn's feed bins and the notices seen are 0, event flags 0x38 to 0x3E are clear, and the estate flags are 0x08004000, bits 14 and 27. The decompilation's `src/overlay/11_GF_FARM/event/milestones.c`, `estate.c` and `estate.h`, `field/field.c`, `field/pond.c`, `animals/livestock.c`, `world/clock_events.c` and `scene.c`, `menu/status_pages.c`, and `src/main/game/event_flags.h`, read verbatim at the commit cited in the README. In these:
+  - The morning after a night, while event flag 0x38, a build in progress, is set, the game takes 1 from the stamp timer. When it goes below 0, the game clears flag 0x38 and sets the first of flags 0x3A to 0x3E that is clear: 0x3A sets the coop level to 1.
+  - The night grows the greenhouse's tiles only when its level isn't 0.
+  - The night feeds each cow or sheep in the barn that isn't fed today from the first full barn feed bin, which it empties; a fed animal gets flag bit 4, fed yesterday. Then the night empties every bin.
+  - Each night, a notice not yet seen goes to the mailbox when its condition holds, and sets its bit in the notices seen: bit 0 for message 56, once turnips, potatoes, cucumbers, and cabbages have each shipped 100 times in Spring; bits 6 and 7 for messages 62 and 63, once blue grass or green grass, shipped counts 22 and 24, have each shipped 51 times; and bits 8 to 10 for messages 64 to 66, for a farm with cows or sheep and without the brush, the milker, or the clippers.
+  - The night sets estate flag bit 14 and clears bits 15 to 19 and 26. Entering the farm clears bit 14, and the clock reaching 12:00 on the farm sets bit 18.
+  - A carpenter order of a tool's ID, from 1 to 0x19, makes the "Level" page show that tool as being rebuilt.
+- **Change:** a short Python script built six cards from that diary and recomputed every checksum:
+  - `e057-a-night`: event flag 0x38 set, the stamp timer at image offset 0x2370 set to 0, the notices seen to 0, the shipped counts of turnips, potatoes, cucumbers, and cabbages to 100, the greenhouse level 0, greenhouse tile 0 turnip seeds, 0x22, on watered ground 0x16B at stage 0 with 1 day, as in E029, and barn feed bin 0 set to 1.
+  - `e057-b-night`: card A with the stamp timer at 1, the notices seen at 0x1, the greenhouse level at 1, and every bin 0.
+  - `e057-c-flags`: estate flags 0x0C0E8000, bits 15, 17, 18, 19, 26, and 27 set and bit 14 clear.
+  - `e057-d-day`: the carpenter order at image offset 0x305E set to 0x07, the copper hoe, this month's expenses to 0x00FFFFF0, and the clock to 11:50.
+  - `e057-e-grass`: the four shipped counts at image offset 0x284E set to 0, 51, 0, and 51, and this month's expenses to 0x01000000.
+  - `e057-s-horse`: a large fish, 0xA1, as the carried item.
+
+  Cards A, B, C, and E were loaded from Diary 1; the farmer slept with "Make diary entry and then sleep", and the game saved to Diary 2. The cards were kept as card copies `060-e057-a-night-saved`, `061-e057-b-night-saved`, `062-e057-c-flags-saved`, and `063-e057-e-grass-saved`. On card E, before the night, the earnings page was read. Card D was loaded, its status pages were turned to the "Level" page, and the farmer walked out onto the farm past 12:00 while a script read RAM; there he went to the fish food bin and the pond. Card S was loaded, and the farmer walked out onto the farm.
+- **Bytes changed:** each card's Diary 1 differs from Diary 1 of card copy 031 in the fields above and the checksums.
+- **Results:**
+
+  | Field | Card A, Diary 2 | Card B, Diary 2 |
+  | --- | --- | --- |
+  | Event flags 0x38 and 0x3A | 0x38 clear, 0x3A set | 0x38 set, 0x3A clear |
+  | Coop level | 1 | 0 |
+  | Stamp timer | 0 | 0, from 1 |
+  | Greenhouse tile 0 | Unchanged: 0x22, 0x16B, stage 0, 1 day | 0x22, 0x168, stage 1, 0 days, as at level 1 in E029 |
+  | Barn feed bins | All 0 | All 0 |
+  | Cow's flags | 0x10, bit 4 set | 0 |
+  | Sheep's flags | 0x10000, unchanged | 0x10000, unchanged |
+  | Notices seen | 0x701 | 0x701, from 0x1 |
+  | Mailbox | Messages 56, 64, 65, and 66, each kind 2, day 5 | Messages 64, 65, and 66 |
+
+  - Card C: RAM after the load held estate flags 0x0C0F8000, with bit 16 set too. Diary 2 held 0x08004000: bits 15, 17, 18, 19, and 26 clear, bit 14 set, and bit 27 kept.
+  - Card D: the "Level" page showed "Rebuilding" in the hoe's row, where the other four tools showed 0%. The estate flags in RAM were 0x08014000 after the load, and 0x08050000 on the farm at 12:03: bit 14 clear and bit 18 set. On card S, they went from 0x08014000 to 0x08010000 as he walked out at 6:00. With the expenses at 0x00FFFFF0, the earnings page showed "- 9999999G".
+  - Card E: with the expenses at 0x01000000, the earnings page showed "- 9999999G" too. Diary 2's mailbox held messages 62, 63, 64, 65, and 66; cards A and B, with blue and green grass at 0, held neither 62 nor 63. The shipped counts and the expenses were kept.
+  - The farmer couldn't ship. On card S, the horse's record holds kind 0x15F, but its position stayed 0 in RAM on the farm, so no item could be thrown to it. On card D, at the fish food bin, zone 13, and the pond, zone 15, X did nothing with a small fish, 0xA3, written into the carried item; RAM's pond fish count, written as 50, stayed 50.
+- **Conclusion:** the stamp timer counts down the nights of a build while event flag 0x38 is set, and the build finishes when it goes below 0 (status: verified). The greenhouse's crops grow only when its level isn't 0 (status: verified). The night feeds an animal in the barn from the first full bin and empties it, and the cow fed that way gets flag bit 4 (status: verified). The notices seen keep each notice to one posting: bit 0 held back message 56, and bits 0 and 8 to 10 were set as their messages were posted (status: verified for those bits). Shipped counts 22 and 24 are blue and green grass, which the night reads (status: verified); counts 21 and 23, fish and red grass, weren't tested. The carpenter order names the tool being rebuilt (status: verified). The earnings page reads all 4 bytes of the expenses (status: verified). Estate flag bits 14, 15, and 17 to 19 and 26 change as the decompilation describes (status: verified for those bits). The shipment total, the pond's fish count, the event bits, and the basket weren't tested, because the farmer didn't ship or throw an item.
+
 ## E056: Cook from records that name each utensil bit, cook a dish anew against its record, and give wrapped gifts
 
 - **Date:** 2026-12-10

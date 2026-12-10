@@ -1009,10 +1009,10 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(21):
                 self.shipped.append(self._io.read_u2le())
 
-            self.shipped_more = []
-            for i in range(4):
-                self.shipped_more.append(self._io.read_u2le())
-
+            self.shipped_fish = self._io.read_u2le()
+            self.shipped_blue_grass = self._io.read_u2le()
+            self.shipped_red_grass = self._io.read_u2le()
+            self.shipped_green_grass = self._io.read_u2le()
             self.pad_4f2 = self._io.read_bytes(2)
             self.shipped_value = self._io.read_s4le()
             self.earnings = self._io.read_u4le()
@@ -1063,9 +1063,6 @@ class HmbtnSaveImage(KaitaiStruct):
                 self.cabinet[i]._fetch_instances()
 
             for i in range(len(self.shipped)):
-                pass
-
-            for i in range(len(self.shipped_more)):
                 pass
 
             for i in range(len(self.past_ledgers)):

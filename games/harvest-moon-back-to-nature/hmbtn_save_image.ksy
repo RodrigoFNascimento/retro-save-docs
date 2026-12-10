@@ -1228,11 +1228,11 @@ types:
         doc: 0 to 2. Verified with the barn's level (E030).
       - id: greenhouse_level
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           0 or 1. The night grows the greenhouse's crops only when it isn't
-          0, in the decompilation. The greenhouse's crops grew at 1 (E029);
-          0 is untested.
+          0: they grew at 1 (E029, E057), and a sown tile stayed unchanged
+          at 0 (E057).
       - id: pending_request
         type: u2
         enum: item
@@ -1245,11 +1245,14 @@ types:
           was cleared on a spring night (E044).
       - id: stamp_timer
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The nights left on a building job, which the decompilation counts
-          down only while event flag 0x38, a build in progress, is set. With no
-          build, 5 stayed 5 through a night (E044); a build wasn't tested.
+          The nights left on a building job, counted down each morning only
+          while event flag 0x38, a build in progress, is set. With no build,
+          5 stayed 5 through a night (E044). With flag 0x38, 1 became 0 and
+          the build went on; 0 finished it: the morning cleared flag 0x38,
+          set flag 0x3A, the first clear one of 0x3A to 0x3E, and the coop
+          level 1 (E057).
       - id: order_timer
         type: s2
         -status: verified
@@ -1293,15 +1296,23 @@ types:
           put two (E030). Bit 1, the vase, lets the request box take a
           flower, and bit 11, the basket, cleared status flag bit 5 on
           load. Bit 16 was set in RAM after a load and clear in the next
-          save (E044). The field stays hypothesized, because its other bits
-          are untested.
+          save (E044). The night sets bit 14 and clears bits 15, 17, 18,
+          19, and 26, and keeps bit 27; entering the farm clears bit 14,
+          and 12:00 on the farm sets bit 18, the noon chime (E057). The
+          field stays hypothesized, because bits 0, 8 to 10, 12, 13, 20 to
+          25, and 27 to 31 are untested.
       - id: notices_seen
         type: s4
-        -status: hypothesized
+        -status: [verified, verified, hypothesized, hypothesized]
         doc: |
-          One bit for each notice the game has posted once, in the
-          decompilation. Bit 30 stayed set through a day and a night
-          (E044); the notices weren't tested.
+          One bit for each notice the game has posted once. Bit 30 stayed
+          set through a day and a night (E044). The night posted message
+          56 to the mailbox and set bit 0 once four crops had each shipped
+          100 times, and didn't post it with bit 0 already set; it posted
+          messages 62 and 63, for blue and green grass, and 64 to 66, for
+          a farm with animals and without the brush, the milker, and the
+          clippers, and set bits 8 to 10 (E057). The two high bytes'
+          notices weren't tested.
       - id: lumber
         type: u2
         -status: verified
@@ -1364,16 +1375,30 @@ types:
           egg, milk, wool, mayonnaise, cheese, and yarn. Verified (E014,
           E015); the item names come from the page's icons and are
           hypothesized.
-      - id: shipped_more
+      - id: shipped_fish
         type: u2
-        repeat: expr
-        repeat-expr: 4
         -status: hypothesized
         doc: |
-          Image offset 0x284E. Four more shipped counts, which the
-          decompilation keeps after the first 21: fish, then blue, red, and
-          green grass. The game kept 3, 4, 5, and 6 through a night (E044);
-          shipping them wasn't tested.
+          Image offset 0x284E. The first of four more shipped counts, which
+          the decompilation keeps after the first 21: fish, then blue, red,
+          and green grass. The game kept 3, 4, 5, and 6 in them through a
+          night (E044). Shipping a fish wasn't tested.
+      - id: shipped_blue_grass
+        type: u2
+        -status: verified
+        doc: |
+          Blue grass shipped: at 51, the night posted message 62 to the
+          mailbox, which it didn't at 0 (E057).
+      - id: shipped_red_grass
+        type: u2
+        -status: hypothesized
+        doc: Red grass shipped, in the decompilation; untested.
+      - id: shipped_green_grass
+        type: u2
+        -status: verified
+        doc: |
+          Green grass shipped: at 51, the night posted message 63 to the
+          mailbox, which it didn't at 0 (E057).
       - id: pad_4f2
         size: 2
         -status: verified
@@ -1396,12 +1421,12 @@ types:
           showed its cap, 9,999,999, which a 3-byte read wouldn't (E036).
       - id: expenses
         type: u4
-        -status: [verified, verified, verified, hypothesized]
+        -status: verified
         doc: |
           Image offset 0x2860. This month's expenses. It rose by a chicken's
           price (E017), and the earnings page shows it (E030), in full for
-          an edited 70,000 (E035). Its top byte is hypothesized; the past
-          seasons' expenses use all 4 bytes (E036).
+          an edited 70,000 (E035). The page reads all 4 bytes: 0x01000000
+          showed its cap, "- 9999999G" (E057).
       - id: past_ledgers
         type: ledger
         repeat: expr
@@ -1442,13 +1467,14 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 22
-        -status: hypothesized
+        -status: verified
         doc: |
           Nonzero for each place in the barn that holds fodder, in the
           decompilation, which feeds cows and sheep from them as it feeds
           chickens from the coop's. The night clears every bin: 22 bins of
-          1 were 0 the next day (E044). The feeding wasn't tested, because
-          the farm had no cows or sheep.
+          1 were 0 the next day (E044). With bin 0 full, the night fed the
+          barn's cow, which got flag bit 4, and not its sheep; with every
+          bin empty, it fed neither (E057).
       - id: coop_feed_bins
         type: u1
         repeat: expr
@@ -1490,11 +1516,11 @@ types:
           takes 1 from it, down to 0. 5 became 4 (E044).
       - id: carpenter_order
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The item or building ordered from the carpenter, in the
-          decompilation. The game kept 0x123 through a night (E044); an
-          order wasn't tested.
+          The item or building ordered from the carpenter. The game kept
+          0x123 through a night (E044). With 0x07, the copper hoe, the
+          "Level" page showed "Rebuilding" in the hoe's row (E057).
   stored_item:
     doc: |
       One stored item, 6 bytes. The game uses this record for the toolbox,
