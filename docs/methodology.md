@@ -153,6 +153,8 @@ To test many values on one screen, write each into RAM in turn instead of loadin
 
 To test a field's size, pick values whose low bytes give a different result under each shorter read. A value of 0x01000000 reads as 0 in 3 bytes, and 65,536 reads as 0 in 2 bytes, so the screen shows whether the game reads the top byte. A screen that caps what it shows, such as a counter that stops at 99,999, still tells you this, because a value read as 0 shows 0 instead of the cap ([E036](../games/harvest-moon-back-to-nature/evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes)).
 
+One night can test many fields when they don't touch each other. Make one card with every field set to give a result, and a second with each flipped to give none, and sleep each once. In E057, two nights tested a build's timer, a notice, the greenhouse's level, and the barn's feeding together. A later card that changes one more field can use those two cards as its control ([E057](../games/harvest-moon-back-to-nature/evidence-log.md#e057-sleep-with-a-build-due-a-notice-due-the-greenhouse-at-0-and-the-barns-bins-and-load-a-carpenter-order-and-the-estate-flags)).
+
 ### 7. Write up
 
 For each game, produce these outputs:
