@@ -1289,7 +1289,7 @@ types:
           it unchanged: markers stayed through a day and a night (E044).
       - id: estate_flags
         type: u4
-        -status: hypothesized
+        -status: [hypothesized, verified, verified, verified]
         doc: |
           The decompilation's estate flags. Bits 2 to 7 each put a fish
           mark at the bottom of the first farm status page: bits 2 and 7
@@ -1298,12 +1298,20 @@ types:
           load. Bit 16 was set in RAM after a load and clear in the next
           save (E044). The night sets bit 14 and clears bits 15, 17, 18,
           19, and 26, and keeps bit 27; entering the farm clears bit 14,
-          and 12:00 on the farm sets bit 18, the noon chime (E057). The
-          field stays hypothesized, because bits 0, 8 to 10, 12, 13, 20 to
-          25, and 27 to 31 are untested.
+          and 12:00 on the farm sets bit 18, the noon chime (E057). Bit 23
+          brings a stray dog in the evening, and bit 24 is the dog walk
+          (E052); the night counts days with bit 27 (E045). At load, bit
+          20, the coop built, bit 8, the barn upgraded, and bit 9, the barn
+          full, open the carpenter's orders in the status flags, and bit 21
+          stops the affection status bit. Bit 10 puts the beehive on the
+          farm, bit 22 adds 10 G to honey, and the greenhouse's build sets
+          bit 13. The night keeps bits 0, 12, 25, and 28 to 31, which
+          nothing in the decompilation reads but bit 25, an event's
+          condition (E060). The first byte stays hypothesized, because bits 3
+          to 6 each show a mark but weren't each tested.
       - id: notices_seen
         type: s4
-        -status: [verified, verified, hypothesized, hypothesized]
+        -status: verified
         doc: |
           One bit for each notice the game has posted once. Bit 30 stayed
           set through a day and a night (E044). The night posted message
@@ -1311,8 +1319,8 @@ types:
           100 times, and didn't post it with bit 0 already set; it posted
           messages 62 and 63, for blue and green grass, and 64 to 66, for
           a farm with animals and without the brush, the milker, and the
-          clippers, and set bits 8 to 10 (E057). The two high bytes'
-          notices weren't tested.
+          clippers, and set bits 8 to 10 (E057). The decompilation's notices use bits 0
+          to 13; the night kept the high bytes, 0xFFFF (E060).
       - id: lumber
         type: u2
         -status: verified
@@ -1464,7 +1472,8 @@ types:
           bought from the horse race's medal exchange: buying it set the
           bit, and the exchange then listed 500 lumber in its place
           (E059). The disc's scripts set bits 5, 7, 8, and 9, and the code
-          bit 2; those are untested.
+          bit 2, and nothing reads them but one script, which tests bit 5
+          and which no trigger table names (E060); those are untested.
       - id: basket
         type: basket
         doc: |

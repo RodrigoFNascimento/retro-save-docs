@@ -24,6 +24,33 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E060: Load and sleep with the estate flags' last bits and the notices' high bytes set
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The decompilation's `estate.h`, `event/milestones.c`, `estate.c`, `picture_cells.c`, `farm_init.c`, `event/event_commands.c`, and `menu/shop_dialogues.c`, read verbatim at the commit cited in the README, and a search of the whole clone. In these:
+  - At load, the game rebuilds the status flags: with the coop's level above 0 and estate flag bit 20, the coop built, clear, it sets status bit 16, the coop order; with the barn's and coop's levels above 0 and bit 20 set, it sets status bit 15, the barn order, while bit 8, the barn upgraded, is clear, and status bit 17, the full-barn order, while bit 8 is set and bit 9, the barn full, is clear. It sets status bit 8 when a villager's affection is over 50,000, unless estate flag bit 21 is set; buying the blue feather sets bit 21.
+  - Bit 10 enables the beehive on the farm, and bit 22 adds 10 G to honey's price, item 0x97. Bit 13 is the greenhouse, which a build sets. Bit 25 is set by an event command and keeps one event's condition from passing. Nothing names bits 0, 12, and 28 to 31.
+  - The notices use bits 0 to 13 only.
+  - Of the event bits, the code reads only bit 4, at the medal exchange (E059). E059's scan of the disc's scripts found the scripts that set bits 5, 7, 8, and 9; only script 448 tests one, bit 5. The disc's trigger tables start event 127 on entering the farm from the house from 12:00 to 14:59 once 90 flower tiles grow, and events 182 and 279 from modes 4 and 5; they name no event that runs script 448.
+- **Change:** a short Python script built six cards from card copy 031's Diary 1, "5 Thu" of Spring, with the estate flags 0x08004000, bits 14 and 27, and recomputed every checksum:
+  - `e060-l1` to `e060-l4`: the barn's and coop's levels 1 and villager record 20's affection 60,000, with the estate flag bits set as the results list. Each was loaded from Diary 1, and RAM was read in the house.
+  - `e060-h-hive`: bit 10 set. It was loaded, and `route go honey` walked the farmer to the honey zone by the farm's tree.
+  - `e060-n-night`: bits 0, 12, 25, and 28 to 31 set, event flags 0x38 and 0x3A to 0x3D set, and the stamp timer 0. The farmer slept, and the game saved to Diary 2.
+  - `e060-t-notices`: the notices' high bytes 0xFFFF, with the low bytes 0. The farmer slept, and the game saved to Diary 2.
+  - With E057's card `e057-a-night` loaded, the farmer walked to the honey zone and pressed X, then stood at the shipping bin and shipped honey from the rucksack, once with bit 22 clear and once after setting it in RAM.
+- **Bytes changed:** each card's Diary 1 differs from card copy 031's in the fields named and the checksums.
+- **Results:**
+  - `e060-l1`, bits 8, 9, 20, and 21 clear: status bit 16 set, bits 15 and 17 clear, and status bit 8 set.
+  - `e060-l2`, bits 20 and 21 set: status bit 15 set, bits 16 and 17 clear, and status bit 8 clear.
+  - `e060-l3`, bits 20 and 8 set: status bit 17 set, bits 15 and 16 clear, and status bit 8 set.
+  - `e060-l4`, bits 20, 8, and 9 set: status bits 15 to 17 clear, and status bit 8 set.
+  - With bit 10 clear, the tree by the honey zone had nothing on it, and X there gave nothing. With bit 10 set, a beehive hung on the tree.
+  - Honey shipped for 50 G with bit 22 clear and for 60 G with it set: today's shipped value went 0, 50, 110.
+  - `e060-n-night`: Diary 2 held the estate flags 0xFA007001, with bits 0, 12, 25, and 28 to 31 kept and bit 13 set, the greenhouse's level 1, and event flags 0x39 to 0x3E set and 0x38 clear.
+  - `e060-t-notices`: Diary 2 held the notices 0xFFFF0700. The night kept the high bytes and set bits 8 to 10, as in E057.
+- **Conclusion:** estate flag bit 20 records the coop built, bit 8 the barn upgraded, and bit 9 the barn full; the load opens the carpenter's orders from them. Bit 21 stops the affection status bit, bit 10 puts the beehive on the farm, bit 22 adds 10 G to honey, and the greenhouse's build sets bit 13. The night keeps bits 0, 12, 25, and 28 to 31 (status: verified). The notices' high bytes are kept through a night (status: verified). Event bits 2, 7, 8, and 9 are written and never read, and bit 5 is read by one script that no trigger table names; those stay hypothesized.
+
 ## E059: Buy the power fruit at the horse race's medal exchange
 
 - **Date:** 2026-12-10
