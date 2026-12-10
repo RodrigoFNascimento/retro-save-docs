@@ -295,6 +295,8 @@ A trigger's place is the area the farmer comes from, for an event that starts wh
 
 On the Harvest Moon disc image, in December 2026, it read 439 scripts and 255 sections, found trigger entries for 313 events, and listed 392 flags; 792 flags were named by nothing on the disc.
 
+To find which scripts use another command, such as the birthday check, reuse the module's functions, `read_archive`, `read_decomp_table` with `SCRIPT_OFFSETS`, and `script_steps`, in a scratch script. A step's type is its handler's index in the decompilation's `event_script_handlers` table in `event_script.c`, counted from 0: the birthday check, `event_cmd_is_birthday`, is type 94 ([E055](../games/harvest-moon-back-to-nature/evidence-log.md#e055-give-barley-a-gift-on-and-off-his-birthday-and-load-villager-flag-bits-not-yet-tested)).
+
 ### What was tested with the emulators
 
 On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and DuckStation 0.1-13119:
