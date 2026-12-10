@@ -24,6 +24,18 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E062: Walk out of the house at noon with 90 grown flowers
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The decompilation's `farm_init.c`, `field/field.c`, `picture_cells.c`, and `src/main/game/farm_tables.c`, read verbatim at the commit cited in the README. In these, event condition 37 holds when the field and the greenhouse together hold at least 90 grown flower tiles: tiles whose value is the moondrop's, the pink cat's, either magic red plant's, or the toy flower's seed ID, at that crop's grown stage. The moondrop, 0x31, is a spring crop, grown at stage 3. E059's scan and E060's trigger tables give event 127 to this condition, on entering the farm from the house from 12:00 to 14:59, and its script, script 127, sets event bit 7, 0x80, after a choice.
+- **Change:** a short Python script built two cards from card copy 031's Diary 1, "5 Thu" of Spring, with the event bits 0, event 127's done flag 0x17A clear, and the greenhouse not built. It set the clock to 12:10 and recomputed every checksum. Card `e062-f90` holds 90 field tiles of moondrops at stage 3, rows 5 and 6, on tilled ground; card `e062-f89` holds 89. Each card was loaded from Diary 1, and `route go exit_0x0` walked the farmer out of the house. On card `e062-f90`, X advanced the text and chose the first answer. RAM was read after each. The game wasn't saved.
+- **Bytes changed:** each card's Diary 1 differs from card copy 031's in the field tiles named, the clock, and the checksums.
+- **Results:**
+  - `e062-f90`: as the farmer came out, a villager stood on the farm and the screen dimmed. She spoke of the many flowers and asked to take some, and the game offered "Give her all she wants" and "Give her just one". After the first answer, she thanked the farmer and said she would give him something. The event bits became 0x80, flag 0x17A was set, and 40 of the 90 moondrops were left.
+  - `e062-f89`: the farmer came out, and nothing happened through 12:27. The event bits stayed 0, flag 0x17A clear, and the 89 moondrops in place.
+- **Conclusion:** event bit 7, 0x80, records that the flower event ran and the farmer let the villager take flowers; 90 grown flowers start it, and 89 don't (status: verified for bit 7). The second answer wasn't tested.
+
 ## E061: Load saves with each fish mark bit of the estate flags set alone
 
 - **Date:** 2026-12-10

@@ -1473,7 +1473,11 @@ types:
           bit, and the exchange then listed 500 lumber in its place
           (E059). The disc's scripts set bits 5, 7, 8, and 9, and the code
           bit 2, and nothing reads them but one script, which tests bit 5
-          and which no trigger table names (E060); those are untested.
+          and which no trigger table names (E060). Bit 7, 0x80, records the
+          flower event: with 90 grown flowers on the field, walking out of
+          the house at noon brought a villager who asked for some, and
+          letting her take them set the bit; 89 flowers brought no one
+          (E062). Bits 2, 5, 8, and 9 are untested.
       - id: basket
         type: basket
         doc: |
