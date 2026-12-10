@@ -24,6 +24,39 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E058: Ship fish, grass, and a basket at the shipping bin, and put a fish in the pond
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with card `e057-a-night` of E057 loaded from Diary 1: "5 Thu" of Spring, the rucksack at level 0, empty hands, the shipment total, the four extra shipped counts, the basket, and the pond's fish count 0, 100 turnips shipped, and estate flag bit 11, the basket, clear. The decompilation's `src/overlay/11_GF_FARM/estate.c`, `people/player.c` and `player.h`, `field/pond.c`, and `src/include/items.h`, read verbatim at the commit cited in the README. In these:
+  - R2 swaps the item in the hands with the rucksack's item slots, and then the farmer carries the item. X with a carried item throws it; one that lands on the shipping bin is shipped.
+  - Shipping an item adds its price to today's shipped value and 1 to its shipped count; a large, medium, or small fish, items 0xA1 to 0xA3, adds to the fish count and to the shipment total, and the total's reaching 200 sets event flag 0x5F. Blue, red, and green grass, items 0x5D to 0x5F, have the next three counts.
+  - A fish thrown into the pond takes a free slot of the pond's table, and the game sets the pond's fish count to the fish in the table.
+  - With estate flag bit 11 set, Square with the basket, item 0x64, in the hands at the bin adds the basket's counts to the shipped counts and its value to today's shipped value, and clears its count, counts, and value.
+- **Change:** the user walked the farmer to the shipping bin, south of the farmhouse, and he stood at X −5038, Z 1818, facing Down. A script then did each step in RAM and with the pad:
+  - Wrote an item into rucksack item slot 0, at RAM 0x80071AC0, and pressed R2, then X: a large fish, then a medium fish after writing 199 into the shipment total, then blue grass, red grass, green grass, and a small fish.
+  - Wrote 50 into the pond's fish count, took a small fish out with R2, walked to the pond, zone 15, facing Down, and pressed X.
+  - Back at the bin, set estate flag bit 11, took the basket out with R2, wrote the basket's count and its turnip count as 2 and its value as 120, and pressed X, then Square.
+
+  RAM was read before and after each press.
+- **Bytes changed:** none in the card; every change was in RAM.
+- **Results:**
+
+  | Shipped | Shipment total | Fish, blue, red, and green grass counts | Today's shipped value | Event flag 0x5F |
+  | --- | --- | --- | --- | --- |
+  | Before | 0 | 0, 0, 0, 0 | 0 | 0 |
+  | Large fish | 1 | 1, 0, 0, 0 | 200 | 0 |
+  | Medium fish, the total written as 199 | 200 | 2, 0, 0, 0 | 320 | 1 |
+  | Blue grass | 200 | 2, 1, 0, 0 | 420 | 1 |
+  | Red grass | 200 | 2, 1, 1, 0 | 520 | 1 |
+  | Green grass | 200 | 2, 1, 1, 1 | 620 | 1 |
+  | Small fish | 201 | 3, 1, 1, 1 | 670 | 1 |
+
+  - After each R2, the hands held the item, and the farmer held it up; after each X at the bin, the hands were empty.
+  - At the pond, X threw the small fish in, and the pond's fish count went from 50 to 1.
+  - With the basket in the hands, X at the bin did nothing. Square shipped it: the turnips shipped went from 100 to 102 and today's value from 670 to 790, and the basket's count, turnip count, and value became 0. The farmer kept the basket.
+- **Conclusion:** the shipment total counts the fish shipped, of every size, and not grass, and reaching 200 sets event flag 0x5F (status: verified). The four extra shipped counts are fish, blue grass, red grass, and green grass, in that order (status: verified). The pond's fish count is the number of fish in the pond's table, which the game sets as a fish goes in (status: verified). The basket's count, its counts in the order of the shipped counts, and its value are what shipping the basket adds to the shipment and clears (status: verified).
+
 ## E057: Sleep with a build due, a notice due, the greenhouse at 0, and the barn's bins, and load a carpenter order and the estate flags
 
 - **Date:** 2026-12-10

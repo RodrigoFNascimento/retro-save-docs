@@ -1261,11 +1261,11 @@ types:
           it, down to 0. 3 became 2 (E044).
       - id: shipment_total
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The fish shipped, in the decompilation, which sets event flag 0x5F
-          at 200. The game kept 199 through a night (E044); shipping a fish
-          wasn't tested, because the farm has no shipping zone to walk to.
+          The fish shipped, of every size. The game kept 199 through a night
+          (E044). Each fish shipped at the bin added 1, and grass didn't; at
+          200 the game set event flag 0x5F (E058).
       - id: lumber_deliveries
         type: s2
         -status: verified
@@ -1323,8 +1323,11 @@ types:
         doc: Image offset 0x239A. Verified (E015).
       - id: pond_fish
         type: s2
-        -status: hypothesized
-        doc: Image offset 0x239C. The fish in the pond, 0 to 63.
+        -status: verified
+        doc: |
+          Image offset 0x239C. The fish in the pond, 0 to 63, which the game
+          counts from the pond's table as a fish goes in: a fish thrown into
+          the pond set an edited 50 to 1 (E058).
       - id: fish_food
         type: u2
         -status: verified
@@ -1377,12 +1380,13 @@ types:
           hypothesized.
       - id: shipped_fish
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Image offset 0x284E. The first of four more shipped counts, which
-          the decompilation keeps after the first 21: fish, then blue, red,
-          and green grass. The game kept 3, 4, 5, and 6 in them through a
-          night (E044). Shipping a fish wasn't tested.
+          Image offset 0x284E. The first of four more shipped counts, after
+          the first 21: fish, then blue, red, and green grass. The game kept
+          3, 4, 5, and 6 in them through a night (E044). Shipping a large, a
+          medium, and a small fish each added 1 here, and shipping each
+          grass 1 to its own count, in that order (E058).
       - id: shipped_blue_grass
         type: u2
         -status: verified
@@ -1391,8 +1395,8 @@ types:
           mailbox, which it didn't at 0 (E057).
       - id: shipped_red_grass
         type: u2
-        -status: hypothesized
-        doc: Red grass shipped, in the decompilation; untested.
+        -status: verified
+        doc: Red grass shipped; shipping one added 1 (E058).
       - id: shipped_green_grass
         type: u2
         -status: verified
@@ -1624,22 +1628,27 @@ types:
       The decompilation adds each item put in the basket to these fields,
       and shipping the basket adds them to the shipped counts and value and
       clears them. An edited basket stayed through a day and a night
-      (E044). Neither was tested: with the basket written into his hands,
-      the farmer stopped answering the D-pad on the farm.
+      (E044). With the basket taken out of the rucksack with R2 and estate
+      flag bit 11 set, Square at the bin shipped 2 turnips and 120 written
+      into the basket, and cleared it (E058). Putting an item in the basket
+      wasn't tested.
     seq:
       - id: count
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: The items in the basket, at most 30.
       - id: items
         type: u2
         repeat: expr
         repeat-expr: 25
-        -status: hypothesized
+        -status: verified
         doc: How many of each kind, in the order of the shipped counts.
       - id: contents_value
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The basket's value, which shipping the basket adds to today's
+          shipped value (E058).
   recipe:
     seq:
       - id: id

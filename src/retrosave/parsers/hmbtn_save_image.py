@@ -717,8 +717,10 @@ class HmbtnSaveImage(KaitaiStruct):
         """The decompilation adds each item put in the basket to these fields,
         and shipping the basket adds them to the shipped counts and value and
         clears them. An edited basket stayed through a day and a night
-        (E044). Neither was tested: with the basket written into his hands,
-        the farmer stopped answering the D-pad on the farm.
+        (E044). With the basket taken out of the rucksack with R2 and estate
+        flag bit 11 set, Square at the bin shipped 2 turnips and 120 written
+        into the basket, and cleared it (E058). Putting an item in the basket
+        wasn't tested.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.Basket, self).__init__(_io)
