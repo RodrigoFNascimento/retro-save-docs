@@ -129,7 +129,7 @@ Most areas exist four times on the disc, as four sections in a row, one for each
 
 On the farm, the door zones lead to the house, area 0x50, the chicken coop, 0x70, and two other buildings, 0x5C and 0x60. `route go` can't walk to the coop or those buildings from the house: the straight path runs into a building. Write the farmer's position in RAM into the door's zone, facing the door, and press X ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
 
-An area's number, which `route` shows, isn't its place number, which the records hold: the coop, area 0x70, is place 4, and place 9 is area 0x88, a house at the ranch. The first two bytes of an area's head on the disc give its place. When two zones of an area lead to the same area, `route go` asks for the zone's index ([E052](evidence-log.md#e052-load-saves-with-grazing-a-stray-dog-the-spawn-gate-and-the-regions-tail-edited)).
+An area's number, which `route` shows, isn't its place number, which the records hold: the coop, area 0x70, is place 4, and place 9 is area 0x88, a house at the ranch. Bytes 2 and 3 of an area's head on the disc give its place. When two zones of an area lead to the same area, `route go` asks for the zone's index ([E052](evidence-log.md#e052-load-saves-with-grazing-a-stray-dog-the-spawn-gate-and-the-regions-tail-edited)).
 
 On "6 Fri" of the first Spring, from card copy 031, a villager brings a gift as the farmer first leaves the house, and the clock stops until you press X through the event. Do that before you time anything ([E052](evidence-log.md#e052-load-saves-with-grazing-a-stray-dog-the-spawn-gate-and-the-regions-tail-edited)).
 
