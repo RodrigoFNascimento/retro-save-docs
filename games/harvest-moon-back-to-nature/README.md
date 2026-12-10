@@ -141,6 +141,8 @@ Barley lives in place 9, area 0x88: from the farm, `route go` through exits 0x20
 
 The scene that `route zones` prints is the area's index in the section table, so an event's sections 64 to 67 are the four seasons of area 0x40. South of the farm, through `exit_0x48`, area 0x48 holds the goddess's spring, at its west end, and its west exit leads to area 0x44, by a lake, and on to area 0x40, where the old cedar stands. `route go` can't walk past the spring or the lake; ask the user to walk those parts ([E063](evidence-log.md#e063-make-offerings-at-the-goddesss-spring), [E064](evidence-log.md#e064-swing-the-ax-at-the-old-cedar)).
 
+In Summer, each area's number is its Spring number plus 1, and so are the exits that lead to it. To reach the beach in Summer, area 0x39, `route go` through exits 0x0 from the house, then 0x21, 0x25, 0x29, 0x2D, 0x35, and 0x39; the walk takes about four game hours, so write the clock back before the last exit if an event needs it ([E066](evidence-log.md#e066-win-the-summer-swimming-race)).
+
 A tool written into the farmer's hands needs its modifier at its tier, 0 for basic to 4 for mystrile; with another value, he sticks in the swing, with player mode 0x80071A3C at the tool's swing and bit 29 of the player flags at 0x80071A6C set, and no button works. Write the mode 1 and clear bit 29 to free him. Position writes can leave him the same way: check that he walks before you go on. To find an object of the estate, such as the cedar's record, search RAM for 0x18-byte records whose second halfword is its item ID ([E064](evidence-log.md#e064-swing-the-ax-at-the-old-cedar)).
 
 "Make diary entry and then sleep" runs the night first and saves the next morning, at 6:00. Changes made overnight, such as a laid egg, are already in that save ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
@@ -196,6 +198,10 @@ To read a villager's friendship, read the New Year letter that the villager send
 ## Find an event's done flag
 
 Each event sets its own done flag when it starts, so to find which flag an event sets, read the 0x94 bytes of the flags from RAM address 0x8006C870 before the event and while it runs, and compare them. To reach the Poultry Farm, leave the farm by its north edge at X −3562: steer the farmer to X −3562, Z 5000, and press Up until the road loads. On the road, press Right for 80 frames, Up for 80, Right for 80, Down for 25, and Right until the Poultry Farm loads. On the 5th of Spring of the first year, its event of Popuri and Rick played as you entered, at 11:20 AM and again at 12:20 PM once its done flag was cleared. By the time 30 presses of X had run through the event, the clock read 2:20 PM, so start an event early in its time window. To clear a flag mid-session, write its byte with `ReduxClient.write_ram` from `retrosave.emulator_link` ([E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
+
+When an event's trigger doesn't fire, queue the event yourself: write six s16 values to the first request slot, at 0x800742B0: 0 for an event, the event's number, its place, and three zeros. The game plays it at once, as its own queue command would. In E066, the Summer festival, event 414, didn't start on entering the beach, and this started it ([E066](evidence-log.md#e066-win-the-summer-swimming-race)).
+
+In the swimming race, X swims and Triangle rests to refill the breath, and the rivals finish in about five seconds. The six racer records lie at 0x800BFE54 in RAM, 0x78 bytes each, the farmer's first: a s16 status at +2, the breath as a s32 at +0xC, and the track position as a s16 at +0x10, with the finish at 3680. `ReduxClient.save_state` and `load_state` let you rerun a race from its start ([E066](evidence-log.md#e066-win-the-summer-swimming-race)).
 
 ## Read the field
 
