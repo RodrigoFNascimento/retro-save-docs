@@ -24,6 +24,18 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E065: Take delivery of the ordered power berry
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The decompilation's `event/event_commands.c` and `event_commands.h`, `menu/shop_dialogues.c`, `farm_init.c`, and `src/main/game/event_flags.h`, read verbatim at the commit cited in the README. In these, buying ending offer 0 to 8 sets event flag 0x67 plus the offer, and offer 8 is the power berry, 0x67. Event command 7 with argument 0 to 7 gives a utensil and clears its flag; with argument 8, it sets event bit 2, 0x04, and clears flag 0x6F. Nothing else in the code sets bit 2. A scratch script that reuses `event-flags`'s functions read the disc's event scripts: scripts 290 to 297 run command 7 with arguments 0 to 7, and no script runs it with 8. Event 298 starts on leaving the house, from 6:00 to 11:59, Tuesday to Friday, while flag 0x6F is set, and its script runs command 6, the event bits, with argument 0.
+- **Change:** a short Python script built card `e065-offer9` from card copy 031's Diary 1, "5 Thu" of Spring at 6:00, with flag 0x6F set, and recomputed every checksum. In the card, the event bits and the power berries eaten are 0. The card was loaded from Diary 1, `route go exit_0x0` walked the farmer out of the house, and X advanced the text. RAM was read after the event. The game wasn't saved.
+- **Bytes changed:** the card's Diary 1 differs from card copy 031's in flag 0x6F and the checksums.
+- **Results:**
+  - As the farmer came out, a delivery man said that the power berry the farmer ordered had come, and that he had delivered it.
+  - Afterwards the power berries eaten were 1, event 298's done flag 0x225 was set, flag 0x6F stayed set, and the event bits stayed 0.
+- **Conclusion:** the ninth offer's delivery doesn't set event bit 2, and no script on the disc runs the command that would; the game never sets bit 2 (status: verified for the delivery; the bit is unused in this release).
+
 ## E064: Swing the ax at the old cedar
 
 - **Date:** 2026-12-10

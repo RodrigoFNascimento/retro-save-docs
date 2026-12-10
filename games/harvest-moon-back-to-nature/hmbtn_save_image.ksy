@@ -1481,7 +1481,10 @@ types:
           second day value at 5, a turnip thrown into her spring brought
           her and set the bit (E063). Bit 9, 0x200, records that the
           farmer spared the old cedar when an ax's swing made it speak
-          (E064). Bits 2 and 5 are untested.
+          (E064). Only an event command that no script on the disc runs
+          sets bit 2, and the power berry's delivery, which the
+          decompilation's code ties to it, left it clear (E065). Bit 5 is
+          untested.
       - id: basket
         type: basket
         doc: |
