@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E059: Buy the power fruit at the horse race's medal exchange
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The decompilation's `src/overlay/11_GF_FARM/menu/shop_dialogues.c` and `event/event_commands.c`, read verbatim at the commit cited in the README. In these, the medal exchange's first row is the power fruit while event bit 4, 0x10, is clear, and empty while it's set; its second row is 500 lumber while the bit is set, and empty while it's clear. Buying the power fruit sets the bit. Elsewhere, event command 6 sets or tests event bits for the event scripts, and the code sets bit 2, 0x04, when a utensil offer comes due. A scratch script that reuses `event-flags`'s functions read the disc's event scripts: command 6 runs as step type 81, and scripts 127, 182, 279, and 448 set bits 0x80, 0x100, 0x200, and 0x20, and script 448 also tests bit 0x20. Script 298's step names no bit.
+- **Change:** a short Python script built card `e058-m-medals` from E035's card `e035-b-medals`, "18 Wed" of Spring, the horse race's day, with 100,000 medals and the event bits 0. It set the clock to 11:20 and recomputed every checksum. The card was loaded from Diary 1. The user walked the farmer to Rose Square and opened the medal exchange: "Exchange medals for a gift" from the seller at the counter, with the farmer at X −1945, Z 2335, facing Up. A script then bought the first row, closed the seller's lines, and opened the exchange again. RAM was read after each step. The game wasn't saved.
+- **Bytes changed:** the card's Diary 1 differs from Diary 1 of card `e035-b-medals` in the clock and the checksums.
+- **Results:**
+  - The first list showed "Power fruit" for 1001 medals in the first row, then the bracelet, the necklace, the earrings, Turbojolt XL, Bodigizer XL, the truffle, and mystrile. No row showed lumber. The event bits in RAM were 0.
+  - After "Is this OK?" and "Yes", the seller said "Here you go.". The event bits became 0x10, the medals 98,999, and the power berries eaten 1; the item 0x67 showed in the farmer's hands, and then they were empty.
+  - The second list showed "500 lumber" for 97 medals in the first row, and the same seven rows after it, with no power fruit.
+- **Conclusion:** event bit 4, 0x10, records that the power fruit was bought from the medal exchange, and replaces it there with 500 lumber (status: verified for bit 4). The disc's scripts use bits 5, 7, 8, and 9, and the code bit 2; those weren't tested.
+
 ## E058: Ship fish, grass, and a basket at the shipping bin, and put a fish in the pond
 
 - **Date:** 2026-12-10

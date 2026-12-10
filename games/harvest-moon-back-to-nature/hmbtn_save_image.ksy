@@ -1459,9 +1459,12 @@ types:
         type: u2
         -status: hypothesized
         doc: |
-          Bits that the event scripts set and test, in the decompilation;
-          bit 4 starts a shop's goods menu on another row. 0x10 stayed
-          through a night (E044); the shop wasn't tested.
+          Bits that the event scripts set and test. 0x10 stayed through a
+          night (E044). Bit 4, 0x10, records that the power fruit was
+          bought from the horse race's medal exchange: buying it set the
+          bit, and the exchange then listed 500 lumber in its place
+          (E059). The disc's scripts set bits 5, 7, 8, and 9, and the code
+          bit 2; those are untested.
       - id: basket
         type: basket
         doc: |
