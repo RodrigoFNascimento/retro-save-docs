@@ -269,6 +269,8 @@ To tell that the character went through a door, watch both the area and the posi
 
 Prefer `route go` to an exit over steering to a door by coordinates. In Harvest Moon, with the house at level 0, steering to the farmhouse door and pressing Left didn't take the farmer inside, and `route go exit_0x50` did ([E049](../games/harvest-moon-back-to-nature/evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)).
 
+An action zone has a height too: Harvest Moon acts on it only when the farmer's height is within 128 below and 120 above the zone's. `route zones` doesn't print the height, so the treasure of section 71, at height −1544, didn't act while the farmer stood on the ice below it, at −188. Where no walk reaches a zone, write the farmer's X, height, and Z in RAM, at 0x80071B00, 0x80071B04, and 0x80071B08, then press X; say so in the evidence log ([E050](../games/harvest-moon-back-to-nature/evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
+
 Not every spot that the game acts on is a zone. Harvest Moon's shipping bin has none: the game ships an item that lands on the bin's ground, so `route zones` doesn't list it ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
 Keep waypoints on the line that the person walked. The characters' collisions are tight: a walk that stopped 14 units off a recorded line was blocked by furniture that the recorded walk had passed, and a sidestep of one step got past it ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
