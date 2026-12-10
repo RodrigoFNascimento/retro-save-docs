@@ -647,18 +647,24 @@ types:
           days, skill, and hearts through a day and a night (E037, E041). The
           game clears bit 11 as soon as the house shows, and the night clears
           bits 3, 4, 6, 8, and 9 and keeps 7 and 10: 0xFD8 became 0x7D8 and
-          then 0x480 (E041). What bits 3, 4, and 6 to 10 mean, such as bit 10
-          for a reward already given, is the decompilation's and is
-          hypothesized; bits 12 to 15 weren't set.
+          then 0x480 (E041). Bit 3 toggles with each talk. A gift that gets a
+          line sets bit 4, and with bit 4 later gifts move the hearts by a
+          smaller table: a turnip gave 3 without it and 1 with it. Bit 11 is
+          set while the gift's line shows. Bit 6 is set when the sprite
+          starts a task, and bits 9 and 8 mark the animal job's trip to the
+          barn and back (E054). Bit 10, in the decompilation Chef's one-time
+          reward, wasn't set by a liked gift above 100 hearts with the house
+          level at 1 (E054); bit 7 wasn't tested, and bits 12 to 15 weren't
+          set.
       - id: target_animal
         type: s2
         -status: verified
         doc: |
-          The animal record that the sprite's animal job works on, in the
-          decompilation; -1 for none. The game loaded 3 on a sprite without
-          a job and kept it through a day and a night (E041). Its use by the
-          animal job wasn't tested; it indexes the livestock, so keep it -1
-          or a record's index.
+          The livestock record that the sprite's animal job works on; -1 for
+          none. Timid's was 0, the cow's record, while it milked the cow,
+          and -1 afterward (E054). The game loaded 3 on a sprite without a
+          job and kept it through a day and a night (E041). It indexes the
+          livestock, so keep it -1 or a record's index.
       - id: idle_count
         type: s2
         -status: verified
@@ -681,12 +687,13 @@ types:
           or a handler's index, 0 to 12, as the head's.
       - id: pair_c4
         size: 4
-        -status: hypothesized
+        -status: verified
         doc: |
-          A season and a day, 2 bytes each, which the decompilation sets
-          from a table for each sprite: on that date, a gift moves the
-          sprite's hearts five times as far. Not tested: the test needs a
-          gift given at the sprites' home on that date.
+          A season and a day, 2 bytes each, which the game sets from a table
+          for each sprite, in the decompilation. On that date, a gift moves
+          the sprite's hearts five times as far: a turnip gave Chef 15 where
+          it gave Nappy 3, and a branch took 45 where a bad gift takes 9.
+          The day counts from 0, as the clock's does (E054).
       - id: item_sprite
         size: 0x30
         -status: verified

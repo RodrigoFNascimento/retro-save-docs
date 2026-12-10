@@ -210,11 +210,11 @@ After the 0xAC-byte head that every animal record starts with, a sprite's record
 | 0xB2 | 2 | Animal skill: each night with job bit 2 adds 1, up to 255 | Verified |
 | 0xB4 | 2 | Job days | Verified ([E037](evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)) |
 | 0xB6 | 2 | Carried item: an item ID, drawn over the sprite's head on the farm. The game clears an item with no farm picture, such as a sickle, and the night clears any item. | Verified |
-| 0xB8 | 2 | Flags: bits 0 to 2 the job. Bit 5 makes the game skip the sprite, and the "Help" page draws a white figure on its job icon. The game clears bit 11 on load, and the night clears bits 3, 4, 6, 8, and 9 and keeps 7 and 10. | Verified for this behavior; the other bits' meanings are hypothesized |
-| 0xBA | 2 | Target animal: the livestock record that the animal job works on, or -1. Loaded and kept. | Verified that the game keeps it; its use is hypothesized |
+| 0xB8 | 2 | Flags: bits 0 to 2 the job. Bit 5 makes the game skip the sprite, and the "Help" page draws a white figure on its job icon. The game clears bit 11 on load, and the night clears bits 3, 4, 6, 8, and 9 and keeps 7 and 10. Bit 3 toggles with each talk. A gift that gets a line sets bit 4, which makes later gifts move the hearts by a smaller table, and bit 11 while the line shows. Bit 6 is set when the sprite starts a task, and bits 9 and 8 mark the animal job's trip to the barn. | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) but for bit 10, in the decompilation Chef's one-time reward, which a liked gift above 100 hearts didn't set, and bit 7, which wasn't tested |
+| 0xBA | 2 | Target animal: the livestock record that the animal job works on, or -1: Timid's was the cow's record while it milked her. Loaded and kept. | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) |
 | 0xBC | 2 | Idle count: the game sets it to 1 while the farmer is away from the sprites' home | Verified |
 | 0xBE | 6 | Saved task: a task number, step, and time, which the game copies into the head when the interrupt time reaches 300. The night sets the number to 0 when the job ends or there is none. | Verified |
-| 0xC4 | 4 | A season and a day, 2 bytes each: in the decompilation, a gift on that date moves the sprite's hearts five times as far | Hypothesized |
+| 0xC4 | 4 | A season and a day, 2 bytes each, the day counting from 0: a gift on that date moves the sprite's hearts five times as far, so a turnip gave 15 instead of 3 | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) |
 | 0xC8 | 0x30 | The carried item's sprite state, which holds RAM addresses. The night sets its 4 bytes at 0x14 to 0. | Verified |
 
 The game reads the number, the target animal, and the saved task number as indexes into its tables, so keep them in range when you edit a record.
@@ -666,7 +666,7 @@ Cooking a record whose dish was salad, value 77, put a salad with modifier 77 an
 
 ## Not documented yet
 
-Every byte of the save image has a field in the spec, and 29,578 of its 31,877 bytes, 92.8 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
+Every byte of the save image has a field in the spec, and 29,606 of its 31,877 bytes, 92.9 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
 - Other releases of the game.

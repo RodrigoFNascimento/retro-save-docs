@@ -24,6 +24,29 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E054: Give harvest sprites gifts on and off their date, and follow a sprite on the animal job
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with Diary 2 of card copy `032-e041-a-sprites-overnight`: "6 Fri" of Spring at 6:00, with the date's day stored as 5. Chef, Nappy, and Timid are on the harvest, water, and animal jobs, with flags 0x1, 0x2, and 0x4, and dates at byte 0xC4 of (2, 13), (3, 21), and (1, 15). The house level is 0. The decompilation's `src/overlay/11_GF_FARM/people/harvest_sprites.c` and `harvest_sprites.h`, read verbatim at the commit cited in the README. In these:
+  - A gift moves a sprite's affection by a table amount for the item: 9, 3, 1, -3, or -9, or with flag bit 4 set, 3, 1, 0, -3, or -9. It moves it five times as far when the date at byte 0xC4 is today's season and day.
+  - A gift that gets a line sets flag bits 4 and 11. Bit 11 waits for the text window to close, and each talk toggles bit 3.
+  - Chef, number 0, gets a one-time reward line and flag bit 10 from a liked gift once its affection is over 100 and the house level isn't 0.
+  - On the animal job, the target animal is the livestock record that the sprite works on, and bits 8 and 9 mark steps of its trip to the barn. Bit 6 is set when the sprite starts a job or a task.
+- **Change:** a short Python script built card `e054-i-gifts` and recomputed every checksum: Chef's, Nappy's, and Timid's affection set to 100, Chef's date set to (0, 5), today, Timid's flag bit 4 set, and a turnip, item 0x41, as the carried item.
+
+  The card was loaded from Diary 1, and the farmer walked out onto the farm. For each gift, a script waited until the sprite stood, wrote the farmer's position 200 to 300 units from it, facing it, wrote a turnip into his carried item, and pressed X; RAM was read before and after, and the line was pressed through. For the later gifts, the script also set Chef's affection in RAM, its date to (3, 21), and the house level to 1. Then card `e053-h36` from E053 was loaded, and a script logged every change of Timid's task, area, flags, target animal, and item for 120 seconds from before the farmer walked out.
+- **Bytes changed:** the card's Diary 1 differs from Diary 2 of card copy 032 in the fields above and the checksums.
+- **Results:**
+  - Nappy, with no bit 4 and not on its date: affection 100 to 103, and a line. Its flags went from 0x42 to 0x852, and to 0x5A once the line closed; its actor flags gained bit 1, talked to today.
+  - Chef, on its date: affection 100 to 115, and a line. Its flags went from 0x41 to 0x851, then 0x59.
+  - Timid, with bit 4: the first try, the farmer picked up weeds, item 0x40, and gave them, and affection went from 100 to 91. With a turnip, it went from 91 to 92, and the flags from 0x5C to 0x85C, then 0x54.
+  - Nappy's second turnip, with bit 4 now set: affection 103 to 104, and its flags from 0x5A to 0x85A, then 0x52.
+  - Chef, on its date, given a branch, item 0x3E, which the farmer had picked up: affection 115 to 70.
+  - Chef with the house level at 1 in RAM: given a turnip at affection 110, it went to 115 on its date and to 111 off it, with the line "Wow, thank you!". Its flags became 0x859 both times, and bit 10 stayed clear.
+  - Timid at work: flag bit 9 was set from when it left the farm for the barn, area 5, until it reached it. There its target animal was 0, the cow's record, while it milked, and its item became 0x8C; afterward the target was -1. Back on the farm, its flags held bits 9 and 8 for a moment, and bit 6 was set as it started its next task.
+- **Conclusion:** the date at byte 0xC4 makes a gift on that season and day move the sprite's affection five times as far, liked or not (status: verified). Flag bit 3 toggles with each talk, a gift with a line sets bit 4, and bit 4 makes later gifts move affection by the smaller table; bit 11 is set while the line shows (status: verified). The target animal holds the livestock record that a sprite on the animal job works on (status: verified). Bits 6, 8, and 9 behaved as the decompilation describes for a job and a trip to the barn (status: verified for that behavior). Bit 10, the one-time reward, wasn't set by a liked gift to Chef above 100 with the house level at 1, so it stays hypothesized, and bit 7 wasn't tested.
+
 ## E053: Load saves with a birth, an egg, and harvest sprites at work, and run a stray dog's countdown out
 
 - **Date:** 2026-12-10
