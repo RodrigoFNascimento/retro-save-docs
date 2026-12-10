@@ -1771,9 +1771,11 @@ types:
           woke him until a script wrote 0 (E045).
       - id: mode_state
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          -2 in every save and after every load seen (E045). Not edited.
+          The frames left in a timed mode, or -2 when there's none, in the
+          decompilation. -2 in every save seen. The game rebuilds it on
+          load: an edited 100 read -2 once the house showed (E067).
       - id: rucksack_level
         type: s2
         -status: verified
@@ -1785,9 +1787,13 @@ types:
         type: s2
         -status: hypothesized
         doc: |
-          The rucksack's item slots, which the decompilation sets with
-          rucksack_level. Every save seen holds 2 << rucksack_level. Not
-          edited (E045).
+          The rucksack's item slots, which the game sets with
+          rucksack_level: every save seen holds 2 << rucksack_level. The game
+          loads it, and puts a carried item away only while the slot
+          before it, item_slots - 1, is empty. With rucksack_level 1 and
+          item_slots 2, R2 took the tomato out of slot 0 but couldn't put it
+          back while slots 2 and 3 were empty; with 4 written from the same
+          state, R2 put it in slot 2 (E067).
       - id: talk_villager
         type: s2
         -status: verified
@@ -1802,8 +1808,14 @@ types:
           the night sets it to 0 (E045).
       - id: script_running
         type: s2
-        -status: hypothesized
-        doc: 0 in every save seen. Not edited (E045).
+        -status: verified
+        doc: |
+          1 while a harvest sprite's script holds the farmer, in the
+          decompilation. While it's 0, the game clears state flag bit 23,
+          the scripted input, at once: from the same state, bit 23 written
+          alone was cleared, and with this set to 1 the script's buttons
+          moved the farmer. The game clears it on load: an edited 1 read 0
+          (E067).
       - id: current_action
         type: s2
         -status: verified
@@ -1829,15 +1841,20 @@ types:
         type: s2
         -status: hypothesized
         doc: |
-          The frames of a walk the game takes on its own, in the
-          decompilation. The game kept an edited 0x33 through a load and a
-          night, but the walk wasn't tested (E045).
+          The frames left of a walk the game takes on its own, while state
+          flag bits 1 and 3 are set. The game loads it: with 60 and the two
+          bits, the farmer walked from X -90 to -2509 as the house showed,
+          and the game cleared the bits when it ran out (E067). Without the
+          bits, the game kept an edited 0x33 through a load and a night
+          (E045).
       - id: facing_index
         type: s2
         -status: hypothesized
         doc: |
-          The facing of that walk, in the decompilation. The game kept an
-          edited 1 through a load and a night (E045).
+          The direction of that walk, as the index of a table of D-pad
+          buttons: 0 Up, 1 Right, 2 Down, and 3 Left. From one state, a walk
+          of 30 frames with each index moved the farmer 1,189 units that way
+          and left him facing it. The game loads it (E045, E067).
       - id: chick_toy
         type: s2
         -status: verified
@@ -1845,7 +1862,11 @@ types:
       - id: cow_reins
         type: s2
         -status: hypothesized
-        doc: 0 in every save seen. Not edited (E045).
+        doc: |
+          0 in every save seen. In the decompilation, while it's set, X on
+          a cow mounts it. The game kept an edited 1 through a load (E067).
+          The ride wasn't tested: the card loaded for it held no cow in the
+          barn that the farmer reached.
       - id: latches
         type: u2
         -status: verified
@@ -1874,7 +1895,9 @@ types:
         -status: hypothesized
         doc: |
           What the farmer is doing: 1 in every save seen, and 0x54 then 0x2D
-          while he lay down and slept (E045). Not edited.
+          while he lay down and slept (E045). The game rebuilds it on load:
+          an edited 0x2C, falling asleep, read 1, and the farmer stood
+          (E067).
       - id: previous_mode
         type: s2
         -status: verified
@@ -1895,23 +1918,34 @@ types:
         doc: Kept through a load and a night, and saved as it was (E045).
       - id: script_steps
         type: u4
-        -status: hypothesized
-        doc: A RAM address, in the decompilation. 0 in every save seen. Not edited.
+        -status: verified
+        doc: |
+          The RAM address of an event's list of steps for the farmer, in
+          the decompilation. 0 in every save seen. The game clears it on
+          load: an edited 0x80012340 read 0 (E067).
       - id: target
         type: u4
-        -status: hypothesized
-        doc: A RAM address, in the decompilation. 0 in every save seen. Not edited.
+        -status: verified
+        doc: |
+          The RAM address of the record the farmer last picked up. The game
+          loads it: an edited 0x80012350 held. X on the dog wrote
+          0x800759E4, the dog's record (E067).
       - id: target_flags
         type: s4
-        -status: hypothesized
-        doc: Kept through a load and a night (E045); what reads it wasn't tested.
+        -status: verified
+        doc: |
+          The kind of that record, a bit each, in the decompilation: 0x100
+          the dog. The game loads it: an edited 0x5555 held, and the night
+          kept it (E045). X on the dog wrote 0x2100 (E067).
       - id: happiness
         type: s4
         -status: hypothesized
         doc: |
-          0 to 0xFFFF, in the decompilation, where only event commands and
-          the developers' debug window use it. Kept through a load and a
-          night (E045).
+          0 to 0xFFFF, in the decompilation. Kept through a load and a night
+          (E045). It stays hypothesized because nothing in the game changes
+          it: the decompilation's only writers are a new game, which sets
+          0, and the developers' debug window, and no call of the function
+          that adds to it passes a change (E067).
       - id: money
         type: u4
         -status: verified
@@ -1928,16 +1962,21 @@ types:
           99,999, its cap (E036).
       - id: script_held
         type: s4
-        -status: hypothesized
+        -status: verified
         doc: |
-          The buttons a script holds for the farmer, in the decompilation.
-          Kept through a load and a night (E045).
+          The buttons a script holds for the farmer, which replace the pad
+          while state flag bit 23 is set. Kept through a load and a night
+          (E045). With 0x2000, Right, the farmer walked Right from X -90 to
+          30701 in 120 frames once a write set bit 23 and script_running
+          (E067).
       - id: script_pressed
         type: s4
-        -status: hypothesized
+        -status: verified
         doc: |
-          The buttons a script presses for the farmer, in the decompilation.
-          Kept through a load and a night (E045).
+          The buttons a script presses for the farmer, as script_held is
+          for the buttons held. Kept through a load and a night (E045). With
+          0x800, Start, the game opened the farm status screen's background
+          within 60 frames, as Start on the pad opens the screen (E067).
       - id: state_flags
         type: u4
         -status: verified
@@ -1955,13 +1994,23 @@ types:
           Six counters, each at most 15, which the ending's result screen
           ranks, in the decompilation. Each night adds 1 to the third while
           estate flag bit 27 is set: it went from 5 to 6, and from 1 to 2
-          (E045). The night kept the others; the sixth counts the hours past
-          8:00 at which the farmer wakes, but the night reached the morning's
-          step at 6:00 even when he overslept.
+          (E045). The fourth counts the animals that died: a save with
+          Joan the chicken marked dead, actor flag bit 8, started her funeral
+          at the church on load, and the funeral cleared her record and
+          raised the fourth count from 0 to 1 (E067). The night kept the
+          others. They stay hypothesized: in the decompilation, the first
+          counts thrown items that hit a villager in place 0x13, the second
+          an event command, the fifth tool hits on animals, which E067
+          tried and missed, and the sixth the hours past 8:00 at the
+          morning's step, which the night (E045) and a collapse, in the
+          decompilation, both reach at 6:00.
       - id: sound_sequence
         size: 2
         -status: hypothesized
-        doc: Kept through a load and a night (E045).
+        doc: |
+          Kept through a load and a night (E045). In the decompilation,
+          only a new game reads it, to play the voice after the name is
+          entered, so a loaded save never uses it.
       - id: birthday
         type: s2
         repeat: expr
@@ -1989,7 +2038,8 @@ types:
         doc: |
           Image offset 0x30F0. The tool slots of the rucksack. The toolbox
           screen shows 2 << rucksack_level of them. Verified for slots 0
-          and 1 (E026).
+          and 1 (E026), and at rucksack_level 2 for all 8: R1 brought each
+          tool into the hand in turn (E067).
       - id: items
         type: stored_item
         repeat: expr
@@ -1997,7 +2047,8 @@ types:
         doc: |
           Image offset 0x3120. The item slots of the rucksack. The icebox
           and cabinet screens show 2 << rucksack_level of them. Verified
-          for slots 0 and 1 (E026).
+          for slots 0 and 1 (E026), and at rucksack_level 2 for all 8: R2
+          brought each item into the farmer's arms in turn (E067).
       - id: shown
         type: stored_item
         -status: verified
@@ -2028,8 +2079,10 @@ types:
         type: s4
         repeat: expr
         repeat-expr: 3
-        -status: hypothesized
-        doc: 0 in every save seen. Not edited.
+        -status: verified
+        doc: |
+          This frame's step, in the decompilation. 0 in every save seen. The
+          game clears it on load: an edited 111, 222, and 333 read 0 (E067).
       - id: pad_11c
         size: 4
         -status: verified
@@ -2051,12 +2104,22 @@ types:
         doc: Rebuilt on load, as trail is (E045).
       - id: second_sprite
         size: 0x30
-        -status: hypothesized
-        doc: An animation block, with RAM addresses. Not edited.
+        -status: verified
+        doc: |
+          The animation block of the farmer's body, with RAM addresses. The
+          game rebuilds it on load: markers 0xA0 to 0xCF read the RAM
+          addresses that card copy 010 holds (E067).
       - id: sprite
         size: 0x30
-        -status: hypothesized
-        doc: An animation block, with RAM addresses. Not edited.
+        -status: verified
+        doc: |
+          The animation block that an event binds for the farmer, with RAM
+          addresses. The game loads it and keeps it: markers 0x50 to 0x7F
+          held through the load, a walk outside, and a funeral, and the
+          farmer was drawn as usual. The game draws the farmer from it while
+          state flag bit 20 is set: setting the bit with the markers in place
+          stopped the game, and with the body's block copied in, the game ran
+          on and drew a garbled farmer (E067).
       - id: wedding
         type: wedding
         -status: hypothesized
