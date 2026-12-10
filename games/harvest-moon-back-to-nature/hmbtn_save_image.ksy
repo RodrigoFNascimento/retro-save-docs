@@ -1191,13 +1191,15 @@ types:
     seq:
       - id: utensils
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
           One bit for each kitchen tool owned, from bit 0: knife, frying
           pan, pot, mixer, whisk, rolling pin, oven, and seasoning set. With
           0x05, a recipe that needs the knife could be cooked, and one that
-          needs the frying pan couldn't (E042); the other bits weren't
-          tested.
+          needs the frying pan couldn't (E042). With 0x49, recipes that
+          need the mixer or the oven could be cooked, and ones that need
+          the whisk, the rolling pin, or a seasoning couldn't; with 0x81,
+          every seasoning could, and the mixer couldn't (E056).
       - id: discard_count
         type: u1
         -status: verified
@@ -1518,8 +1520,9 @@ types:
           1, left the farmer stuck in the swing, so keep a tool's modifier
           at its level, from the item ID. The modifier moves with the item
           between the hands and the rucksack (E042). The basic tools in
-          every save hold 0. A gift's contents, in the decompilation, are
-          untested.
+          every save hold 0. A gift's, item 0xA4, is the item inside: a
+          harvest sprite reacts to a gift holding a turnip as to a turnip,
+          plus 2 affection, 100 to 105 against 100 to 103 (E056).
       - id: count
         type: s2
         -status: verified
@@ -1626,20 +1629,24 @@ types:
         -status: verified
         doc: |
           The dish's value: cooking from the record puts the dish in the
-          farmer's hands with this as its modifier, 77 from 77 (E042). In
-          the decompilation, cooking the dish anew compares its value with
-          this one; that wasn't tested.
+          farmer's hands with this as its modifier, 77 from 77 (E042).
+          Cooking the dish anew compares the new value with this one: a
+          salad of 20 against 5 says "Looks better than the one before"
+          and against 999 "Looks worse", and both offer to rewrite the
+          record, which stores 20; against 20 it says "It's done!" and
+          keeps the record (E056).
       - id: options
         type: u2
         -status: verified
         doc: |
           The utensils the dish needs, one bit each in the order of the
           estate's utensils: the record's page draws bit n's utensil in its
-          cell n + 1, and cooking needs each utensil it names. Verified for
-          bits 0 to 2, the knife, the frying pan, and the pot; a record
+          cell n + 1, and cooking needs each utensil it names. A record
           with bit 1, without the frying pan, couldn't be cooked, and its
-          page marked the pan (E042). Bits 7 to 11 are the seasonings, in
-          the decompilation, and bits 3 to 11 are hypothesized.
+          page marked the pan (E042). Bits 3 to 6 draw and need the mixer,
+          the whisk, the rolling pin, and the oven. Bits 7 to 11, the
+          decompilation's sugar, salt, vinegar, soy sauce, and miso, each
+          draw the seasoning set in the eighth cell and need it (E056).
       - id: values
         type: u2
         repeat: expr

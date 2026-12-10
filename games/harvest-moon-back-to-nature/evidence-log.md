@@ -24,6 +24,31 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E056: Cook from records that name each utensil bit, cook a dish anew against its record, and give wrapped gifts
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The kitchen cards start, as E042's did, from card copy `010-bought-chicken-saved`: "5 Thu" of Spring at 6:00, with the house level and the utensils at 0 and every cooking record zero. The gift test uses card `e054-i-gifts` of E054, where Nappy, without flag bit 4, and Timid, with it, have affection 100, and neither is on its date. The decompilation's `src/overlay/11_GF_FARM/menu/house.c` and `house.h`, `src/main/game/farm_tables.h` and `cooking_recipes.c`, and `people/harvest_sprites.c`, read verbatim at the commit cited in the README. In these:
+  - A record can be cooked when each of its 12 option bits that is set names an owned utensil; bits 7 to 11 are sugar, salt, vinegar, soy sauce, and miso, and each of them asks for the seasoning set, utensil bit 7.
+  - Cooking anew finds the first recipe the chosen utensils and ingredients make, with its value, and the record that holds the same dish. A value equal to the record's ends the menu; a lower one asks to rewrite the record as worse, and a higher one as better. A rewrite stores the new value, options, and ingredients. The salad recipe made with the knife and a cucumber has value 20.
+  - When a harvest sprite is given a gift, item 0xA4, it reacts to the gift's modifier as the item, and its affection rises by 2 first.
+- **Change:** a short Python script built five cards and recomputed every checksum. Each has house level 1 and the refrigerator's slot 0 holding 20 of an ingredient.
+  - `e056-n1-tools`: utensils 0x49, the knife, the mixer, and the oven; records 0 to 5 are salads, item 0xB3, with values 10 to 15, a turnip, 0x41, as the only ingredient, and options 0x08, 0x10, 0x20, 0x40, 0x80, and 0x100, bits 3 to 8. 20 turnips in the refrigerator.
+  - `e056-n2-seasonings`: utensils 0x81, the knife and the seasoning set; records 0 to 5 are the same salads with options 0x80, 0x100, 0x200, 0x400, 0x800, and 0x08, bits 7 to 11 and 3.
+  - `e056-p5`, `e056-p20`, and `e056-p999`: utensils 0x01, the knife; record 0 a salad with value 5, 20, or 999, options 0x01, and a cucumber, 0x43. 20 cucumbers in the refrigerator.
+
+  Each card was loaded from Diary 1, and a script wrote the farmer's position to X −2550, Z 996, facing Up, at the stove. On cards N1 and N2, X opened each record from "Follow a recipe". On the P cards, the farmer chose record 0, then "Try a slight variation", kept the knife and the cucumber, and cooked them with "Try cooking with this"; RAM was read after the result. On card `e054-i-gifts`, the farmer walked out onto the farm, and the gift script from E054 wrote into his carried item a gift, 0xA4, with modifier 0x41, a turnip, and gave it to Nappy; then one with modifier 0x40, weeds, to Timid.
+- **Bytes changed:** each card's Diary 1 differs from its starting point in the fields above and the checksums.
+- **Results:**
+  - Card N1: the record with bit 3 showed the mixer in the first row's fourth cell and offered "Make it". The records with bits 4 and 5 showed the whisk and the rolling pin in the second row's first and second cells, and "Not enough ingredients…". The record with bit 6 showed the oven in the third cell of the second row and offered "Make it". The records with bits 7 and 8 showed the seasoning set in the second row's fourth cell, and "Not enough ingredients…".
+  - Card N2: the records with bits 7, 8, 9, 10, and 11 each showed the seasoning set in that cell and offered "Make it". The record with bit 3 showed the mixer and "Not enough ingredients…".
+  - Card P5: the salad put a salad, modifier 20, in the farmer's hands, and the game said "Looks better than the one before, but…", then offered "Rewrite the recipe" and "Leave the recipe unchanged.". With "Rewrite the recipe", record 0 became (0xB3, 20, 0x01, 0x43): the value rose from 5 to 20.
+  - Card P999: the same salad, modifier 20, got "Looks worse than the one before, but…" and the same choice. With "Leave the recipe unchanged.", record 0 kept its value of 999.
+  - Card P20: the same salad, modifier 20, got "It's done!" and no choice, and record 0 stayed at 20.
+  - Nappy, given the gift that held a turnip: affection 100 to 105, with a line, and its flags from 0x42 to 0x852. In E054, a plain turnip took it from 100 to 103. The gift left the farmer's hands when the line closed.
+  - Timid, given the gift that held weeds: the first try, with the sprite beside the farmer, did nothing. On the second, affection went from 100 to 93, and its flags from 0x54 to 0x854. In E054, plain weeds took it from 100 to 91.
+- **Conclusion:** each of the cooking records' option bits 3 to 6 names the utensil of the same bit, and bits 7 to 11 each ask for the seasoning set, which the record's page draws in the eighth cell (status: verified). Each utensil bit acted as the estate's utensils name it: the mixer and the oven owned, the whisk, the rolling pin, and the seasoning set not, and then the seasoning set owned and the mixer not (status: verified). Cooking anew compares the new dish's value with its record's: higher asks to rewrite as better, lower as worse, and equal says "It's done!" and keeps the record (status: verified). A gift's modifier is the item inside: a sprite reacts to it as to that item, plus 2 affection (status: verified).
+
 ## E055: Give Barley a gift on and off his birthday, and load villager flag bits not yet tested
 
 - **Date:** 2026-12-10
