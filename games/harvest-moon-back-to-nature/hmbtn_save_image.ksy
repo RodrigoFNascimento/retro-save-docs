@@ -1465,7 +1465,7 @@ types:
           farm status page shows as red berries (E030).
       - id: event_bits
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           Bits that the event scripts set and test. 0x10 stayed through a
           night (E044). Bit 4, 0x10, records that the power fruit was
@@ -1473,7 +1473,7 @@ types:
           bit, and the exchange then listed 500 lumber in its place
           (E059). The disc's scripts set bits 5, 7, 8, and 9, and the code
           bit 2, and nothing reads them but one script, which tests bit 5
-          and which no trigger table names (E060). Bit 7, 0x80, records the
+          (E060). Bit 7, 0x80, records the
           flower event: with 90 grown flowers on the field, walking out of
           the house at noon brought a villager who asked for some, and
           letting her take them set the bit; 89 flowers brought no one
@@ -1483,8 +1483,10 @@ types:
           farmer spared the old cedar when an ax's swing made it speak
           (E064). Only an event command that no script on the disc runs
           sets bit 2, and the power berry's delivery, which the
-          decompilation's code ties to it, left it clear (E065). Bit 5 is
-          untested.
+          decompilation's code ties to it, left it clear (E065). Bit 5,
+          0x20, records the first win of the Summer swimming race: the win
+          set the bit, and a later win, with the bit set, paid 100 lumber
+          instead (E066).
       - id: basket
         type: basket
         doc: |
