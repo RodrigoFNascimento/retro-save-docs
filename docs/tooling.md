@@ -141,7 +141,7 @@ On the Harvest Moon disc image, `identify-disc` gave the same size, sector count
 
 Each step runs in order:
 
-- `BUTTON` or `BUTTON:FRAMES` presses a button, such as `CROSS` or `UP:4`, and waits until it's released. The default is 10 frames.
+- `BUTTON` or `BUTTON:FRAMES` presses a button, such as `CROSS` or `UP:4`, and waits until it's released. The default is 10 frames. A held button counts as one press, so `DOWN:3` moves a menu's cursor once: to press a button three times, give three steps with waits between them, such as `DOWN wait:12 DOWN wait:12 DOWN wait:12` ([E056](../games/harvest-moon-back-to-nature/evidence-log.md#e056-cook-from-records-that-name-each-utensil-bit-cook-a-dish-anew-against-its-record-and-give-wrapped-gifts)).
 - `wait:FRAMES` lets the game run that many frames.
 - `save:SLOT` and `load:SLOT` save or load a save state.
 - `reset` hard-resets the console.
