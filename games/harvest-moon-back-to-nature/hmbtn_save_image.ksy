@@ -206,8 +206,11 @@ types:
         doc: Image offset 0x1568. Verified for the first three fish (E028).
       - id: pad_16f6
         size: 2
-        -status: hypothesized
-        doc: Image offset 0x16F6. Padding, in the decompilation.
+        -status: verified
+        doc: |
+          Image offset 0x16F6. Padding, in the decompilation. The game loads
+          it and saves it unchanged: junk stayed through a day and a night
+          (E052).
       - id: dog
         type: pet
         doc: |
@@ -222,9 +225,16 @@ types:
         repeat-expr: 6
         -status: hypothesized
         doc: |
-          Image offset 0x18D8. The decompilation's farm actions: the items
-          and visitors that the farm places each day, such as wild animals.
-          Zero in every save seen (E023, E028).
+          Image offset 0x18D8. The decompilation's farm actions: the visitors
+          and items that the game places in the current area, such as the
+          ranch's cows and sheep, kinds 0x162 and 0x165, or a stray dog,
+          0x15B, which comes to the farm in the evening. When the farm
+          starts, the game clears every slot that the farmer doesn't hold,
+          actor flag bit 17: a saved stray dog was gone when the house
+          showed. With the dog walk on, estate flag bit 24, it keeps a stray
+          dog, and a saved one stopped the load at "Now Loading" (E040,
+          E052). The fields that actions don't use, such as the name and the
+          birthday, weren't tested, so the field stays hypothesized.
       - id: extra_chickens
         size: 0xb4
         repeat: expr
@@ -245,13 +255,24 @@ types:
           Every slot holds -1 in every save seen (E028).
       - id: spawn_gate
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Image offset 0x1F24. A place, which an event sets: entering place
+          9, the game adds two items 0x17A while the gate is 9, beside the
+          0x17B it always places there. The game loads the gate and keeps it
+          (E052).
       - id: move_speeds
         type: s2
         repeat: expr
         repeat-expr: 5
         -status: hypothesized
-        doc: 12, 18, 24, 30, and 36 in every save seen (E028).
+        doc: |
+          12, 18, 24, 30, and 36 in every save seen (E028). The game loads
+          them and keeps them (E052). In the decompilation, a harvest sprite
+          at work at a crop walks at twice the speed that its skill picks,
+          one entry for each 52 points. Sprites walking to work moved as
+          fast with entry 4 at 36 as at 100 (E052); the work at a crop needs
+          a planted field, which wasn't tested.
       - id: fish_count
         type: s2
         -status: verified
@@ -260,7 +281,12 @@ types:
           game counts each night (E028).
       - id: pending_track
         type: s2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Image offset 0x1F32. A CD track that the game plays once the CD
+          and the menu are idle, then sets to 0, in the decompilation, such
+          as a cow's praise or the horse's. A saved 13 was 0 by the time the
+          house showed (E052).
   actor:
     doc: |
       The 0xAC-byte head that every animal, harvest sprite, and farm action
@@ -286,8 +312,12 @@ types:
           the loaded value, and saves it (E038).
       - id: target_index
         type: u2
-        -status: hypothesized
-        doc: An action's chosen target record, in the decompilation.
+        -status: verified
+        doc: |
+          A farm action's target: the record of the chicken or the cow it
+          goes for. A stray dog with target 0, and 1 in its affection field
+          for a chicken, walked to chicken 0's position (E052). The other
+          records don't use it.
       - id: name
         type: u2
         repeat: expr
@@ -438,11 +468,12 @@ types:
         size: 0xac
       - id: grazing_time
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Byte 0xAC. The night sets it to 0 (E040). In the decompilation,
-          it counts while the chicken grazes on the farm on a sunny day, and
-          5 counts as fed; that wasn't tested.
+          Byte 0xAC. Each hour that the chicken spends on the farm outside
+          Winter and out of the rain adds 1, and 5 marks it fed today: a
+          saved 4 became 5 at 10:00, with flag bit 0, and the night gave the
+          chicken 10 affection. The night sets it to 0 (E040, E052).
       - id: days_sick
         type: u2
         -status: verified
@@ -467,11 +498,14 @@ types:
         size: 0xac
       - id: graze_count
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Byte 0xAC. The night sets it to 0 (E040). In the decompilation,
-          it counts while the animal grazes on the farm on a sunny day, and
-          5 counts as fed; that wasn't tested.
+          Byte 0xAC. Each sunny hour that the animal spends on the farm
+          outside Winter adds 1, in the decompilation. From 5, the night
+          adds 1 affection: a calf with 5 lost 9 overnight where a lamb with
+          0 lost 10. The night sets it to 0 (E040, E052). The decompilation
+          also marks the animal fed from 5 when a grown crop is near it,
+          which wasn't tested.
       - id: days_sick
         type: u2
         -status: verified
@@ -514,11 +548,19 @@ types:
           255. It grows each night that flag bit 5 is set (E028).
       - id: pad_ae
         size: 0x32
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding, in the decompilation. The game loads it and saves it
+          unchanged: junk in the dog's and the horse's stayed through a day
+          and a night (E052).
       - id: sprite_places
         size: 0x10
-        -status: hypothesized
-        doc: Where the pet's sprite parts are drawn from in video memory.
+        -status: verified
+        doc: |
+          Where the pet's sprite parts are drawn from in video memory. The
+          game writes the dog's when it loads the dog's sprite: junk read 0,
+          493, 960, and 384, then 16, 493, 992, and 384. No code writes the
+          horse's, and its junk stayed through a day and a night (E052).
   field_action:
     seq:
       - id: actor
@@ -527,6 +569,10 @@ types:
       - id: countdown
         type: s2
         -status: hypothesized
+        doc: |
+          0xFF when the game places the action, in every action seen
+          (E052). In the decompilation, the dog's and the farmer's actions
+          can take some off, and a stray dog at 0 leaves.
       - id: pad_ae
         size: 2
         -status: hypothesized
@@ -2367,12 +2413,14 @@ types:
     seq:
       - id: map
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The game loads it and rewrites it as the record walks: a walking
-          chicken's went from 110 to 28, 31, and 14, while a chicken that
-          stood kept 0x7FFF through a day and a night (E040). What it
-          counts is unknown; the name is the decompilation's.
+          For a walking animal, the frames since it chose its last step: the
+          game counts it up and sets it back to 0 at the step's limit, so a
+          saved 1000 read 62, then 145, 17, and 40 (E052). A chicken that
+          stood kept 0x7FFF through a day and a night (E040). The name is
+          the decompilation's, which uses the same field as a map for the
+          villagers.
       - id: area
         type: s2
         -status: verified
