@@ -1121,15 +1121,18 @@ class HmbtnSaveImage(KaitaiStruct):
         the group's first flag in bit 0. The game sets the date and weather
         flags at the start of each day, so they can disagree with an edited
         date until the next morning (E021). Flags 0xC9 to 0xFA are story flags
-        that events' triggers require, in the decompilation. Flags 0xFB to
-        0x2BD are the done flags of the game's 451 events: event n sets flag
-        0xFB + n when it starts, and a set done flag stops it from playing
-        again (E034, verified for event 8, flag 0x103). The game loads every
-        flag and saves it: each of the 533 flags that neither the
-        decompilation nor a save names, 0x2BE to 0x49F and 51 below 0xFB,
-        stayed set through a day and a night when a save set it (E049). What
-        those flags mean is unknown. The save layout's event flag table lists
-        every flag that has a name.
+        that the event scripts on the disc set and that events' triggers
+        require (E050). Flags 0xFB to 0x2BD are the done flags of the game's
+        451 events: event n sets flag 0xFB + n when it starts, unless its
+        trigger is repeatable, and a set done flag stops its triggers from
+        starting it again (E034, E050, verified for event 8, flag 0x103, and
+        event 20, flag 0x10F, Mary's visit at 15,000 affection). Flags 0xA1
+        and 0xA2 record the two treasures picked up, a power berry and a coin
+        (E050). The game loads every flag and saves it (E049). No code and no
+        data on the disc names flags 0x00, 0x01, 0x06, 0x2D to 0x36, 0x77,
+        0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8, or 0x2BE to 0x49F, so they're spare
+        (E050). The save layout's event flag table lists every flag that has
+        a meaning.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.EventFlags, self).__init__(_io)
