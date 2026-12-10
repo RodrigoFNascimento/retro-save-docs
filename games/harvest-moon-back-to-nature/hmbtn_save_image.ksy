@@ -1477,7 +1477,9 @@ types:
           flower event: with 90 grown flowers on the field, walking out of
           the house at noon brought a villager who asked for some, and
           letting her take them set the bit; 89 flowers brought no one
-          (E062). Bits 2, 5, 8, and 9 are untested.
+          (E062). Bit 8, 0x100, records the goddess's offering: with the
+          second day value at 5, a turnip thrown into her spring brought
+          her and set the bit (E063). Bits 2, 5, and 9 are untested.
       - id: basket
         type: basket
         doc: |

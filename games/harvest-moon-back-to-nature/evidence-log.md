@@ -24,6 +24,21 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E063: Make offerings at the goddess's spring
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with E062's card `e062-f89` loaded from Diary 1: "5 Thu" of Spring, the event bits 0. The decompilation's `event/event_script.h`, `event/event_commands.c`, `people/player.c`, `picture_cells.c`, and `main/game/farm_tables.c`, read verbatim at the commit cited in the README. In these, trigger mode 4 fires when a thrown item lands in a gift target zone, zone kind 44, and the item is one that the villager named by the trigger's value likes best, reaction 0; an item that the table gives no throw target, such as the blue feather, isn't thrown. Event 182's trigger, in sections 72 to 75, wants villager 33, from 6:00 to 20:59 on a sunny day. Its script, read with its branch targets by a scratch script that reuses `event-flags`'s functions, compares villager variable 42's second value, the second of the 128 day values at image offset 0x6288, with 0, 5, 20, and 10: at 0 it shows a message and sets the value to 1, and at 5 it shows another message and sets event bit 8, 0x100.
+- **Change:** `route go exit_0x48` walked the farmer from the farm to area 0x48, which `route zones` showed holds a gift target zone at X −11000 to −10555, Z 9100 to 9764. The user walked him to the area's west end. The following was written in RAM: the clock, set back to 12:00 when it passed 19:00, and today's weather, which was rain, set to sunny, value 0 at 0x8007AD00 and event flag 0x12 for 0x13; the farmer's position, X −10777, height −1892, Z 9300 or nearby, and his facing; and an item in rucksack item slot 0, which R2 took into his hands and X threw. Villager 33's reaction to each item was computed from the game's item table and reaction codes, at the addresses that the state's table pointers held. The game wasn't saved.
+- **Bytes changed:** none on the card; the edits were in RAM.
+- **Results:**
+  - The blue feather, item 0x21, in the hands, wasn't thrown: X did nothing. The game's tables give villager 33's reaction 0 to the turnip, 0x41, and the turnip was thrown.
+  - With today's weather rain, no turnip started anything.
+  - With the weather sunny and the day value 0, a turnip thrown from inside the zone brought the Harvest Goddess, who greeted the farmer by name and thanked him for the offering. Afterwards the day value was 2 and the event bits 0.
+  - With the day value written as 5, the fifth throw after it, facing left, brought the goddess; afterwards the day value was 6 and the event bits 0x100. With the bit cleared and the value set to 5 again, the tenth throw, facing left, did the same.
+  - Most throws, in each direction, started nothing. Each of the three that brought the goddess faced left, right after a throw facing up (2) or facing 3.
+- **Conclusion:** event bit 8, 0x100, records an offering at the goddess's spring made when the second day value is 5 (status: verified for bit 8). The second day value counts the offerings that bring the goddess (status: hypothesized; it went 0 to 2 and 5 to 6). The goddess's message at the fifth offering wasn't read, and why most throws start nothing is unknown.
+
 ## E062: Walk out of the house at noon with 90 grown flowers
 
 - **Date:** 2026-12-10
