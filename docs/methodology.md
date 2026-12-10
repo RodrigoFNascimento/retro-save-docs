@@ -155,6 +155,8 @@ To test a field's size, pick values whose low bytes give a different result unde
 
 One night can test many fields when they don't touch each other. Make one card with every field set to give a result, and a second with each flipped to give none, and sleep each once. In E057, two nights tested a build's timer, a notice, the greenhouse's level, and the barn's feeding together. A later card that changes one more field can use those two cards as its control ([E057](../games/harvest-moon-back-to-nature/evidence-log.md#e057-sleep-with-a-build-due-a-notice-due-the-greenhouse-at-0-and-the-barns-bins-and-load-a-carpenter-order-and-the-estate-flags)).
 
+When you can't find where something in the game is, such as a shipping bin, ask the user to walk there and stop, then read the position and facing from RAM. Your scripts can then go back to that spot on every card. In E058, the user found Harvest Moon's shipping bin in a minute, after screenshots of the farm hadn't shown it ([E058](../games/harvest-moon-back-to-nature/evidence-log.md#e058-ship-fish-grass-and-a-basket-at-the-shipping-bin-and-put-a-fish-in-the-pond)).
+
 ### 7. Write up
 
 For each game, produce these outputs:
