@@ -94,11 +94,11 @@ types:
           list shows (E025).
       - id: save_id
         size: 8
-        -status: hypothesized
+        -status: verified
         doc: |
-          Save offset 0x22C. A copy of the save ID at image offset 0x225C.
-          The animal exchange refuses a diary whose ID matches the game
-          you're playing, as a diary of the same farm.
+          Save offset 0x22C. A copy of the save ID at image offset 0x225C,
+          which the game writes when it saves. The animal exchange doesn't
+          read it: it compares the image's copy with the game's (E049).
       - id: tag
         type: u4
         -status: verified

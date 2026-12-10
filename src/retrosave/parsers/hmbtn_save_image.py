@@ -1124,8 +1124,12 @@ class HmbtnSaveImage(KaitaiStruct):
         that events' triggers require, in the decompilation. Flags 0xFB to
         0x2BD are the done flags of the game's 451 events: event n sets flag
         0xFB + n when it starts, and a set done flag stops it from playing
-        again (E034, verified for event 8, flag 0x103). The save layout's
-        event flag table lists every flag that has a name.
+        again (E034, verified for event 8, flag 0x103). The game loads every
+        flag and saves it: each of the 533 flags that neither the
+        decompilation nor a save names, 0x2BE to 0x49F and 51 below 0xFB,
+        stayed set through a day and a night when a save set it (E049). What
+        those flags mean is unknown. The save layout's event flag table lists
+        every flag that has a name.
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.EventFlags, self).__init__(_io)
@@ -1940,7 +1944,9 @@ class HmbtnSaveImage(KaitaiStruct):
         """The RAM addresses of six of the game's tables, in the decompilation.
         They were the same in every save seen (E023). The game saves the first
         four and doesn't load them: a save with them edited loaded and played
-        normally, and the next save held the usual addresses (E033).
+        normally, and the next save held the usual addresses (E033). It loads
+        the last two, but sets them again before it uses them, so their saved
+        values don't matter either (E049).
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.TablePointers, self).__init__(_io)

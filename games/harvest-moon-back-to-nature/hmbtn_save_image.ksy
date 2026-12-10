@@ -772,12 +772,16 @@ types:
     seq:
       - id: save_id
         size: 8
-        -status: hypothesized
+        -status: verified
         doc: |
           Two words that the decompilation doesn't name, an ID of the farm.
-          The slot record holds a copy of them, and the animal exchange
-          refuses a diary whose ID matches the game you're playing. Loading
-          a diary sets them from it. The same in every save seen (E023).
+          The game loads them and writes them here and to the slot record
+          when it saves. The animal exchange refuses a diary whose ID here
+          matches the game's, as a diary of the same farm, and doesn't read
+          the slot record's copy: it refused a diary with this ID edited to
+          the game's and the slot record's left, and accepted one with this
+          ID changed and the slot record's matching (E049). The same in
+          every save that the game made (E023).
       - id: frame_count
         type: u4
         -status: verified
@@ -787,21 +791,41 @@ types:
           load, and the next save held 1,001,406 (E033).
       - id: global_flags
         type: u4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The game's state flags, in the decompilation. 0x00800000 in every
+          save seen: bit 23, a scene change, which the game clears when the
+          farm starts. The game loads the word: bits 0 to 3, which the
+          decompilation doesn't name, stayed set through a night and were
+          saved, and bit 23 read clear in the house. While the clock runs,
+          it sets and clears bits 20 and 30 (E049).
       - id: debug_flags
         type: u4
-        -status: hypothesized
-        doc: The debug menu's switches, in the decompilation.
+        -status: verified
+        doc: |
+          The debug menu's switches, in the decompilation. 0x08000000 in
+          every save seen: bit 27, which the farm sets when it starts. The
+          game loads the word: with bit 24, fast time, added, the clock ran
+          129 minutes in 600 frames, against 17 without it, and the next
+          save kept the bit (E049). The other bits' names are the
+          decompilation's.
       - id: last_caller
         type: u4
-        -status: hypothesized
-        doc: A RAM address of the game's code, in the decompilation.
+        -status: verified
+        doc: |
+          A RAM address of the game's code: the caller of the last traced
+          sprite draw, in the decompilation. The game loads it and replaces
+          it at the next traced draw: an edited 0x33333333 stayed in RAM
+          until the diary menu opened, which wrote 0x800C37D8, and the next
+          save held that (E049). Its saved value doesn't matter.
   table_pointers:
     doc: |
       The RAM addresses of six of the game's tables, in the decompilation.
       They were the same in every save seen (E023). The game saves the first
       four and doesn't load them: a save with them edited loaded and played
-      normally, and the next save held the usual addresses (E033).
+      normally, and the next save held the usual addresses (E033). It loads
+      the last two, but sets them again before it uses them, so their saved
+      values don't matter either (E049).
     seq:
       - id: item_info
         type: u4
@@ -817,11 +841,18 @@ types:
         -status: verified
       - id: request
         type: u4
-        -status: hypothesized
-        doc: The request being run.
+        -status: verified
+        doc: |
+          The request being run: the address of request slot 0, 0x800742B0.
+          The game sets it each frame, so an edited 0x44444444 read
+          0x800742B0 by the time the house showed (E049).
       - id: picture_codes
         type: u4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The picture codes' table, 0x80054BC8. The game sets it when the
+          farm starts, so an edited 0x55555555 read 0x80054BC8 by the time
+          the house showed (E049).
   event_flags:
     doc: |
       The event flags, from RAM 0x8006C870: 37 words of 32 bits, one bit for
@@ -835,11 +866,15 @@ types:
       that events' triggers require, in the decompilation. Flags 0xFB to
       0x2BD are the done flags of the game's 451 events: event n sets flag
       0xFB + n when it starts, and a set done flag stops it from playing
-      again (E034, verified for event 8, flag 0x103). The save layout's
-      event flag table lists every flag that has a name.
+      again (E034, verified for event 8, flag 0x103). The game loads every
+      flag and saves it: each of the 533 flags that neither the
+      decompilation nor a save names, 0x2BE to 0x49F and 51 below 0xFB,
+      stayed set through a day and a night when a save set it (E049). What
+      those flags mean is unknown. The save layout's event flag table lists
+      every flag that has a name.
     seq:
       - id: words
-        -status: hypothesized
+        -status: verified
         type: u4
         repeat: expr
         repeat-expr: 37
