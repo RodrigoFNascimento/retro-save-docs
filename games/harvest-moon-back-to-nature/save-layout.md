@@ -74,7 +74,7 @@ The game fills the first 0x6378 bytes of the image, mostly by copying fixed regi
 | 0x0000 | 0x0280 | 0x800742EC | 0x1F34 | [Animals](#animals) |
 | 0x1F34 | 0x21F2 | None | 0x206 | [Villager records](#villagers), 37 of 14 bytes |
 | 0x213A | 0x23FC | None | 0x2 | Padding that the save code doesn't write |
-| 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | Run 16 of the estate's records: 10 records of 0x18 bytes |
+| 0x213C | 0x23FE | 0x8004FD6C | 0xF0 | Run 16 of the estate's records: the eggs in the coop, 10 records of 0x18 bytes |
 | 0x222C | 0x24F0 | 0x8004FF4C | 0x30 | The stamps, run 18: the shipping basket and the dog's ball |
 | 0x225C | 0x2521 | 0x8006C838 | 0x18 | [The head of the game's state](#state-head-and-unread-tables): the save's ID, the frame count, and flags |
 | 0x2274 | 0x2539 | 0x8006C858 | 0x18 | [The RAM addresses of six of the game's tables](#state-head-and-unread-tables) |
@@ -451,7 +451,17 @@ An edited save ID showed in RAM and in the next save, in the image and the slot 
 
 The game saves the RAM addresses of six tables at image offset 0x2274, save offset 0x2539, and the table of the estate's record runs at 0x594C, save offset 0x5C80, but their saved values don't matter. It doesn't load the first four addresses or the runs table: a save with them junked loaded and played normally, and the next save held the usual values ([E033](evidence-log.md#e033-load-a-save-with-its-unread-tables-junked)). It loads the last two, the request being run and the picture codes' table, but sets them again before it uses them: edited values read 0x800742B0 and 0x80054BC8 by the time the house showed ([E049](evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)). Status: verified.
 
-The two runs of estate records at image offsets 0x213C, save offset 0x23FE, and 0x222C, save offset 0x24F0, are loaded into the records that the runs table's entries 16 and 18 point to. The decompilation calls the second the stamps: the shipping basket, then the dog's ball. Every save seen holds the same records. Status: hypothesized; byte 6 of each record is unknown.
+The two runs of estate records at image offsets 0x213C, save offset 0x23FE, and 0x222C, save offset 0x24F0, are loaded into the records that the runs table's entries 16 and 18 point to. The first holds the eggs laid in the coop, one record for each chicken's slot: each night, a chicken fed the day before lays an egg in the record of its index, at the place and position where it stands. The second, which the decompilation calls the stamps, holds the shipping basket that the farmer sets down, then the ball that he throws for the dog. Each record is 0x18 bytes; offsets count from its start:
+
+| Offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x00 | 2 | The place the item lies in, such as 4 for the coop. The game draws it only in that place's area | Verified |
+| 0x02 | 2 | The item: 0x64 for the basket, 0x65 for the ball, and for a chicken's egg 0x122, a normal egg, below 100 affection, 0x123, a good egg, below 200, and from 200 0x124, an excellent egg, or 0xE8, a golden egg, if the chicken is a prize winner | Verified |
+| 0x04 | 2 | Flags. Bit 0 shows the item, and picking it up clears the bit. Bits 1 to 4 let it show in Spring, Summer, Fall, and Winter. Bit 7 lets the farmer pick it up. Bit 8 makes the basket bounce after the farmer drops an item in, in the decompilation, and the game clears it soon after the load. No code tests bit 10, set in every record seen, and an egg without it acted as one with it | Verified |
+| 0x06 | 2 | Unused: no code reads or writes it, and the game keeps it | Verified |
+| 0x08 | 16 | The position: X, height, Z, and a pad | Verified |
+
+Every save seen before E051 held the same records: no eggs, and the basket and the ball with bit 0 clear. With an egg, the basket, and the ball placed in the coop, all three showed there, and the egg went into the farmer's hands. An egg without the current season's bit, and the basket and the ball without bit 0, didn't show, and X didn't pick up an egg without bit 7. A chicken marked as fed yesterday laid an egg in its record overnight, of the kind its affection and prize give. The load and the save kept every record as it was, junk in byte 6 included ([E051](evidence-log.md#e051-load-saves-with-eggs-the-basket-and-the-ball-placed-in-the-coop)).
 
 ## Record layouts
 
@@ -656,10 +666,9 @@ Cooking a record whose dish was salad, value 77, put a salad with modifier 77 an
 
 ## Not documented yet
 
-Every byte of the save image has a field in the spec, and 28,868 of its 31,877 bytes, 90.6 percent, are verified. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
+Every byte of the save image has a field in the spec, and 29,156 of its 31,877 bytes, 91.5 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
-- Byte 6 of each estate record, at image offsets 0x213C and 0x222C.
 - Other releases of the game.
 
 ## Changes

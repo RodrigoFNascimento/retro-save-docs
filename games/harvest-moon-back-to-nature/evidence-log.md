@@ -24,6 +24,33 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E051: Load saves with eggs, the basket, and the ball placed in the coop
+
+- **Date:** 2026-12-10
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with copies of card copy `010-bought-chicken-saved` in slot 1, "5 Thu" of Spring, year 0, at 6:00, with one chicken, record 0, in the coop, place 4, at affection 0 and actor flags 0x4800. In it, as in every card copy saved so far, the 10 records at image offset 0x213C hold place 0, item 0, flags 0x049E, byte 6 zero, and position 0, and the 2 records at 0x222C hold the same with items 0x64 and 0x65, the basket and the dog's ball. The decompilation's `src/main/game/farm_tables.c`, `farm_tables.h`, `src/overlay/11_GF_FARM/estate.c`, `estate.h`, `farm_probe.c`, `farm_init.c`, `animals/chicken.c`, `people/player.c`, and `src/overlay/15_saveload/saveload.c`, read verbatim at the commit cited in the README. In these:
+  - The save copies the 10 records of run 16 and the 2 of run 18 whole, and the load copies them back.
+  - Each night, a chicken fed the day before lays an egg: the game writes its egg in run 16's record of the same index, with the chicken's place and position, and sets bit 0. The egg is item 0x122 below 100 affection, 0x123 below 200, 0x124 from 200, and 0xE8 for a prize winner.
+  - The game draws a record's item where the record's place is the area's, while bit 0 and the season's bit are set: bits 1 to 4 for Spring to Winter. Picking the item up needs bit 7 as well, and clears bit 0.
+  - Record 0 of run 18 is the basket that the farmer sets down, and record 1 the ball that he throws for the dog. Bit 8 makes the basket bounce.
+  - No code reads or writes byte 6 of a record.
+- **Change:** a short Python script edited seven cards and recomputed every checksum:
+  - `e051-a-records`: byte 6 of the 12 records set to 0xA500 to 0xA50B. Record 0 of run 16 set to place 4, item 0x122, flags 0x049F, at X −760, Z −900; the basket to place 4, flags 0x049F, at X −560; and the ball to place 4, flags 0x049F, at X −960, at the same Z.
+  - `e051-b-bits`: run 16's record 1 set to place 4, item 0x122, flags 0x049D, without the Spring bit, at X −760, and record 2 to flags 0x041F, without bit 7, at X −560, both at Z −900. The basket and the ball at place 4 with flags 0x049E, bit 0 clear. Chicken 0's actor flags set to 0x4810, fed yesterday.
+  - `e051-c-winter`, `e051-d-summer`, and `e051-e-fall`: the season set to 3, 1, or 2, with the season flags to match. Run 16's record 1 at X −760 with flags 0x0491, 0x0485, or 0x0489, which show the egg in that season only, and record 2 at X −560 with 0x0483, Spring only. In the Winter card, record 3 at X −360 with flags 0x0091, without bit 10. Chicken 0 fed yesterday, at affection 150, at 250, or, in the Fall card, at 0 and with bit 6, a prize winner.
+  - `e051-f-prize`: chicken 0 at affection 250, fed yesterday and a prize winner, actor flags 0x4850.
+  - `e051-g-bounce`: the basket at place 4 with flags 0x059F, bit 8 set.
+
+  Each card was loaded from Diary 1. With cards A to E and G, the farmer walked out to the farm. The coop's door is behind the barn on the straight path, so a script wrote his position in RAM into the door's zone, and X took him in. There, with cards A to C, he faced an egg and pressed X. Back in the house, with cards A to F, he made a diary entry in Diary 2, which ran the night before the save.
+- **Bytes changed:** each card's Diary 1 differs from `010-bought-chicken-saved` in the records above, the season and chicken 0's affection and flags in cards B to F, and the checksums.
+- **Results:**
+  - Card A: when the house showed, RAM at 0x8004FD6C and 0x8004FF4C held the 12 records as edited, byte 6 included. The coop showed, from left to right, a pink ball, an egg, and the basket. X at the egg put the egg in the farmer's hands and changed the record's flags to 0x049E. The save, made at 6:00 of "6 Fri", held the 12 records as RAM had them: byte 6's values, the egg's record with flags 0x049E, and the basket and the ball with 0x049F. They were the same in RAM when the next day started.
+  - Card B: the coop showed one egg, at X −560, and no egg at X −760, no basket, and no ball. X at the egg did nothing, and its flags stayed 0x041F. In the save, run 16's record 0 held place 4, item 0x122, flags 0x049F, at X −935, Z −1860, where the chicken had stood, and chicken 0's flags were 0x4800 again. Records 1 and 2 and the basket and the ball were as loaded.
+  - Cards C to E: in each season, the coop showed the egg at X −760 and not the Spring egg at X −560. In Winter, it also showed the egg without bit 10, and X put it in the farmer's hands and changed its flags to 0x0090. In the saves, run 16's record 0 held item 0x123, a good egg, at affection 150, item 0x124, an excellent egg, at 250, and item 0x122 for the prize winner at affection 0, each with flags 0x049F.
+  - Card F: the save's record 0 held item 0xE8, a golden egg, with flags 0x049F.
+  - Card G: when the house showed, the basket's flags in RAM were 0x049F: bit 8 was clear.
+- **Conclusion:** run 16 holds the eggs laid in the coop, one record for each chicken's slot, and run 18 the basket and the dog's ball. A record's place, item, flags, and position are what the game draws and picks up, and the load and the save keep them as they are (status: verified). In the flags, bit 0 shows the item, bits 1 to 4 let it show in Spring, Summer, Fall, and Winter, and bit 7 lets the farmer pick it up; bit 10 changes nothing that was seen, and the game clears bit 8, the basket's bounce, soon after the load (status: verified). A chicken fed the day before lays a normal egg below 100 affection, a good egg below 200, and from 200 an excellent egg, or a golden egg if it's a prize winner (status: verified). Byte 6 means nothing: no code reads it, the junk changed nothing, and the game kept it (status: verified).
+
 ## E050: Read every flag that the disc's event data names, and test a heart event and the treasures
 
 - **Date:** 2026-12-10

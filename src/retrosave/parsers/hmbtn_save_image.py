@@ -1091,7 +1091,8 @@ class HmbtnSaveImage(KaitaiStruct):
 
     class EstateRecord(KaitaiStruct):
         """One record of an estate run, 0x18 bytes, in the decompilation: an
-        item placed in a map.
+        item placed in an area. Verified on the eggs, the basket, and the
+        ball (E051).
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(HmbtnSaveImage.EstateRecord, self).__init__(_io)
@@ -1103,7 +1104,7 @@ class HmbtnSaveImage(KaitaiStruct):
             self.location = self._io.read_s2le()
             self.item_id = self._io.read_u2le()
             self.record_flags = self._io.read_u2le()
-            self.unknown_6 = self._io.read_u2le()
+            self.unused_6 = self._io.read_u2le()
             self.position = HmbtnSaveImage.Vector(self._io, self, self._root)
 
 

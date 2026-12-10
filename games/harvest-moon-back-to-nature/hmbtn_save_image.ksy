@@ -56,7 +56,11 @@ seq:
     doc: |
       Image offset 0x213C, 0xF0 bytes. A copy of the 10 records that the
       runs table's entry 16 points to: RAM 0x8004FD6C in every save seen
-      (E012, E023). The decompilation doesn't name this run.
+      (E012, E023). The eggs laid in the coop, one record for each chicken's
+      slot: each night, a chicken fed the day before lays an egg in the
+      record of its index, at its place and position. The load and the save
+      keep the records as they are, and the egg shows in the coop until the
+      farmer picks it up (E051).
   - id: stamps
     type: estate_record
     repeat: expr
@@ -64,8 +68,10 @@ seq:
     doc: |
       Image offset 0x222C, 0x30 bytes. A copy of the 2 records that the runs
       table's entry 18 points to: RAM 0x8004FF4C in every save seen (E012,
-      E023). The decompilation calls them the stamps: the shipping basket,
-      then the dog's ball.
+      E023). The decompilation calls them the stamps: the shipping basket
+      that the farmer sets down, then the ball that he throws for the dog.
+      The load and the save keep them as they are, and an enabled record's
+      item shows at its place and position (E051).
   - id: state_head
     type: state_head
     doc: |
@@ -748,25 +754,49 @@ types:
   estate_record:
     doc: |
       One record of an estate run, 0x18 bytes, in the decompilation: an
-      item placed in a map.
+      item placed in an area. Verified on the eggs, the basket, and the
+      ball (E051).
     seq:
       - id: location
         type: s2
-        -status: hypothesized
-        doc: The map the item lies in.
+        -status: verified
+        doc: |
+          The place the item lies in: the game draws it only in the area
+          whose place this is, such as 4, the coop (E051).
       - id: item_id
         type: u2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          The item: 0x122 drew an egg, which went into the farmer's hands,
+          0x64 the basket, and 0x65 the ball. A chicken fed the day before
+          lays 0x122, a normal egg, below 100 affection, 0x123, a good egg,
+          below 200, and from 200 0x124, an excellent egg, or 0xE8, a golden
+          egg, if it's a prize winner (E051).
       - id: record_flags
         type: u2
-        -status: hypothesized
-        doc: Bit 0 enables the record.
-      - id: unknown_6
+        -status: verified
+        doc: |
+          Bit 0 shows the item, and picking it up clears the bit. Bits 1 to
+          4 let it show in Spring, Summer, Fall, and Winter: an egg with
+          another season's bit didn't show. Bit 7 lets the farmer pick it
+          up: without it, X did nothing. Bit 8 makes the basket bounce after
+          the farmer drops an item in, in the decompilation, and the game
+          cleared it soon after the load. No code tests bit 10, set in every
+          record seen: an egg without it showed and was picked up (E051).
+      - id: unused_6
         type: u2
-        -status: unknown
+        -status: verified
+        doc: |
+          No code reads or writes it. Junk values loaded into RAM, changed
+          nothing, and stayed in the next save (E051).
       - id: position
         type: vector
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Where the item lies: three eggs, the basket, and the ball showed
+          in the coop in the order of their X, and a laid egg took the
+          chicken's position (E051). The height and the pad weren't edited;
+          the load and the save copy the record whole, as byte 6 showed.
   state_head:
     doc: The first 0x18 bytes of the game's state, in the decompilation.
     seq:
