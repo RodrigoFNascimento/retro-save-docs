@@ -128,6 +128,10 @@ PCSX-Redux reads the card in slot 1 only when it starts. To load a different car
 Stop-Process -Name pcsx-redux.main,pcsx-redux
 ```
 
+The emulator's image file is `pcsx-redux.main`, without `.exe`, so `taskkill /IM pcsx-redux.main.exe` matches nothing: give `taskkill` the name `pcsx-redux.main`. Test a script that restarts the emulator while one is running: `load-card`'s first test ran with no emulator and missed that it left the old one running ([E070](../games/harvest-moon-back-to-nature/evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)).
+
+To see what the BIOS shows for a card, such as its memory card screen, start PCSX-Redux without `-iso`, with the cards in `-memcard1` and `-memcard2`. In the BIOS shell, a 10-frame press of X did nothing, and `CROSS:30` opened the memory card screen; the saves' icons showed about 600 frames later ([E070](../games/harvest-moon-back-to-nature/evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)).
+
 Before you drive a newly started emulator, check that it owns port 8080, with `netstat -ano | Select-String "LISTENING" | Select-String ":8080 "` and `Get-Process pcsx-redux.main`. A new emulator can't open the port while an old one holds it, and `redux-control` then drives the old game without an error: in [E025](../games/harvest-moon-back-to-nature/evidence-log.md#e025-load-saves-with-an-edited-slot-record), a run meant for a new card loaded the previous card's diary.
 
 When you start it from an agent's shell, pass the program folder to `-WorkingDirectory` as a full path, and don't `Set-Location` into it first: in the Claude desktop app, a `Set-Location` in PowerShell moved the session's working folder too, and later commands ran from `local/emulators/pcsx-redux/`.
