@@ -23,7 +23,7 @@ The repository has the following parts:
 
 Each game folder holds these files:
 
-- `README.md`: what is known, the sources, open questions, and how to reach and read the game's fields.
+- `README.md`: what is known, the sources, and how to reach and read the game's fields.
 - `evidence-log.md`: every experiment, with the save pair it produced and what it showed.
 - Machine-readable specs of the layout, in [Kaitai Struct](https://kaitai.io/) format, as `.ksy` files.
 - `save-layout.md`: a prose write-up of the layout.
