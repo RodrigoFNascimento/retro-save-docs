@@ -44,7 +44,7 @@ To try a spec without installing anything, use the [Kaitai Struct Web IDE](https
 
 ## Scripts
 
-The scripts live in `src/retrosave/`, and their tests in `tests/`. A test can reuse another test file's helpers, such as `make_png`, with `from test_screen import make_png`: `tests/` isn't a package, so `from tests.test_screen` fails. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository:
+The scripts live in `src/retrosave/`, and their tests in `tests/`. A script with subcommands can't take an optional positional argument before them: the subcommand's name would be read as its value, so make such an argument an option, as `--decomp` is. In a docstring, write a path with forward slashes, such as `../hmbtn-decomp`: a backslash path such as `..\hmbtn-decomp` makes Python warn of an invalid escape sequence. A test can reuse another test file's helpers, such as `make_png`, with `from test_screen import make_png`: `tests/` isn't a package, so `from tests.test_screen` fails. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository:
 
 ```powershell
 uv run pytest
@@ -334,6 +334,8 @@ uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso 
 uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso --flag 0x10F
 uv run event-flags local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso --why 414
 ```
+
+When another clone of the decompilation is already on the machine, such as one in a scratch folder, clone that folder instead of GitHub, then point `origin` at GitHub with `git -C ..\hmbtn-decomp remote set-url origin https://github.com/coalslav/hmbtn-decomp.git`. The local clone copies no data over the network, and it took seconds.
 
 It reads the archive, `A_FILE.BIN`, and its directory, `A_FILE.HDT`, from the disc image's file system, so it works on raw and on 2,048-byte images. It reads the data only, as the decompilation's code reads it; the decompilation's code names more flags, such as the date's, which you find by searching it for `event_flag_get` and `event_flag_set`. The decompilation matches SLUS-01115 only: another release needs its own tables.
 
