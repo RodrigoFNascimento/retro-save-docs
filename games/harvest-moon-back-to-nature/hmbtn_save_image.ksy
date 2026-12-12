@@ -669,8 +669,8 @@ types:
           starts a task, and bits 9 and 8 mark the animal job's trip to the
           barn and back (E054). Bit 10, in the decompilation Chef's one-time
           reward, wasn't set by a liked gift above 100 hearts with the house
-          level at 1 (E054); bit 7 wasn't tested, and bits 12 to 15 weren't
-          set.
+          level at 1 (E054). No code reads or writes bit 7, and the load and
+          the night keep it (E041, E072). Bits 12 to 15 weren't set.
       - id: target_animal
         type: s2
         -status: verified
@@ -1215,10 +1215,11 @@ types:
     seq:
       - id: year
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           Read by nothing in the decompilation, which compares only the
-          season and the day; no test changed it.
+          season and the day. The wedding writes it with the rest of the
+          date: an edited 0x7777 became 0, the year of the wedding (E072).
       - id: season
         type: s2
         -status: verified
@@ -1230,9 +1231,11 @@ types:
       - id: weekday
         type: s2
         enum: weekday
-        -status: hypothesized
+        -status: verified
         doc: |
-          Read by nothing in the decompilation; no test changed it.
+          Read by nothing in the decompilation. The wedding writes it with
+          the rest of the date: an edited 0x5555 became 4, the wedding's
+          weekday (E072).
   estate:
     doc: |
       The farm itself, 0xCFC bytes, in the decompilation: its buildings,
@@ -1835,7 +1838,7 @@ types:
           showed 2 at 0 (E026, E030).
       - id: item_slots
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           The rucksack's item slots, which the game sets with
           rucksack_level: every save seen holds 2 << rucksack_level. The game
@@ -1889,7 +1892,7 @@ types:
           The game loads it, and the bedtime replaces it (E045).
       - id: countdown
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           The frames left of a walk the game takes on its own, while state
           flag bits 1 and 3 are set. The game loads it: with 60 and the two
@@ -1899,7 +1902,7 @@ types:
           (E045).
       - id: facing_index
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
           The direction of that walk, as the index of a table of D-pad
           buttons: 0 Up, 1 Right, 2 Down, and 3 Left. From one state, a walk
@@ -1911,12 +1914,12 @@ types:
         doc: The game clears it on load; an edited 1 read 0 (E045).
       - id: cow_reins
         type: s2
-        -status: hypothesized
+        -status: verified
         doc: |
-          0 in every save seen. In the decompilation, while it's set, X on
-          a cow mounts it. The game kept an edited 1 through a load (E067).
-          The ride wasn't tested: the card loaded for it held no cow in the
-          barn that the farmer reached.
+          0 in every save seen. While it's set, X on a grown cow mounts it,
+          and the farmer rides it, with state flag bits 7 and 8 set; with it
+          at 0, X pets the cow. The game kept an edited 1 through a load
+          (E067, E072).
       - id: latches
         type: u2
         -status: verified
@@ -1942,7 +1945,7 @@ types:
           facing, 0, after the load (E045).
       - id: mode
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
           What the farmer is doing: 1 in every save seen, and 0x54 then 0x2D
           while he lay down and slept (E045). The game rebuilds it on load:
@@ -2172,10 +2175,15 @@ types:
           on and drew a garbled farmer (E067).
       - id: wedding
         type: wedding
-        -status: hypothesized
+        -status: verified
         doc: |
-          Image offset 0x3320. The player's own wedding. The wedding type
-          was tested on the rival weddings only (E047).
+          Image offset 0x3320. The player's own wedding, with groom 41, the
+          player. On the first morning in the house on or after its date,
+          while event flag 0x1B is set, the wedding plays at the church; it
+          stamps the date, weekday included, with the day's, sets the wife
+          and the bride's married flag, and copies the date into the
+          family's selection date. A record dated day 2 for Karen, loaded
+          on day 4, held the wedding and read day 4 and weekday 4 (E072).
       - id: cue
         type: cue
         -status: verified
@@ -2334,7 +2342,11 @@ types:
         -status: verified
       - id: pad_72
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding, saved from RAM with the table, which the game doesn't
+          load: an edited 0xA5 0x5A read 0 in RAM, and the next save held
+          0 (E072).
   world:
     seq:
       - id: weather
@@ -2654,14 +2666,19 @@ types:
         -status: verified
       - id: y
         type: s4
-        -status: hypothesized
-        doc: The height. 0 in every save seen.
+        -status: verified
+        doc: |
+          The height. 0 in every save seen. The load puts the farmer on the
+          ground: an edited -50 read 0 when the house showed (E072).
       - id: z
         type: s4
         -status: verified
       - id: pad
         type: s4
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Padding. The game keeps it: 0x5AA5A55A came through a load and a
+          night, and was saved (E072).
   vector:
     doc: |
       A position or a speed, 16 bytes. Verified in the animal records'
