@@ -223,18 +223,23 @@ types:
         type: field_action
         repeat: expr
         repeat-expr: 6
-        -status: hypothesized
+        -status: verified
         doc: |
           Image offset 0x18D8. The decompilation's farm actions: the visitors
           and items that the game places in the current area, such as the
-          ranch's cows and sheep, kinds 0x162 and 0x165, or a stray dog,
-          0x15B, which comes to the farm in the evening. When the farm
-          starts, the game clears every slot that the farmer doesn't hold,
-          actor flag bit 17: a saved stray dog was gone when the house
-          showed. With the dog walk on, estate flag bit 24, it keeps a stray
-          dog, and a saved one stopped the load at "Now Loading" (E040,
-          E052). The fields that actions don't use, such as the name and the
-          birthday, weren't tested, so the field stays hypothesized.
+          ranch's cows and sheep, kinds 0x162 and 0x165, a stray dog, 0x15B,
+          which comes to the farm in the evening, or a bug the farmer
+          caught, such as a cricket, 0x118. When the farm starts, the game
+          clears every slot without actor flag bit 17, which marks it held
+          by the farmer: a saved stray dog was gone when the house showed.
+          With the dog walk on, estate flag bit 24, it keeps a stray dog,
+          and a saved one stopped the load at "Now Loading" (E040, E052). A
+          slot with bit 17 keeps every byte through the load, the farm's
+          start, the night, and the save, kind 0 included, so the fields
+          that actions don't use, such as the name, the hearts, and the
+          birthday, hold whatever was saved. A held cricket with the
+          farmer's hand record set to 0x118 kept all its junk; X on the
+          farm emptied the hands and zeroed the slot (E071).
       - id: extra_chickens
         size: 0xb4
         repeat: expr
@@ -418,8 +423,15 @@ types:
           talked to today, bit 4 fed yesterday, bit 5 trained today, bit 9
           a newborn waits to be named, bit 15 adult, and bit 16 a sheep, as
           the night's update reads and sets them. The decompilation names
-          the others. The field stays hypothesized, because the report
-          counts bytes and most bits are untested.
+          the others. E071 verified bit 2, which gives the dog 2 affection
+          overnight; bit 3, a cow milked today, and bit 13, walking to the
+          farmer, which the night clears; bit 6, a prize winner, whose
+          chicken lays a golden egg; bit 8, died, which brings the morning's
+          funeral and clears the record; bit 17, held by the farmer, which
+          keeps a farm action through the load; and bit 19, died of old age,
+          which hides a dead animal from the death event, so its record
+          stays. The field stays hypothesized, because the report counts
+          bytes and bits 10 to 12, 14, 18, and 20 to 31 are untested.
       - id: position
         type: vector
         doc: |
@@ -581,7 +593,10 @@ types:
           the farmer's actions can take some off.
       - id: pad_ae
         size: 2
-        -status: hypothesized
+        -status: verified
+        doc: |
+          Kept as saved while the slot is held, and cleared with the rest
+          of the slot otherwise (E071).
   helper:
     doc: |
       A harvest sprite. The fields after the head were tested on one card
