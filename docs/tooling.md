@@ -44,7 +44,7 @@ To try a spec without installing anything, use the [Kaitai Struct Web IDE](https
 
 ## Scripts
 
-The scripts live in `src/retrosave/`, and their tests in `tests/`. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. Run the tests from the root of the repository:
+The scripts live in `src/retrosave/`, and their tests in `tests/`. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository:
 
 ```powershell
 uv run pytest
@@ -338,6 +338,8 @@ uv run disc-data local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso ..
 ```
 
 A section's number is its scene, and an exit zone's kind is the section it leads to, so a numbered kind never matches an exit: `zones 0x30` lists the zones of kind 48, the treasures, and not the exits to section 0x30. The sections' area data on the disc starts with the same block that the game copies into RAM when the farmer enters the area, so `zones` gives the zones of areas you haven't entered.
+
+To survey the sections in a script of your own, print one section of each group of four, such as every section whose number is a multiple of 4. Most areas exist four times in a row, one for each season, and a list of all 255 sections repeats each area four times.
 
 On the Harvest Moon disc image, in December 2026, `uses event_cmd_is_birthday` found 71 steps in 43 scripts, `uses event_cmd_dispatch --command 6` found 6 steps in 5 scripts, and `zones treasure` found the two treasures of sections 56 and 71. `path 80 168` led from the house at level 0 in spring out to the farm, section 0, through the town's sections 32 and 36, and through section 164 to section 168. `path 168 92 --house 1` led back out to the farm of section 8, which the house at level 1 chooses, and in through its exit to section 92. These were read from the disc only, and weren't walked in the emulator.
 

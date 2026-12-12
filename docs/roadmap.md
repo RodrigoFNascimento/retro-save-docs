@@ -25,6 +25,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Add a `redux-control` step that presses a button until the game's text box closes, checked by a pixel of the box's bottom margin, with a limit on the presses. Experiments advance text with loops of separate calls, and a fixed count of presses gets out of step. The `close` step checks the box's pixels before each press, and `--close-settle` waits out the pause between an event's boxes ([`redux-control`](tooling.md#drive-pcsx-redux)).
 - [x] Write scripts that read a game's event scripts and areas from the disc: dump one script's steps with the handlers' names, list the scripts that use a handler, list the zones of a kind, and find a path of exits between two areas. They are rebuilt in scratch folders for each experiment today. `disc-data` does all four for Harvest Moon, and its path picks the section an exit leads to from the season and the buildings' levels, as the game does ([`disc-data`](tooling.md#read-event-scripts-and-areas-from-the-disc)).
 - [ ] Write one script that loads an edited card into PCSX-Redux and waits until a room shows, given the card's name. Each experiment copies and edits its own load scripts today.
+- [ ] Let `event-flags` and `disc-data` find the decompilation at `..\hmbtn-decomp` when you don't give its path, and say how to clone it at the cited commit when it isn't there. A session that didn't find the clone cloned it again into a scratch folder.
 
 ## Harvest Moon: Back to Nature
 
