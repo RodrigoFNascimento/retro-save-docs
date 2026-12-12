@@ -245,6 +245,22 @@ To find where a cursor or a line of text sits, compare two screenshots inside a 
 
 With PCSX-Redux 33635.20261208.1.x64 at real-time speed, after `load-card 010-bought-chicken-saved`, `save-diary 2` saved over Diary 2, which the first run had made, through the overwrite question, and `save-diary 3` saved to the empty Diary 3 without one. Each call took about 30 seconds and woke in the house. The card then held Diary 1 at day index 4, as loaded, Diary 2 at day index 6, and Diary 3 at day index 7.
 
+### Edit and show save fields by name
+
+`card-fields` edits a Harvest Moon: Back to Nature save on a card copy by the field names of [`hmbtn_save_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_image.ksy), and shows fields from a card or from the running game. Use it instead of a scratch script that writes bytes at offsets.
+
+```powershell
+uv run card-fields edit 031-e040-a-animals-overnight e071-b-night --from-diary 2 --diary 1 --set "animals.chickens[1].actor.hearts=220" --or "animals.chickens[1].actor.flags=0x50" --clear animals.dog.actor.flags=0x22
+uv run card-fields show e071-b-night "animals.chickens[1]" animals.dog.actor.hearts
+uv run card-fields show ram "player.held[1]"
+```
+
+A field is a spec path, with an index for each repeated field on the way, such as `animals.field_actions[0].countdown`, or `@OFFSET:SIZE` for raw bytes of the save image, such as `@0x228E:1` for an event flag byte. `edit` copies the card, takes the image of diary `--from-diary`, which is `--diary` by default, applies `--set`, `--or`, and `--clear` in the order you give them, puts the image into diary `--diary`, 1 by default, and recomputes the checksums in the order [Checksum](../games/harvest-moon-back-to-nature/save-layout.md#checksum) gives. It prints each edit with its image and save offsets and the old and new bytes. A value is a number, such as `-3800` or `0x15B`, written little-endian across the field, or `x:` and hex bytes for a field of any size, such as a whole farm action. `--or` and `--clear` set and clear a mask's bits. The diary must already be on the card: the script doesn't add directory entries. A copy of another diary's blocks keeps that diary's title frame, which the next save rebuilds. The edited card goes to `local/games/harvest-moon-back-to-nature/edited/`, and `--force` replaces one that exists.
+
+`show` prints each field with its image offset, its value, and its value in hex; for a field of a user type or a repeated field, it prints every field inside it. From a card, it reads diary `--diary`, 1 by default. With `ram`, it reads the field where the game keeps it while it runs: the image offset less its region's image offset, plus the region's RAM address, from [the region table](../games/harvest-moon-back-to-nature/save-layout.md#save-image). A field in a region that the game doesn't copy from RAM, such as the villager records, stops it with an error.
+
+`card-fields` rebuilt E071's cards A and B, from card copy 031, byte for byte as E071's scratch script had built them, and `show ram` read card B's chickens, dog, and hands in the running game as the scratch script had.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
