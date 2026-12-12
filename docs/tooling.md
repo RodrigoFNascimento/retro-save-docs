@@ -263,7 +263,7 @@ A field is a spec path, with an index for each repeated field on the way, such a
 
 Take a long `x:` value from a card, with `card-fields show` or a short script, instead of typing it: a farm action typed by hand came out 17 bytes short, and only the size check stopped it.
 
-To bring the farmer to an animal, edit the card to put the animal on the farm near the house's door, with its place area 1 and a position, as E052 did with a chicken. In the barn, the troughs blocked a walk by hand through ten screenshots without reaching the cow, and on the farm a script reached it at once ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
+To bring the farmer to an animal, edit the card to put the animal on the farm near the house's door, with its place area 1 and a position, as E052 did with a chicken, and run [`route animal`](#record-and-walk-routes). In the barn, the troughs blocked a walk by hand through ten screenshots without reaching the cow, and on the farm a script reached it at once ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
 
 On a sunny morning on the farm, a villager can bring a gift: the event stops the farmer's walk, and the gift ends up in his hands, where it keeps X from acting on anything else. Page through the event, and put the gift away with R2, before you test what X does ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
 
@@ -345,9 +345,12 @@ The kinds' names, such as `pick_menu` for the diary and `cooking_menu` for the s
 
 `route walk NAME` walks a stored route, and `route list` lists the stored routes. A route stores the place and scene it starts in, and `route walk` refuses to start in another place, and warns in another scene, such as another season. It walks each waypoint in turn and stops at the first that it can't reach. A waypoint also counts as reached when the walk stops blocked no farther from it than the tolerance plus one step of 41 units. When a walk stops blocked short of a waypoint, `route` steps the farmer one and two steps to either side and tries again: furniture can stop him a few units off the line that the recorded walk took.
 
+`route animal RECORD` walks to an animal and presses X beside it. RECORD is the animal's record in the save image spec, such as `animals.livestock[0]`, `animals.chickens[3]`, `animals.dog`, or `harvest_sprites[0]`, and the script reads the record's position and place from RAM. It refuses an animal in another place than the farmer's. It stands 330 units from the animal on the farmer's side, along X or Z, whichever the farmer is further along, faces it, and reads the animal's position again: when the animal has moved more than 100 units, it walks again, up to `--tries` times, 6 by default. `--button` presses another button than X, and `--reach` sets another distance. In E072's cow card, on the farm, its first walk was blocked 50 units short, the second reached the cow, and X put the farmer on its back. The 330-unit reach was tested on a grown cow only; a smaller animal may need a shorter one.
+
 ```powershell
 uv run route zones
 uv run route go pick_menu
+uv run route animal "animals.livestock[0]"
 uv run route record house1-stove-to-diary --note "From the stove to the diary."
 uv run route walk house1-door-to-diary
 ```

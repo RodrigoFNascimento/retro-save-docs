@@ -6,6 +6,7 @@ Usage:
     route record NAME [--idle SECONDS] [--epsilon UNITS] [--note TEXT]
     route walk NAME [--no-run]
     route list
+    route animal RECORD [--button BUTTON] [--reach UNITS] [--tries N]
 
 Each command takes [--file FILE] [--tolerance UNITS] [--port PORT].
 
@@ -15,6 +16,9 @@ a step into that exit zone, and a walk that ends where X acts on a zone, such
 as the diary, ends with a step to that zone. `walk` walks a stored route with
 the control script's walk. `zones` lists the current area's trigger zones, and
 `go` walks to one: to where X acts on it, facing it, or into it, for a door.
+`animal` walks to an animal by its record in the save image spec, such as
+animals.livestock[0], stands beside it on the farmer's side, faces it, and
+presses X, walking again while the animal walks off.
 
 PCSX-Redux must run with its web server on and the control script loaded; see
 redux-control.
@@ -24,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import struct
 import sys
 import time
 from dataclasses import dataclass
@@ -57,6 +62,12 @@ SCENE_ADDRESS = AREA_ADDRESS + 4
 # How far back from where X acts the final approach starts, so that the
 # farmer ends it walking toward the zone, and so facing it.
 APPROACH = 150
+# How far from an animal the farmer stands to act on it: X reached a grown cow
+# from 330 units (E072).
+ANIMAL_REACH = 330
+# An animal that has moved this far by the time the farmer faces it has walked
+# off, and the walk starts again.
+ANIMAL_MOVED = 100
 # A jump this large between two reads is the game moving the farmer to the
 # next area's entry, not a walk.
 JUMP = 400
@@ -410,6 +421,94 @@ def record(client, epsilon: float = 40, idle: float = 5.0, max_seconds: float = 
     return route
 
 
+# Walking to an animal.
+
+
+@dataclass
+class AnimalAddresses:
+    x: int
+    z: int
+    place: int  # the record's place, 4 bytes: map and area
+
+
+def animal_addresses(record: str) -> AnimalAddresses:
+    """Find a record's position and place in RAM from the save image spec."""
+    from retrosave.card_fields import FieldError, load_spec, ram_address
+
+    spec = load_spec()
+    try:
+        leaves = {leaf.path[len(record) + 1:]: leaf for leaf in spec.leaves(spec.find(record))}
+    except FieldError as error:
+        raise RouteError(str(error)) from error
+    names = ("actor.position.x", "actor.position.z", "actor.place.map")
+    if not all(name in leaves for name in names):
+        raise RouteError(f"{record} isn't a record with an actor's position and place")
+    x, z, place = (leaves[name] for name in names)
+    try:
+        return AnimalAddresses(ram_address(x.offset, 4), ram_address(z.offset, 4),
+                               ram_address(place.offset, 4))
+    except FieldError as error:
+        raise RouteError(str(error)) from error
+
+
+def player_place_address() -> int:
+    from retrosave.card_fields import load_spec, ram_address
+
+    return ram_address(load_spec().find("player.place.map").offset, 4)
+
+
+def describe_place(data: bytes) -> str:
+    """A record's place: its map and area, 2 bytes each."""
+    return "map {}, area {}".format(*struct.unpack("<HH", data))
+
+
+def approach_point(animal: tuple[int, int], farmer: tuple[int, int],
+                   reach: int = ANIMAL_REACH) -> tuple[int, int, int]:
+    """Where to stand beside an animal, on the farmer's side, and the facing
+    toward it: along X or Z, whichever the farmer is further along."""
+    ax, az = animal
+    dx, dz = farmer[0] - ax, farmer[1] - az
+    if abs(dx) >= abs(dz):
+        return (ax + reach, az, 1) if dx >= 0 else (ax - reach, az, 3)
+    return (ax, az + reach, 0) if dz >= 0 else (ax, az - reach, 2)
+
+
+def go_to_animal(client, where: AnimalAddresses, button: str = "CROSS",
+                 reach: int = ANIMAL_REACH, tolerance: int = DEFAULT_TOLERANCE,
+                 run: bool = True, tries: int = 6, out=print) -> Pose:
+    """Stand beside an animal, face it, and press a button.
+
+    The animal can walk off while the farmer walks to it, so read where it is
+    again once he faces it, and walk again if it moved.
+    """
+    animal_place = client.read(where.place, 4)
+    farmer_place = client.read(player_place_address(), 4)
+    if animal_place != farmer_place:
+        raise RouteError(f"the animal is in {describe_place(animal_place)}, "
+                         f"the farmer in {describe_place(farmer_place)}")
+    for attempt in range(1, tries + 1):
+        animal = (client.read_i32(where.x), client.read_i32(where.z))
+        pose = read_pose(client)
+        x, z, facing = approach_point(animal, (pose.x, pose.z), reach)
+        status = walk_to(client, x, z, tolerance, run)
+        if status.state == "changed":
+            raise RouteError("the area changed on the way to the animal")
+        if status.state not in ("reached", "overshot"):
+            out(f"try {attempt}: the walk ended {status.state} at X {status.x}, Z {status.z}")
+            continue
+        turn(client, facing)
+        now = (client.read_i32(where.x), client.read_i32(where.z))
+        if math.dist(animal, now) > ANIMAL_MOVED:
+            out(f"try {attempt}: the animal walked from {animal} to {now}")
+            continue
+        client.tap(button, 10)
+        pose = read_pose(client)
+        out(f"pressed {button} at X {pose.x}, Z {pose.z}, facing {FACINGS[pose.facing]}, "
+            f"beside the animal at X {now[0]}, Z {now[1]}")
+        return pose
+    raise RouteError(f"didn't reach the animal in {tries} tries")
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="route",
@@ -440,6 +539,15 @@ def _parser() -> argparse.ArgumentParser:
     walk.add_argument("name")
     walk.add_argument("--no-run", action="store_true", help="walk without running")
     commands.add_parser("list", parents=[common], help="list the stored routes")
+    animal = commands.add_parser("animal", parents=[common],
+                                 help="walk to an animal, face it, and press X")
+    animal.add_argument("record", help="the animal's record, such as animals.livestock[0]")
+    animal.add_argument("--button", default="CROSS", help="the button to press (default: CROSS)")
+    animal.add_argument("--reach", type=int, default=ANIMAL_REACH,
+                        help=f"how far from the animal to stand (default: {ANIMAL_REACH})")
+    animal.add_argument("--tries", type=int, default=6,
+                        help="walks to try while the animal walks off (default: 6)")
+    animal.add_argument("--no-run", action="store_true", help="walk without running")
     return parser
 
 
@@ -459,6 +567,10 @@ def main(argv: list[str] | None = None) -> int:
             area = read_area(client)
             go_to_zone(client, area, area.find(args.zone), args.tolerance, not args.no_run,
                        args.facing)
+            return 0
+        if args.command == "animal":
+            go_to_animal(client, animal_addresses(args.record), args.button.upper(), args.reach,
+                         args.tolerance, not args.no_run, args.tries)
             return 0
         if args.command == "record":
             route = record(client, args.epsilon, args.idle)

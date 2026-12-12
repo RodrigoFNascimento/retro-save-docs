@@ -287,3 +287,110 @@ def test_record_marks_an_exit():
     route = record(game, epsilon=40, idle=0, poll=0, out=lambda text: None)
     # The path stops where it entered the door's box, and the step walks in.
     assert route["steps"] == [[3200, -800], {"zone": 0, "kind": "exit_0x0"}]
+
+
+# Walking to an animal.
+
+from retrosave import routes as routes_module  # noqa: E402
+from retrosave.routes import (  # noqa: E402
+    AnimalAddresses,
+    Pose,
+    approach_point,
+    go_to_animal,
+)
+
+ANIMAL = AnimalAddresses(x=0x1000, z=0x1008, place=0x0FF6)
+PLACE = b"\x00\x00\x01\x00"
+
+
+@pytest.mark.parametrize("farmer, expected", [
+    ((900, 0), (330, 0, 1)),     # to the right: stand right, face left
+    ((-900, 50), (-330, 0, 3)),  # to the left: stand left, face right
+    ((10, 700), (0, 330, 0)),    # above: stand above, face down
+    ((10, -700), (0, -330, 2)),  # below: stand below, face up
+])
+def test_approach_point_stands_on_the_farmers_side(farmer, expected):
+    assert approach_point((0, 0), farmer, 330) == expected
+
+
+class AnimalClient:
+    """Fake RAM with an animal whose positions are read in turn."""
+
+    def __init__(self, positions, animal_place=PLACE, farmer_place=PLACE):
+        self.positions = list(positions)
+        self.reads = 0
+        self.places = {ANIMAL.place: animal_place,
+                       routes_module.player_place_address(): farmer_place}
+        self.taps = []
+
+    def read(self, address, size=4):
+        return self.places[address]
+
+    def read_i32(self, address):
+        x, z = self.positions[min(self.reads // 2, len(self.positions) - 1)]
+        self.reads += 1
+        return x if address == ANIMAL.x else z
+
+    def tap(self, button, frames=10, settle=2):
+        self.taps.append(button)
+
+
+def _walks(monkeypatch, states=None):
+    walks, turns = [], []
+    states = list(states or [])
+
+    def walk_to(client, x, z, tolerance, run, **kwargs):
+        walks.append((x, z))
+        state = states.pop(0) if states else "reached"
+        return WalkStatus(state, x, z, 0)
+
+    monkeypatch.setattr(routes_module, "walk_to", walk_to)
+    monkeypatch.setattr(routes_module, "turn", lambda client, facing: turns.append(facing))
+    monkeypatch.setattr(routes_module, "read_pose", lambda client: Pose(2000, 0, 1))
+    return walks, turns
+
+
+def test_go_to_animal_presses_beside_a_still_animal(monkeypatch):
+    walks, turns = _walks(monkeypatch)
+    client = AnimalClient([(-3800, 4262)])
+    go_to_animal(client, ANIMAL, out=lambda text: None)
+    assert walks == [(-3470, 4262)]
+    assert turns == [1]
+    assert client.taps == ["CROSS"]
+
+
+def test_go_to_animal_walks_again_when_the_animal_walks_off(monkeypatch):
+    walks, _ = _walks(monkeypatch)
+    lines = []
+    client = AnimalClient([(-3800, 4262), (-3800, 2606), (-3800, 2606)])
+    go_to_animal(client, ANIMAL, out=lines.append)
+    assert walks == [(-3470, 4262), (-3470, 2606)]
+    assert "walked" in lines[0]
+    assert client.taps == ["CROSS"]
+
+
+def test_go_to_animal_tries_again_after_a_blocked_walk(monkeypatch):
+    walks, _ = _walks(monkeypatch, ["blocked", "reached"])
+    client = AnimalClient([(0, 0)])
+    go_to_animal(client, ANIMAL, out=lambda text: None)
+    assert len(walks) == 2
+    assert client.taps == ["CROSS"]
+
+
+def test_go_to_animal_gives_up(monkeypatch):
+    _walks(monkeypatch, ["blocked"] * 3)
+    with pytest.raises(RouteError, match="3 tries"):
+        go_to_animal(AnimalClient([(0, 0)]), ANIMAL, tries=3, out=lambda text: None)
+
+
+def test_go_to_animal_refuses_an_animal_in_another_place(monkeypatch):
+    _walks(monkeypatch)
+    client = AnimalClient([(0, 0)], animal_place=b"\x00\x00\x04\x00")
+    with pytest.raises(RouteError, match="in map 0, area 4, the farmer in map 0, area 1"):
+        go_to_animal(client, ANIMAL, out=lambda text: None)
+    assert client.taps == []
+
+
+def test_animal_addresses_refuses_a_record_without_an_actor():
+    with pytest.raises(RouteError, match="actor"):
+        routes_module.animal_addresses("player")
