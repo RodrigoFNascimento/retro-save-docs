@@ -107,6 +107,11 @@ class Step:
     operand: int
     x: int
     y: int
+    # The steps to go to when the handler returns 1 and otherwise (STEP_NEXT: the
+    # next step), and the step's flags, whose bit 0 stops the script for the frame.
+    next_done: int = 0xFF
+    next_other: int = 0xFF
+    flags: int = 0
 
 
 @dataclass(frozen=True)
@@ -267,10 +272,11 @@ def script_steps(block: bytes) -> list[Step]:
     data = block[data_at + offsets[marked]: data_at + offsets[marked + 1]]
     steps = []
     for index in range(len(data) // STEP_SIZE):
-        kind, _, _, _, command, operand, x, y = struct.unpack_from("<BBBBhhii", data, index * STEP_SIZE)
+        kind, done, other, flags, command, operand, x, y = struct.unpack_from(
+            "<BBBBhhii", data, index * STEP_SIZE)
         if kind == STEP_END:
             break
-        steps.append(Step(index, kind, command, operand, x, y))
+        steps.append(Step(index, kind, command, operand, x, y, done, other, flags))
     return steps
 
 

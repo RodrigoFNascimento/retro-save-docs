@@ -13,6 +13,7 @@ dependencies = [
 [project.scripts]
 compare-saves = "retrosave.compare_saves:main"
 compile-specs = "retrosave.compile_specs:main"
+disc-data = "retrosave.disc_data:main"
 event-flags = "retrosave.event_flags:main"
 extract-save = "retrosave.extract_save:main"
 identify-disc = "retrosave.identify_disc:main"
