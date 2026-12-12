@@ -83,6 +83,8 @@ Record each pair and its result in the evidence log.
 
 Early in a game, many fields are still zero, so a pair can't show them. Once you know how RAM maps to the save, map many fields in one save instead: write a distinct test value to each field's RAM address, such as 100 to 120 for 21 shipped counts, and save in the game. Each value should appear at the save offset the mapping predicts. Check the game's own screens before saving, such as a status page, to see what each value means. The fields stay hypothesized until an edited save confirms them ([E014](../games/harvest-moon-back-to-nature/evidence-log.md#e014-save-test-values-written-to-ram)).
 
+When the game decides by a random roll, a single pair can't show the rule. Repeat the action until a wrong rule would be unlikely, and work out beforehand how likely the result is under the rule: in E073, 44 nights at 1 in 10 make no loss at all about a 1 percent chance. A control with the same odds needs as many tries, since 11 nights at 1 in 10 still give no loss about a third of the time. Records that the code exempts from the roll are a control you get for free: Harvest Moon's six exempt villagers lost nothing in 66 nights ([E073](../games/harvest-moon-back-to-nature/evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).
+
 Before you plan new play, read the bytes you're interested in across every card copy and RAM dump you already have. Saves made on different days are pairs you didn't plan: Harvest Moon's 11 saves showed the date flags, one for each weekday, season, and day, without any new play ([E021](../games/harvest-moon-back-to-nature/evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)).
 
 ### 6. Confirm by editing

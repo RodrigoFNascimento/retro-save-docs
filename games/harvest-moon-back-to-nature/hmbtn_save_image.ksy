@@ -823,7 +823,10 @@ types:
           The
           night adds 200 affection to a girl with bit 10 and 1 friendship to
           anyone else with it; a villager with neither bit 9 nor bit 10 can
-          lose 1 friendship, and two did; and it clears both bits. On load,
+          lose 1 friendship, and two did; and it clears both bits. A girl
+          with neither bit can lose 200 affection: over eleven nights, the
+          girls without them lost 200 in 8 of 44 nights, others 1 friendship
+          in 29 of 286, and the girl with bit 9 never lost any (E073). On load,
           the game clears bits 0, 1, 2, 4 to 7, and 13 to 15, and keeps bit
           3, which the decompilation calls a wedding role (E046, E055).
       - id: place_flags

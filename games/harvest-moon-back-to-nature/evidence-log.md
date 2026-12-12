@@ -24,6 +24,25 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E073: Sleep eleven nights without talking to the girls
+
+- **Date:** 2026-12-12
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The card starts from Diary 2 of card copy `031-e040-a-animals-overnight`, "6 Fri" of Spring, year 0, at 6:00, in the house, where every villager's flags are 0 and the five girls' affection and friendship are 0. The decompilation's `src/overlay/11_GF_FARM/people/villager.c`, `people/villager.h`, `event/event_commands.c`, and `src/main/graphics/screen_fade.c`, read verbatim at the commit cited in the README. In these:
+  - Each night, `family_flags_update` goes through villagers 0 to 36. A villager with neither flag bit 9, talked to today, nor bit 10 set takes a roll, `rand_range(10) == 0`; on a hit, a girl loses 200 affection, and anyone else loses 1 friendship. Kai, Kano, the gourmet, Louis, Greg, and Won, villagers 25 and 29 to 32 and 35, take no roll. The night then clears bits 9 and 10.
+  - `rand_range` steps one shared seed, a linear congruential generator, and nothing resets the seed outside the demo and input replays.
+  - The live villager records start at RAM 0x80076220, 0x1D4 bytes each, with the friendship at byte 2, the affection at byte 4, and the flags at byte 0x1E.
+  - `event_cmd_apply_var_table` applies one change to every villager from 1 to 36 but 27 and 33: to a girl's affection, and to everyone else's friendship.
+- **Change:** `card-fields edit` built card `e073-a-affection`, from Diary 2 into Diary 1, with the affection of Karen, Ann, Elli, Mary, and Popuri set to 10,000, 11,000, 12,000, 13,000, and 14,000, and Karen's flags to 0x200, bit 9, as the control. `load-card` loaded it. Before each night, a script in `local/` read every villager's live record, wrote bit 9 into Karen's flags in RAM, and ran `save-diary 1`, which made the diary entry and slept; it read the records again in the morning, and kept the card as card copies `071-e073-night-01-saved` to `081-e073-night-11-saved`. The farmer stayed in the house and talked to no one. On the morning after night 3, "9 Mon", an event at the graveyard showed "We are all here today to pray", and `redux-control close:40 --close-settle 600` paged through it until the farmer was back in the house. On the morning after night 11, an event took the farmer out of the house again, and the run stopped there.
+- **Bytes changed:** Diary 1 differs from its card copy's Diary 2 in the five girls' affection, Karen's flags, and the checksums.
+- **Results:**
+  - Before every night, the four other girls' flags had neither bit 9 nor bit 10, and Karen's held bit 9. After every night, Karen's held neither.
+  - Karen's affection never changed overnight. The other girls lost exactly 200 eight times in 44 nights: Popuri on nights 3 and 4, Ann on nights 5 and 9, Mary on nights 5 and 8, and Elli on nights 9 and 10. No girl's affection changed overnight by any other amount, and no girl's friendship changed.
+  - Of the 286 nights that the other villagers who take a roll spent with both bits clear, 29 lost exactly 1 friendship, and none changed by any other amount. Villagers 25, 29 to 32, and 35 never changed.
+  - Card copy 081's Diary 1 held the same affection as RAM: 9,000, 9,600, 10,600, 11,600, and 12,600.
+  - Between night 3's morning and night 4, through the graveyard event, every girl lost 1,000 affection, Karen included, and every other villager from 1 to 36 but 27 and 33 lost 20 friendship; villager 0 lost none.
+- **Conclusion:** each night, a girl whose flags have neither bit 9 nor bit 10 can lose 200 affection, and other villagers 1 friendship, on a roll; one talked to that day doesn't lose any (status: verified). 37 losses in 330 such nights, 11.2 percent, fit the decompilation's 1 in 10: 8 or more losses in the girls' 44 nights has about a 7 percent chance at 1 in 10. The control is weak on its own: 11 nights without a loss have about a 31 percent chance even without the bit, so the bit's effect rests on the code with this support. The graveyard event's change to every villager but 27 and 33 matches `event_cmd_apply_var_table`; what in the event made it, and whether paging through it answered a choice, is unknown.
+
 ## E072: Hold the player's wedding, ride a cow, and load junk in the position and the runs table
 
 - **Date:** 2026-12-12
