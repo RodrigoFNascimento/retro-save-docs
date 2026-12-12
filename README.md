@@ -21,12 +21,13 @@ The repository has the following parts:
 - `specs/`: [Kaitai Struct](https://kaitai.io/) specs of formats that many games share, such as the PlayStation memory card.
 - `src/retrosave/` and `tests/`: small Python scripts that extract and compare saves, and their tests. See [Tooling](docs/tooling.md).
 
-Each game folder will hold these files as work progresses:
+Each game folder holds these files:
 
-- `README.md`: what is known, the sources, and open questions.
+- `README.md`: what is known, the sources, open questions, and how to reach and read the game's fields.
 - `evidence-log.md`: every experiment, with the save pair it produced and what it showed.
-- A machine-readable spec of the layout, in [Kaitai Struct](https://kaitai.io/) format, as a `.ksy` file.
-- A prose write-up of the layout.
+- Machine-readable specs of the layout, in [Kaitai Struct](https://kaitai.io/) format, as `.ksy` files.
+- `save-layout.md`: a prose write-up of the layout.
+- `routes.yaml`, where the game has one: the recorded walks that the `route` script replays. See [Tooling](docs/tooling.md#record-and-walk-routes).
 
 ## How fields are verified
 
