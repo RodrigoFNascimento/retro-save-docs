@@ -217,7 +217,7 @@ Each game's `evidence-log.md` has one entry per experiment. Each entry records:
 - The starting point: which save or save state.
 - The single change made in the game, or the bytes edited.
 - The bytes that changed, with offsets and old and new values. Make each count of changed bytes with the [`compare-saves` script](tooling.md#compare-two-saves), not by hand, and say which offsets it covers. A count taken over only part of a range is easy to misreport as the whole.
-- The conclusion, and the field status it supports.
+- The conclusion, and the field status it supports. Start each `(status: ...)` note with the status, verified, hypothesized, or unknown, and put any reason after it, as in `(status: verified, for one roll)`. [`evidence-log`](tooling.md#list-evidence-log-entries) lists every one of those three words that a note holds, so word the reason without them, or its summary gives a status that the entry doesn't, and a status in other words, such as "confirmed", is left out.
 
 Save files stay out of the repository. The log describes them well enough for someone else to repeat the experiment with their own copy of the game.
 

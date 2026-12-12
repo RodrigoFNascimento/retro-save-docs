@@ -16,7 +16,7 @@ Write the project's scripts in Python 3. Python fits the work for these reasons:
 
 Manage the environment with [uv](https://docs.astral.sh/uv/):
 
-- Declare dependencies and the supported Python version in a `pyproject.toml` at the root of the repository.
+- Declare dependencies and the supported Python version in a `pyproject.toml` at the root of the repository. To add a script's entry to `[project.scripts]`, edit the file with a Python replacement that checks its text appears once, not with chained `sed` commands: a `sed` edit for `evidence-log` left a stray blank line among the entries.
 - Commit the `uv.lock` file, so everyone runs the same dependency versions.
 - Run scripts and tests with `uv run`, which creates the virtual environment when it's missing.
 - Keep the virtual environment (`.venv/`) out of the repository.

@@ -38,7 +38,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 
 - Follow the user's requirements exactly and keep changes focused on the requested task.
 - Inspect the relevant existing files before editing them.
-- Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate.
+- Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate. To find the open items, search the roadmap for `- [ ]` and its `##` headings instead of reading it whole: its finished items run to hundreds of characters, and the whole file came back as 57 KB of output.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
 - Write commit messages in the Conventional Commits format.
 - Every text file uses LF line endings, as `.gitattributes` sets.
