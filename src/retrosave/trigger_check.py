@@ -4,7 +4,7 @@ The game starts an event when one of its trigger entries passes every test of
 `event_triggers_fire` in the decompilation's `event/event_commands.c`. This
 module repeats those tests, in the game's order, on a RAM dump, and says which
 pass, which fail, and which it can't check from the fields it reads. Use it
-through `event-flags DISC DECOMP --why EVENT`, which reads RAM from PCSX-Redux.
+through `event-flags DISC --why EVENT`, which reads RAM from PCSX-Redux.
 
 The game tests a trigger only at the moment a trigger mode is posted, such as
 mode 2 on entering an area, so a dump taken later shows the state then, not at

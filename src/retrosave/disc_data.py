@@ -1,14 +1,15 @@
 """Read Harvest Moon: Back to Nature's event scripts and areas from the disc.
 
 Usage:
-    disc-data DISC DECOMP script N [N ...] [--steps FROM:TO]
-    disc-data DISC DECOMP uses HANDLER [--command N] [--operand N]
-    disc-data DISC DECOMP zones KIND [--section N ...]
-    disc-data DISC DECOMP path FROM TO [--season S] [--house N] [--coop N] [--barn N] [--greenhouse N]
+    disc-data DISC [--decomp DECOMP] script N [N ...] [--steps FROM:TO]
+    disc-data DISC [--decomp DECOMP] uses HANDLER [--command N] [--operand N]
+    disc-data DISC [--decomp DECOMP] zones KIND [--section N ...]
+    disc-data DISC [--decomp DECOMP] path FROM TO [--season S] [--house N] [--coop N] [--barn N] [--greenhouse N]
 
 Like event-flags, it reads the archive A_FILE.BIN from the disc image DISC and
 the tables it needs from a checkout of the coalslav/hmbtn-decomp decompilation
-at DECOMP, which matches the North American release, SLUS-01115, only:
+at DECOMP, by default ../hmbtn-decomp beside the repository, which matches the
+North American release, SLUS-01115, only:
 
 - script prints each step of event scripts N, with its handler's name from the
   decompilation's event_script_handlers table, where the step goes next, and
@@ -45,6 +46,7 @@ from retrosave.event_flags import (
     SECTION_TABLE,
     EventDataError,
     Step,
+    check_decomp,
     _ranges,
     read_archive,
     read_decomp_table,
@@ -352,7 +354,8 @@ def _parser() -> argparse.ArgumentParser:
         description="Read Harvest Moon: Back to Nature's event scripts and areas from the disc."
     )
     parser.add_argument("disc", type=Path, help="the disc image, SLUS-01115")
-    parser.add_argument("decomp", type=Path, help="a checkout of coalslav/hmbtn-decomp")
+    parser.add_argument("--decomp", type=Path,
+                        help="a checkout of coalslav/hmbtn-decomp; ..\\hmbtn-decomp beside the repository by default")
     commands = parser.add_subparsers(dest="action", required=True)
 
     script = commands.add_parser("script", help="print the steps of event scripts")
@@ -384,7 +387,7 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        data = DiscData.load(args.disc, args.decomp)
+        data = DiscData.load(args.disc, check_decomp(args.decomp))
         if args.action == "script":
             lines = format_scripts(data, args.numbers, *args.steps)
         elif args.action == "uses":

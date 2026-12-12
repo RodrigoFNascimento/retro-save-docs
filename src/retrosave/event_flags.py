@@ -1,10 +1,11 @@
 """List what Harvest Moon: Back to Nature's disc does with each event flag.
 
 Usage:
-    event-flags DISC DECOMP [--events] [--flag N ...] [--why EVENT]
+    event-flags DISC [--decomp DECOMP] [--events] [--flag N ...] [--why EVENT]
 
 Reads the game's archive, A_FILE.BIN, from the disc image DISC, and two tables
-from a checkout of the coalslav/hmbtn-decomp decompilation at DECOMP: the start
+from a checkout of the coalslav/hmbtn-decomp decompilation at DECOMP, by default
+../hmbtn-decomp beside the repository (see find_decomp): the start
 of each event script in archive member 12, and the farm's section table. The
 decompilation matches the North American release, SLUS-01115, so the script
 reads that release only. It finds the flags in three kinds of data:
@@ -35,6 +36,7 @@ from __future__ import annotations
 import argparse
 import re
 import struct
+import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
@@ -54,6 +56,10 @@ DONE_FLAG_BASE = 0xFB  # event n's done flag
 STORY_FLAG_BASE = 0xC8  # a trigger's story id n is flag 0xC8 + n
 TREASURE_FLAG_BASE = 0xA1
 NO_ID = 0x3FF  # a packed 10-bit id of all ones names nothing
+
+DECOMP_URL = "https://github.com/coalslav/hmbtn-decomp.git"
+DECOMP_COMMIT = "a2dd23e4554154bb34a4c8a09d1a74b4039028dc"  # the commit games/harvest-moon-back-to-nature/README.md cites
+DEFAULT_DECOMP = Path(__file__).resolve().parents[3] / "hmbtn-decomp"
 
 SCRIPT_MEMBER = 12  # objcg\event_s.bin
 SCRIPT_OFFSETS = "src/overlay/11_GF_FARM/event/event_script.c", "event_script_offsets"
@@ -234,6 +240,42 @@ def read_archive(image_path: Path) -> tuple[bytes, list[int]]:
     if offsets[-1] != len(files["A_FILE.BIN"]):
         raise EventDataError("A_FILE.HDT doesn't end at the size of A_FILE.BIN")
     return files["A_FILE.BIN"], offsets
+
+
+def find_decomp(given: Path | None, default: Path = DEFAULT_DECOMP) -> Path:
+    """The decompilation's checkout: `given`, or the default beside the repository.
+
+    A folder without the decompilation's event script raises an error that
+    says how to clone it at the cited commit.
+    """
+    path = given if given is not None else default
+    if not (path / SCRIPT_OFFSETS[0]).is_file():
+        where = "the folder you gave" if given is not None else "the default folder"
+        raise EventDataError(
+            f"no checkout of the decompilation at {path} ({where}). Clone it at the cited commit:\n"
+            f"  git clone {DECOMP_URL} \"{path}\"\n"
+            f"  git -C \"{path}\" checkout {DECOMP_COMMIT}")
+    return path
+
+
+def decomp_commit(path: Path) -> str | None:
+    """The commit that a checkout has checked out, or None when git can't tell."""
+    try:
+        result = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"],
+                                capture_output=True, text=True, check=False)
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def check_decomp(given: Path | None) -> Path:
+    """find_decomp, with a warning on stderr when the checkout isn't at the cited commit."""
+    path = find_decomp(given)
+    commit = decomp_commit(path)
+    if commit is not None and commit != DECOMP_COMMIT:
+        print(f"warning: {path} is at commit {commit[:12]}, not the cited {DECOMP_COMMIT[:12]}; "
+              "its tables may not match the disc", file=sys.stderr)
+    return path
 
 
 def c_table(text: str, name: str) -> list[int]:
@@ -453,7 +495,8 @@ def _parser() -> argparse.ArgumentParser:
         description="List what Harvest Moon: Back to Nature's disc does with each event flag."
     )
     parser.add_argument("disc", type=Path, help="the disc image, SLUS-01115")
-    parser.add_argument("decomp", type=Path, help="a checkout of coalslav/hmbtn-decomp")
+    parser.add_argument("--decomp", type=Path,
+                        help="a checkout of coalslav/hmbtn-decomp; ..\\hmbtn-decomp beside the repository by default")
     parser.add_argument("--events", action="store_true", help="list each event's triggers instead")
     parser.add_argument("--flag", type=lambda text: int(text, 0), action="append",
                         help="list only this flag; repeat for more")
@@ -484,9 +527,10 @@ def format_why(report: Report, event: int, ram: bytes) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        decomp = check_decomp(args.decomp)
         archive, members = read_archive(args.disc)
-        report = scan(archive, members, read_decomp_table(args.decomp, SCRIPT_OFFSETS),
-                      read_decomp_table(args.decomp, SECTION_TABLE))
+        report = scan(archive, members, read_decomp_table(decomp, SCRIPT_OFFSETS),
+                      read_decomp_table(decomp, SECTION_TABLE))
     except (DiscError, EventDataError, OSError, struct.error) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

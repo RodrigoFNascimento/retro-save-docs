@@ -142,3 +142,38 @@ def test_scan_joins_scripts_triggers_and_zones():
     assert "0x107: needs set event 7's trigger" in lines
     assert "0x102: is the done flag of event 7" in lines
     assert "0x2a9: is left alone by event 430" in lines
+
+
+def _checkout(path):
+    script = path / "src/overlay/11_GF_FARM/event/event_script.c"
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    return path
+
+
+def test_find_decomp_takes_the_given_folder_or_the_default(tmp_path):
+    from retrosave.event_flags import find_decomp
+    given = _checkout(tmp_path / "given")
+    default = _checkout(tmp_path / "default")
+    assert find_decomp(given, default) == given
+    assert find_decomp(None, default) == default
+
+
+def test_find_decomp_says_how_to_clone_it(tmp_path):
+    from retrosave.event_flags import DECOMP_COMMIT, find_decomp
+    with pytest.raises(EventDataError, match="the default folder") as error:
+        find_decomp(None, tmp_path / "missing")
+    assert "git clone https://github.com/coalslav/hmbtn-decomp.git" in str(error.value)
+    assert f"checkout {DECOMP_COMMIT}" in str(error.value)
+    with pytest.raises(EventDataError, match="the folder you gave"):
+        find_decomp(tmp_path, tmp_path / "missing")
+
+
+@pytest.mark.parametrize("commit, warned", [(None, False), ("a2dd23e4554154bb34a4c8a09d1a74b4039028dc", False),
+                                            ("0123456789ab" + "0" * 28, True)])
+def test_check_decomp_warns_about_another_commit(tmp_path, monkeypatch, capsys, commit, warned):
+    from retrosave import event_flags
+    _checkout(tmp_path)
+    monkeypatch.setattr(event_flags, "decomp_commit", lambda path: commit)
+    assert event_flags.check_decomp(tmp_path) == tmp_path
+    assert ("not the cited a2dd23e45541" in capsys.readouterr().err) == warned
