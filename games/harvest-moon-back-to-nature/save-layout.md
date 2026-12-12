@@ -26,14 +26,14 @@ One save takes four memory card blocks, 32,768 bytes ([E007](evidence-log.md#e00
 
 | Chunks | Save offsets | What they hold | Status |
 | --- | --- | --- | --- |
-| 0 | 0x0000 to 0x007F | The title frame of the [memory card format](../../specs/psx_memcard.ksy): `SC`, then 0x13 for three icon frames, then 4, the number of blocks ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). The title is "HARVEST MOON FILE", the diary's number, "Yr", the year counted from 1, and the season, in full-width characters, from the slot record's date ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). It doesn't change when you edit the date fields ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). The game doesn't read the title frame. | Verified for the bytes shown; byte 0x03's meaning and the title's source are hypothesized |
-| 1 to 3 | 0x0080 to 0x01FF | The three icon frames | Verified |
-| 4 | 0x0200 to 0x027F | The [slot record](#slot-record), which the diary list reads, and the combined checksum | Verified for the checksums, the date shown, the names, and the tag; the weekday, the save ID, and the zeros are hypothesized |
+| 0 | 0x0000 to 0x007F | The title frame of the [memory card format](../../specs/psx_memcard.ksy): `SC`, then 0x13 for three icon frames, then 4, the number of blocks ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)). The title is "HARVEST MOON FILE", the diary's number, "Yr", the year counted from 1, and the season, in full-width characters, from the slot record's date ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)). It doesn't change when you edit the date fields ([E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)). The game builds the whole frame again at each save, with the diary's own icon palette from the disc, and never reads it: a save with junk from byte 0x03 on listed and loaded, and the next save rebuilt it. The BIOS's memory card screen showed a save with byte 0x03 set to 1 as it showed one with 4 ([E070](evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)). | Verified |
+| 1 to 3 | 0x0080 to 0x01FF | The three icon frames, which the game copies for the diary's number from archive member 16 of the disc, and never reads ([E070](evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)) | Verified |
+| 4 | 0x0200 to 0x027F | The [slot record](#slot-record), which the diary list reads, and the combined checksum | Verified |
 | 5 to 255 | 0x0280 to 0x7FFF | 127 bytes of the save image, then the chunk's checksum | Verified |
 
 ### Slot record
 
-The diary list reads only the slot record. It shows the diary number, the year, season, and day, the farm's name, and the player's name from it. Loading takes the date from the save image instead, so the record and the image can disagree ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). The game fills the record's first 0x38 bytes when it saves, and zeroes the rest except the checksums:
+The diary list reads only the slot record. It shows the diary number, the year, season, and day, the farm's name, and the player's name from it. Loading takes the date from the save image instead, so the record and the image can disagree ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)). The game keeps a 0x3C-byte record for each slot, which it copies from the card when the save screen lists the diaries. When it saves, it fills the record's fields up to 0x37, copies the 0x3C bytes into a zeroed buffer, and writes the checksums:
 
 | Save offset | Size | Field |
 | --- | --- | --- |
@@ -43,10 +43,11 @@ The diary list reads only the slot record. It shows the diary number, the year, 
 | 0x22C | 8 | The save ID, a copy of image offset 0x225C, which the game writes when it saves. The animal exchange doesn't read it: it compares the image's copy ([State head](#state-head-and-unread-tables)) |
 | 0x234 | 4 | 0x14. The game refuses to load a diary with any other value, as damaged: it refused 0x15 |
 | 0x238 | 1 | The combined checksum |
-| 0x239 | 0x46 | Zero |
+| 0x239 | 3 | What the slot's record held here on the card when the save screen read it, and zero for a slot without a diary. Junk here survived a save over its diary ([E070](evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)) |
+| 0x23C | 0x43 | Zero. The game doesn't read it ([E070](evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)) |
 | 0x27F | 1 | The record's checksum. A slot whose record fails it counts as having no diary: with no other diary on the card, the game shows "No loadable diary" |
 
-Status: verified for the checksums, the year, season, and day, the two names, and the tag, by loading edited records ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)), and for the save ID ([E049](evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)). The weekday and the zeros are hypothesized, from the decompilation and 11 saves that fit it ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)): the list doesn't show the weekday.
+Status: verified for the checksums, the year, season, and day, the two names, and the tag, by loading edited records ([E025](evidence-log.md#e025-load-saves-with-an-edited-slot-record)), and for the save ID ([E049](evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited)). The weekday, the padding, and the zeros are verified: a record with junk in them listed and loaded, and the next save wrote the clock's weekday and zeros from 0x23C, and carried the padding over ([E070](evidence-log.md#e070-load-a-save-with-junk-in-its-title-frame-icons-and-slot-record-and-save-over-it)). Nothing reads the weekday. That a slot without a diary gets zeros at 0x239 to 0x23B stays hypothesized, from the decompilation and every save seen ([E024](evidence-log.md#e024-read-the-title-frame-and-slot-record-of-every-save)): such a slot has no record on the card, so no edit can put anything there.
 
 ## Checksum
 

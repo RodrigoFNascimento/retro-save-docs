@@ -29,19 +29,27 @@ seq:
   - id: title
     type: psx_memcard::title_frame
     doc: |
-      Chunk 0. The game writes 0x13, three icon frames, then 4, the save's
-      block count, in the decompilation (E007). The title is
+      Chunk 0. The game builds it from scratch at each save: 0x13, three
+      icon frames, then 4, the save's block count (E007); the title
       "HARVEST MOON FILE", the diary's number, "Yr", the year, and the
-      season, in full-width Shift JIS, from the slot record's date (E024).
-      The game doesn't read the title frame when it lists or loads diaries.
+      season, in full-width Shift JIS, from the slot record's date (E024);
+      zeros in the reserved bytes; and the diary number's own palette from
+      archive member 16. The game doesn't read the title frame: it listed
+      and loaded a save with junk from byte 0x03 on, and its next save
+      rebuilt every byte. The BIOS's memory card screen showed a save with
+      byte 0x03 set to 1 as it showed one with 4. Verified (E070).
   - id: icons
     size: 0x80
     repeat: expr
     repeat-expr: 3
-    -status: hypothesized
+    -status: verified
     doc: |
-      Chunks 1 to 3. No game checksum covers them. The game copies each
-      diary number's own three icon frames from the disc.
+      Chunks 1 to 3. No game checksum covers them. The game copies the
+      diary number's own three icon frames from archive member 16 of the
+      disc: diary n's frames start 0x40 bytes into the images at 0x000,
+      0x0C0, and 0x180 of the member, plus 0x240 for each diary after the
+      first. Every save the game made held its diary's frames, and the
+      game ignored junk frames and replaced them at its next save (E070).
   - id: slot_record
     type: slot_record
     size: 0x80
@@ -69,13 +77,15 @@ types:
         type: s2
         repeat: expr
         repeat-expr: 4
-        -status: [verified, verified, verified, verified, verified, verified, hypothesized, hypothesized]
+        -status: verified
         doc: |
           Save offset 0x200. The year, season, day, and weekday when the
           game saved, as in the clock. The diary list shows the year, the
           season, and the day from here, with the year and day counted
           from 0 (E025). Loading takes the date from the save image, not
-          from here. The list doesn't show the weekday, so it's untested.
+          from here. Nothing reads the weekday: the game listed and loaded
+          a save with weekday 0x5A5A, and its next save wrote the clock's
+          weekday (E070).
       - id: farm_name
         type: u2
         repeat: expr
@@ -113,9 +123,23 @@ types:
           Save offset 0x238: the XOR of the checksums of chunks 5 to 255.
           Verified (E008, E009).
       - id: pad_39
-        size: 0x46
-        -status: hypothesized
-        doc: Save offsets 0x239 to 0x27E. Zero in every save seen (E024).
+        size: 3
+        -status: verified
+        doc: |
+          Save offsets 0x239 to 0x23B, the end of the game's 0x3C-byte
+          record. The save carries over what the slot's record held here
+          on the card when the save screen read it: junk survived a save
+          over its diary (E070). Zero in every save seen otherwise (E024).
+          A slot without a diary has no record to carry, and gets zeros, as
+          the decompilation resets the records; no experiment can put junk
+          there, so that case is hypothesized.
+      - id: pad_3c
+        size: 0x43
+        -status: verified
+        doc: |
+          Save offsets 0x23C to 0x27E. The game zeroes them at each save,
+          and doesn't read them: it listed and loaded a save with junk
+          here, and its next save wrote zeros (E070).
       - id: checksum
         type: u1
         -status: verified

@@ -148,7 +148,10 @@ types:
         doc: |
           psx-spx names this "icon block count" and gives 1 or 2 as the
           usual values. On the Harvest Moon: Back to Nature card copies of
-          E001 to E005, it's 4, the number of blocks the save uses.
+          E001 to E005, it's 4, the number of blocks the save uses. With
+          the BIOS SCPH101.BIN in PCSX-Redux, the memory card screen showed
+          a Harvest Moon save with 1 here as it showed the same save with 4
+          (games/harvest-moon-back-to-nature, E070).
       - id: title
         size: 64
         doc: Shift-JIS text, up to 32 characters, padded with zeros.

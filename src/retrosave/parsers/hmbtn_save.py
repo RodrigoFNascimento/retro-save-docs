@@ -111,7 +111,8 @@ class HmbtnSave(KaitaiStruct):
             self.save_id = self._io.read_bytes(8)
             self.tag = self._io.read_u4le()
             self.combined_checksum = self._io.read_u1()
-            self.pad_39 = self._io.read_bytes(70)
+            self.pad_39 = self._io.read_bytes(3)
+            self.pad_3c = self._io.read_bytes(67)
             self.checksum = self._io.read_u1()
 
 

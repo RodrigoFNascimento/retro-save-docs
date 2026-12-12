@@ -124,7 +124,8 @@ def test_reads_the_slot_record(image):
     assert slot.player_name == encode_name("Pat")
     assert slot.save_id == bytes(range(1, 9))
     assert slot.tag == 0x14
-    assert slot.pad_39 == bytes(0x46)
+    assert slot.pad_39 == bytes(3)
+    assert slot.pad_3c == bytes(0x43)
 
 
 def test_rejects_a_save_without_its_title_frame_id(image):
