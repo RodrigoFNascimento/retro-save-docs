@@ -50,6 +50,14 @@ The scripts live in `src/retrosave/`, and their tests in `tests/`. A script with
 uv run pytest
 ```
 
+The tests also check every Markdown file that git tracks: each relative link must name a file that exists, and each `#anchor` must name a heading of its file, by GitHub's rule for anchors. A broken link fails `test_repository_links_and_anchors_resolve`, which lists each one with its file and line. To check only the links, such as after you rename a heading:
+
+```powershell
+uv run pytest tests/test_markdown_links.py
+```
+
+The check skips links with a scheme, such as `https:`, and links inside code. In December 2026, it checked 882 relative links in 13 files, 846 of them with anchors.
+
 ### Extract a save from a memory card
 
 `extract-save` reads a raw 128 KiB PlayStation card image, such as DuckStation's `.mcd`, and writes one save to its own file. It follows the card layout in the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/).
@@ -478,6 +486,25 @@ Follow these rules when you set a status:
 The script reads fixed layouts only. It stops with an error on a size, position, or repeat count given as an expression, on fields with `if`, on switch types, and on specs that import other specs, such as `hmbtn_save.ksy`.
 
 On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed. On the version 3 draft, with the decompilation's layout and the cap rule, it counted 727 verified, 31,126 hypothesized, and 24 unknown. On version 3, published in December 2026, it counted 9,654 verified, 22,199 hypothesized, and 24 unknown, on version 4, 18,717 verified, 13,136 hypothesized, and 24 unknown, on version 5, 18,913 verified, 12,940 hypothesized, and 24 unknown, on version 6, 28,868 verified, 2,985 hypothesized, and 24 unknown, and on version 7, 31,679 verified, 198 hypothesized, and none unknown.
+
+### List evidence log entries
+
+`evidence-log` lists a game's evidence log entries, newest first, for drafting a version's Changes entry. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](#scripts):
+
+```powershell
+uv run evidence-log games/harvest-moon-back-to-nature/evidence-log.md --from E070
+```
+
+Use these options:
+
+- `--from` and `--to` keep the entries between two IDs, both included, such as `--from E073` for the entries since the last version. `E073` and `73` both work.
+- `--width` sets how many characters of each conclusion to show. The default is 160, and 0 shows the whole conclusion.
+- `--links-from` makes the links relative to another Markdown file, such as `docs/roadmap.md`. By default they're relative to the log's folder, which suits the write-up beside it.
+- `--links` prints only the links, joined by commas, ready to paste into a Changes entry.
+
+The script reads entries from `## E` headings outside code blocks, so the log's template isn't listed. A conclusion that continues on indented lines is joined into one. Its output is ASCII: symbols such as `×` and `→` are spelled `x` and `->`.
+
+On the Harvest Moon log, in December 2026, it listed all 72 entries, and the links it gave for E070 to E072 matched the anchors the link check accepts.
 
 ## Test data
 

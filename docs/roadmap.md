@@ -29,8 +29,8 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that saves Harvest Moon to a given diary: walk to the diary, choose "Make diary entry and then sleep", pick the card slot and the diary, answer the overwrite question, and wait until the morning shows, checking each screen. E070 took eight `redux-control` calls with a screenshot to read after each. `save-diary` does it in one call, checking each screen against reference screenshots kept in `local/` ([`save-diary`](tooling.md#save-to-a-diary)).
 - [x] Write a module that builds an edited card from named field edits, by image offset with the checksums recomputed, and prints named fields from RAM or from a diary of a card copy. E052, E053, and E071 each copied a scratch card builder and a field printer. `card-fields` does both ([Edit and show save fields by name](tooling.md#edit-and-show-save-fields-by-name)).
 - [x] Add a `route` subcommand that walks the farmer to an animal by its record, such as `animals.livestock[0]`, faces it, and presses X, retrying while the animal walks. E072 wrote that loop by hand twice. Done as `route animal` ([Record and walk routes](tooling.md#record-and-walk-routes)).
-- [ ] Add a check of the Markdown files' relative links and heading anchors, as a test that runs with the others. Version 7's publishing wrote that check inline three times.
-- [ ] Add an `evidence-log` script that lists each entry's ID, title, and the start of its conclusion, for drafting a version's Changes entry, and prints the entries' links.
+- [x] Add a check of the Markdown files' relative links and heading anchors, as a test that runs with the others. Version 7's publishing wrote that check inline three times. Done as `tests/test_markdown_links.py` ([Scripts](tooling.md#scripts)).
+- [x] Add an `evidence-log` script that lists each entry's ID, title, and the start of its conclusion, for drafting a version's Changes entry, and prints the entries' links ([List evidence log entries](tooling.md#list-evidence-log-entries)).
 
 ## Harvest Moon: Back to Nature
 
