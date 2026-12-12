@@ -87,6 +87,8 @@ Before you plan new play, read the bytes you're interested in across every card 
 
 ### 6. Confirm by editing
 
+For Harvest Moon, build each edited card with [`card-fields edit`](tooling.md#edit-and-show-save-fields-by-name), and read the results with `card-fields show` from the saved card or from RAM. Keep the commands in the evidence log's change. A scratch script that writes bytes at offsets gets copied from one experiment to the next, and reading RAM at a guessed address gave wrong bytes in E071.
+
 For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
 
 To find a field's size, set a byte that only the larger size would read. For example, set a money value's fourth byte to 1 and its low bytes to 100. If the game shows 100, the field is 3 bytes or fewer; Harvest Moon showed its maximum, 9,999,999, so it reads all 4 ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
