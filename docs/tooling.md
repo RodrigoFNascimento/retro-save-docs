@@ -44,7 +44,7 @@ To try a spec without installing anything, use the [Kaitai Struct Web IDE](https
 
 ## Scripts
 
-The scripts live in `src/retrosave/`, and their tests in `tests/`. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository:
+The scripts live in `src/retrosave/`, and their tests in `tests/`. A test can reuse another test file's helpers, such as `make_png`, with `from test_screen import make_png`: `tests/` isn't a package, so `from tests.test_screen` fails. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository:
 
 ```powershell
 uv run pytest
@@ -213,7 +213,7 @@ Then it goes from the title to a loaded save, the way the game's profile in `loa
 
 It knows the title menu and the diary list by comparing a part of the screen with reference screenshots in `local/games/GAME/screens/`: for Harvest Moon, `title-menu.png` and `diary-list.png`. They are screenshots of the game, so they stay in `local/`. Make them once with `redux-control --screenshot` while the game shows each screen, or give another folder with `--screens`.
 
-- `--save-state SLOT` saves a state once the room shows, so that you can [retry from it](#run-faster-and-retry-from-a-save-state). It overwrites what the slot held.
+- `--save-state SLOT` saves a state once the room shows, so that you can [retry from it](#run-faster-and-retry-from-a-save-state). It overwrites what the slot held. Pick a slot whose state you no longer need, from your list of what each slot holds: an agent's permission check refused a first run with `--save-state 9`, because it would have overwritten slot 9's state.
 - `--keep-screens DIR` writes each screenshot that the script takes to DIR, numbered, so that you can see where a load stopped.
 - `--no-restart` drives the emulator that is running, from its start, without a card.
 
