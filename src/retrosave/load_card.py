@@ -58,6 +58,9 @@ class ScreenCheck:
     reference: str  # the file name in the screens folder
     box: tuple[int, int, int, int]  # left, top, right, bottom; right and bottom excluded
     limit: float  # the largest mean difference, in grey levels, that still matches
+    # Where the screenshot's box sits relative to the reference's, such as a
+    # cursor on a lower row of a list.
+    offset: tuple[int, int] = (0, 0)
 
 
 @dataclass(frozen=True)
@@ -104,13 +107,16 @@ def grey(image: Image, x: int, y: int) -> float:
     return (r * 299 + g * 587 + b * 114) / 1000
 
 
-def difference(image: Image, reference: Image, box: tuple[int, int, int, int]) -> float:
-    """The mean difference in grey levels between two images inside a box."""
+def difference(image: Image, reference: Image, box: tuple[int, int, int, int],
+               offset: tuple[int, int] = (0, 0)) -> float:
+    """The mean difference in grey levels between a box of the reference and
+    the same box of the image, moved by `offset`."""
     left, top, right, bottom = box
+    dx, dy = offset
     total = 0.0
     for y in range(top, bottom):
         for x in range(left, right):
-            total += abs(grey(image, x, y) - grey(reference, x, y))
+            total += abs(grey(image, x + dx, y + dy) - grey(reference, x, y))
     return total / ((right - left) * (bottom - top))
 
 
@@ -165,9 +171,9 @@ class Driver:
             time.sleep(0.02)
         return now
 
-    def press(self, button: str, wait: int) -> None:
-        self.client.press(button, 10)
-        self.wait(10 + wait)
+    def press(self, button: str, wait: int, frames: int = 10) -> None:
+        self.client.press(button, frames)
+        self.wait(frames + wait)
 
     def screenshot(self, label: str) -> bytes:
         png = self.client.screenshot()
@@ -177,6 +183,18 @@ class Driver:
             (self.keep / f"{self.shots:02}-{label}.png").write_bytes(png)
         return png
 
+    def wait_for_room(self, room_bytes: int, room_wait: int, room_tries: int) -> int:
+        """Take a screenshot every room_wait frames until one is larger than room_bytes."""
+        for tries in range(1, room_tries + 1):
+            frame = self.wait(room_wait)
+            size = len(self.screenshot("room"))
+            if size > room_bytes:
+                self.log(f"in a room at frame {frame}, after {tries} checks ({size} bytes)")
+                return frame
+        raise LoadError(f"no room after {room_tries} checks of {room_wait} frames "
+                        f"(last screenshot {size} bytes); an event over a black screen looks the same, "
+                        "so look at the screen or read RAM before you call the game stuck")
+
     def matches(self, check: ScreenCheck, label: str) -> tuple[bool, float]:
         path = self.screens / check.reference
         try:
@@ -184,7 +202,7 @@ class Driver:
         except OSError as error:
             raise LoadError(f"no reference screenshot {path}: {error}") from error
         shown = decode_png(self.screenshot(label))
-        score = difference(shown, reference, check.box)
+        score = difference(shown, reference, check.box, check.offset)
         return score <= check.limit, score
 
     def load(self, profile: GameProfile, save_state: int | None = None) -> int:
@@ -206,18 +224,11 @@ class Driver:
         self.log(f"list of saves shown (difference {score:.1f})")
         for button, wait in profile.pick_save:
             self.press(button, wait)
-        for tries in range(1, profile.room_tries + 1):
-            frame = self.wait(profile.room_wait)
-            size = len(self.screenshot("room"))
-            if size > profile.room_bytes:
-                self.log(f"in a room at frame {frame}, after {tries} checks ({size} bytes)")
-                if save_state is not None:
-                    self.client.save_state(save_state)
-                    self.log(f"saved state {save_state}")
-                return frame
-        raise LoadError(f"no room after {profile.room_tries} checks of {profile.room_wait} frames "
-                        f"(last screenshot {size} bytes); an event over a black screen looks the same, "
-                        "so look at the screen or read RAM before you call the load stuck")
+        frame = self.wait_for_room(profile.room_bytes, profile.room_wait, profile.room_tries)
+        if save_state is not None:
+            self.client.save_state(save_state)
+            self.log(f"saved state {save_state}")
+        return frame
 
 
 def stop_emulator() -> None:

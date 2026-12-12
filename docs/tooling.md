@@ -221,6 +221,24 @@ The script exits with 0 when a room shows, with 2 when a screen doesn't show or 
 
 With PCSX-Redux 33635.20261208.1.x64 at real-time speed, `load-card e069-z-base` loaded the Harvest Moon card E069 had built, in one call: the title menu showed after 9 presses of START, the diary list matched its reference, and a room showed at frame 5,017, after 10 checks. The area head read place 0/2, the house, and the last screenshot showed the farmer in it. The reference screenshots were E069's, taken with the same emulator and disc.
 
+### Save to a diary
+
+`save-diary` saves Harvest Moon: Back to Nature to a diary in PCSX-Redux and waits for the next morning. Run it with the farmer in his house:
+
+```powershell
+uv run save-diary 2
+```
+
+It walks the farmer to the diary with [`route`](#record-and-walk-routes)'s walk, opens it with a short press of X, moves the cursor to "Make diary entry and then sleep", picks memory card slot 1, or 2 with `--card-slot 2`, and the diary you give, 1 to 3. When the game asks "OK to overwrite this diary?", whose cursor starts on No, it moves to Yes and confirms. Then it takes a screenshot every 120 frames, 30 times at most, until one is the size of a room. With `--no-walk`, it opens the diary from where the farmer stands.
+
+Before each press that picks a row, it checks the screen against reference screenshots in `local/games/harvest-moon-back-to-nature/screens/`, as [`load-card`](#load-a-card-into-pcsx-redux) does: `diary-menu.png`, the diary's menu with the cursor on its first row; `save-card-slots.png`, the memory card slots; `save-list.png`, the list of diaries to save to with the cursor on Diary 1; and `save-overwrite.png`, the overwrite question with the cursor on Yes. A cursor on a lower row is checked against the first row's cursor in the reference, moved down by the rows' spacing. When a screen doesn't match, the script stops with exit code 2 before the next press, and prints how far each screen was from its reference. `--keep-screens DIR` keeps each screenshot it takes.
+
+The game writes the card file in PCSX-Redux's `memcards/` folder; copy it to your `cards/` folder to keep it.
+
+Keep a screen check's box on text that differs between screens, and its limit low. A box of sparse text over a plain fill scores close to another screen with text in the same place: the first run's check for the overwrite question, over the whole message box with a limit of 25, scored 16 against "Saving to memory card slot 1", matched it, and pressed Up during the save. The save still finished. On the screens of E070 and of these runs, a box scored 0 to 4 against its own screen and 14 to 38 against the others, so the text boxes now match up to 8. A cursor on the right row scored up to 14, because the row's own background differs a little from the first row's, and about 40 on a wrong row, so the cursors match up to 20.
+
+With PCSX-Redux 33635.20261208.1.x64 at real-time speed, after `load-card 010-bought-chicken-saved`, `save-diary 2` saved over Diary 2, which the first run had made, through the overwrite question, and `save-diary 3` saved to the empty Diary 3 without one. Each call took about 30 seconds and woke in the house. The card then held Diary 1 at day index 4, as loaded, Diary 2 at day index 6, and Diary 3 at day index 7.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
