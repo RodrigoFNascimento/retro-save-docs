@@ -39,7 +39,9 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / "local"
 EMULATOR_DIR = LOCAL / "emulators" / "pcsx-redux"
 CONTROL_SCRIPT = ROOT / "src" / "retrosave" / "lua" / "pcsx_redux_control.lua"
-PROCESS_NAMES = ("pcsx-redux.main.exe", "pcsx-redux.exe")
+# The emulator runs from an image named pcsx-redux.main, without .exe, which
+# pcsx-redux.exe starts.
+PROCESS_NAMES = ("pcsx-redux.main", "pcsx-redux.exe")
 START_TIMEOUT = 60.0  # seconds for the new emulator's web server to answer
 STALL_TIMEOUT = 30.0  # seconds without a new frame before the game counts as stopped
 NEW_EMULATOR_FRAMES = 600  # a new emulator's control script has counted fewer frames than this
