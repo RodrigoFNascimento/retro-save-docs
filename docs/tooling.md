@@ -187,6 +187,10 @@ When a game stops, the emulator stops counting frames too, and `redux-control` w
 
 To read more than 4 bytes from a script, such as a 0x30-byte animation block, call `ReduxClient.read_ram()` from `retrosave.emulator_link`, which returns all 2 MiB, and slice it: offset 0 is address 0x80000000. `ReduxClient.read` returns at most 4 bytes, and `redux-control --show` reads 1, 2, or 4 ([E067](../games/harvest-moon-back-to-nature/evidence-log.md#e067-load-saves-with-the-players-last-hidden-fields-edited)).
 
+The save image isn't one block in RAM: each region has its own address. Harvest Moon's animals, from image offset 0, are at 0x800742EC, but the farmer's hands and the coop's eggs aren't at 0x800742EC plus their image offset, and reading them there gave wrong bytes. Find each region's address from a field you already know in it, such as the farmer's position for the player, before you read its other fields ([E071](../games/harvest-moon-back-to-nature/evidence-log.md#e071-load-saves-with-a-held-farm-action-and-with-animal-flag-bits-set)).
+
+The project has no image library, so a script can't crop or enlarge a screenshot. To see a small part of the screen, take the screenshot and read it whole, or compare boxes with `load_card.difference`.
+
 Don't write an item into a character's hands that the game didn't put there itself. In Harvest Moon, the farmer stopped answering the D-pad after X with a basket written into his hands, and a later test had to start again from a save state ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
 A loaded idle count can keep a character from moving. In Harvest Moon, a save whose idle frames were 101 or more put the farmer to sleep on the floor as soon as the house showed, and he lay down again after each press that woke him; neither the D-pad nor `route` moved him. Write 0 to the idle frames, at 0x80071A1A, then wake him with a press ([E045](../games/harvest-moon-back-to-nature/evidence-log.md#e045-load-saves-with-the-players-hidden-fields-edited)).

@@ -573,7 +573,7 @@ Each night, the game updates the animal records as the decompilation's end-of-da
 - The dog and the horse lose 5 hearts value when it rained and they're outside: the dog's record has area 1, the farm.
 - A fed pond's fish each gain a day. A fish of 10 days or more becomes a medium fish, and of 20 days or more a large one. The night clears the pond's fed flag and counts the fish into image offset 0x1F30.
 
-In the decompilation, the night also rolls sickness for animals with no hearts, death for animals sick for 3 days or more, and death by old age for chickens from age 3, sheep from 3, and cows from 8. These weren't tested.
+In the decompilation, the night also rolls sickness for animals with no hearts, death for animals sick for 3 days or more, and death by old age for chickens from age 3, sheep from 3, and cows from 8. These weren't tested. E071 saw a sickness death: Joan, 2 days sick on card copy 031, reached 3 overnight and died, with bit 8. Before a night test, check the animals' days sick, and set them to 0 unless the test needs them, so that a random death doesn't change the result ([E071](evidence-log.md#e071-load-saves-with-a-held-farm-action-and-with-animal-flag-bits-set)).
 
 ### Pond
 
