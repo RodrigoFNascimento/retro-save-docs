@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 6
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 7
   ks-version: '0.11'
   endian: le
 doc: |
@@ -431,7 +431,12 @@ types:
           keeps a farm action through the load; and bit 19, died of old age,
           which hides a dead animal from the death event, so its record
           stays. The field stays hypothesized, because the report counts
-          bytes and bits 10 to 12, 14, 18, and 20 to 31 are untested.
+          bytes and bits 10 to 12, 14, 18, and 20 to 31 are untested. No
+          experiment settles them: the decompilation uses them for moments
+          while the game runs, such as an event (bit 10), a cue (bit 11), a
+          contest entry (bit 18), or a harvest sprite's walk (bits 26 to
+          29), which a save made at the diary doesn't hold, and bits 11, 21,
+          23, and 27 appeared in saved records without changing a load.
       - id: position
         type: vector
         doc: |

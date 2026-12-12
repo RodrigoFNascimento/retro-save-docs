@@ -4,7 +4,7 @@ This folder documents the save layout of Harvest Moon: Back to Nature for the Pl
 
 ## Save layout
 
-[Save layout](save-layout.md) is the write-up of the save's layout, version 6: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
+[Save layout](save-layout.md) is the write-up of the save's layout, version 7: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. `compile-specs` compiles both to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
 
 ## Versions
 
