@@ -577,6 +577,8 @@ Each night, the game updates the animal records as the decompilation's end-of-da
 
 In the decompilation, the night also rolls sickness for animals with no hearts, death for animals sick for 3 days or more, and death by old age for chickens from age 3, sheep from 3, and cows from 8. These weren't tested. E071 saw a sickness death: Joan, 2 days sick on card copy 031, reached 3 overnight and died, with bit 8. Before a night test, check the animals' days sick, and set them to 0 unless the test needs them, so that a random death doesn't change the result ([E071](evidence-log.md#e071-load-saves-with-a-held-farm-action-and-with-animal-flag-bits-set)).
 
+A saved kind doesn't survive the farm's start: the game remakes a cow's or sheep's kind from its growth days, so a saved cow with growth days 0 became a calf. To load a grown animal, set its growth days too ([E072](evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
+
 ### Pond
 
 The pond is 99 fish of 4 bytes from image offset 0x1568, then a 2-byte fed value at 0x16F4 and 2 bytes of padding. Each fish is an item ID, 0xA3 for a small fish, 0xA2 for a medium one, and 0xA1 for a large one, or 0 for none, and a 2-byte count of days. Bit 0 of the fed value is set when you feed the fish. Status: verified for the first three fish and the fed value; the padding is hypothesized ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). In the decompilation, a fish of 30 days goes back to 20 and may spawn small fish, fewer as the pond fills.
