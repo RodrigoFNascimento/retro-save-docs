@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E022: Run 30 events and compare their flags
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and the events that `suikoden-events` lists.
+- **Change:** a script picked every event that starts by position, tests only flags and the position, sets at least one flag still hypothesized, and has at most 70 commands, no change of area, no choice, and no change to the party. 30 events fit. For each, a save was placed in the middle of the trigger, with the trigger's flags set or cleared, and up to 7 saves were packed on a card (`e022-events1` to `e022-events5`). The flags that the event's script sets were written down before the run. Each event was then paged through with X, until its flags were set or 25 to 30 seconds had passed, and the bytes from 0x414 to 0x513 were compared with the save.
+- **Bytes changed:** results:
+  - **First run.** 19 events were reached. 14 set all the flags expected. Four didn't within the time: `VB5AG:0:5`, `VB3:7:5`, `VB6:0:7`, and `VA1:1:19`. The game froze in `VH1:6:6`, and the run stopped there.
+  - **Party.** Script command 0x3B lists the characters who act in an event. The three misses other than `VA1:1:19`, and the freeze, needed someone who wasn't in the party. On cards `e022-party1` to `e022-party3`, the party matched the event's list, and all four set their flags.
+  - **All runs.** 29 of the 30 events set the flags expected. `VA1:1:19`, where Ted joins, never started, with Ted in the party or without him, and why isn't known.
+  - **Other flags.** Two more bits went on: 0x419 bit 7 with `VA1:5:2`, and 0x41A bit 7 with `VA3:1:26`. `VA1:5:1` and `VA3:1:23`, on the same screens, set them, and ran first. When the run stopped, 0x43A bit 2 was on in `VF3:0:0` and `VF2:0:0`, and bit 1 in `VA7:0:2`: script command 0x42 switches bits of that byte (E017). No flag went off.
+- **Conclusion:** the flags that these events set are the ones their scripts name (status: verified, for the 32 flags that [Event flags](event-flags.md) marks with this entry). What each one means still comes from reading the event. That 29 of 30 agree supports the rest of the list, which stays hypothesized.
+
 ## E021: Trace the area byte's bit 7 and the play time's reset, and run a battle
 
 - **Date:** 2026-12-26

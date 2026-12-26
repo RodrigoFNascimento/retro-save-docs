@@ -304,6 +304,8 @@ An edit is an offset from the start of the save, then `=` and hex bytes, `=u8:`,
 
 To run an event from Suikoden's scripts, set the area, the screen, and the position, and make its conditions true. Take the area byte from [the table of places](../games/suikoden/save-layout.md#places), not from the file's name: three cards of [E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) loaded the wrong place before the table was found. An event's record in the area file starts with its position, two 16-bit values, and a trigger without condition 5 starts by itself. Condition 5 waits for a press.
 
+Give the save the party that the event expects. Script command 0x3B lists the characters who act in it, after a count, and an event that moves someone who isn't in the party stalls, or freezes the game. Set the party's size at 0x287, the characters at 0x28C, and their order at 0x292, as in `0x287=03 0x28c=080204ffffff 0x292=000102ffffff` ([E022](../games/suikoden/evidence-log.md#e022-run-30-events-and-compare-their-flags)). In a script that waits for frames, stop when the frame count stands still, as `load_card.Driver.wait` does: `ReduxClient.wait_frames` waits forever on a frozen game. Set the castle's level at 0x2B8 for an event in the castle, or that leads there: at level 0, the party can end up in an area that doesn't exist.
+
 ### Watch the save in RAM
 
 `probe-save` runs steps in PCSX-Redux, and after each one prints the bytes of the save's copy in RAM that changed, by save offset. It supports Suikoden. Load a card first, then page through an event:

@@ -50,12 +50,12 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x419 bit 4 | Ted said that he could sleep at last, after handing over the rune | `VA1:1:25` | 2 | Text | Hypothesized |
 | 0x419 bit 5 | Kraze came for Ted, and the party escaped while Ted stayed behind | `VA1:1:33` | 15 | Text | Hypothesized |
 | 0x419 bit 6 | Automatic scene in VA1 screen 0 has run | `VA1:0:41` | 19 | Script | Hypothesized |
-| 0x419 bit 7 | Marie let the soaked party hide from the Imperial soldiers | `VA1:5:1` | 23 | Text | Hypothesized |
-| 0x41A bit 0 | Gremio warned the hero not to wander around | `VA1:5:2` | 2 | Text | Hypothesized |
+| 0x419 bit 7 | Marie let the soaked party hide from the Imperial soldiers | `VA1:5:1` | 23 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x41A bit 0 | Gremio warned the hero not to wander around | `VA1:5:2` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41A bit 1 | Imperial soldiers confronted the hero, and Viktor stepped in to defuse things | `VA1:3:16` | 5 | Text | Hypothesized |
 | 0x41A bit 2 | Viktor offered an escape plan and joined the party | `VA1:0:37` | 2 | Text | Hypothesized |
 | 0x41A bit 3 | Viktor bribed the guards, and the party agreed to head for Lenankamp | `VA1:0:43` | 10 | Text | Hypothesized |
-| 0x428 bit 2 | Gremio woke the hero after Teo left and joined the party | `VA1:2:22` | 9 | Text | Hypothesized |
+| 0x428 bit 2 | Gremio woke the hero after Teo left and joined the party | `VA1:2:22` | 9 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x428 bit 5 | Futch introduced Black and flew the party toward Magician's Island | `VAA:0:10` | 6 | Text | Hypothesized |
 | 0x42C bit 6 | Viktor brushed off thanks and admitted trying to skip paying for a meal | `VA1:0:42` | 2 | Text | Hypothesized |
 | 0x42D bit 0 | Viktor and Flik joined the party in VAC | `VAC:0:15` | 3 | Text | Hypothesized |
@@ -125,13 +125,13 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x41A bit 4 | The party arrived in Lenankamp, and Viktor left the party | `VA3:0:11` | 2 | Text | Hypothesized |
 | 0x41A bit 5 | The party visited the Keyaki Inn and fled when soldiers hunted fugitives | `VA3:2:11` | 5 | Text | Hypothesized |
 | 0x41A bit 6 | Someone urged the party to hurry away and avoid capture | `VA3:2:9` | 4 | Text | Hypothesized |
-| 0x41A bit 7 | Odessa greeted Viktor's new friends and told them to follow | `VA3:1:23` | 3 | Text | Hypothesized |
+| 0x41A bit 7 | Odessa greeted Viktor's new friends and told them to follow | `VA3:1:23` | 3 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41B bit 0 | Odessa introduced herself as leader of the Liberation Army | `VA3:1:24` | 9 | Text | Hypothesized |
 | 0x41B bit 7 | Odessa showed the fire spear plans and asked the party for help | `VA3:1:7` | 3 | Text | Hypothesized |
 | 0x41C bit 0 | Odessa set out for Sarady with the blueprint and joined the party | `VA3:1:6` | 7 | Text | Hypothesized |
 | 0x41D bit 5 | Imperials attacked the hideout, and Odessa left the party to respond | `VA3:2:5` | 24 | Text | Hypothesized |
 | 0x41D bit 6 | Automatic scene in VA3 screen 1 has run after the hideout alarm | `VA3:1:25` | 2 | Script | Hypothesized |
-| 0x41D bit 7 | Odessa cried out, and the party hurried toward the noise | `VA3:1:26` | 1 | Text | Hypothesized |
+| 0x41D bit 7 | Odessa cried out, and the party hurried toward the noise | `VA3:1:26` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41E bit 0 | A battle took place in VA3 screen 1 at the hideout | `VA3:1:35` | 11 | Script | Hypothesized |
 | 0x41E bit 1 | Odessa died after saving a child and leaving the party two requests | `VA3:1:39` | 31 | Text | Hypothesized |
 | 0x41E bit 2 | The party decided to go to Seika to find Mathiu | `VA3:2:8` | 5 | Text | Hypothesized |
@@ -145,7 +145,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x416 bit 0 | Luc tested the party and welcomed them to see Leknaat | `VA4:3:4` | 3 | Text | Hypothesized |
+| 0x416 bit 0 | Luc tested the party and welcomed them to see Leknaat | `VA4:3:4` | 3 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x416 bit 1 | Leknaat greeted the Imperial messengers and led the hero away | `VA4:10:8` | 8 | Text | Hypothesized |
 | 0x416 bit 2 | Leknaat handed over the Astral Conclusions | `VA4:11:3` | 28 | Text | Hypothesized |
 | 0x416 bit 4 | Futch flew the party to the destination and waited there | `VA4:0:9` | 4 | Text | Hypothesized |
@@ -180,8 +180,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x417 bit 6 | Kanaan sent Pahn ahead as the party started up Mt. Seifu | `VA7:0:2` | 1 | Text | Hypothesized |
-| 0x417 bit 7 | Ted used a mysterious power and declined to explain it | `VA7:9:5` | 5 | Text | Hypothesized |
+| 0x417 bit 6 | Kanaan sent Pahn ahead as the party started up Mt. Seifu | `VA7:0:2` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x417 bit 7 | Ted used a mysterious power and declined to explain it | `VA7:9:5` | 5 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x418 bit 0 | The party defeated and captured the Mt. Seifu bandits | `VA7:13:5` | 20 | Text | Hypothesized |
 | 0x42C bit 7 | Kanaan rushed the party down the mountain toward Rockland | `VA7:0:3` | 1 | Text | Hypothesized |
 | 0x43F bit 3 | The party has visited Mt. Seifu | `VA7:0:6` | 0 | Script | Hypothesized |
@@ -221,7 +221,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x41E bit 5 | Mathiu learned of Odessa's death and refused the earring | `VB1:0:12` | 5 | Text | Hypothesized |
 | 0x41E bit 6 | Mathiu refused to have anything to do with Odessa | `VB1:5:10` | 1 | Text | Hypothesized |
-| 0x41E bit 7 | Imperial soldiers headed toward Mathiu's house | `VB1:0:7` | 4 | Text | Hypothesized |
+| 0x41E bit 7 | Imperial soldiers headed toward Mathiu's house | `VB1:0:7` | 4 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41F bit 0 | Mathiu refused Imperial service, and the party fought the soldiers | `VB1:5:11` | 6 | Text | Hypothesized |
 | 0x41F bit 1 | Mathiu lamented the killing in front of children | `VB1:5:13` | 4 | Text | Hypothesized |
 | 0x41F bit 2 | Mathiu revealed Odessa was his sister and joined the cause | `VB1:5:15` | 4 | Text | Hypothesized |
@@ -260,8 +260,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x421 bit 4 | No script or program code found that sets it | `VB3:0:16` use | 1 | None | Unknown |
 | 0x421 bit 5 | Krin asked about the item and suggested returning to the inn | `VB3:0:16` | 5 | Text | Hypothesized |
 | 0x421 bit 6 | Lepant got his sword back and learned Eileen had been taken | `VB3:2:7` | 8 | Text | Hypothesized |
-| 0x421 bit 7 | Lepant demanded to see the commander who arrested his wife | `VB3:0:18` | 5 | Text | Hypothesized |
-| 0x422 bit 0 | Lepant forced a way into Kraze's residence | `VB3:5:5` | 3 | Text | Hypothesized |
+| 0x421 bit 7 | Lepant demanded to see the commander who arrested his wife | `VB3:0:18` | 5 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x422 bit 0 | Lepant forced a way into Kraze's residence | `VB3:5:5` | 3 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x422 bit 1 | Lepant, facing many opponents, asked for help and joined the party | `VB3:5:13` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x422 bit 2 | The party confronted Eileen's captor, and Lepant demanded her return | `VB3:9:6` | 4 | Text | Hypothesized |
 | 0x422 bit 3 | Pahn refused the captor's order, and Eileen's captor was spared | `VB3:9:8` | 10 | Text | Hypothesized |
@@ -270,7 +270,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x422 bit 6 | Pahn apologized and rejoined, asking the commander to forgive him | `VB3:9:1` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x422 bit 7 | Lepant left Eileen to join, and she insisted on coming along | `VB3:9:3` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x43B bit 2 | The party has visited Kouan | `VB3:0:6` | 0 | Script | Hypothesized |
-| 0x442 bit 6 | Cleo and Gremio appealed to the hero in VB3 | `VB3:7:5` | 1 | Text | Hypothesized |
+| 0x442 bit 6 | Cleo and Gremio appealed to the hero in VB3 | `VB3:7:5` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x443 bit 6 | Krin let the party in and waited outside | `VB3:0:15` | 2 | Text | Hypothesized |
 | 0x443 bit 7 | The party has left Kouan for the world map | `VB3:0:17` | 3 | Script | Hypothesized |
 | 0x4C2 bit 2 | Treasure taken: Water rune piece | `VB3:6:1` | 1 | Object | Hypothesized |
@@ -310,7 +310,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x423 bit 4 | An elf sighting caused a stir, and Kirkis led to a secret trail | `VB6:0:7` | 4 | Text | Hypothesized |
+| 0x423 bit 4 | An elf sighting caused a stir, and Kirkis led to a secret trail | `VB6:0:7` | 4 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x423 bit 5 | Kirkis found the Kobold Village deserted | `VB6:6:5` | 2 | Text | Hypothesized |
 | 0x423 bit 6 | Kuromimi accused humans of taking away his friends | `VB6:6:7` | 3 | Text | Hypothesized |
 | 0x424 bit 0 | Kuromimi spoke of sickness, and the party headed for the Elf Village | `VB6:6:9` | 3 | Text | Hypothesized |
@@ -340,7 +340,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x427 bit 6 | An intruder infiltrated the Liberation Army headquarters and was confronted | `VB5A2:4:17` | 9 | Text | Hypothesized |
 | 0x427 bit 7 | Pahn, Gremio, and Viktor settled who guards the hero overnight | `VB5A2:4:19` | 6 | Text | Hypothesized |
 | 0x428 bit 0 | Gremio greeted the hero in the morning and joined the party | `VB5A2:0:6` | 3 | Text | Hypothesized |
-| 0x428 bit 1 | Kirkis explained the route to his village through the Forest Village | `VB5AG:0:5` | 2 | Text | Hypothesized |
+| 0x428 bit 1 | Kirkis explained the route to his village through the Forest Village | `VB5AG:0:5` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x42A bit 4 | Krin and Kasumi argued over whether a captured stranger was a spy | `VB5AG:0:6` | 27 | Text | Hypothesized |
 | 0x431 bit 0 | The party returned from the Dragon Knights and questioned the captive Taggart | `VB5C4:0:134` | 18 | Text | Hypothesized |
 | 0x431 bit 1 | The hero was told that harder battles were coming and would need sacrifices | `VB5C4:3:7` | 11 | Text | Hypothesized |
@@ -420,7 +420,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x424 bit 2 | Kuromimi complained that the dwarves keep the sickness cure secret | `VC1:8:2` | 3 | Text | Hypothesized |
+| 0x424 bit 2 | Kuromimi complained that the dwarves keep the sickness cure secret | `VC1:8:2` | 3 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x425 bit 0 | The party returned from the Dwarves' Village too late | `VC1:5:4` | 3 | Text | Hypothesized |
 | 0x43B bit 6 | The party has visited Dwarf Trail | `VC1:0:0` | 0 | Script | Hypothesized |
 | 0x43C bit 2 | The party returned from the Dwarves' Village too late | `VC1:5:4` | 0 | Text | Hypothesized |
@@ -450,8 +450,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x428 bit 7 | Examined spot in VC3 screen 5, event 3 | `VC3:5:3` | 2 | Script | Hypothesized |
 | 0x429 bit 0 | Examined spot in VC3 screen 5, event 5 | `VC3:5:5` | 2 | Script | Hypothesized |
 | 0x429 bit 1 | Examined spot in VC3 screen 5, event 7 | `VC3:5:7` | 2 | Script | Hypothesized |
-| 0x429 bit 2 | Automatic scene in VC3 screen 15, event 2 has run | `VC3:15:2` | 3 | Script | Hypothesized |
-| 0x429 bit 3 | Automatic scene in VC3 screen 15, event 5 has run | `VC3:15:5` | 3 | Script | Hypothesized |
+| 0x429 bit 2 | Automatic scene in VC3 screen 15, event 2 has run | `VC3:15:2` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x429 bit 3 | Automatic scene in VC3 screen 15, event 5 has run | `VC3:15:5` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x429 bit 4 | Automatic scene in VC3 screen 15, event 8 has run | `VC3:15:8` | 3 | Script | Hypothesized |
 | 0x429 bit 5 | Automatic scene in VC3 screen 15, event 11 has run | `VC3:15:11` | 3 | Script | Hypothesized |
 | 0x429 bit 6 | Automatic scene in VC3 screen 15, event 14 has run | `VC3:15:14` | 3 | Script | Hypothesized |
@@ -583,7 +583,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4C8 bit 3 | Treasure taken: Sound setting 0 | `VD5:7:14` | 1 | Object | Hypothesized |
 | 0x4C8 bit 4 | Treasure taken: Half helmet | `VD5:7:15` | 1 | Object | Hypothesized |
 | 0x4D8 bit 0 | The party got past an Imperial soldier by claiming Milich's orders | `VD5:0:1` | 7 | Text | Hypothesized |
-| 0x4D8 bit 1 | Flik and the party rescued Liukan from his cell | `VD5:7:0` | 23 | Text | Hypothesized |
+| 0x4D8 bit 1 | Flik and the party rescued Liukan from his cell | `VD5:7:0` | 23 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4D8 bit 2 | Milich unleashed man-eating spores on the party during the prison rescue | `VD5:1:0` | 50 | Text | Hypothesized |
 | 0x4D8 bit 3 | Automatic scene in VD5 screen 1 has run | `VD5:1:13` | 4 | Script | Hypothesized |
 | 0x4D8 bit 4 | An Imperial guard challenged the party and started a battle | `VD5:7:1` | 5 | Text | Hypothesized |
@@ -661,7 +661,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4DF bit 3 | Cleo encouraged Hix, who felt too weak to fight | `VE1:1:3` | 3 | Text | Hypothesized |
 | 0x4DF bit 4 | Viktor and Cleo greeted the hero in the morning | `VE1:1:9` | 46 | Text | Hypothesized |
 | 0x4DF bit 6 | Neclord came for Tengaar and Viktor attacked him | `VE1:0:5` | 13 | Text | Hypothesized |
-| 0x4DF bit 7 | Viktor asked whether someone had come to their senses | `VE1:1:11` | 13 | Text | Hypothesized |
+| 0x4DF bit 7 | Viktor asked whether someone had come to their senses | `VE1:1:11` | 13 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E0 bit 0 | The party showed Zorak the talking sword as a wedding invitation arrived | `VE1:0:17` | 45 | Text | Hypothesized |
 | 0x4E0 bit 1 | Hix explained that as a novice he may not go to war | `VE1:0:18` | 0 | Text | Hypothesized |
 | 0x4E0 bit 2 | Tengaar agreed to go with Neclord to protect the villagers | `VE1:0:6` | 37 | Text | Hypothesized |
@@ -689,7 +689,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E1 bit 0 | Fukien explained the 108 Stars and joined to help against Neclord | `VE2:1:0` | 9 | Text | Hypothesized |
 | 0x4E1 bit 1 | Fukien led the party to the entrance of the Cave of the Past | `VE2:0:0` | 19 | Text | Hypothesized |
 | 0x4E1 bit 2 | The talking sword cursed the party as Viktor awakened it | `VE2:22:0` | 21 | Text | Hypothesized |
-| 0x4E1 bit 3 | The party returned from the past without Ted | `VE2:23:0` | 7 | Text | Hypothesized |
+| 0x4E1 bit 3 | The party returned from the past without Ted | `VE2:23:0` | 7 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E1 bit 4 | Viktor agreed to pull out the talking sword to fight Neclord | `VE2:22:4` | 30 | Text | Hypothesized |
 | 0x4E1 bit 5 | Automatic scene transition in VE2 screen 0 has run | `VE2:0:12` | 1 | Script | Hypothesized |
 | 0x4E1 bit 6 | Follow-up to getting Old Book Vol. 3 has run | `VE2:1:8` | 2 | Script | Hypothesized |
@@ -736,9 +736,9 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4C9 bit 3 | Treasure taken: Mega medicine | `VF2:8:0` | 1 | Object | Hypothesized |
 | 0x4C9 bit 4 | Treasure taken: Gold necklace | `VF2:10:0` | 1 | Object | Hypothesized |
 | 0x4C9 bit 5 | Treasure taken: Cyclone crystal | `VF2:9:5` | 1 | Object | Hypothesized |
-| 0x4E5 bit 0 | The party reached Seek Valley to look for moonlight weed | `VF2:0:0` | 25 | Text | Hypothesized |
+| 0x4E5 bit 0 | The party reached Seek Valley to look for moonlight weed | `VF2:0:0` | 25 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E5 bit 2 | Automatic scene transition in VF2 screen 0 has run | `VF2:0:1` | 5 | Script | Hypothesized |
-| 0x4E5 bit 4 | The party reached Seek Valley to look for moonlight weed | `VF2:0:0` | 7 | Text | Hypothesized |
+| 0x4E5 bit 4 | The party reached Seek Valley to look for moonlight weed | `VF2:0:0` | 7 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E5 bit 7 | A battle surprised Flik in Seek Valley | `VF2:9:0` | 2 | Text | Hypothesized |
 | 0x4E6 bit 4 | Player interaction in VF2 screen 1 has happened | `VF2:1:2` | 6 | Script | Hypothesized |
 
@@ -755,10 +755,10 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E4 bit 3 | Humphrey introduced the party to Joshua, and Liukan agreed to examine the dragons | `VF3:2:1` | 15 | Text | Hypothesized |
 | 0x4E4 bit 4 | Joshua reported that Futch went alone to Gregminster for the black dragon orchid | `VF3:2:5` | 10 | Text | Hypothesized |
 | 0x4E4 bit 5 | Futch woke and learned the antidote had needed Black's liver | `VF3:2:9` | 29 | Text | Hypothesized |
-| 0x4E4 bit 6 | Humphrey and Flik noted that an alliance was not yet committed | `VF3:1:0` | 17 | Text | Hypothesized |
+| 0x4E4 bit 6 | Humphrey and Flik noted that an alliance was not yet committed | `VF3:1:0` | 17 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E4 bit 7 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 10 | Text | Hypothesized |
 | 0x4F0 bit 0 | The party was offered a flight to Seek Valley on Thrash | `VF3:0:3` | 8 | Text | Hypothesized |
-| 0x4F0 bit 1 | Automatic scene in VF3 screen 0 event 0 has run | `VF3:0:0` | 4 | Script | Hypothesized |
+| 0x4F0 bit 1 | Automatic scene in VF3 screen 0 event 0 has run | `VF3:0:0` | 4 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4F0 bit 4 | The party was offered a flight to Seek Valley on Thrash | `VF3:0:3` | 4 | Text | Hypothesized |
 | 0x4F0 bit 5 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 3 | Text | Hypothesized |
 | 0x4F0 bit 6 | The party was offered a flight home on Thrash | `VF3:0:2` | 3 | Text | Hypothesized |
@@ -803,9 +803,9 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4CA bit 0 | Treasure taken: Sound crystal | `VG2:4:0` | 1 | Object | Hypothesized |
 | 0x4CA bit 1 | Treasure taken: Earth rune piece | `VG2:5:0` | 1 | Object | Hypothesized |
 | 0x4DD bit 0 | Automatic scene transition in VG2 screen 0 has run | `VG2:0:8` | 1 | Script | Hypothesized |
-| 0x4DD bit 1 | First of three short noise events in VG2 has fired | `VG2:0:2` | 3 | Script | Hypothesized |
-| 0x4DD bit 2 | Second of three short noise events in VG2 has fired | `VG2:0:3` | 3 | Script | Hypothesized |
-| 0x4DD bit 3 | Third of three short noise events in VG2 has fired | `VG2:0:4` | 3 | Script | Hypothesized |
+| 0x4DD bit 1 | First of three short noise events in VG2 has fired | `VG2:0:2` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x4DD bit 2 | Second of three short noise events in VG2 has fired | `VG2:0:3` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x4DD bit 3 | Third of three short noise events in VG2 has fired | `VG2:0:4` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 
 ## Secret factory
 
@@ -816,7 +816,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4DB bit 1 | Ronnie confronted Ledon and Kessler and learned who the hero was | `VG3:0:2` | 5 | Text | Hypothesized |
 | 0x4DB bit 2 | Kessler joined after being chased off the mountain | `VG3:0:0` | 2 | Text | Hypothesized |
 | 0x4DB bit 3 | Ledon joined and went ahead down the mountain | `VG3:0:1` | 2 | Text | Hypothesized |
-| 0x4DB bit 4 | Ronnie complained the party was late and pointed them to Mose | `VG3:1:0` | 2 | Text | Hypothesized |
+| 0x4DB bit 4 | Ronnie complained the party was late and pointed them to Mose | `VG3:1:0` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4DB bit 5 | Mose learned of Odessa's fate and handed over the Fire Spears | `VG3:1:2` | 12 | Text | Hypothesized |
 
 ## Moravia
@@ -828,7 +828,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x42C bit 0 | Griffith said the prison was on the castle's top floor | `VH1:1:4` | 2 | Text | Hypothesized |
 | 0x42C bit 1 | The party freed Warren from the prison, and he joined | `VH1:13:2` | 3 | Text | Hypothesized |
 | 0x42C bit 2 | Mathiu trapped Kasim with decoy attacks and asked him to surrender | `VH1:5:1` | 30 | Text | Hypothesized |
-| 0x437 bit 0 | Krin got the party across an obstacle | `VH1:6:6` | 2 | Text | Hypothesized |
+| 0x437 bit 0 | Krin got the party across an obstacle | `VH1:6:6` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x43E bit 3 | The party has visited Moravia | `VH1:0:4` | 0 | Script | Hypothesized |
 | 0x4CA bit 3 | Treasure taken: Taikioku wear | `VH1:2:0` | 1 | Object | Hypothesized |
 | 0x4CA bit 4 | Treasure taken: Mega medicine | `VH1:11:0` | 1 | Object | Hypothesized |
@@ -851,8 +851,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4EA bit 2 | Viktor went to close the floodgate before burning the fortress | `VS1:6:0` | 38 | Text | Hypothesized |
 | 0x4EA bit 3 | Sonya confronted the hero as the oil caught fire and attacked | `VS1:2:0` | 14 | Text | Hypothesized |
 | 0x4EA bit 4 | Sanchez admitted to being the Emperor's spy, and Mathiu was badly injured | `VS2:0:6` | 25 | Text | Hypothesized |
-| 0x4EA bit 5 | Sonya was defeated, and Viktor stopped her from dying | `VS1:2:1` | 37 | Text | Hypothesized |
-| 0x4EA bit 6 | Mathiu urged the hero to be careful | `VS2:0:1` | 5 | Text | Hypothesized |
+| 0x4EA bit 5 | Sonya was defeated, and Viktor stopped her from dying | `VS1:2:1` | 37 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
+| 0x4EA bit 6 | Mathiu urged the hero to be careful | `VS2:0:1` | 5 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4EA bit 7 | Viktor found someone and a battle started | `VS1:6:2` | 2 | Script | Hypothesized |
 | 0x4F4 bit 0 | Mathiu asked whom the hero would take along | `VS2:0:2` | 2 | Text | Hypothesized |
 
@@ -890,7 +890,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E5 bit 1 | Ted returned the Soul Eater rune, and the party got moonlight weed | `VF4:0:0` | 25 | Text | Hypothesized |
 | 0x4E7 bit 0 | Viktor and Cleo found themselves thrown out of the cave | `VI1:0:0` | 4 | Text | Hypothesized |
 | 0x4E7 bit 1 | Automatic scene in VI1 screen 0 event 3 has run | `VI1:0:3` | 2 | Script | Hypothesized |
-| 0x4E7 bit 2 | Automatic scene in VI1 screen 0 event 4 has run | `VI1:0:4` | 2 | Script | Hypothesized |
+| 0x4E7 bit 2 | Automatic scene in VI1 screen 0 event 4 has run | `VI1:0:4` | 2 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E7 bit 3 | The party met a young Ted and his grandfather, the Village Chief | `VI1:0:5` | 13 | Text | Hypothesized |
 | 0x4E7 bit 4 | The Village Chief asked about a woman and told the party to leave | `VI1:0:7` | 13 | Text | Hypothesized |
 | 0x4E7 bit 5 | Windy appeared while the Village Chief was turning the party away | `VI1:3:0` | 17 | Text | Hypothesized |
