@@ -7,10 +7,12 @@ Usage:
 Each area file on the disc holds the area's screens, and each screen a list of
 events: a trigger, which is a list of conditions, and a script of commands. The
 scripts set and clear the event flags at save offset 0x414 and the temporary
-bits at 0x504, recruit characters, and open chests. The script lists every
-place that uses each of them, by area file, screen, and event.
+bits at 0x504, recruit characters, and open chests. An event that is a person
+on the screen can also have a list of conditions that says when they show. The
+script lists every place that uses each of them, by area file, screen, and
+event.
 
-The format comes from reading the game's code (E010 and E011 in
+The format comes from reading the game's code (E010, E011, and E017 in
 games/suikoden/evidence-log.md). It is for the North American release, Rev 1.
 """
 
@@ -139,6 +141,7 @@ class Event:
     flags: int
     conditions: list[tuple[int, bytes]]
     object_flags: list[tuple[int, bytes]]
+    visible: list[tuple[int, bytes]]
     script: int
     steps: list[Step] = field(default_factory=list)
 
@@ -200,17 +203,21 @@ class Area:
                     continue  # one screen of VA1 points at bytes of another
                 flags = struct.unpack("<H", self.take(record + 4, 2))[0]
                 conditions = self.conditions(self.u32(record + 0x10))
-                objects = []
+                objects, visible = [], []
+                shown = self.u32(record + 0xC)
                 if flags & OBJECT_FLAGS:
-                    objects = self.object_flags(self.u32(record + 0xC))
+                    objects = self.object_flags(shown)
+                elif shown:
+                    visible = self.conditions(shown)
+                script = self.u32(record + 0x14)
                 event = Event(
-                    screen, index, flags, conditions, objects, self.u32(record + 0x14)
+                    screen, index, flags, conditions, objects, visible, script
                 )
                 event.steps = self.script(event.script)
                 yield event
 
     def conditions(self, address: int) -> list[tuple[int, bytes]]:
-        """Read a trigger: conditions that must all hold."""
+        """Read a trigger or a visibility list: conditions that must all hold."""
         found = []
         while (op := self.u8(address)) != CONDITION_END:
             if op not in _CONDITIONS:
@@ -284,6 +291,9 @@ class Area:
 
     def text(self, screen: int, step: Step) -> str | None:
         """The text that a command shows, or None if it shows none here."""
+        if step.op == OP_AREA_TEXT:
+            group = self.u32(self.area_text + 4 * step.args[1])
+            return decode_text(self, self.u32(group + 4 * step.args[2]))
         if step.op != OP_TEXT or step.args[1] == 0xFF:
             return None
         entry = self.screen_events + SCREEN_EVENTS_SIZE * screen
@@ -392,16 +402,19 @@ def area_uses(area: Area) -> tuple[dict, dict, dict]:
         def person(number: int, action: str) -> None:
             people[number].append(Use(action, area.name, event.screen, event.index))  # noqa: B023
 
-        for op, args in event.conditions:
+        # A trigger's conditions, then those that show or hide a person.
+        listed = [("if", *condition) for condition in event.conditions]
+        listed += [("show if", *condition) for condition in event.visible]
+        for word, op, args in listed:
             if op in (0x07, 0x08):
-                add(flags, FLAGS_OFFSET, args, "if set" if op == 7 else "if clear")
+                add(flags, FLAGS_OFFSET, args, f"{word} {'set' if op == 7 else 'clear'}")
             elif op in (0x09, 0x0A):
-                add(temps, TEMP_OFFSET, args, "if set" if op == 9 else "if clear")
+                add(temps, TEMP_OFFSET, args, f"{word} {'set' if op == 9 else 'clear'}")
             elif op in (0x0E, 0x0F):
-                person(args[0], "if in party" if op == 0x0E else "if not in party")
+                person(args[0], f"{word} {'' if op == 0x0E else 'not '}in party")
             elif op in (0x10, 0x11, 0x19):
-                action = {0x10: "if active", 0x11: "if never", 0x19: "if ever"}
-                person(args[0], f"{action[op]} recruited")
+                action = {0x10: "active", 0x11: "never", 0x19: "ever"}
+                person(args[0], f"{word} {action[op]} recruited")
         items = [
             step.args[0]
             for step in event.steps
@@ -500,7 +513,10 @@ def _print_scripts(area: Area, text: bool) -> None:
     for event in area.events():
         trigger = " ".join(f"{op:02x}[{args.hex()}]" for op, args in event.conditions)
         objects = " ".join(f"{op:02x}[{args.hex()}]" for op, args in event.object_flags)
+        visible = " ".join(f"{op:02x}[{args.hex()}]" for op, args in event.visible)
         print(f"{area.name}:{event.screen}:{event.index} if {trigger or 'always'}")
+        if visible:
+            print(f"  show if {visible}")
         if objects:
             print(f"  object {objects}")
         for step in event.steps:

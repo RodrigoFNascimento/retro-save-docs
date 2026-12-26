@@ -291,7 +291,7 @@ uv run build-card local/games/suikoden/cards/004-first-save.mcd -o local/games/s
 
 An edit is an offset from the start of the save, then `=` and hex bytes, `=u8:`, `=u16:`, or `=u32:` and a number, `+` and a mask of bits to set, or `-` and a mask of bits to clear. `--in-place` edits the card's own save, which leaves one save for `load-card` to pick. `--add` keeps the original and adds an edited copy, once for each time you give it; change the level at 0x208 to tell the copies apart in the load menu. The script never writes over the base card.
 
-To run an event from Suikoden's scripts, set the area, the screen, and the position, and make its conditions true. Take the area byte from [the table of places](../games/suikoden/README.md#places), not from the file's name: three cards of [E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) loaded the wrong place before the table was found. An event's record in the area file starts with its position, two 16-bit values, and a trigger without condition 5 starts by itself. Condition 5 waits for a press.
+To run an event from Suikoden's scripts, set the area, the screen, and the position, and make its conditions true. Take the area byte from [the table of places](../games/suikoden/save-layout.md#places), not from the file's name: three cards of [E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) loaded the wrong place before the table was found. An event's record in the area file starts with its position, two 16-bit values, and a trigger without condition 5 starts by itself. Condition 5 waits for a press.
 
 ### Watch the save in RAM
 
@@ -407,7 +407,7 @@ Keep waypoints on the line that the person walked. The characters' collisions ar
 
 ### List what Suikoden's event scripts do
 
-`suikoden-events` reads the event scripts of every area file on Suikoden's disc, North American Rev 1. For each event flag, it lists the events that set, clear, or test it, and for each character, the events that recruit them or change the party. An event is written as area file, screen, and event number, such as `VA1:2:2`. [E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) describes the format.
+`suikoden-events` reads the event scripts of every area file on Suikoden's disc, North American Rev 1. For each event flag, it lists the events that set, clear, or test it, and for each character, the events that recruit them or change the party. Uses that start with "show if" are conditions that show or hide a person on the screen ([E017](../games/suikoden/evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)). An event is written as area file, screen, and event number, such as `VA1:2:2`. [E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) describes the format.
 
 ```powershell
 uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin"
@@ -416,7 +416,7 @@ uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --charact
 uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --area VA1 --scripts --text
 ```
 
-The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The script doesn't read the conditions that show or hide people, or the files of the army battles.
+The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The whole output with `--scripts --text` is 1.7 MB, so search it for the event you need. The script doesn't read the files of the army battles, or flags that the program itself changes.
 
 ### List what the disc does with each event flag
 

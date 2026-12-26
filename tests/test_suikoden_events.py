@@ -17,9 +17,12 @@ EVENTS, TEXTS, RECORD, OBJECT, TRIGGER, SCRIPT = (
     0x1B0,
     0x200,
 )
+VISIBLE = 0x1C0
 
 
-def _area(script: bytes, trigger: bytes = b"\x06", objects: bytes = b"") -> Area:
+def _area(
+    script: bytes, trigger: bytes = b"\x06", objects: bytes = b"", visible: bytes = b""
+) -> Area:
     """An area file with one screen that has one event."""
     data = bytearray(0x400)
 
@@ -36,6 +39,11 @@ def _area(script: bytes, trigger: bytes = b"\x06", objects: bytes = b"") -> Area
     words(TEXTS, 0)
     struct.pack_into("<H", data, RECORD + 4, 0x20 if objects else 0)
     words(RECORD + 0xC, BASE + OBJECT, BASE + TRIGGER, BASE + SCRIPT)
+    if visible:
+        words(RECORD + 0xC, BASE + VISIBLE)
+        data[VISIBLE : VISIBLE + len(visible)] = visible
+    elif not objects:
+        words(RECORD + 0xC, 0)
     data[OBJECT : OBJECT + len(objects) + 1] = objects + b"\x06"
     data[TRIGGER : TRIGGER + len(trigger)] = trigger
     data[SCRIPT : SCRIPT + len(script)] = script
@@ -80,6 +88,23 @@ def test_chest_names_its_flag_and_item():
     assert (use.action, use.detail) == ("object", "item 0x1c")
 
 
+def test_conditions_that_show_a_person():
+    area = _area(b"\xfd", visible=b"\x07\x02\x08\x08\x03\x01\x10\x21\x0f\x22\x06")
+    (event,) = area.events()
+    assert [op for op, _ in event.visible] == [0x07, 0x08, 0x10, 0x0F]
+    assert not event.object_flags
+    flags, _, people = area_uses(area)
+    assert flags[0x416, 0x08][0].action == "show if set"
+    assert flags[0x417, 0x01][0].action == "show if clear"
+    assert people[0x21][0].action == "show if active recruited"
+    assert people[0x22][0].action == "show if not in party"
+
+
+def test_no_visibility_list_means_always_shown():
+    (event,) = _area(b"\xfd").events()
+    assert event.visible == [] and event.object_flags == []
+
+
 def test_native_flag_test():
     flags, _, _ = area_uses(_area(b"\x3d\x16\x02\x08\xfd"))
     assert flags[0x416, 0x08][0].action == "switch on"
@@ -106,3 +131,14 @@ def test_unknown_command_is_an_error():
 def test_decode_text():
     area = _area(b"\x2b\x11\x10\x45\x01\x00")
     assert decode_text(area, BASE + SCRIPT) == "Aa 0<01>"
+
+
+def test_area_text_is_picked_by_group_and_number():
+    data = bytearray(_area(b"\x1c\x00\x01\x02\xfd").data)
+    group, text = 0x300, 0x340
+    struct.pack_into("<I", data, TEXTS + 4, BASE + group)
+    struct.pack_into("<I", data, group + 8, BASE + text)
+    data[text : text + 3] = b"\x2b\x11\x00"
+    area = Area("VX1", bytes(data))
+    (event,) = area.events()
+    assert area.text(0, event.steps[0]) == "Aa"
