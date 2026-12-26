@@ -8,16 +8,16 @@ Record the release each experiment uses. Two North American releases share the s
 
 | Release | Serial | Redump entry | Data track's CRC-32 | Used in experiments |
 | --- | --- | --- | --- | --- |
-| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E026 |
-| North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | None |
+| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E027 |
+| North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | E027 |
 
-The disc image used in every experiment matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
+The disc image used in every experiment, except where E027 says otherwise, matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
 
 - CRC-32: `e0df06e0`
 - MD5: `0a5aaa5aaa7649b1cb48a900f1649c8c`
 - SHA-1: `409453aaedfb6bb7d5bb8a228cce5f04b7c35ee0`
 
-Redump dates the executable 1997-02-10 on Rev 1 and 1996-11-27 on the first release, so the two hold different builds. RAM addresses can differ between them. Whether the save layout differs is unknown.
+Redump dates the executable 1997-02-10 on Rev 1 and 1996-11-27 on the first release, so the two hold different builds. The save layout is the same, and each release loads the other's saves ([E027](evidence-log.md#e027-compare-the-first-release)). The state sits at RAM 0x801B8000 in both, but the program's own addresses differ, such as the script pointer's, so the project's scripts that read RAM work with Rev 1 only.
 
 To check which release you have, compute the same checksums over your image of the data track with [`identify-disc`](../../docs/tooling.md#identify-a-disc-image).
 

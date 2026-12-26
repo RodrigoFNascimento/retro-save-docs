@@ -24,6 +24,22 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E027: Compare the first release
+
+- **Date:** 2026-12-26
+- **Release:** North America, first release, against Rev 1. The first release's image is one data track of 250,908 sectors, 590,135,616 bytes, with CRC-32 `5cb74712`, MD5 `c10448fdabcce4dd8efccd5b6d369fa6`, and SHA-1 `266be2ffcabffb83431cc8b68694e43adada48d8`. The CRC-32 matches [disc 1234](https://redump.info/disc/1234).
+- **Starting point:** both disc images, and card copy `004-first-save`, which Rev 1 wrote.
+- **Change:** the files of the two discs were compared, and the scripts of their 86 area files, leaving out addresses. The card was then loaded on both releases in PCSX-Redux, the two RAM dumps were searched for code that reads or writes the state, and the game was saved over the same file at the inn on each. At last, the first release's save was loaded on Rev 1. The cards are `e027-*`.
+- **Bytes changed:** results:
+  - **Files.** Both discs hold the same 516 files, and 82 of them differ: the main program, the area files, and other programs.
+  - **Scripts.** Both hold 4,713 events, with the same conditions, commands, and arguments. They set the same flags and recruit the same 108 characters. Only three events differ, in the range of positions that starts them: two in `VB5` and one in `VE2`.
+  - **Loading.** Both releases put the save at RAM 0x801B8000, and the same four bytes then differ from the file: 0x28D, 0x290, 0x293, and 0x296, in the party's lists.
+  - **Code.** The main program uses the state through its pointer 676 times on both, with the same instructions and the same 62 offsets. 16 other programs do so 177 times, the same on both too. The pointer is at RAM 0x80181B18 on the first release, and 0x8017DB24 on Rev 1. The script pointer is at 0x801806D8 there, and 0x8017AF84 on Rev 1.
+  - **Saving.** The first release's save has the same two blocks, with a second copy equal to the first, and its checksum, 0xBD63, is what [the same sum](save-layout.md#checksum) gives. The two saves differ in the play time at 0x20C and 0x1E10, the checksum, the pointers from 0x1E48 to 0x1E4E, byte 0x20B, which is 9 instead of 0, and the bytes from 0x1FE4 on, which the checksum leaves out.
+  - **Each other's saves.** Rev 1 loaded the first release's save, and RAM then held the same bytes as the file.
+  - **Screen.** The heading above the list of saves sits higher on the first release, so `load-card`'s check of that screen needs its own reference picture there.
+- **Conclusion:** the first release's save has the same layout as Rev 1's, and each release loads the other's saves (status: verified for the bytes of this save; for the fields and flags it doesn't use, from the same scripts and the same uses in the code). The search by pointer misses code that builds the address in another way. What sets 0x20B isn't known.
+
 ## E026: See the program's own flags go on
 
 - **Date:** 2026-12-26

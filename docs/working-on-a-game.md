@@ -7,6 +7,7 @@ This guide is the routine an AI agent follows when the user says "work on GAME".
 1. Run `git status` and `git log --oneline -5`. If a session that stopped early left changes, read them, then finish and commit them or explain why you don't.
 2. Search [the roadmap](roadmap.md) for the game's open items, marked `- [ ]`.
 3. Read the game's `README.md`, and in its evidence log only the entries that the next item cites.
+4. List the game's folders under `local/games/`. An item that asks for a disc or a save may no longer wait for anything: Suikoden's first release sat there while its roadmap item still asked for it.
 
 If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's.
 

@@ -137,7 +137,7 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Verify the 26 flags of Suikoden's events that were open after E024. `run-events` now walks the hero to a person, and 25 flags went on. The game never reaches the command for the other one ([E025](../games/suikoden/evidence-log.md#e025-walk-to-the-events-that-were-left)).
 - [x] Find out when the program sets the 12 event flags that no script sets, and see each go on, with the rows of [Flags that the program sets](../games/suikoden/event-flags.md#flags-that-the-program-sets). Two floor plates, the world map, the coin game, and the card game set them ([E026](../games/suikoden/evidence-log.md#e026-see-the-programs-own-flags-go-on)).
 - [x] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks. The answer to the second gave the castle's name, at 0x1E08 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
-- [ ] Compare the first release, and record how its layout differs. This needs a disc of that release.
+- [x] Compare the first release. Its save has the same layout, its scripts the same flags, and each release loads the other's saves ([E027](../games/suikoden/evidence-log.md#e027-compare-the-first-release)).
 
 ## Later candidates
 

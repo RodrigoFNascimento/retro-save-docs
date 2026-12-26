@@ -1,6 +1,6 @@
 # Event flags: Suikoden
 
-This page lists the 672 event flags that the disc's event scripts name, for the North American release, Rev 1. Each flag is one bit of the save. [Save layout](save-layout.md#event-flags) says where the flags sit, and [E019](evidence-log.md#e019-describe-the-event-flags) says how this list was made. It gives away the whole story.
+This page lists the 672 event flags that the disc's event scripts name, for the North American release, Rev 1. The first release's scripts name the same flags in the same events ([E027](evidence-log.md#e027-compare-the-first-release)). Each flag is one bit of the save. [Save layout](save-layout.md#event-flags) says where the flags sit, and [E019](evidence-log.md#e019-describe-the-event-flags) says how this list was made. It gives away the whole story.
 
 Read the tables this way:
 

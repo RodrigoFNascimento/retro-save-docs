@@ -1,6 +1,6 @@
 # Save layout: Suikoden
 
-Version 2, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and wasn't tested; see [Versions](README.md#versions).
+Version 3, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
 The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.8% of the save's bytes as verified, 39.8% as hypothesized, and 18.4% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
@@ -27,7 +27,7 @@ One save takes two memory card blocks, 16,384 bytes. The second block is a copy 
 | 0x200 | 0x14 | [Load menu fields](#load-menu-fields) | See the section |
 | 0x212 | 0x72 | 0 in the one save seen | Unknown |
 | 0x284 | 0x1D60 | Copy of RAM from 0x801B8000 ([E003](evidence-log.md#e003-match-ram-to-the-first-save)): the game's state, and every field below | Verified |
-| 0x1FE4 | 0x1C | Outside the checksum; mostly 0 | Unknown |
+| 0x1FE4 | 0x1C | Outside the checksum. It varies from save to save, and reads like leftovers ([E027](evidence-log.md#e027-compare-the-first-release)) | Unknown |
 
 An address in the copied range is 0x801B7D7C plus the save offset.
 
@@ -41,7 +41,7 @@ The load menu reads these copies, and loading takes the values from the state in
 | 0x208 | 1 | The hero's level | Verified |
 | 0x209 | 1 | The zone, a copy of 0x286 | Verified |
 | 0x20A | 1 | The area, a copy of 0x284. With the zone, it picks the [place name](#places) | Verified |
-| 0x20B | 1 | 0 in the one save seen | Unknown |
+| 0x20B | 1 | 0 in the saves of Rev 1, and 9 in the one of the first release ([E027](evidence-log.md#e027-compare-the-first-release)) | Unknown |
 | 0x20C | 4 | The play time, in frames at 60 a second | Verified |
 | 0x210 | 2 | The [checksum](#checksum) | Verified |
 
@@ -97,7 +97,7 @@ Each flag is one bit. [Event flags](event-flags.md) lists the 672 that the disc'
 
 | Save offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x414 | 0xEC | Event flags: the story, talks, and treasures | Verified for the flags that [Event flags](event-flags.md) marks; the rest hypothesized |
+| 0x414 | 0xEC | Event flags: the story, talks, and treasures | Verified for the flags that [Event flags](event-flags.md) lists, except 0x41D bit 6, which never goes on; the other bits are unknown |
 | 0x500 | 4 | No use found | Unknown |
 | 0x504 | 6 | More bits that scripts set. The scripts name four, in 0x504 and 0x509 | Hypothesized ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)) |
 | 0x50A | 0xE | No use found | Unknown |
@@ -337,9 +337,9 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 ## Not documented yet
 
 - What reads the shops' bits, and the unknown bytes above.
-- Whether the first North American release has the same layout.
 
 ## Changes
 
+- **Version 3, 2026-12-26.** Every event flag of the list was tested, 0x438 is verified in full, and the first North American release has the same layout.
 - **Version 2, 2026-12-26.** The castle's name at 0x1E08, and the text that resets the window type and the play time. The castle's levels, the card game's times, and the battle's number are verified, and the table of places is back.
 - **Version 1, 2026-12-26.** The first version.

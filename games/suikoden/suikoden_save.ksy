@@ -1,13 +1,13 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292, Rev 1), version 2
+  title: Suikoden save (SLUS-00292), version 3
   ks-version: '0.11'
   endian: le
 doc: |
   One Suikoden save, as extract-save writes it: the save's two memory card
-  blocks, 16,384 bytes, from the North American release, Rev 1. The second
-  block is a copy of the first. Offsets in this spec count from the start
-  of a copy.
+  blocks, 16,384 bytes, from the North American release, Rev 1. The first
+  release has the same layout (E027). The second block is a copy of the
+  first. Offsets in this spec count from the start of a copy.
 
   The checksum at 0x210 is the low 16 bits of the sum of the bytes from
   0x0 to 0x1FE3, with the checksum's own two bytes counted as 0. The game
@@ -74,7 +74,8 @@ types:
         size: 1
         -status: unknown
         doc: |
-          0 in the one save seen.
+          0 in the saves of Rev 1, and 9 in the one of the first release
+          (E027).
       - id: menu_play_time
         type: u4
         -status: verified
@@ -257,7 +258,9 @@ types:
         -status: hypothesized
         doc: |
           Flags of the story, the talks, and the treasures, one bit each.
-          event-flags.md describes 672 of them. Six were tested (E012, E018).
+          event-flags.md describes 672 of them, and 671 are verified. The game
+          never sets the other one, 0x41D bit 6 (E025). The bits that no
+          script or program names are unknown.
       - id: unknown_500
         size: 4
         -status: unknown
@@ -383,7 +386,7 @@ types:
         size: 0x1c
         -status: unknown
         doc: |
-          Outside the checksum.
+          Outside the checksum. It varies from save to save (E027).
   character_record:
     seq:
       - id: id

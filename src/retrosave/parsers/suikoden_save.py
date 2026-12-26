@@ -11,9 +11,9 @@ if getattr(kaitaistruct, 'API_VERSION', (0, 9)) < (0, 11):
 
 class SuikodenSave(KaitaiStruct):
     """One Suikoden save, as extract-save writes it: the save's two memory card
-    blocks, 16,384 bytes, from the North American release, Rev 1. The second
-    block is a copy of the first. Offsets in this spec count from the start
-    of a copy.
+    blocks, 16,384 bytes, from the North American release, Rev 1. The first
+    release has the same layout (E027). The second block is a copy of the
+    first. Offsets in this spec count from the start of a copy.
     
     The checksum at 0x210 is the low 16 bits of the sum of the bytes from
     0x0 to 0x1FE3, with the checksum's own two bytes counted as 0. The game
