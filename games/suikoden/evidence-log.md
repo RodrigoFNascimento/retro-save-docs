@@ -24,6 +24,21 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E011: List every flag and recruitment from the disc's event scripts
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the disc image, RAM dump `001-first-save`, and the RAM of save states 001 to 007.
+- **Change:** none. The handlers of the script commands were read in the dump, and [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) was written from them.
+- **Bytes changed:** none. Results:
+  - **Commands.** E010's two tables are parts of one, at 0x80171718, of 82 entries. A command byte is an index into it. 0x09 sets flags and 0x29 clears them, each with a byte number and a mask; 0x16 sets bits from save offset 0x504; 0x45 recruits a character by number; 0x1F and 0x20 add a character to the party and remove one; 0x49 gives an item; and 0xFD ends a script. Command 0x3D runs a function in the area file. Those functions ran in a CPU emulator to count the script bytes that each reads.
+  - **Area files.** An area's file is loaded at 0x80010000. Its first word points at a header, whose third word points at a table of screens, 0x10 bytes each: the address of the screen's events, and their count. An event is 0x18 bytes. Its word at 0x10 points at a trigger, a list of conditions that ends with 6, and its word at 0x14 at a script. Conditions test flags, recruitment, the party, items, money, and a random number. Condition 0x14 compares the byte at save offset 0x2B8, the castle level that the HUD names.
+  - **Decoding.** 86 area files hold 4,714 event records. 4,713 decode to their end with only known commands, and the other one has zeros for its trigger and script. In three places, a jump lands inside another command's arguments, and their results may be wrong.
+  - **Flags.** The scripts and triggers name 672 flags, in 101 bytes from 0x414 to 0x4FE. 136 belong to objects such as chests, 128 of them with an item. 48 are set and never tested by a trigger or a script. Four more bits, in 0x504 and 0x509, are set by command 0x16.
+  - **Recruitment.** Characters 0x00 to 0x6B, 108 of them, have a recruiting command. File `VAAD` recruits all 108 in one script, which may be a test. 104 are recruited elsewhere too. Numbers 0x6C and 0x6D only join and leave the party.
+  - **Check against the saves.** The eight RAM dumps hold up to 12 set flags. All of them are flags that a script sets. Every bit that turned on between two states is set by an event of area `VA1`, the area that every state is in. For example, 0x414 bit 7, new in state 002, is set only by event 2 of screen 2, where that state stands.
+- **Conclusion:** the list of flags comes from the disc, and the saves agree with it. What each flag means isn't described yet, and no event was run to test one (status: hypothesized). The conditions that hide or show a screen's people weren't read, nor were the files of the army battles, which may change recruitment by themselves. Three files of folder `15_AREA.Z`, `VZ7`, `VZ8`, and `VZV`, have a header with no maps, and weren't read either.
+
 ## E010: Find the code that changes flags and recruitment
 
 - **Date:** 2026-12-26
@@ -32,7 +47,7 @@ Replace the following placeholders:
 - **Change:** none. The dump was searched for instructions that use the state's pointer with the offsets of the flags, 0x190 from RAM 0x801B8000, and of the recruitment bytes, 0x1AF4 from it.
 - **Bytes changed:** none. Results:
   - **Flags.** The code at 0x8013CB74 reads two bytes from a script, a byte number and a mask, and clears those bits in the byte at save offset 0x414 plus the byte number. The code from 0x8013CBBC reads the same byte range. Code at 0x8013BB28 sets bits by the same kind of pair, and code near 0x8013733C tests a flag.
-  - **Commands.** The addresses of these handlers sit in two tables, of 35 entries at 0x80171728 and 41 at 0x801717BC. The current script's position was 0x8004DD62, and the 32 bytes there are on the disc, uncompressed, at sector 50,598.
+  - **Commands.** The addresses of these handlers sit in two tables, of 35 entries at 0x80171728 and 41 at 0x801717BC. (E011 shows that these are parts of one table.) The current script's position was 0x8004DD62, and the 32 bytes there are on the disc, uncompressed, at sector 50,598.
   - **Recruitment.** Two routines, at 0x800C4F14 and 0x801395AC, count the bytes from 0x1D78 that have bit 0 set and bit 1 clear, over 0x6C, 108, bytes. Handlers in both tables, at 0x80139E94 and 0x801396E0, write these bytes.
   - **Item bytes.** The routine near 0x80133230 flips bit 0 and sets bit 1 of a character's recruitment byte, then goes through that character's items and, for those that pass a check, adds 1 to the byte at save offset 0x314 plus the item's ID.
 - **Conclusion:** the story's flags are named in scripts that can be read from the disc. Recruitment is 108 bytes of bits, not a single value: a character counts when bit 0 is set and bit 1 isn't, which fits the 9 for recruited and 10 for dead that the remaster uses. The routine near 0x80133230 looks like the one for a character who leaves or dies, and the 178 item bytes would then be a store that takes their items. All of this comes from reading code, and no run has tested it (status: hypothesized).

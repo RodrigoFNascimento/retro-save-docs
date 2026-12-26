@@ -1,6 +1,6 @@
 # Suikoden
 
-This folder documents the save layout of Suikoden for the PlayStation. The first save has been read. Its size, its two copies, its checksum, and its match with the game's memory are known, and the published offsets for money, the party, and the characters agree with the game's menus. Edited saves confirmed the checksum, the backup copy, money, the party, and most of the character record. Recruitment, a list of 178 item counts, and the event flags are still open.
+This folder documents the save layout of Suikoden for the PlayStation. The first save has been read. Its size, its two copies, its checksum, and its match with the game's memory are known, and the published offsets for money, the party, and the characters agree with the game's menus. Edited saves confirmed the checksum, the backup copy, money, the party, and most of the character record. The disc's event scripts give a list of 672 event flags, and the events that recruit each character. What each flag means, and a list of 178 item counts, are still open.
 
 ## Versions
 
@@ -8,7 +8,7 @@ Record the release each experiment uses. Two North American releases share the s
 
 | Release | Serial | Redump entry | Data track's CRC-32 | Used in experiments |
 | --- | --- | --- | --- | --- |
-| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E010 |
+| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E011 |
 | North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | None |
 
 The disc image used in every experiment matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
@@ -85,9 +85,10 @@ The status "Verified" means that edited saves showed the new value in the game (
 | Character IDs that the formation points to | 0x28C | 1 byte each | HUD | Verified |
 | Party formation: indexes into the list at 0x28C, 0xFF for an empty place | 0x292 | 6 | HUD | Verified |
 | Money. The menu shows its last seven digits | 0x2A0 | 4 | Thread | Verified |
-| Castle level | 0x2B8 | Unknown | HUD | Hypothesized |
+| Castle level. Event triggers compare it ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)) | 0x2B8 | 1 | HUD | Hypothesized |
 | Items, one byte for each of 178 kinds, at 0x314 plus the item's ID | 0x315 to 0x3C6 | 1 byte each | Thread | Hypothesized |
-| Event flags | From 0x414, extent unknown | Bits | [E008](evidence-log.md#e008-compare-the-bytes-from-0x414-across-the-save-states) | Hypothesized |
+| Event flags. The scripts name 672 of them | 0x414 to 0x4FE at least | Bits | [E008](evidence-log.md#e008-compare-the-bytes-from-0x414-across-the-save-states), [E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) | Hypothesized |
+| More script bits. The scripts name four, in 0x504 and 0x509 | From 0x504, extent unknown | Bits | [E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) | Hypothesized |
 | Character records | 0x518 to 0x1D77 | 78 records of 0x50 bytes | Both | See [Character record](#character-record) |
 | Recruitment, bits for each of 108 characters | 0x1D78 to 0x1DE3 | 1 byte each | Both | Hypothesized |
 | Hero's name | 0x1DF8 | 8 | [E004](evidence-log.md#e004-find-the-checksum) | Verified |
@@ -97,7 +98,7 @@ These points need an experiment:
 
 - **Recruitment's bits.** The thread gives 110 bytes and the HUD 108. The thread writes 1 for a recruited character, while a [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster gives 9 for recruited and 10 for dead. The game's code uses 108 bytes, and counts a character when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). What the other bits mean is open. Gremio, Pahn, and Cleo are in the party in the first save, and their bytes are still 0.
 - **Items.** The thread's maximum of 99 suggests a count of each kind. The party's items are in the character records instead, and filling these bytes left the item menu's "Party item" list empty ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)). This may be a store such as the castle's warehouse: the code seems to add the items of a character who leaves ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
-- **Event flags.** Scripts on the disc set, clear, and test them by a byte number and a mask ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). Reading every script should list each flag that the story uses.
+- **Event flags.** Scripts on the disc set, clear, and test them by a byte number and a mask ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) lists each flag with the events that use it. Every flag set in the first save and the save states is one that a script sets in the area they are in ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)). What each flag means still has to be described, and a sample tested in the game.
 
 ### Character record
 

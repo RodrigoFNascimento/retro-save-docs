@@ -381,6 +381,19 @@ Not every spot that the game acts on is a zone. Harvest Moon's shipping bin has 
 
 Keep waypoints on the line that the person walked. The characters' collisions are tight: a walk that stopped 14 units off a recorded line was blocked by furniture that the recorded walk had passed, and a sidestep of one step got past it ([E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes)).
 
+### List what Suikoden's event scripts do
+
+`suikoden-events` reads the event scripts of every area file on Suikoden's disc, North American Rev 1. For each event flag, it lists the events that set, clear, or test it, and for each character, the events that recruit them or change the party. An event is written as area file, screen, and event number, such as `VA1:2:2`. [E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) describes the format.
+
+```powershell
+uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin"
+uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --flag 0x414:0x80
+uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --character 0x12
+uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --area VA1 --scripts --text
+```
+
+The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The script doesn't read the conditions that show or hide people, or the files of the army battles.
+
 ### List what the disc does with each event flag
 
 `event-flags` reads Harvest Moon: Back to Nature's event data from the disc and lists, for each event flag, what names it: the event scripts that set, clear, or test it, the events' triggers that need it set or clear, the event whose done flag it is, and the treasure zones that set it. It ends with the flags that nothing on the disc names. With `--events`, it lists each event's trigger entries instead, decoded: the place, the hours and days, the seasons, weekdays, and weather, the affection a villager needs, and the done and story flags. With `--flag`, it lists only the flags you give. With `--why EVENT`, it reads RAM from PCSX-Redux, takes the current area's section from the area head, and checks each of the event's triggers there against RAM, test by test, in the game's order: the request-busy flag, the area flags, the year, day, and hour, the place, the done and story flags, the season, weekday, and weather, and the done flag. Each test shows `pass`, `FAIL`, or `?` for one it doesn't read, such as a variable, a bond, or the trigger mode, which the game posts only at that moment, such as mode 2 on entering an area. Run it in the area where the event should start, right after you enter.

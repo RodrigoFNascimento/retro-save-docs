@@ -117,8 +117,9 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Confirm the hero's name, money, the party, and the main fields of the character record by editing a save ([E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)).
 - [ ] Find where the game shows the 178 item bytes, and confirm them. They aren't the item menu's "Party item" list ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)), so look for a warehouse later in the game.
 - [x] Find the code that changes the flags and the recruitment bytes ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
-- [ ] Work out the script commands from their two handler tables: each command's length and what it does.
-- [ ] Write a script that reads the event scripts from the disc, and lists each flag and recruitment byte they set, clear, or test, by area.
+- [x] Work out the script commands from their handler table: each command's length, and what those that change the save do ([E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)).
+- [x] Write a script that reads the event scripts from the disc, and lists each flag and recruitment byte they set, clear, or test, by area: [`suikoden-events`](tooling.md#list-what-suikodens-event-scripts-do).
+- [ ] Read the conditions that show or hide a screen's people, and the files of the army battles, for more uses of flags and recruitment.
 - [ ] Set up PCSX-Redux for Suikoden: boot the disc, load a card, and recognize the title and load menus.
 - [ ] Confirm a sample of the flags and recruitments in PCSX-Redux: load an edited save placed just before the event, run it, and compare RAM before and after.
 - [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).

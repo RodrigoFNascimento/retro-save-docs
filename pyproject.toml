@@ -27,6 +27,7 @@ save-diary = "retrosave.save_diary:main"
 snapshot-ram = "retrosave.snapshot_ram:main"
 spec-coverage = "retrosave.spec_coverage:main"
 steer = "retrosave.steer:main"
+suikoden-events = "retrosave.suikoden_events:main"
 watch-cards = "retrosave.watch_cards:main"
 
 [dependency-groups]
