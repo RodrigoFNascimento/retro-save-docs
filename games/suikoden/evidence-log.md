@@ -24,6 +24,32 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E024: Trace the events that failed
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, RAM dump `e014-item-menu`, and the events that E023 left: 41 that didn't set every flag, 13 that couldn't be set up, and 56 chests that it counted without a check.
+- **Change:** the scripts of the events were compared with the people on their screens, and the code of three trigger conditions and of commands 0x2E and 0x33 was read in the dump. Then `run-events` got the rules below, and ran the events again. The cards are `e024-*`. Some needed an event that leads to them, the second answer, or an edit that picks a branch.
+- **Bytes changed:** results:
+
+  | Events | Tried | Every flag now seen | Still open |
+  | --- | --- | --- | --- |
+  | Failed in E023 | 41 | 27 | 14 |
+  | Couldn't be set up in E023 | 13 | 4 | 9 |
+  | Chests that E023 didn't check | 56 | 56 | 0 |
+
+  - **Chests.** The scripts of these 56 don't name a flag. Each chest's own list says that it shows while its flag is clear, and that flag went on when the chest was opened. What sets it wasn't traced.
+  - **People who aren't there.** Command 0x33 stays on the same command while the byte at RAM 0x801716B9 isn't 0, which fits a wait for everyone to finish walking. In most of the events that were stuck or froze, a person whom the script moves wasn't shown, because the conditions of their record didn't hold. With those conditions true, `VB5A2:0:3`, `VB5A2:0:6`, `VB5C4:8:7`, and `VE6:0:22` no longer froze, and six others went on past the wait.
+  - **The party.** `VA3:2:8` and `VA1:0:42` use the party lined up by the event before them, and set their flags when started from it. `VI2:0:1` froze with a party of five, and ran with the hero alone. `VE2:1:0` froze with the hero alone, and ran with characters 0x01 and 0x23 beside him, who act in it. `VB5CG:0:2` recruits its two characters with character 0x20 in the party, and not without.
+  - **Conditions.** From the code, 0x0D asks for money of 100 times its byte or more, 0x17 for a party member who carries the item its byte names, and 0x18 looks for the same item, with a test of whether it's worn. 0x03 tests the pad's word at RAM 0x8017BE4C against 0x41, as condition 0x05 does first, so it asks for a press without a person or a spot. One event with 0x03, one with 0x0D, and two with 0x17 ran when these held.
+  - **Condition 4.** It tests the word at RAM 0x8017BDCC against the masks 0x1000, 0x2000, 0x4000, and 0x8000, which are up, right, down, and left on the pad. So it asks which direction is held, not which way the hero faces, as E023 had it.
+  - **Labels.** Command 0x2E looks for its label byte by byte, and doesn't step over the arguments of commands. In `VG1:0:43`, the second answer lands inside the arguments of a command 0x03, which then read as "set 0x443 bits 0, 2, and 3". The game does the same: those flags went on. They look like an accident of the script.
+  - **Branches.** `VE3:5:0`, `VE3:5:2`, and `VE3:5:3` set one of two sets of flags, by a flag that they test, and each set was seen in its own run. `VD1:0:0` sets its second flag when the hero has 10 potch, and not with 5,000 or 500,000.
+  - **A flag that doesn't last.** `VB5C4:0:24` sets 0x4FD bit 6, and `VB5C4:0:27` clears it. No read of RAM caught it on. But `VB5C4:0:27` needs it on to start, and it started from a save that had it off.
+  - **Still open.** `VB5` screen 1 freezes while it loads, so `VB5:1:0` and `VB5:1:1` can't run. For eight people, no position was found, because the events that place them end before the hero can walk there. The rest are stuck or didn't start, for reasons not traced.
+  - **Not checked.** The recruitments of `VC6:14:4`, `VD1:1:0`, `VD6:0:0`, and `VE6:0:22` weren't seen, though their flags were.
+- **Conclusion:** the 89 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified; for 0x4FD bit 6, from the event that needs it). Conditions 0x03, 0x0D, and 0x17 do what the code says (status: verified for the bytes tested). 0x18 is hypothesized.
+
 ## E023: Run 555 events with run-events
 
 - **Date:** 2026-12-26
@@ -34,18 +60,20 @@ Replace the following placeholders:
 
   | How the event starts | Events | All expected flags set | Some | None | Didn't start | Game stopped |
   | --- | --- | --- | --- | --- | --- | --- |
-  | A press at a chest or another object | 135 | 135 | 0 | 0 | 0 | 0 |
+  | A press at a chest or another object | 79 | 79 | 0 | 0 | 0 | 0 |
   | A press next to a person or a spot | 110 | 97 | 5 | 2 | 6 | 0 |
-  | By itself | 310 | 282 | 6 | 12 | 2 | 8 |
-  | Total | 555 | 514 | 11 | 14 | 8 | 8 |
+  | By itself | 308 | 280 | 6 | 12 | 2 | 8 |
+  | Total | 497 | 456 | 11 | 14 | 8 | 8 |
 
-  - **Recruitment.** 27 of the 514 events recruit someone. In each, bit 0 of the recruitment byte of everyone the script names went on, for 41 characters in all.
-  - **Other flags.** 82 of the 514 set other flags too. Bits of 0x43A and 0x42B went on, which script command 0x42 changes (E017). Every other extra flag is one that another event of the same area sets.
+  - **Correction.** This entry first counted 555 events, with 514 that set every flag. For 56 chests and two events that start a duel, the script expected no flag, so it counted them as passed without a check. The table leaves them out. No flag was marked verified because of them. E024 tests the chests.
+
+  - **Recruitment.** 27 of the 456 events recruit someone. In each, bit 0 of the recruitment byte of everyone the script names went on, for 41 characters in all.
+  - **Other flags.** 81 of the 456 set other flags too. Bits of 0x43A and 0x42B went on, which script command 0x42 changes (E017). Every other extra flag is one that another event of the same area sets.
   - **`VA1:1:19`.** The event that never started in E022 has a trigger that overlaps an exit's. From a position outside the exit's range, 0x415 bit 6 went on. The script that ran was that of `VA1:1:21`, another trigger for the same scene.
   - **Script pointer.** The word at RAM 0x8017AF84 is the address of the script command that runs next, and 0 when none runs. It followed each event's commands as listed from the disc.
-  - **Condition 4.** It asks which way the hero faces: 0 for up, 1 for right, and 2 for down. Events with each of these started when the hero turned that way, and not when they turned another way. 3 for left follows from the order (status: hypothesized).
+  - **Condition 4.** It asks which way the hero faces: 0 for up, 1 for right, and 2 for down. Events with each of these started when the hero turned that way, and not when they turned another way. 3 for left follows from the order (status: hypothesized). E024 corrects this: the game tests the direction held on the pad.
   - **Several events for one person.** Records with position 0, 0 belong to the person of the record before. For a position of 0xFE, command 0x07 in another event places the person. Standing where these rules say started the events.
-- **Conclusion:** the 502 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified). The runs don't test what a flag means beyond that, or what tests it. The events that failed don't contradict the list: in those looked at, the game waited for someone who wasn't there, or the script took another branch. Why each of the 41 failed wasn't traced.
+- **Conclusion:** the 502 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified). The runs don't test what a flag means beyond that, or what tests it. The events that failed don't contradict the list: in those looked at, the game waited for someone who wasn't there, or the script took another branch. E024 traces them.
 
 ## E022: Run 30 events and compare their flags
 

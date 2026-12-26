@@ -10,7 +10,7 @@ Read the tables this way:
 - **Tests:** how many conditions in triggers, visibility lists, and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: a chest or another object, whose own list names the flag. *Script*: only the event's place, trigger, and commands, because it shows no text that explains it. *Program*: the game's program, not a script. *None*: nothing found sets it.
 
-A verified flag went on when its event ran in the game. What it records still comes from reading the event. For a hypothesized flag, the place and the event come from the disc too, but the event wasn't run, or didn't set the flag when it ran ([E023](evidence-log.md#e023-run-555-events-with-run-events)). A few of the events are leftovers that the game may never reach.
+A verified flag went on when its event ran in the game. What it records still comes from reading the event. For a hypothesized flag, the place and the event come from the disc too, but the event wasn't run, or didn't set the flag when it ran ([E023](evidence-log.md#e023-run-555-events-with-run-events), [E024](evidence-log.md#e024-trace-the-events-that-failed)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach.
 
 The program itself also uses flags that no script names; see [Flags that the program sets](#flags-that-the-program-sets).
 
@@ -52,12 +52,12 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x419 bit 6 | Automatic scene in VA1 screen 0 has run | `VA1:0:41` | 19 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x419 bit 7 | Marie let the soaked party hide from the Imperial soldiers | `VA1:5:1` | 23 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41A bit 0 | Gremio warned the hero not to wander around | `VA1:5:2` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
-| 0x41A bit 1 | Imperial soldiers confronted the hero, and Viktor stepped in to defuse things | `VA1:3:16` | 5 | Text | Hypothesized |
+| 0x41A bit 1 | Imperial soldiers confronted the hero, and Viktor stepped in to defuse things | `VA1:3:16` | 5 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x41A bit 2 | Viktor offered an escape plan and joined the party | `VA1:0:37` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41A bit 3 | Viktor bribed the guards, and the party agreed to head for Lenankamp | `VA1:0:43` | 10 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x428 bit 2 | Gremio woke the hero after Teo left and joined the party | `VA1:2:22` | 9 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x428 bit 5 | Futch introduced Black and flew the party toward Magician's Island | `VAA:0:10` | 6 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x42C bit 6 | Viktor brushed off thanks and admitted trying to skip paying for a meal | `VA1:0:42` | 2 | Text | Hypothesized |
+| 0x42C bit 6 | Viktor brushed off thanks and admitted trying to skip paying for a meal | `VA1:0:42` | 2 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x42D bit 0 | Viktor and Flik joined the party in VAC | `VAC:0:15` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x42D bit 1 | Liukan urged the injured Mathiu not to strain himself outside | `VAC:0:16` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x42D bit 2 | Ain Gide refused to abandon Barbarosa and fought the party | `VAC:17:3` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -134,7 +134,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x41D bit 7 | Odessa cried out, and the party hurried toward the noise | `VA3:1:26` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41E bit 0 | A battle took place in VA3 screen 1 at the hideout | `VA3:1:35` | 11 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41E bit 1 | Odessa died after saving a child and leaving the party two requests | `VA3:1:39` | 31 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x41E bit 2 | The party decided to go to Seika to find Mathiu | `VA3:2:8` | 5 | Text | Hypothesized |
+| 0x41E bit 2 | The party decided to go to Seika to find Mathiu | `VA3:2:8` | 5 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x42C bit 5 | A Mt. Seifu bandit asked Odessa to save Varkas and Sydonia, and Viktor joined | `VA3:1:20` | 3 | Text | Hypothesized |
 | 0x439 bit 5 | Meg visited home and said she would keep traveling | `VZ3:9:1` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43F bit 0 | The party has visited Lenankamp | `VZ3:0:9` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -222,7 +222,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x41E bit 5 | Mathiu learned of Odessa's death and refused the earring | `VB1:0:12` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41E bit 6 | Mathiu refused to have anything to do with Odessa | `VB1:5:10` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41E bit 7 | Imperial soldiers headed toward Mathiu's house | `VB1:0:7` | 4 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
-| 0x41F bit 0 | Mathiu refused Imperial service, and the party fought the soldiers | `VB1:5:11` | 6 | Text | Hypothesized |
+| 0x41F bit 0 | Mathiu refused Imperial service, and the party fought the soldiers | `VB1:5:11` | 6 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x41F bit 1 | Mathiu lamented the killing in front of children | `VB1:5:13` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41F bit 2 | Mathiu revealed Odessa was his sister and joined the cause | `VB1:5:15` | 4 | Text | Hypothesized |
 | 0x41F bit 3 | Mathiu revealed Odessa was his sister and joined the cause | `VB1:5:15` | 7 | Text | Hypothesized |
@@ -238,8 +238,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x41F bit 5 | Tai Ho set terms for risking a boat trip to Toran Castle | `VB2:6:3` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41F bit 6 | Tai Ho agreed to take the party by boat with Yam Koo | `VB2:6:9` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41F bit 7 | Tai Ho asked the hero to bet all the party's money | `VB2:6:4` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x420 bit 0 | Tai Ho agreed to take the party by boat with Yam Koo | `VB2:6:9` | 10 | Text | Hypothesized |
-| 0x420 bit 1 | Automatic scene 1 in VB2 screen 6 has run near the dice game | `VB2:6:1` | 5 | Script | Hypothesized |
+| 0x420 bit 0 | Tai Ho agreed to take the party by boat with Yam Koo | `VB2:6:9` | 10 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x420 bit 1 | Automatic scene 1 in VB2 screen 6 has run near the dice game | `VB2:6:1` | 5 | Script | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x420 bit 2 | Automatic scene 2 in VB2 screen 6 has run near the dice game | `VB2:6:2` | 4 | Script | Hypothesized |
 | 0x420 bit 3 | Tai Ho asked the hero to bet all the party's money | `VB2:6:4` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x420 bit 4 | Automatic scene in VB2 screen 6 led to the dice game | `VB2:6:6` | 3 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -254,7 +254,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x421 bit 0 | Giovanni turned the party away, saying Lepant was too busy | `VB3:0:12` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x421 bit 1 | Krin offered a plan for meeting Lepant | `VB3:2:5` | 1 | Text | Hypothesized |
+| 0x421 bit 1 | Krin offered a plan for meeting Lepant | `VB3:2:5` | 1 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x421 bit 2 | Krin proposed stealing the sword Kirinji to reach Lepant | `VB3:2:4` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x421 bit 3 | Juppo was recruited in VB3 | `VB3:9:15` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x421 bit 4 | No script or program code found that sets it | `VB3:0:16` use | 1 | None | Unknown |
@@ -284,7 +284,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4DA bit 1 | A scouting party with Viktor and Flik was formed to see the roses | `VB4:0:1` | 24 | Text | Hypothesized |
 | 0x4DA bit 2 | Flik led a charge against the Imperial Army after Viktor's boasting | `VB4:0:0` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DA bit 3 | A scouting party with Viktor and Flik was formed to see the roses | `VB4:0:1` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4DA bit 4 | Mathiu offered to change party membership in VB4 | `VB4:0:4` | 1 | Text | Hypothesized |
+| 0x4DA bit 4 | Mathiu offered to change party membership in VB4 | `VB4:0:4` | 1 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Castle of Toran
 
@@ -337,9 +337,9 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x423 bit 3 | Kirkis woke, asked for help, and joined for a reconnaissance mission | `VB5A2:0:19` | 10 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x427 bit 4 | Varkas and Sydonia offered to join the Liberation Army | `VB5A1:0:15` | 24 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x427 bit 5 | An enemy demanded the hero's rune at headquarters, and a battle followed | `VB5A2:4:15` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x427 bit 6 | An intruder infiltrated the Liberation Army headquarters and was confronted | `VB5A2:4:17` | 9 | Text | Hypothesized |
+| 0x427 bit 6 | An intruder infiltrated the Liberation Army headquarters and was confronted | `VB5A2:4:17` | 9 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x427 bit 7 | Pahn, Gremio, and Viktor settled who guards the hero overnight | `VB5A2:4:19` | 6 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x428 bit 0 | Gremio greeted the hero in the morning and joined the party | `VB5A2:0:6` | 3 | Text | Hypothesized |
+| 0x428 bit 0 | Gremio greeted the hero in the morning and joined the party | `VB5A2:0:6` | 3 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x428 bit 1 | Kirkis explained the route to his village through the Forest Village | `VB5AG:0:5` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x42A bit 4 | Krin and Kasumi argued over whether a captured stranger was a spy | `VB5AG:0:6` | 27 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x431 bit 0 | The party returned from the Dragon Knights and questioned the captive Taggart | `VB5C4:0:134` | 18 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -347,7 +347,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x431 bit 2 | Mathiu asked the commander to go when everyone was waiting | `VB5C4:0:12` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x432 bit 1 | Mathiu planned a decoy attack to rescue Warren and Viktor | `VB5C4:0:136` | 6 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x432 bit 2 | Scene following Mathiu's rescue plan has run in VB5C4 | `VB5C4:0:137` | 4 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x432 bit 4 | Mathiu planned attacking Shasarazade and promised 500 boats overnight | `VB5C4:0:13` | 27 | Text | Hypothesized |
+| 0x432 bit 4 | Mathiu planned attacking Shasarazade and promised 500 boats overnight | `VB5C4:0:13` | 27 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x432 bit 5 | Humphrey confessed to Mathiu his part in the Kalekka attack | `VB5C4:0:143` | 12 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x432 bit 6 | Gen visited Kamandol for tea the night before battle | `VB5CG:2:18` | 12 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x432 bit 7 | Cleo and Pahn talked about the hero the night before battle | `VB5C4:0:145` | 10 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -357,16 +357,16 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x433 bit 4 | Liukan and Fukien worried about young lives before the battle | `VB5C3:0:23` | 11 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x433 bit 5 | Viktor gave the hero Gremio's hatchet before the big battle | `VB5C4:3:11` | 16 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x433 bit 7 | Cleo spoke with Sonya about Teo and the hero | `VB5CG:2:26` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x434 bit 0 | Mathiu insisted on going to battle despite Liukan's objection | `VB5C4:0:14` | 60 | Text | Hypothesized |
+| 0x434 bit 0 | Mathiu insisted on going to battle despite Liukan's objection | `VB5C4:0:14` | 60 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x434 bit 1 | Flik reported to Mathiu that the troops were assembled | `VB5C4:8:2` | 8 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x434 bit 2 | Lepant urged the troops to fight for friends and families | `VB5C4:8:4` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x434 bit 3 | Warren addressed the troops about the people's anger | `VB5C4:8:5` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x434 bit 4 | A speaker explained why Windy sought the Rune of the Gate | `VB5C4:8:6` | 6 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x434 bit 5 | The 108 Stars of Destiny united and brought Gremio back | `VB5C4:8:7` | 21 | Text | Hypothesized |
-| 0x434 bit 6 | Gen urged fixing what could be fixed before the last chance | `VB5BG:0:19` | 4 | Text | Hypothesized |
+| 0x434 bit 5 | The 108 Stars of Destiny united and brought Gremio back | `VB5C4:8:7` | 21 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x434 bit 6 | Gen urged fixing what could be fixed before the last chance | `VB5BG:0:19` | 4 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x434 bit 7 | The commander gave the go-ahead for the final battle | `VB5C4:0:15` | 8 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x437 bit 1 | Gremio woke the hero and suggested consulting Mathiu | `VB5A2:0:3` | 5 | Text | Hypothesized |
-| 0x437 bit 2 | Viktor and Cleo joined up for Mathiu's morning meeting | `VB5A2:0:13` | 3 | Text | Hypothesized |
+| 0x437 bit 1 | Gremio woke the hero and suggested consulting Mathiu | `VB5A2:0:3` | 5 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x437 bit 2 | Viktor and Cleo joined up for Mathiu's morning meeting | `VB5A2:0:13` | 3 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x437 bit 7 | Automatic scene in VB5C4 screen 0 has run | `VB5C4:0:150` | 2 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x439 bit 4 | Mathiu gave the party a letter for Leon Silverberg | `VB5C4:0:16` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x440 bit 1 | Someone offered to change party members at headquarters | `VB5A2:0:26` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -374,10 +374,10 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x441 bit 2 | Ivanov has all seven paints and finished his painting | `VB5C3:0:8` use | 1 | Program | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
 | 0x441 bit 3 | Kasios asked whether the hero came to hear him sing | `VB5C1:1:6` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x441 bit 4 | Ivanov handed over binoculars | `VB5C3:0:8` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4B4 bit 0 | Marie opened her inn and asked for a good cook | `VB5A1:0:5` | 4 | Text | Hypothesized |
+| 0x4B4 bit 0 | Marie opened her inn and asked for a good cook | `VB5A1:0:5` | 4 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D5 bit 6 | Set by the program on the world map | `VB5BG:2:2` use | 6 | Program | Hypothesized |
 | 0x4DA bit 0 | Flik reported the crackdown, and attacking the Fortress of Garan was proposed | `VB5A2:0:32` | 28 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4DB bit 0 | Gen and Kamandol offered a test ride on their high-speed boat | `VB5CG:0:2` | 11 | Text | Hypothesized |
+| 0x4DB bit 0 | Gen and Kamandol offered a test ride on their high-speed boat | `VB5CG:0:2` | 11 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E3 bit 0 | Kasumi reported Kasim Hazil's buildup, and seeking the Dragon Knights was agreed | `VB5C4:0:73` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FA bit 1 | Three months passed after the defeat of Kwanda Rosman's army | `VB5AG:0:0` | 68 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FA bit 2 | Flik learned of Odessa's death and argued about the new leader | `VB5A2:0:31` | 20 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -390,7 +390,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4FB bit 2 | Teo's troops appeared on the far shore, and the hero faced battle | `VB5C4:0:96` | 19 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FB bit 3 | A speaker described Windy, the Clan of the Gate, and the Soul Eater | `VB5C4:3:4` | 34 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FB bit 4 | Flik proposed getting Fire Spears from the secret factory | `VB5C4:0:29` | 30 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4FB bit 5 | Gen and Kamandol offered a test ride on their high-speed boat | `VB5CG:0:2` | 24 | Text | Hypothesized |
+| 0x4FB bit 5 | Gen and Kamandol offered a test ride on their high-speed boat | `VB5CG:0:2` | 24 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4FB bit 6 | Kasumi joined as the fight with General Teo approached | `VB5C4:0:95` | 26 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FB bit 7 | Scene after the boat launch has run in VB5CG | `VB5CG:0:3` | 8 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FC bit 0 | Teo's troops appeared on the far shore, and the hero faced battle | `VB5C4:0:96` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -403,7 +403,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4FC bit 7 | The 500 boats were ready and all forces moved across the ice | `VB5C4:0:75` | 24 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FD bit 0 | Gaspar offered his coin and dice gambling game | `VB5C1:0:18` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FD bit 1 | Tai Ho said he was tired and went to rest | `VB5CG:0:14` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4FD bit 6 | Talk event in VB5C4 after Flik's report has run | `VB5C4:0:24` | 26 | Script | Hypothesized |
+| 0x4FD bit 6 | Talk event in VB5C4 after Flik's report has run | `VB5C4:0:24` | 26 | Script | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4FD bit 7 | Humphrey left the party | `VB5C4:0:25` | 6 | Script | Hypothesized |
 | 0x4FE bit 0 | No script or program code found that sets it, only scripts that clear it | `VB5A2:0:15` use | 1 | None | Unknown |
 
@@ -506,7 +506,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x426 bit 4 | Kwanda threatened to burn the attackers | `VC6:14:2` | 24 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x426 bit 5 | Kwanda attacked the spread-out forces, then was taken by surprise | `VC6:14:6` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x426 bit 6 | The dwarves' Firewind Cannon struck, and the party entered Kwanda's castle | `VC6:0:9` | 7 | Text | Hypothesized |
+| 0x426 bit 6 | The dwarves' Firewind Cannon struck, and the party entered Kwanda's castle | `VC6:0:9` | 7 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x427 bit 0 | Sylvina, Stallion, and others joined after the spell on the kobolds broke | `VC6:0:8` | 13 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x427 bit 1 | Kwanda confronted the hero, recognizing him as Teo's son | `VC6:14:7` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x427 bit 2 | Kwanda's Black Rune reacted violently when Kuromimi confronted him | `VC6:14:9` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -532,7 +532,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4D7 bit 2 | Kimberly received Mathiu's letter and joined in exchange for dinner with Flik | `VD1:1:0` | 12 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 3 | Tesla dropped his false identity as Albert and joined | `VD1:5:0` | 14 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 4 | Flik paid for Vincent's unpaid meal and lost 200 bits | `VD1:0:0` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4D7 bit 5 | Flik paid for Vincent's unpaid meal and lost 200 bits | `VD1:0:0` | 4 | Text | Hypothesized |
+| 0x4D7 bit 5 | Flik paid for Vincent's unpaid meal and lost 200 bits | `VD1:0:0` | 4 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D7 bit 6 | The party washed dishes because of the swindler Vincent | `VD1:6:0` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 7 | Mina said she was going ahead to the castle | `VD1:0:12` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E9 bit 4 | Talk event in VD1 screen 0, event 30 has run | `VD1:0:30` | 4 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -547,8 +547,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x442 bit 2 | The party was offered a boat ride from VD2 | `VD2:0:16` | 5 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x442 bit 3 | The party was offered a boat ride from VD2 | `VD2:0:16` | 8 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x442 bit 4 | The party was offered a boat ride from VD2 | `VD2:0:16` | 10 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CF bit 5 | Treasure taken: Blinking Mirror | `VD2:4:5` | 1 | Object | Hypothesized |
-| 0x4CF bit 6 | Treasure taken: Mega medicine | `VD2:4:6` | 1 | Object | Hypothesized |
+| 0x4CF bit 5 | Treasure taken: Blinking Mirror | `VD2:4:5` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CF bit 6 | Treasure taken: Mega medicine | `VD2:4:6` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D4 bit 0 | Gen dismissed the Liberation Army, saying only boats interest him | `VD2:1:0` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D4 bit 1 | Gen agreed to tackle the Dunan Rapids and joined the party | `VD2:1:2` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D4 bit 2 | Gen agreed to tackle the Dunan Rapids and joined the party | `VD2:1:2` | 10 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -577,11 +577,11 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43C bit 7 | The party has visited Soniere | `VD5:0:10` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4C8 bit 0 | Treasure taken: Silver necklace | `VD5:1:9` | 1 | Object | Hypothesized |
-| 0x4C8 bit 1 | Treasure taken: Old Book Vol. 6 | `VD5:1:10` | 1 | Object | Hypothesized |
-| 0x4C8 bit 2 | Treasure taken: Antitoxin | `VD5:6:0` | 1 | Object | Hypothesized |
-| 0x4C8 bit 3 | Treasure taken: Sound setting 0 | `VD5:7:14` | 1 | Object | Hypothesized |
-| 0x4C8 bit 4 | Treasure taken: Half helmet | `VD5:7:15` | 1 | Object | Hypothesized |
+| 0x4C8 bit 0 | Treasure taken: Silver necklace | `VD5:1:9` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C8 bit 1 | Treasure taken: Old Book Vol. 6 | `VD5:1:10` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C8 bit 2 | Treasure taken: Antitoxin | `VD5:6:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C8 bit 3 | Treasure taken: Sound setting 0 | `VD5:7:14` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C8 bit 4 | Treasure taken: Half helmet | `VD5:7:15` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D8 bit 0 | The party got past an Imperial soldier by claiming Milich's orders | `VD5:0:1` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D8 bit 1 | Flik and the party rescued Liukan from his cell | `VD5:7:0` | 23 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4D8 bit 2 | Milich unleashed man-eating spores on the party during the prison rescue | `VD5:1:0` | 50 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -600,15 +600,15 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43D bit 0 | The party has visited Scarleticia | `VD6:0:27` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4C7 bit 5 | Treasure taken: Red paint | `VD6:2:2` | 1 | Object | Hypothesized |
-| 0x4C7 bit 6 | Treasure taken: Magic robe | `VD6:2:3` | 1 | Object | Hypothesized |
-| 0x4C7 bit 7 | Treasure taken: Spark crystal | `VD6:3:2` | 1 | Object | Hypothesized |
+| 0x4C7 bit 5 | Treasure taken: Red paint | `VD6:2:2` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C7 bit 6 | Treasure taken: Magic robe | `VD6:2:3` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C7 bit 7 | Treasure taken: Spark crystal | `VD6:3:2` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D9 bit 0 | Milich was defeated, spared, and recruited before Stallion reported an Imperial attack | `VD6:0:0` | 60 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D9 bit 1 | The hero examined the portrait of Milich | `VD6:2:8` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D9 bit 2 | Viktor and Flik joined the party and Mathiu asked for the rest | `VD6:0:11` | 23 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D9 bit 3 | Viktor declared the party ready to set out | `VD6:0:12` | 8 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4D9 bit 4 | Treasure taken: Window setting 1 | `VD6:4:0` | 1 | Object | Hypothesized |
-| 0x4D9 bit 5 | Treasure taken: Magic rune piece | `VD6:4:1` | 1 | Object | Hypothesized |
+| 0x4D9 bit 4 | Treasure taken: Window setting 1 | `VD6:4:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4D9 bit 5 | Treasure taken: Magic rune piece | `VD6:4:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Northern Checkpoint
 
@@ -620,7 +620,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x432 bit 3 | Mathiu asked Griffith to help sneak into Moravia Castle with a ruse | `VD7:0:20` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43D bit 1 | The party has visited Northern Checkpoint | `VD7:0:27` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B9 bit 7 | Max and Sancho offered to help the Liberation Army and asked to join | `VD7:0:25` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4C8 bit 5 | Treasure taken: Old Book Vol. 7 | `VD7:0:2` | 1 | Object | Hypothesized |
+| 0x4C8 bit 5 | Treasure taken: Old Book Vol. 7 | `VD7:0:2` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Lorimar
 
@@ -672,19 +672,19 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x43D bit 3 | The party has visited Qlon | `VE2:0:16` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B6 bit 1 | Zen the gardener asked for red, blue, and yellow flower seeds | `VE2:0:4` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CB bit 3 | Treasure taken: Crimson Cape | `VE2:5:0` | 1 | Object | Hypothesized |
-| 0x4CB bit 4 | Treasure taken: Flowing crystal | `VE2:7:0` | 1 | Object | Hypothesized |
-| 0x4CB bit 5 | Treasure taken: Medicine | `VE2:7:1` | 1 | Object | Hypothesized |
-| 0x4CB bit 6 | Treasure taken: Head gear | `VE2:8:0` | 1 | Object | Hypothesized |
-| 0x4CB bit 7 | Treasure taken: Escape talisman | `VE2:8:1` | 1 | Object | Hypothesized |
-| 0x4CC bit 0 | Treasure taken: Old Book Vol. 2 | `VE2:9:0` | 1 | Object | Hypothesized |
-| 0x4CC bit 1 | Treasure taken: Window crystal | `VE2:10:0` | 1 | Object | Hypothesized |
+| 0x4CB bit 3 | Treasure taken: Crimson Cape | `VE2:5:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 4 | Treasure taken: Flowing crystal | `VE2:7:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 5 | Treasure taken: Medicine | `VE2:7:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 6 | Treasure taken: Head gear | `VE2:8:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 7 | Treasure taken: Escape talisman | `VE2:8:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 0 | Treasure taken: Old Book Vol. 2 | `VE2:9:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 1 | Treasure taken: Window crystal | `VE2:10:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4CC bit 2 | Treasure taken: no item in the script | `VE2:11:0` | 1 | Object | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CC bit 3 | Treasure taken: War scroll | `VE2:13:0` | 1 | Object | Hypothesized |
-| 0x4CC bit 4 | Treasure taken: Medicine | `VE2:16:0` | 1 | Object | Hypothesized |
-| 0x4CC bit 5 | Treasure taken: Silverlet | `VE2:16:1` | 1 | Object | Hypothesized |
-| 0x4CC bit 6 | Treasure taken: Mega medicine | `VE2:19:0` | 1 | Object | Hypothesized |
-| 0x4CC bit 7 | Treasure taken: Skill rune piece | `VE2:19:1` | 1 | Object | Hypothesized |
+| 0x4CC bit 3 | Treasure taken: War scroll | `VE2:13:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 4 | Treasure taken: Medicine | `VE2:16:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 5 | Treasure taken: Silverlet | `VE2:16:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 6 | Treasure taken: Mega medicine | `VE2:19:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CC bit 7 | Treasure taken: Skill rune piece | `VE2:19:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4CF bit 2 | The party picked up Old Book Vol. 3 | `VE2:1:7` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E1 bit 0 | Fukien explained the 108 Stars and joined to help against Neclord | `VE2:1:0` | 9 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E1 bit 1 | Fukien led the party to the entrance of the Cave of the Past | `VE2:0:0` | 19 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -692,35 +692,35 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E1 bit 3 | The party returned from the past without Ted | `VE2:23:0` | 7 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4E1 bit 4 | Viktor agreed to pull out the talking sword to fight Neclord | `VE2:22:4` | 30 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E1 bit 5 | Automatic scene transition in VE2 screen 0 has run | `VE2:0:12` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4E1 bit 6 | Follow-up to getting Old Book Vol. 3 has run | `VE2:1:8` | 2 | Script | Hypothesized |
+| 0x4E1 bit 6 | Follow-up to getting Old Book Vol. 3 has run | `VE2:1:8` | 2 | Script | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Neclord's Castle
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43D bit 5 | The party has visited Neclord's Castle | `VE6:0:31` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CD bit 0 | Treasure taken: Sound setting 1 | `VE3:6:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 1 | Treasure taken: Antitoxin | `VE3:7:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 2 | Treasure taken: Medicine | `VE3:8:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 3 | Treasure taken: Earth boots | `VE3:12:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 4 | Treasure taken: Green paint | `VE3:13:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 5 | Treasure taken: Antitoxin | `VE3:16:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 6 | Treasure taken: Earth rune piece | `VE3:17:0` | 1 | Object | Hypothesized |
-| 0x4CD bit 7 | Treasure taken: Magic rune piece | `VE3:18:0` | 1 | Object | Hypothesized |
-| 0x4CE bit 0 | Treasure taken: Cape of Darkness | `VE3:19:0` | 1 | Object | Hypothesized |
-| 0x4CE bit 1 | Treasure taken: Rage crystal | `VE3:23:15` | 1 | Object | Hypothesized |
-| 0x4CE bit 2 | Treasure taken: Full helmet | `VE3:24:1` | 1 | Object | Hypothesized |
+| 0x4CD bit 0 | Treasure taken: Sound setting 1 | `VE3:6:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 1 | Treasure taken: Antitoxin | `VE3:7:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 2 | Treasure taken: Medicine | `VE3:8:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 3 | Treasure taken: Earth boots | `VE3:12:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 4 | Treasure taken: Green paint | `VE3:13:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 5 | Treasure taken: Antitoxin | `VE3:16:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 6 | Treasure taken: Earth rune piece | `VE3:17:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CD bit 7 | Treasure taken: Magic rune piece | `VE3:18:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CE bit 0 | Treasure taken: Cape of Darkness | `VE3:19:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CE bit 1 | Treasure taken: Rage crystal | `VE3:23:15` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CE bit 2 | Treasure taken: Full helmet | `VE3:24:1` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D6 bit 2 | Player interaction in VE3 screen 1 event 5 has happened | `VE3:1:5` | 4 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E2 bit 0 | Neclord barred the wedding guests, and Hix earned his sword name and joined | `VE6:0:0` | 44 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E2 bit 1 | Viktor and Hix confronted Neclord to save Tengaar | `VE3:23:0` | 34 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4E2 bit 2 | Tengaar joined after Neclord's defeat, and Viktor left to visit family graves | `VE6:0:22` | 58 | Text | Hypothesized |
-| 0x4E2 bit 3 | The painting "King of the Night" was examined | `VE3:5:3` | 5 | Text | Hypothesized |
+| 0x4E2 bit 2 | Tengaar joined after Neclord's defeat, and Viktor left to visit family graves | `VE6:0:22` | 58 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4E2 bit 3 | The painting "King of the Night" was examined | `VE3:5:3` | 5 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E2 bit 4 | Viktor defeated Neclord, and Hix was reunited with Tengaar | `VE3:23:1` | 17 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E2 bit 5 | Zorak begged the hero to save Tengaar | `VE6:0:19` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4E2 bit 6 | The painting "Peasant Girl" was examined | `VE3:5:0` | 2 | Text | Hypothesized |
+| 0x4E2 bit 6 | The painting "Peasant Girl" was examined | `VE3:5:0` | 2 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E2 bit 7 | The painting "Chestnut Tree" was examined | `VE3:5:1` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4F1 bit 0 | The painting "Girl in the Early Afternoon" was examined | `VE3:5:2` | 2 | Text | Hypothesized |
-| 0x4F1 bit 1 | The painting "King of the Night" was examined | `VE3:5:3` | 1 | Text | Hypothesized |
+| 0x4F1 bit 0 | The painting "Girl in the Early Afternoon" was examined | `VE3:5:2` | 2 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4F1 bit 1 | The painting "King of the Night" was examined | `VE3:5:3` | 1 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4F1 bit 2 | The painting "Girl in the Early Afternoon" was examined | `VE3:5:2` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4F1 bit 3 | Automatic scene in VE3 screen 4 has run | `VE3:4:5` | 5 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4F1 bit 4 | Automatic scene in VE3 screen 10 has run | `VE3:10:4` | 7 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -749,7 +749,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x42A bit 3 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 18 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x439 bit 0 | Joshua reported that Futch went alone to Gregminster for the black dragon orchid | `VF3:2:5` | 0 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43D bit 7 | The party has visited Dragon Knights' Fortress | `VF3:0:15` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CF bit 3 | Treasure taken: Window setting 2 | `VF3:2:21` | 1 | Object | Hypothesized |
+| 0x4CF bit 3 | Treasure taken: Window setting 2 | `VF3:2:21` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4CF bit 4 | The party picked up Old Book Vol. 4 | `VF3:2:22` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E4 bit 1 | Humphrey introduced the party to Joshua, and Liukan agreed to examine the dragons | `VF3:2:1` | 9 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E4 bit 3 | Humphrey introduced the party to Joshua, and Liukan agreed to examine the dragons | `VF3:2:1` | 15 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -762,7 +762,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4F0 bit 4 | The party was offered a flight to Seek Valley on Thrash | `VF3:0:3` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4F0 bit 5 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4F0 bit 6 | The party was offered a flight home on Thrash | `VF3:0:2` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4F0 bit 7 | Follow-up to getting Old Book Vol. 4 has run | `VF3:2:23` | 2 | Script | Hypothesized |
+| 0x4F0 bit 7 | Follow-up to getting Old Book Vol. 4 has run | `VF3:2:23` | 2 | Script | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Flying Garden
 
@@ -778,8 +778,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43E bit 0 | The party has visited Kirov | `VG1:0:50` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x443 bit 0 | The hero was offered the choice to board a boat in VG1 | `VG1:0:43` | 4 | Text | Hypothesized |
-| 0x443 bit 3 | The hero was offered the choice to board a boat in VG1 | `VG1:0:43` | 1 | Text | Hypothesized |
+| 0x443 bit 0 | The hero was offered the choice to board a boat in VG1 | `VG1:0:43` | 4 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x443 bit 3 | The hero was offered the choice to board a boat in VG1 | `VG1:0:43` | 1 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4B6 bit 2 | The hero tasted the stew | `VG1:2:0` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 0 | Sarah agreed to join if the hero brings her soap | `VG1:0:25` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 1 | Someone offered Sarah's soap in exchange for soy sauce | `VG1:0:12` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -798,10 +798,10 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x439 bit 3 | Leon remarked on how the Liberation Army had grown | `VG2:3:1` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43E bit 1 | The party has visited Kalekka | `VG2:0:16` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4C9 bit 6 | Treasure taken: Old Book Vol. 8 | `VG2:1:3` | 1 | Object | Hypothesized |
-| 0x4C9 bit 7 | Treasure taken: Flower painting | `VG2:2:0` | 1 | Object | Hypothesized |
-| 0x4CA bit 0 | Treasure taken: Sound crystal | `VG2:4:0` | 1 | Object | Hypothesized |
-| 0x4CA bit 1 | Treasure taken: Earth rune piece | `VG2:5:0` | 1 | Object | Hypothesized |
+| 0x4C9 bit 6 | Treasure taken: Old Book Vol. 8 | `VG2:1:3` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4C9 bit 7 | Treasure taken: Flower painting | `VG2:2:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CA bit 0 | Treasure taken: Sound crystal | `VG2:4:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CA bit 1 | Treasure taken: Earth rune piece | `VG2:5:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4DD bit 0 | Automatic scene transition in VG2 screen 0 has run | `VG2:0:8` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DD bit 1 | First of three short noise events in VG2 has fired | `VG2:0:2` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x4DD bit 2 | Second of three short noise events in VG2 has fired | `VG2:0:3` | 3 | Script | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
@@ -812,7 +812,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43E bit 2 | The party has visited Secret factory | `VG3:0:8` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CA bit 2 | Treasure taken: Window setting 0 | `VG3:1:7` | 1 | Object | Hypothesized |
+| 0x4CA bit 2 | Treasure taken: Window setting 0 | `VG3:1:7` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4DB bit 1 | Ronnie confronted Ledon and Kessler and learned who the hero was | `VG3:0:2` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DB bit 2 | Kessler joined after being chased off the mountain | `VG3:0:0` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DB bit 3 | Ledon joined and went ahead down the mountain | `VG3:0:1` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -830,11 +830,11 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x42C bit 2 | Mathiu trapped Kasim with decoy attacks and asked him to surrender | `VH1:5:1` | 30 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x437 bit 0 | Krin got the party across an obstacle | `VH1:6:6` | 2 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x43E bit 3 | The party has visited Moravia | `VH1:0:4` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CA bit 3 | Treasure taken: Taikioku wear | `VH1:2:0` | 1 | Object | Hypothesized |
-| 0x4CA bit 4 | Treasure taken: Mega medicine | `VH1:11:0` | 1 | Object | Hypothesized |
-| 0x4CA bit 5 | Treasure taken: Needle | `VH1:12:0` | 1 | Object | Hypothesized |
-| 0x4CA bit 6 | Treasure taken: Mother earth crystal | `VH1:13:0` | 1 | Object | Hypothesized |
-| 0x4CE bit 3 | Treasure taken: Pink paint | `VH1:1:0` | 1 | Object | Hypothesized |
+| 0x4CA bit 3 | Treasure taken: Taikioku wear | `VH1:2:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CA bit 4 | Treasure taken: Mega medicine | `VH1:11:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CA bit 5 | Treasure taken: Needle | `VH1:12:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CA bit 6 | Treasure taken: Mother earth crystal | `VH1:13:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CE bit 3 | Treasure taken: Pink paint | `VH1:1:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 
 ## Shasarazade
 
@@ -842,11 +842,11 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x433 bit 6 | Sanchez admitted to being the Emperor's spy, and Mathiu was badly injured | `VS2:0:6` | 18 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43E bit 4 | The party has visited Shasarazade | `VS2:0:23` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CA bit 7 | Treasure taken: Chaos shield | `VS1:2:11` | 1 | Object | Hypothesized |
-| 0x4CB bit 0 | Treasure taken: Guard ring | `VS1:4:2` | 1 | Object | Hypothesized |
-| 0x4CB bit 1 | Treasure taken: Master garb | `VS1:4:3` | 1 | Object | Hypothesized |
-| 0x4CB bit 2 | Treasure taken: Thunder crystal | `VS1:6:5` | 1 | Object | Hypothesized |
-| 0x4D0 bit 0 | Treasure taken: Mega medicine | `VS1:7:0` | 1 | Object | Hypothesized |
+| 0x4CA bit 7 | Treasure taken: Chaos shield | `VS1:2:11` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 0 | Treasure taken: Guard ring | `VS1:4:2` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 1 | Treasure taken: Master garb | `VS1:4:3` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CB bit 2 | Treasure taken: Thunder crystal | `VS1:6:5` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4D0 bit 0 | Treasure taken: Mega medicine | `VS1:7:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4EA bit 1 | Mathiu had the oil barrels unloaded and Viktor joined to infiltrate | `VS2:0:0` | 19 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4EA bit 2 | Viktor went to close the floodgate before burning the fortress | `VS1:6:0` | 38 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4EA bit 3 | Sonya confronted the hero as the oil caught fire and attacked | `VS1:2:0` | 14 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -861,7 +861,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x43E bit 5 | The party has visited Liukan's hermitage | `VD4:0:8` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CF bit 7 | Treasure taken: Black paint | `VD4:1:0` | 1 | Object | Hypothesized |
+| 0x4CF bit 7 | Treasure taken: Black paint | `VD4:1:0` | 1 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4D6 bit 0 | Milich took Liukan away to Soniere Prison | `VD4:0:0` | 18 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 
 ## Areas with no name in the load menu
@@ -884,9 +884,9 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x436 bit 0 | Pahn bested Teo in their duel, and Teo retreated | `VB7D:0:3` | 2 | Text | Hypothesized |
 | 0x436 bit 1 | Pahn refused to return to the Empire and fell to Teo | `VB7D:0:5` | 2 | Text | Hypothesized |
 | 0x436 bit 2 | Teo's army was defeated, and Teo challenged the hero to a duel | `VB7D:1:1` | 6 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4CE bit 7 | Treasure taken: Champion's crystal | `VI1:2:1` | 2 | Object | Hypothesized |
-| 0x4CF bit 0 | Treasure taken: Mega medicine | `VI1:3:8` | 2 | Object | Hypothesized |
-| 0x4CF bit 1 | Treasure taken: Boar crystal | `VI1:0:21` | 2 | Object | Hypothesized |
+| 0x4CE bit 7 | Treasure taken: Champion's crystal | `VI1:2:1` | 2 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CF bit 0 | Treasure taken: Mega medicine | `VI1:3:8` | 2 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4CF bit 1 | Treasure taken: Boar crystal | `VI1:0:21` | 2 | Object | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E5 bit 1 | Ted returned the Soul Eater rune, and the party got moonlight weed | `VF4:0:0` | 25 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E7 bit 0 | Viktor and Cleo found themselves thrown out of the cave | `VI1:0:0` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E7 bit 1 | Automatic scene in VI1 screen 0 event 3 has run | `VI1:0:3` | 2 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -897,8 +897,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E7 bit 6 | Windy demanded the Soul Eater from the Village Chief | `VI1:0:8` | 20 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E7 bit 7 | The Village Chief passed the Soul Eater to Ted and sent him fleeing | `VI1:3:5` | 31 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4E9 bit 0 | The party faced Yuber and realized they were 300 years in the past | `VI2:0:0` | 16 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4E9 bit 1 | Cleo told Ted he must go on alone, and the party left him | `VI2:0:1` | 6 | Text | Hypothesized |
-| 0x4E9 bit 2 | Cleo told Ted he must go on alone, and the party left him | `VI2:0:1` | 2 | Text | Hypothesized |
+| 0x4E9 bit 1 | Cleo told Ted he must go on alone, and the party left him | `VI2:0:1` | 6 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
+| 0x4E9 bit 2 | Cleo told Ted he must go on alone, and the party left him | `VI2:0:1` | 2 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E9 bit 3 | Cleo told Ted he must go on alone, and the party left him | `VI2:0:1` | 2 | Text | Hypothesized |
 
 ## Flags that the program sets
