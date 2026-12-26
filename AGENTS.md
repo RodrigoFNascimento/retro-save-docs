@@ -42,6 +42,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Follow the user's requirements exactly and keep changes focused on the requested task.
 - Inspect the relevant existing files before editing them.
 - Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate. To find the open items, search the roadmap for `- [ ]` and its `##` headings instead of reading it whole: its finished items run to hundreds of characters, and the whole file came back as 57 KB of output.
+- Write roadmap items impersonally: state the work and what it needs, such as "This needs a disc of that release", and never address or mention the reader or the user, as in "if you have its disc". This is an exception to the second-person rule below.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
 - Commit finished work without asking, once the tests pass, in one commit per topic. Push when you judge that the work is ready, after you check that it holds nothing that the data rules forbid: the repository is public.
 - Use subagents when they save time or tokens, as [Working on a game](docs/working-on-a-game.md#keep-the-cost-down) describes.
