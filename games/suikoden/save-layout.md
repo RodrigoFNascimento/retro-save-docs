@@ -1,0 +1,227 @@
+# Save layout: Suikoden
+
+Version 1, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and wasn't tested; see [Versions](README.md#versions).
+
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.5% of the save's bytes as verified, 39.9% as hypothesized, and 18.6% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+
+Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
+
+## Read a save
+
+To read the fields of a save:
+
+1. Extract the save from the memory card with [`extract-save`](../../docs/tooling.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-00292GENSOU00` for the first file ([E002](evidence-log.md#e002-isolate-the-first-save)).
+1. Check the [checksum](#checksum) of the first 0x2000 bytes. If it fails, use the second 0x2000 bytes.
+1. Read each field at its save offset.
+
+To change a field, change it in both copies, and write the new checksum into both.
+
+## Save file
+
+One save takes two memory card blocks, 16,384 bytes. The second block is a copy of the first ([E002](evidence-log.md#e002-isolate-the-first-save)), so the offsets on this page count from the start of either.
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x0 | 0x80 | Title frame of the [memory card format](../../specs/psx_memcard.ksy) | Hypothesized |
+| 0x80 | 0x180 | Three icon frames | Hypothesized |
+| 0x200 | 0x14 | [Load menu fields](#load-menu-fields) | See the section |
+| 0x212 | 0x72 | 0 in the one save seen | Unknown |
+| 0x284 | 0x1D60 | Copy of RAM from 0x801B8000 ([E003](evidence-log.md#e003-match-ram-to-the-first-save)): the game's state, and every field below | Verified |
+| 0x1FE4 | 0x1C | Outside the checksum; mostly 0 | Unknown |
+
+An address in the copied range is 0x801B7D7C plus the save offset.
+
+### Load menu fields
+
+The load menu reads these copies, and loading takes the values from the state instead ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)):
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x200 | 8 | The hero's name, coded as [Names](#names) says | Verified |
+| 0x208 | 1 | The hero's level | Verified |
+| 0x209 | 1 | The zone, a copy of 0x286 | Verified |
+| 0x20A | 1 | The area, a copy of 0x284. With the zone, it picks the [place name](#places) | Verified |
+| 0x20B | 1 | 0 in the one save seen | Unknown |
+| 0x20C | 4 | The play time, in frames at 60 a second | Verified |
+| 0x210 | 2 | The [checksum](#checksum) | Verified |
+
+## Checksum
+
+Set the 2 bytes at 0x210 to 0, add up the bytes from 0x0 to 0x1FE3, and keep the low 16 bits ([E004](evidence-log.md#e004-find-the-checksum)). Status: verified ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum)).
+
+The game loads the first copy when it passes. When it fails, the game loads the second copy, as long as that copy's sum matches the checksum stored in the first. When both fail, it refuses the save with "Data damaged".
+
+## Fields
+
+### Place and party
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x284 | 1 | Area within the zone; see [Places](#places). One event left bit 7 set ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)), and what the bit means is unknown | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
+| 0x285 | 1 | Screen within the area | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
+| 0x286 | 1 | Zone of the world map, 0 to 11 | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
+| 0x287 | 1 | Party size, with the hero | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)) |
+| 0x288 | 2 | Hero's position from left to right. Edits tested the low byte | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
+| 0x28A | 2 | Hero's position from top to bottom. Edits tested the low byte | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
+| 0x28C | 6 | [Character IDs](#characters) that the formation points to, 0xFF for an empty place. The game sorts the list when it loads | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E013](evidence-log.md#e013-save-after-loading-an-edited-play-time)) |
+| 0x292 | 6 | Formation: for each place, an index into the list at 0x28C, or 0xFF for nobody | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)) |
+| 0x298 | 8 | Unknown | Unknown |
+| 0x2AC | 6 | Characters who can't be taken out of the party for now, 0xFF for an empty place | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x2B2 | 1 | 1 on the world map, 0 in an area | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x2B3 | 1 | Unknown | Unknown |
+| 0x2B4 | 2 | Changes whenever text shows | Hypothesized ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x2B6 | 2 | Unknown | Unknown |
+
+### Money, items, and the castle
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x2A0 | 4 | Money, in potch. The menu shows its last seven digits, and the game caps it at 999,999 where it adds to it | Verified ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)); the cap hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x2A4 | 1 | How many shared party items there are, 7 at most | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x2A5 | 7 | IDs of the shared party items | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x2B8 | 1 | Castle level: 0 without a castle, up to 4. The code raises it to 2 at 25 characters recruited, if flag 0x423 bit 1 is set, to 3 at 45, and to 4 at 90 | Verified for the step to 2 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x2B9 | 0x3B | No code found that uses it ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Unknown |
+| 0x2F4 | 0x18 | Items that the shops you opened sell: item ID's byte is ID div 8, and its bit ID mod 8. No code was found that reads it | Verified for items 0x19 and 0x1A ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized |
+| 0x30C | 9 | No code found that uses it | Unknown |
+| 0x315 | 0xB2 | Castle vault: how many of each item it holds, 1 byte each, at 0x314 plus the item's ID | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
+| 0x3C7 | 0x4D | No code found that uses it | Unknown |
+
+The spec's `item` enumeration lists the item IDs.
+
+### Event flags
+
+Each flag is one bit. [Event flags](event-flags.md) lists the 672 that the disc's scripts name, with what each records and its status ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts), [E019](evidence-log.md#e019-describe-the-event-flags)).
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x414 | 0xEC | Event flags: the story, talks, and treasures | Verified for the flags that [Event flags](event-flags.md) marks; the rest hypothesized |
+| 0x500 | 4 | No use found | Unknown |
+| 0x504 | 6 | More bits that scripts set. The scripts name four, in 0x504 and 0x509 | Hypothesized ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)) |
+| 0x50A | 0xE | No use found | Unknown |
+
+### Character records
+
+78 records of 0x50 bytes run from 0x518 to 0x1D77. The hero's is the first. Find any other by its ID. Offsets count from the start of the record. ATK and ARM aren't stored, as far as is known: the game computes them. The edits of [E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location) tested the hero's record, and [E005](evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states) compared the first five with the menus.
+
+| Record offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x00 | 1 | [Character ID](#characters) | Hypothesized |
+| 0x01 | 3 | 0 in the records seen | Unknown |
+| 0x04 | 2 | Maximum HP | Verified |
+| 0x06 | 2 | Current HP | Verified |
+| 0x08 | 1 | 0 in the records seen | Unknown |
+| 0x09 | 4 | Magic uses left, levels 1 to 4, 1 byte each | Verified |
+| 0x0D | 1 | Level | Verified |
+| 0x0E | 2 | Experience toward the next level | Verified |
+| 0x10 | 6 | Power, skill, defense, speed, magic, and luck, 1 byte each | Verified |
+| 0x16 | 2 | Conditions, such as poison | Hypothesized |
+| 0x18 | 7 | Growth of the six stats, then of HP, 1 byte each | Hypothesized |
+| 0x1F | 1 | How many item slots are in use | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
+| 0x20 | 0x24 | Nine item slots of 4 bytes: item ID, an unknown byte, where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, and up to 5. Some items have its bit 7 set, which is unexplained | Verified for the ID and quantity; the rest hypothesized or unknown |
+| 0x44 | 1 | Weapon type | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
+| 0x45 | 1 | Weapon level | Verified |
+| 0x46 | 1 | Kind of rune piece on the weapon | Hypothesized |
+| 0x47 | 5 | Fire, water, wind, thunder, and earth pieces, 1 byte each | Hypothesized |
+| 0x4C | 1 | Rune ID | Verified |
+| 0x4D | 1 | Whether the rune is locked | Hypothesized |
+| 0x4E | 2 | 0 in the records seen | Unknown |
+
+### Recruitment
+
+One byte for each character runs from 0x1D78 to 0x1DE3, at 0x1D78 plus the [character ID](#characters):
+
+| Bits | Meaning | Status |
+| --- | --- | --- |
+| 0 | The character was recruited | Verified ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
+| 1 | The character is gone for good | Verified ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)) |
+| 2 and 3 | Unknown | Unknown |
+| 4 to 7 | Number of the army battle where the character fell | Hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+
+The game counts a character as present when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). The companions who are with the hero from the start still have 0 here in the first save.
+
+### Settings and times
+
+| Save offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x1DE4 | 0x14 | 0 in the one save seen | Unknown |
+| 0x1DF8 | 8 | Hero's name, coded as [Names](#names) says | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)) |
+| 0x1E00 | 1 | Window type, 0 to 4 | Verified for 2 and 3 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x1E01 | 1 | Window color, 0 to 7 | Verified for 1 and 3 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x1E02 | 1 | Menu sound: 0 normal, 1 voice, 2 animal, 3 percussion | Verified for 0 and 2 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x1E03 | 0xD | 0 in the one save seen | Unknown |
+| 0x1E10 | 4 | Play time at the last save, in frames at 60 a second. The game counts on from it | Verified ([E013](evidence-log.md#e013-save-after-loading-an-edited-play-time)) |
+| 0x1E14 | 1 | Message speed: 0 fast, 1 normal, 2 slow | Verified for 1 and 2 ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x1E15 | 1 | Window: 0 transparent, 1 opaque | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x1E16 | 1 | Sound: 0 stereo, 1 mono | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x1E17 | 1 | Written by the save menu ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Unknown |
+| 0x1E18 | 8 | Four best times of the card game, in frames, 2 bytes each | Hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x1E20 | 0x1C4 | Pointers and the state of the screen's fade, which the copy of RAM carries along. 0x1E44 is the number of the last army battle or other program | Hypothesized ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end), [E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+
+## Codes
+
+### Names
+
+A name is up to 7 characters and a 0. 0x10 is a space, 0x11 to 0x2A are "a" to "z", and 0x2B to 0x44 are "A" to "Z" ([E002](evidence-log.md#e002-isolate-the-first-save), [E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)).
+
+### Characters
+
+The names come from the [HUD](README.md#published-offsets)'s character list, spelled as the game spells them. IDs up to 0x6B have a recruitment byte.
+
+| ID | Character | ID | Character | ID | Character |
+| --- | --- | --- | --- | --- | --- |
+| 0x00 | Eileen | 0x25 | Warren | 0x4A | Kreutz |
+| 0x01 | Cleo | 0x26 | Yam Koo | 0x4B | Stallion |
+| 0x02 | Gremio | 0x27 | Juppo | 0x4C | Meg |
+| 0x03 | Camille | 0x28 | Kessler | 0x4D | Joshua |
+| 0x04 | Kirkis | 0x29 | Leonardo | 0x4E | Ledon |
+| 0x05 | Mose | 0x2A | Griffith | 0x4F | Taggart |
+| 0x06 | Pahn | 0x2B | Kanak | 0x50 | Gon |
+| 0x07 | Liukan | 0x2C | Giovanni | 0x51 | Kirke |
+| 0x08 | Hero | 0x2D | Kimberly | 0x52 | Max |
+| 0x09 | Sylvina | 0x2E | Marie | 0x53 | Sancho |
+| 0x0A | Sonya Shulen | 0x2F | Lorelai | 0x54 | Georges |
+| 0x0B | Anji | 0x30 | Alen | 0x55 | Rock |
+| 0x0C | Varkas | 0x31 | Grenseal | 0x56 | Melodye |
+| 0x0D | Ronnie Bell | 0x32 | Vincent de Boule | 0x57 | Window |
+| 0x0E | Kuromimi | 0x33 | Rubi | 0x58 | Gaspar |
+| 0x0F | Krin | 0x34 | Morgan | 0x59 | Onil |
+| 0x10 | Kasim Hazil | 0x35 | Clive | 0x5A | Zen |
+| 0x11 | Flik | 0x36 | Sarah | 0x5B | Kai |
+| 0x12 | Fukien | 0x37 | Fuma | 0x5C | Sergei |
+| 0x13 | Futch | 0x38 | Lotte | 0x5D | Hugo |
+| 0x14 | Gen | 0x39 | Esmeralda | 0x5E | Ivanov |
+| 0x15 | Humphrey | 0x3A | Templeton | 0x5F | Sansuke |
+| 0x16 | Kage | 0x3B | Hellion | 0x60 | Jabba |
+| 0x17 | Kasumi | 0x3C | Apple | 0x61 | Viki |
+| 0x18 | Kun To | 0x3D | Mina | 0x62 | Qlon |
+| 0x19 | Kwanda Rosman | 0x3E | Sheena | 0x63 | Jeane |
+| 0x1A | Luc | 0x3F | Hix | 0x64 | Kasios |
+| 0x1B | Mathiu | 0x40 | Crowley | 0x65 | Antonio |
+| 0x1C | Milich Oppenheimer | 0x41 | Fu Su Lu | 0x66 | Lester |
+| 0x1D | Milia | 0x42 | Eikei | 0x67 | Marco |
+| 0x1E | Lepant | 0x43 | Kamandol | 0x68 | Chapman |
+| 0x1F | Sydonia | 0x44 | Quincy | 0x69 | Chandler |
+| 0x20 | Tai Ho | 0x45 | Meese | 0x6A | Leon Silverberg |
+| 0x21 | Tengaar | 0x46 | Maas | 0x6B | Pesmerga |
+| 0x22 | Tesla | 0x47 | Mace | 0x6C | Ted |
+| 0x23 | Viktor | 0x48 | Moose | 0x6D | Odessa |
+| 0x24 | Valeria | 0x49 | Blackman |  |  |
+
+### Places
+
+The byte at 0x286 picks the zone, and the byte at 0x284 the area. The files and names come from the game's tables ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)). The number in a file's name isn't the area byte. Edited saves loaded VA1, VA7, VA6, VB8, VB9, and VB5A1 as the table says ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment), [E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)); the other rows are hypothesized. "None" marks an area without a name in the load menu's table.
+
+| Zone | Area | File | Load menu name |
+| --- | --- | --- | --- |
+
+## Not documented yet
+
+- What reads the shops' bits, and the unknown bytes above.
+- What bit 7 of the area byte means.
+- Why 0x1E10 went to 0 in RAM when the window menu opened in E018's test.
+- Most event flags' meanings, which come from reading their events and weren't run.
+- Whether the first North American release has the same layout.
+
+## Changes
+
+- **Version 1, 2026-12-26.** The first version.

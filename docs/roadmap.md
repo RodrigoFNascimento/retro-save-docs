@@ -120,16 +120,16 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Find the code that changes the flags and the recruitment bytes ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
 - [x] Work out the script commands from their handler table: each command's length, and what those that change the save do ([E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)).
 - [x] Write a script that reads the event scripts from the disc, and lists each flag and recruitment byte they set, clear, or test, by area: [`suikoden-events`](tooling.md#list-what-suikodens-event-scripts-do).
-- [ ] Read the conditions that show or hide a screen's people, and the files of the army battles, for more uses of flags and recruitment.
+- [x] Read the conditions that show or hide a screen's people, and the files of the army battles, for more uses of flags and recruitment ([E017](../games/suikoden/evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)).
 - [x] Set up PCSX-Redux for Suikoden: boot the disc, load a card, and recognize the title and load menus: `load-card --game suikoden` ([Load a card into PCSX-Redux](tooling.md#load-a-card-into-pcsx-redux)).
 - [x] Confirm a sample of the flags and recruitments in PCSX-Redux: load an edited save placed just before the event, run it, and compare RAM before and after: one story flag, one chest, and one recruitment of three characters ([E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)).
 - [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).
 - [x] Confirm the play time at 0x1E10, by saving again after loading an edited one ([E013](../games/suikoden/evidence-log.md#e013-save-after-loading-an-edited-play-time)).
 - [x] Find where the save keeps the "Party item" list ([E015](../games/suikoden/evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)).
-- [ ] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, 0x2B9, and the bits from 0x2F4.
+- [x] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, and the bits from 0x2F4, and the castle level and the window and sound choices. No code uses 0x2B9 ([E018](../games/suikoden/evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)).
 - [x] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves for good ([E016](../games/suikoden/evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)).
-- [ ] Publish version 1 of the spec and write-up.
-- [ ] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized.
+- [x] Publish version 1 of the spec and write-up ([Save layout](../games/suikoden/save-layout.md)). The spec counts 41.5% of the bytes verified, 39.9% hypothesized, and 18.6% unknown.
+- [x] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized ([Event flags](../games/suikoden/event-flags.md), [E019](../games/suikoden/evidence-log.md#e019-describe-the-event-flags)).
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
 
 ## Later candidates
