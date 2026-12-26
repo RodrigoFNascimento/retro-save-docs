@@ -29,18 +29,19 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** the disc image, RAM dump `e014-item-menu`, and card copy `004-first-save`.
-- **Change:** every `.BIN` file was searched again, now also for code that writes the state's address, 0x801B8000, to a pointer of its own and reads the save through it. E017's search missed that code. The handlers of the trigger conditions were read in the dump. Three cards then tested what the search found. Each places the party in zone 1, area 0x13, screen 0, with castle level 4 and Hugo and Ivanov recruited:
+- **Change:** every `.BIN` file was searched again, now also for code that writes the state's address, 0x801B8000, to a pointer of its own and reads the save through it. E017's search missed that code. The handlers of the trigger conditions were read in the dump. Four cards then tested what the search found. Each places the party in zone 1, area 0x13, screen 0, with castle level 4 and Hugo and Ivanov recruited:
 
   | Card | Edits |
   | --- | --- |
   | `e020-books` | Old Book Vol. 2 and Vol. 8 in the hero's slots, next to Hugo |
   | `e020-paint` | Blue paint and Pink paint in the hero's slots, next to Ivanov |
   | `e020-last-paint` | 0x2BB set to 0x3F, and Pink paint in the hero's slot, next to Ivanov |
+  | `e020-all-paints` | All seven paints in the hero's slots, next to Ivanov |
 
 - **Bytes changed:** results:
   - **Books.** Talking to Hugo took both books and changed 0x2B9 from 0 to 0x82, bits 1 and 7. The shelf then showed two books.
   - **Paints.** Talking to Ivanov took both paints and changed 0x2BB from 0 to 0x42, bits 1 and 6.
-  - **The last paint.** With 0x3F there, Pink paint changed 0x2BB to 0xFF and 0x2BA from 0 to 0x3F, and set flag 0x441 bit 2, for which E019 found no setter. In the code, the program copies 0x2BB to 0x2BA when it starts, and sets bit 7 of 0x2BB and the flag when bits 0 to 6 are all set.
+  - **The last paint.** With 0x3F there, Pink paint changed 0x2BB to 0xFF and 0x2BA from 0 to 0x3F, and set flag 0x441 bit 2, for which E019 found no setter. In the code, the program copies 0x2BB to 0x2BA when it starts, and sets bit 7 of 0x2BB and the flag when bits 0 to 6 are all set. With all seven paints at once, 0x2BB went from 0 to 0xFF.
   - **Conditions.** From the code: 0x13 asks for a character at a level or above, 0x14 for a castle level or above, and 0x16 for a number of active characters or more. 0x15 is a random draw: it holds 1 time in N + 1, for its byte N.
   - **Duels.** The three duel programs, such as `PAN_TEO`, hold the same code, which sets flag 0x436 bit 0 or 1 by who wins. In one case it also clears bit 0 of Pahn's recruitment byte and sets bits 1 and 6. Bit 6 alone is a 4 in bits 4 to 7, the number of the army battle `TEO1` around the duel, which fits E017's reading.
 - **Conclusion:** 0x2B9 holds the old books given to Hugo, a bit for each volume from bit 0, and 0x2BB the paints given to Ivanov, a bit for each from item 0x63 at bit 0, with bit 7 for all seven (status: verified for the bits tested; the others follow from the item order, hypothesized). 0x2BA holds the paints as they were when the painting program last started (status: verified). E017 was wrong to say that nothing uses these bytes. The conditions and the duels are hypothesized, from reading code.
