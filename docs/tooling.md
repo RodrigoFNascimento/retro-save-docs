@@ -440,11 +440,12 @@ uv run run-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --base local/g
 ```
 
 - `--kind` limits the run to events that start by themselves (`auto`), that need a press next to a person or a spot (`press`), or that belong to a chest or another object (`object`). `--recruits` keeps only those that recruit someone, and `--limit N` the first N.
-- `--event AREA:SCREEN:EVENT` runs one event, whatever its flags' status. Give two with a slash, such as `--event VA3:1:39/VA3:2:8`, to start from an event that leads to the one you want, when that one needs the people or the party that the first leaves on the screen.
+- `--event AREA:SCREEN:EVENT` runs one event, whatever its flags' status. Give two or more with slashes, such as `--event VA3:1:39/VA3:2:8`, to start from an event that leads to the one you want, when that one needs the people or the party that the others leave on the screen. The script walks the hero from each person to the next.
 - `--answer N` picks the Nth answer of every choice, for a dialogue that repeats until you agree, or that sets other flags for another answer. The first is the default.
 - `--edit "EDITS"` adds edits to every save, made last, such as a flag that a script tests to pick its branch, or a smaller party.
 - `--at X,Y` says where the person stands, when the script can't tell.
 - `--money N` sets the hero's money, for a script that asks for more, or for less.
+- `--seed N` writes the seed of the game's random numbers before each load, for a trigger that draws one. A save state restores the seed, so without this the draw is always the same.
 - `--presses N` gives an event more presses of X than the default 150.
 - `--dry-run` prints each save's edits and the flags expected, and starts nothing.
 - `--log FILE` appends each result to a file, and skips the events already in it, so that you can stop a run and start it again. With `--retry`, it skips only those that set all their flags.
@@ -459,7 +460,7 @@ For each save, the script:
 - puts the hero in the trigger's range, out of the ranges of other events, or at a place where a script sends the party to that screen;
 - holds the direction that condition 4 asks for: 0 is up, 1 right, 2 down, and 3 left (3 wasn't tested);
 - gives the party the characters that commands 0x3B and 0x34 list, in the event or in the one that prepares its screen, without those who join in the event;
-- puts the hero next to where the events that prepare the screen leave the person;
+- puts the hero next to where the events that prepare the screen leave the person, or at an entrance when that isn't known, and then walks to where RAM says that the person is;
 - changes a flag of any other event that would start first, when the event it runs doesn't test that flag;
 - sets the hero's money to 5,000 plus the save's number on the card, and loads the save again when RAM holds another number.
 
@@ -467,11 +468,17 @@ The game can freeze or not depending on who is in the party, for reasons not kno
 
 When you add a kind of event to a script that checks results, make sure that it expects something. In E023, 58 events passed because the list of flags expected was empty, and a pass after 0 presses was the only sign.
 
-The address at RAM 0x8017AF84 is the script's next command, or 0 when no script runs. It says which event is running, and is a better sign of progress than the bytes at 0x2B4, which stay the same in many dialogues. The script gives an event up 10 presses after nothing runs.
+The address at RAM 0x8017AF84 is the script's next command. It can go to 0 when the script ends, or stay on the byte after its last command, where another event's script often starts, so the script counts neither as running. It says which event is running, and is a better sign of progress than the bytes at 0x2B4, which stay the same in many dialogues. The script gives an event up 10 presses after nothing runs.
 
-Speed 16 in `pcsx.json` gave the same results as speed 4, and a card of 7 chests took 30 to 40 seconds instead of 55. At that speed, the list of saves can lose a press of DOWN, which loads another save: that is why the money is checked.
+The `Speed` of the sound unit in `pcsx.json` sets how fast the game runs. Change it with the emulator stopped, and put it back to 1 when you finish. Speed 16 gave the same results as speed 4, and a card of 7 chests took 30 to 40 seconds instead of 55. At that speed, the list of saves can lose a press of DOWN, which loads another save: that is why the money is checked.
 
-A person with several events has one record for each: the first gives the position, the rest have 0, 0, and the game runs the first whose trigger holds. A position of 0xFE means that a script places the person, with command 0x07, most often in an event with bit 0x10 of its record's flags, which prepares the screen.
+A person who walks about moves on before the script reads the position at speed 16. Use speed 1 or 2 for those.
+
+Before you guess at the party for an event that freezes, list the people who act in it, and give the party those characters. An event can also wait for the animation of a person who is off the screen: start the hero near the people who act.
+
+When the frame count stops, the emulator may have paused on a bad address, not frozen. Its log says where. In E025, that showed that the area had no map on the disc for its screens, and that another area held a copy of them that works. Look for such a copy before you trace a freeze.
+
+A person with several events has one record for each: the first has the person, the rest have 0 in the word at 0x0C and share that person, and the game runs the first whose trigger holds. A position of 0xFE means that a script places the person, with command 0x07, most often in an event with bit 0x10 of its record's flags, which prepares the screen.
 
 ### List what the disc does with each event flag
 

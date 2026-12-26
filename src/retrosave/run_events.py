@@ -4,7 +4,7 @@ Usage:
     run-events DISC --base CARD [--kind auto|press|object] [--recruits]
                [--event AREA:SCREEN:EVENT ...] [--limit N] [--log FILE]
                [--answer N] [--edit EDITS] [--at X,Y] [--money N]
-               [--presses N] [--name NAME] [--dry-run]
+               [--presses N] [--seed N] [--name NAME] [--dry-run]
 
 The script reads the event scripts from the disc, as suikoden-events does, and
 picks the events that set a flag that event-flags.md still marks hypothesized.
@@ -64,6 +64,7 @@ from retrosave.suikoden_events import (
     OP_JOIN,
     OP_RECRUIT,
     OP_SET,
+    PERSON_FLAGS,
     RECRUIT_OFFSET,
     TEMP_OFFSET,
     Area,
@@ -72,6 +73,7 @@ from retrosave.suikoden_events import (
     bits,
     read_areas,
 )
+from retrosave.tile_walk import walk
 
 GAME = "suikoden"
 DOCS = ROOT / "games" / GAME
@@ -83,6 +85,22 @@ FLAGS_END = 0x500
 RECRUIT_COUNT = 0x6C
 # The address of the command that the game's script runs next, or 0.
 SCRIPT_POINTER = 0x8017AF84
+# The hero's record on the screen, and the pointer to those of the screen's people.
+# Each is 0x18 bytes, and starts with the position from left to right and from top
+# to bottom. The records have the order that command 0x07 counts in.
+HERO_ACTOR, PEOPLE_POINTER, ACTOR_SIZE = 0x8017BD74, 0x8017DAA0, 0x18
+# The pointer to the screen's map. It starts with its width and height in blocks of
+# 2 by 2 positions, and holds a pointer to the blocks' numbers, 2 bytes each, and one
+# to 4 bits for each number, which say what quarters of the block can't be entered.
+MAP_POINTER, MAP_SIZE, MAP_BLOCKS, MAP_BLOCKED = 0x8017AAE4, 0x34, 0x14, 0x30
+READ_LIMIT = 0x1000
+# The seed of the BIOS's random numbers. A save state brings the same one back each
+# time, so an event with a random condition starts always or never.
+RANDOM_SEED = 0x80009010
+# How long a direction is held to walk one tile, and the wait after it.
+TILE_FRAMES, TILE_WAIT = 4, 12
+# How many short walks to follow a person who walks about for.
+CHASE_MOVES = 60
 
 SAVES_PER_CARD = 7
 HERO = 8
@@ -121,7 +139,6 @@ SUPPORTED = {
 
 # An event record with this bit prepares the screen, such as where people stand.
 PREPARES = 0x10
-PERSON = 0x01
 # A position that a script sets later.
 PLACED_LATER = (0xFE, 0xFF)
 
@@ -152,6 +169,11 @@ SIDES = {
     "right": ((2, 0), "LEFT"),
     "above": ((0, -2), "DOWN"),
 }
+# Where the game looks for a person when X is pressed, for each direction that the
+# hero faces. They can also stand one position to either side of it.
+REACH = {"UP": (0, -1), "DOWN": (0, 2), "LEFT": (-2, 0), "RIGHT": (2, 0)}
+# The direction in byte 4 of a record on the screen.
+ACTOR_FACING = ("DOWN", "UP", "LEFT", "RIGHT")
 FACING_BUTTONS = ("UP", "RIGHT", "DOWN", "LEFT")
 
 Bit = tuple[int, int]
@@ -176,6 +198,8 @@ class Plan:
     # With `first`, the event that leads to this one, and its area.
     first: str = ""
     first_area: Area | None = None
+    # The events to go through, in order: those after `first`, and this one last.
+    way: list[tuple[Area, Event]] = field(default_factory=list)
     # The largest number that a random condition of the trigger draws up to.
     random: int = 0
 
@@ -195,13 +219,20 @@ def moves(area: Area) -> tuple[bytes, ...]:
 @cache
 def _commands(area: Area) -> dict[int, str]:
     """The event of each command's address, and of the bytes after it."""
-    return {
+    found = {
         address: event_name(area, event)
         for event in events_of(area)
         for step in event.steps
         if step.op != OP_END
         for address in range(step.address, step.address + 1 + len(step.args))
     }
+    # After a script ends, the pointer can stay on the byte after its last command,
+    # where another branch or another event's script often starts.
+    for event in events_of(area):
+        for step in event.steps:
+            if step.op == OP_END:
+                found.pop(step.address + 1, None)
+    return found
 
 
 def running(area: Area, pointer: int) -> str | None:
@@ -303,23 +334,71 @@ def cast(event: Event) -> list[int]:
     return found
 
 
+def map_walls(width: int, height: int, blocks: tuple[int, ...], blocked: bytes) -> set[tuple[int, int]]:
+    """The positions of a map where the hero, who takes 2 by 2 of them, can't stand."""
+    closed = set()
+    for at, number in enumerate(blocks):
+        # Two numbers share a byte, and the even one has the high bits.
+        quarters = blocked[number >> 1] >> (0 if number & 1 else 4) & 0xF
+        x, y = at % width * 2, at // width * 2
+        closed |= {(x + (n & 1), y + (n >> 1)) for n in range(4) if quarters >> n & 1}
+    return {
+        (x, y) for x in range(2 * width) for y in range(2 * height)
+        if x == 2 * width - 1 or y == 2 * height - 1
+        or closed & {(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)}
+    }
+
+
+def around(x: int, y: int) -> set[tuple[int, int]]:
+    """The positions that a person who stands at x, y keeps the hero from."""
+    return {(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+
+
+def reaches(hero: tuple[int, int], facing: str, person: tuple[int, int]) -> bool:
+    """Whether a press of X acts on a person, from the hero's position and direction."""
+    dx, dy = REACH[facing]
+    off = person[0] - hero[0] - dx, person[1] - hero[1] - dy
+    return off[0 if dx else 1] == 0 and abs(off[1 if dx else 0]) <= 1
+
+
+def people_of(events: Iterable[Event]) -> list[Event]:
+    """The records of a screen's people, in the order that command 0x07 counts in."""
+    return [event for event in events if event.own]
+
+
 def standing(events: list[Event], event: Event) -> tuple[Event, list[Event]]:
     """The record that places a person or an object, and those that come before this one.
 
-    A person with several events has one record for each. The first gives the
-    position, and the rest have 0, 0. The game runs the first whose trigger
-    holds.
+    A person with several events has one record for each. The first has the
+    person, and the rest share it. The game runs the first whose trigger holds.
     """
+    if not event.flags & PERSON_FLAGS:
+        if event.position == (0, 0):
+            raise SkipError("no position")
+        return event, []
     before = []
     here = events.index(event)
     for other in reversed(events[: here + 1]):
+        if not other.flags & PERSON_FLAGS:
+            continue
         if other is not event:
-            if other.actor != event.actor or not other.flags & PERSON:
-                break
             before.append(other)
-        if other.position != (0, 0):
+        if other.own:
             return other, before
     raise SkipError("no position")
+
+
+def person_number(area: Area, event: Event) -> int | None:
+    """The number, on its screen, of the person who has the event, if it needs a press."""
+    if event_kind(event) != "press":
+        return None
+    on_screen = [e for e in events_of(area) if e.screen == event.screen]
+    try:
+        head = standing(on_screen, event)[0]
+    except SkipError:
+        return None
+    people = people_of(on_screen)
+    return people.index(head) if head in people else None
 
 
 def people_shown(events: list[Event], event: Event, needed: list) -> list:
@@ -329,7 +408,7 @@ def people_shown(events: list[Event], event: Event, needed: list) -> list:
     there. Conditions that contradict the ones needed are left out: the script
     has a branch for them, or an event before this one showed the person.
     """
-    people = [e for e in events if e.flags & PERSON and e.position != (0, 0)]
+    people = people_of(events)
     acting = {step.args[0] for step in event.steps if step.op in ACTING}
     found: list = []
     for number in sorted(n for n in acting if n < min(len(people), PARTY_ACTORS)):
@@ -345,7 +424,7 @@ def placed_by(events: list[Event], head: Event, needed: list) -> tuple[tuple[int
     Command 7 takes the person's number on the screen, 1 for the position from
     left to right or 2 for top to bottom, and the value.
     """
-    people = [e for e in events if e.flags & PERSON and e.position != (0, 0)]
+    people = people_of(events)
     if head not in people:
         raise SkipError("a script places the person")
     number = people.index(head)
@@ -510,10 +589,12 @@ def _named_flags(conditions: list[tuple[int, bytes]]) -> set[Bit]:
 def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
               original: bytes, side: str = "below",
               goal: tuple[Area, Event] | None = None, extra: str = "",
-              at: tuple[int, int] | None = None, money: int = MONEY_TAG) -> Plan:
+              at: tuple[int, int] | None = None, money: int = MONEY_TAG,
+              through: Iterable[tuple[Area, Event]] = ()) -> Plan:
     """Build the save that starts an event. `original` is the unedited save.
 
     With `goal`, the event leads to that one, whose flags are the ones expected.
+    `through` lists the events to go through between the two.
     `extra` holds more edits, made last. `at` is where a person stands, for one
     whom a script moves in a way that the events don't tell.
     """
@@ -533,20 +614,26 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
     button = None
     if kind != "auto":
         if at:
-            head = next((e for e in on_screen if e.actor == event.actor and e.flags & PERSON
-                         and e.position != (0, 0)), event)
+            head = next((e for e in people_of(on_screen) if e.actor == event.actor), event)
         else:
             head, before = standing(on_screen, event)
         if before or at:
             shown = head.visible
         position = at or head.position
         if position[0] in PLACED_LATER:
-            position, prepared = placed_by(on_screen, head, event.conditions + shown)
-            shown = shown + prepared
+            try:
+                position, prepared = placed_by(on_screen, head, event.conditions + shown)
+                shown = shown + prepared
+            except SkipError:
+                # The hero walks from an entrance to where RAM says that the person is.
+                if not head.own:
+                    raise
+                position = None
         (dx, dy), button = SIDES[side]
-        position = position[0] + dx, position[1] + dy
-        if min(position) < 0:
-            raise SkipError(f"no room {side}")
+        if position is not None:
+            position = position[0] + dx, position[1] + dy
+            if min(position) < 0:
+                raise SkipError(f"no room {side}")
     needed = event.conditions + event.object_flags + shown
     if event.object_flags:
         needed = event.conditions + shown + [
@@ -624,7 +711,7 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
         # An event that prepares the screen can have moved the person.
         save = bytearray(original)
         apply_edits(save, " ".join(edits), GAMES[GAME][1])
-        people = [e for e in on_screen if e.flags & PERSON and e.position != (0, 0)]
+        people = people_of(on_screen)
         moved = _prepared(on_screen, bytes(save)).get(people.index(head)) if head in people else None
         if moved and not set(moved) & set(PLACED_LATER) and moved != head.position:
             x, y = moved[0] + dx, moved[1] + dy
@@ -632,6 +719,7 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
     return Plan(event_name(target_area, target), kind, " ".join(edits), want, recruits,
                 button, side if kind != "auto" else "", target_area,
                 event_name(area, event) if goal else "", area if goal else None,
+                [*through, (target_area, target)],
                 max((args[0] for op, args in event.conditions if op == RANDOM), default=0))
 
 
@@ -719,10 +807,10 @@ class Runner:
 
     def __init__(self, base: bytes, name: str, client: ReduxClient, driver: Driver,
                  slot: int = 7, presses: int = 150, answer: int = 1, log=print,
-                 money: int = MONEY_TAG) -> None:
+                 money: int = MONEY_TAG, seed: int | None = None) -> None:
         self.base, self.name, self.client, self.driver = base, name, client, driver
         self.slot, self.presses, self.answer, self.log = slot, presses, answer, log
-        self.money = money
+        self.money, self.seed = money, seed
         self.cards = 0
         self.profile = PROFILES[GAME]
 
@@ -752,6 +840,8 @@ class Runner:
         for _ in range(LOAD_TRIES):
             self.client.load_state(self.slot)
             self.driver.wait(LIST_WAIT)
+            if self.seed is not None:
+                self.client.write_ram(RANDOM_SEED, struct.pack("<I", self.seed & 0xFFFFFFFF))
             try:
                 self.driver.pick(self.profile, number)
             except StoppedError:
@@ -763,6 +853,97 @@ class Runner:
                 return
         raise StoppedError(f"save {number} didn't load in {LOAD_TRIES} tries")
 
+    def position(self) -> tuple[int, int]:
+        x, y = self.client.read(HERO_ACTOR, 2)
+        return x, y
+
+    def block(self, address: int, size: int) -> bytes:
+        """Read more bytes than one request returns."""
+        return b"".join(
+            self.client.read(address + at, min(READ_LIMIT, size - at)) for at in range(0, size, READ_LIMIT)
+        )
+
+    def map(self) -> set[tuple[int, int]]:
+        """Where the map of the screen shown now has walls."""
+        (start,) = struct.unpack("<I", self.client.read(MAP_POINTER))
+        head = self.client.read(start, MAP_SIZE)
+        width, height = struct.unpack_from("<hh", head)
+        (blocks_at,), (blocked_at,) = (struct.unpack_from("<I", head, at) for at in (MAP_BLOCKS, MAP_BLOCKED))
+        blocks = struct.unpack(f"<{width * height}H", self.block(blocks_at, 2 * width * height))
+        return map_walls(width, height, blocks, self.block(blocked_at, max(blocks) // 2 + 1))
+
+    def people(self, count: int) -> list[tuple[int, int]]:
+        """Where the first people of the screen stand now."""
+        (start,) = struct.unpack("<I", self.client.read(PEOPLE_POINTER))
+        records = self.client.read(start, ACTOR_SIZE * count)
+        return [(records[at], records[at + 1]) for at in range(0, len(records), ACTOR_SIZE)]
+
+    def approach(self, area: Area, event: Event, save: bytes, tried: set[str], walls: set) -> bool:
+        """Walk next to the person or the spot of an event, on a side not tried yet, and turn to it."""
+        if save[0x285] != event.screen:
+            return False
+        on_screen = [e for e in events_of(area) if e.screen == event.screen]
+        people = self.people(len(people_of(on_screen)))
+        number = person_number(area, event)
+        x, y = event.position if number is None else people[number]
+        if {x, y} & set(PLACED_LATER) or (x, y) == (0, 0):
+            return False
+        # Stay off the positions that start another event, such as an exit.
+        for other in on_screen:
+            rest = [c for c in other.conditions if c[0] not in X_RANGE + Y_RANGE]
+            if event_kind(other) == "auto" and len(rest) < len(other.conditions) and holds(save, rest):
+                walls |= {(a, b) for a in range(128) for b in range(128) if _covers(other.conditions, (a, b))}
+        for index, place in enumerate(people):
+            if index != number:
+                walls |= around(*place)
+        walls |= self.map()
+
+        def hold(button: str, tiles: int) -> None:
+            self.driver.press(button, TILE_WAIT, TILE_FRAMES * tiles)
+
+        def started() -> bool:
+            (pointer,) = struct.unpack("<I", self.client.read(SCRIPT_POINTER))
+            return running(area, pointer) is not None
+
+        def person() -> tuple[int, int]:
+            return self.people(len(people))[number] if number is not None else (x, y)
+
+        for side, ((dx, dy), button) in SIDES.items():
+            if side in tried:
+                continue
+            tried.add(side)
+            near = around(x, y) if number is not None else {(x, y)}
+            if walk(self.position, hold, [(x + dx, y + dy)], walls | near, started):
+                if person() == (x, y):
+                    hold(button, 1)
+                    return True
+                return self.chase(person, hold, walls, started)
+            if started():
+                return False
+            if person() != (x, y):
+                return self.chase(person, hold, walls, started)
+        return False
+
+    def chase(self, person, hold, walls: set, started) -> bool:
+        """Follow a person who walks about, until a press of X would reach them."""
+        for _ in range(CHASE_MOVES):
+            x, y = person()
+            hx, hy, *_, facing = self.client.read(HERO_ACTOR, 5)
+            sides = [button for button in REACH if reaches((hx, hy), button, (x, y))]
+            if ACTOR_FACING[facing & 3] in sides:
+                return True
+            if sides:
+                hold(sides[0], 1)
+                continue
+            goals = [
+                (a, b) for a in range(max(x - 2, 0), x + 3) for b in range(max(y - 2, 0), y + 3)
+                if any(reaches((a, b), button, (x, y)) for button in REACH)
+            ]
+            walk(self.position, hold, goals, walls, started, moves=1)
+            if started():
+                break
+        return False
+
     def page(self, plan: Plan, save: bytes) -> str:
         """Page through one loaded event, and return the result's line."""
         ran: list[str] = []
@@ -771,6 +952,10 @@ class Runner:
         give_up = GIVE_UP * (2 if plan.first else 1) + 8 * plan.random
         now = self.state(save)
         seen: set[Bit] = set()
+        tried: set[str] = set()
+        walls: set[tuple[int, int]] = set()
+        way = list(plan.way)
+        on: set[Bit] = set()
         while count < self.presses and verdict(plan, save, now, seen=seen) not in ("OK", "EXTRA"):
             (pointer,) = struct.unpack("<I", self.client.read(SCRIPT_POINTER))
             if plan.first_area and now[0x284:0x287:2] != save[0x284:0x287:2]:
@@ -783,7 +968,19 @@ class Runner:
             last = pointer
             if idle > (ENDED if plan.name in ran else give_up) or still > STUCK:
                 break
-            if plan.button and not name and not {plan.name, plan.first} & set(ran):
+            # A short event can start and end between two reads.
+            ready = idle > (1 if plan.first in ran else 4 if plan.first else 2)
+            while way and (event_name(*way[0]) in ran or flags_set(way[0][1]) & on):
+                del way[0]
+                tried, walls = set(), set()
+            if way and ran and not name and not ready and event_kind(way[0][1]) != "auto":
+                # Another press would talk again to the person of the event before.
+                self.driver.wait(TILE_WAIT)
+                continue
+            if (way and ready and len(tried) < len(SIDES) and event_kind(way[0][1]) != "auto"
+                    and self.approach(*way[0], now, tried, walls)):
+                pass
+            elif plan.button and not name and not {plan.name, plan.first} & set(ran):
                 self.driver.press(plan.button, 12, 3)
             elif not name and plan.first in ran and plan.name not in ran:
                 # The event before left the hero near the person, one way or another.
@@ -798,7 +995,8 @@ class Runner:
             self.driver.press("CROSS", 30, 3)
             count += 1
             now = self.state(save)
-            seen |= changed_bits(save, now)[0]
+            on = changed_bits(save, now)[0]
+            seen |= on
         self.driver.wait(30)
         now = self.state(save)
         seen |= changed_bits(save, now)[0]
@@ -852,8 +1050,8 @@ def choose(areas: dict[str, Area], open_flags: dict[str, set[Bit]], kinds: set[s
            names: set[str], recruits: bool) -> list[tuple[Area, Event]]:
     """The events to run: those named, or those that set a flag still open.
 
-    A name can be two events with a slash between them, for the event that leads
-    to another. Only the second is returned.
+    A name can be several events with slashes between them, for those that lead
+    to another. Only the last is returned.
     """
     names = {name.split("/")[-1] for name in names}
     found = []
@@ -885,8 +1083,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="only events that start this way; give it once for each")
     parser.add_argument("--recruits", action="store_true", help="only events that recruit someone")
     parser.add_argument("--event", action="append", default=[], metavar="AREA:SCREEN:EVENT",
-                        help="run this event, whatever its flags' status; give FIRST/EVENT to "
-                             "start from the event FIRST, which leads to it")
+                        help="run this event, whatever its flags' status; give FIRST/EVENT, or "
+                             "more with slashes, to start from FIRST, which leads to it")
     parser.add_argument("--side", action="append", choices=tuple(SIDES),
                         help="where to stand for a press; by default below, then left, right, and above")
     parser.add_argument("--answer", type=int, default=1, metavar="N",
@@ -897,6 +1095,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="where the person stands, for one that the script can't place")
     parser.add_argument("--money", type=int, default=MONEY_TAG,
                         help=f"the hero's money, plus the save's number; {MONEY_TAG} by default")
+    parser.add_argument("--seed", type=lambda text: int(text, 0), metavar="N",
+                        help="the seed of the random numbers when a save loads, for a trigger that draws one")
     parser.add_argument("--presses", type=int, default=150,
                         help="how many presses of X to give an event; 150 by default")
     parser.add_argument("--limit", type=int, help="run at most this many events")
@@ -924,7 +1124,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.log and args.log.exists():
             done = logged(args.log.read_text(encoding="utf-8"), args.retry)
         kinds = set(args.kind or ("auto", "press", "object"))
-        leads = {name.split("/")[1]: name.split("/")[0] for name in args.event if "/" in name}
+        leads = {name.split("/")[-1]: name.split("/")[:-1] for name in args.event if "/" in name}
         by_name = {event_name(a, e): (a, e) for a in areas.values() for e in events_of(a)}
         if unknown := {n for name in args.event for n in name.split("/")} - set(by_name):
             raise ValueError(f"no such event: {', '.join(sorted(unknown))}")
@@ -942,20 +1142,21 @@ def main(argv: list[str] | None = None) -> int:
 
         driver = Driver(ReduxClient(port=args.port), LOCAL / "games" / GAME / "screens",
                         stall_timeout=8, log=lambda _: None)
-        runner = Runner(base, args.name, driver.client, driver, args.slot, args.presses, args.answer, log, args.money)
+        runner = Runner(base, args.name, driver.client, driver, args.slot, args.presses, args.answer, log, args.money,
+                        args.seed)
         skipped: dict[str, str] = {}
         for side in args.side or SIDES:
             plans = []
             for area, event in picked:
                 name = event_name(area, event)
-                start, goal = (area, event), None
+                start, goal, through = (area, event), None, []
                 if name in leads:
-                    start, goal = by_name[leads[name]], (area, event)
+                    (start, *through), goal = [by_name[lead] for lead in leads[name]], (area, event)
                 if side != "below" and not args.side and event_kind(start[1]) == "auto":
                     continue
                 try:
                     plans.append(make_plan(areas, places, *start, original, side, goal,
-                                           args.edit, args.at, args.money))
+                                           args.edit, args.at, args.money, through))
                     skipped.pop(name, None)
                 except SkipError as error:
                     skipped[name] = str(error)

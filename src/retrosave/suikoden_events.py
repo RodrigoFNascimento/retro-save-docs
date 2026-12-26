@@ -44,6 +44,8 @@ SCREEN_EVENTS_SIZE = 0x10
 # Event records with either of these bits belong to an object such as a chest,
 # whose own flag list says whether it is still there.
 OBJECT_FLAGS = 0x60
+# And with either of these, to a person.
+PERSON_FLAGS = 0x101
 
 OP_WAIT = 0x02
 OP_GO = 0x03
@@ -151,6 +153,9 @@ class Event:
     steps: list[Step] = field(default_factory=list)
     position: tuple[int, int] = (0, 0)
     actor: int = 0  # the character or figure that the event shows
+    # Whether the record has a person of its own on the screen. The record of a
+    # person with several events shares the person of the one before.
+    own: bool = False
 
     @property
     def number(self) -> tuple[int, int]:
@@ -226,6 +231,7 @@ class Area:
                 )
                 event.position = struct.unpack("<HH", self.take(record, 4))
                 event.actor = self.u8(record + 6)
+                event.own = bool(flags & PERSON_FLAGS and shown)
                 event.steps = self.script(event.script)
                 yield event
 

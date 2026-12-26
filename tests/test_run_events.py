@@ -8,6 +8,7 @@ from retrosave.build_card import GAMES, apply_edits
 from retrosave.load_card import LoadError, StoppedError
 from retrosave.run_events import (
     HERO,
+    UNKNOWN_POSITION,
     Plan,
     Runner,
     SkipError,
@@ -18,9 +19,12 @@ from retrosave.run_events import (
     holds,
     logged,
     make_plan,
+    map_walls,
     new_recruits,
+    person_number,
     read_open_flags,
     read_places,
+    reaches,
     report,
     running,
     standing,
@@ -46,7 +50,8 @@ def _event(index: int, conditions=(), script=(), *, screen: int = 1, flags: int 
            objects=(), visible=(), position=(0, 0), actor: int = 0) -> Event:
     steps = [Step(n, op, bytes(args)) for n, (op, *args) in enumerate(script)]
     pairs = [[(op, bytes(args)) for op, *args in listed] for listed in (conditions, objects, visible)]
-    return Event(screen, index, flags, *pairs, 0, steps, position, actor)
+    own = bool(flags & 0x101 and position != (0, 0))
+    return Event(screen, index, flags, *pairs, 0, steps, position, actor, own)
 
 
 def _save() -> bytes:
@@ -102,10 +107,23 @@ def test_a_person_with_several_events_stands_where_the_first_record_says():
     assert not holds(save, second.conditions) and holds(save, third.conditions)
 
 
-def test_a_person_that_a_script_places_is_skipped():
-    event = _event(0, [(0x05,)], [(0x09, 3, 0x01)], flags=3, position=(254, 254))
-    with pytest.raises(SkipError, match="places the person"):
-        _plan([event])
+def test_a_person_that_a_script_places_is_walked_to():
+    spot = _event(0, [(0x05,)], flags=2, position=(1, 1))
+    other = _event(1, [(0x05,)], flags=3, position=(4, 4), actor=5)
+    event = _event(2, [(0x05,)], [(0x09, 3, 0x01)], flags=3, position=(254, 254), actor=5)
+    plan, save = _plan([spot, other, event], 2)
+    assert person_number(plan.area, event) == 1
+    # The hero starts at the place for a screen that no script sends the party to.
+    assert (save[0x288], save[0x28A]) == UNKNOWN_POSITION
+
+
+def test_a_record_shares_the_person_before_it_and_not_its_figure():
+    first = _event(0, [(0x05,)], flags=3, position=(8, 9), actor=6)
+    placed = _event(1, [(0x05,)], flags=3, position=(27, 11), actor=6)
+    placed.own = False  # as in a record with a position but no person of its own
+    trigger = _event(2, [(0x07, 1, 1)])
+    last = _event(3, [(0x05,)], [(0x09, 3, 0x01)], flags=3, actor=7)
+    assert standing([first, placed, trigger, last], last) == (first, [placed, first])
 
 
 def test_a_person_placed_by_an_event_that_prepares_the_screen():
@@ -435,3 +453,76 @@ def test_a_chest_whose_script_sets_no_flag_is_still_checked():
 def test_an_event_with_nothing_to_check_is_skipped():
     with pytest.raises(SkipError, match="nothing to check"):
         _plan([_event(0, [(0x07, 1, 1)], [(0x02,)])])
+
+
+def test_a_map_closes_the_positions_whose_two_by_two_touch_a_blocked_quarter():
+    # One block of 2 by 2 positions, then one whose top left quarter is blocked.
+    walls = map_walls(3, 2, (0, 0, 0, 0, 1, 0), b"\x01")
+    assert (0, 0) not in walls and (3, 0) not in walls
+    assert {(1, 1), (2, 1), (1, 2), (2, 2)} <= walls
+    assert (3, 2) not in walls
+    assert {(5, 0), (0, 3)} <= walls  # the hero would stick out of the map
+
+
+def test_the_high_bits_of_a_byte_belong_to_the_even_block():
+    assert (0, 0) in map_walls(2, 2, (0, 1, 1, 1), b"\x10")
+    assert (0, 0) not in map_walls(2, 2, (0, 1, 1, 1), b"\x00")
+
+
+@pytest.mark.parametrize(("hero", "facing", "expected"), [
+    ((10, 11), "UP", True), ((11, 11), "UP", True), ((12, 11), "UP", False),
+    ((10, 8), "DOWN", True), ((10, 9), "DOWN", False),
+    ((12, 10), "LEFT", True), ((8, 10), "RIGHT", True), ((8, 10), "LEFT", False),
+])
+def test_a_press_reaches_a_person_ahead_or_one_position_aside(hero, facing, expected):
+    assert reaches(hero, facing, (10, 10)) is expected
+
+
+def test_the_address_after_a_scripts_end_is_not_part_of_the_next_event():
+    first, second = _event(0), _event(1)
+    first.steps = [Step(0x100, 0x09, b"\1\1"), Step(0x103, 0xFD, b"")]
+    second.steps = [Step(0x104, 0x09, b"\1\2"), Step(0x107, 0xFD, b"")]
+    area = FakeArea("VX1", [first, second])
+    assert running(area, 0x102) == "VX1:1:0"
+    assert running(area, 0x104) is None
+    assert running(area, 0x105) == "VX1:1:1"
+
+
+def test_a_chain_keeps_the_events_after_the_first_in_order():
+    events = [_event(n, [(0x07, 1, 1 << n)], [(0x09, 1, 2 << n)]) for n in range(3)]
+    area = FakeArea("VX1", events)
+    plan = make_plan({"VX1": area}, PLACES, area, events[0], _save(),
+                     goal=(area, events[2]), through=((area, events[1]),))
+    assert plan.first == "VX1:1:0" and plan.name == "VX1:1:2"
+    assert [event.index for _, event in plan.way] == [1, 2]
+    assert plan.want == {(0x415, 8)}
+
+
+def test_a_seed_is_written_before_the_save_is_picked():
+    runner, _, game = _game({(0x415, 1)})
+    written = []
+    game.write_ram = lambda address, data: written.append((address, data, bytes(game.ram[0x1C:0x20])))
+    runner.seed = 0x12345678
+    runner.load(1)
+    assert written == [(0x80009010, bytes.fromhex("78563412"), bytes(_save()[0x2A0:0x2A4]))]
+
+
+def test_a_chase_turns_to_the_person_and_then_walks_after_them():
+    runner, _, game = _game(set())
+    hero = [10, 14, 0, 0, 0]  # below the person, facing down
+    game.read = lambda address, size=4: bytes(hero[:size])
+    held = []
+
+    def hold(button, tiles):
+        held.append(button)
+        if button == "UP" and hero[1] > 11:
+            hero[1] -= tiles
+        hero[4] = {"DOWN": 0, "UP": 1, "LEFT": 2, "RIGHT": 3}[button]
+
+    assert runner.chase(lambda: (10, 10), hold, set(), lambda: False)
+    assert set(held) == {"UP"} and hero == [10, 11, 0, 0, 1]
+    held.clear()
+    hero[4] = 0
+    assert runner.chase(lambda: (10, 10), hold, set(), lambda: False) and held == ["UP"]
+    hero[1] = 20
+    assert not runner.chase(lambda: (10, 10), hold, set(), lambda: True)
