@@ -138,6 +138,8 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Find out when the program sets the 12 event flags that no script sets, and see each go on, with the rows of [Flags that the program sets](../games/suikoden/event-flags.md#flags-that-the-program-sets). Two floor plates, the world map, the coin game, and the card game set them ([E026](../games/suikoden/evidence-log.md#e026-see-the-programs-own-flags-go-on)).
 - [x] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks. The answer to the second gave the castle's name, at 0x1E08 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
 - [x] Compare the first release. Its save has the same layout, its scripts the same flags, and each release loads the other's saves ([E027](../games/suikoden/evidence-log.md#e027-compare-the-first-release)).
+- [ ] Verify the hypothesized fields of the character record: the ID, the conditions at 0x16, the seven growth bytes at 0x18, where each item is worn, its bit 7, and the rune bytes from 0x46 to 0x4D. The record repeats 78 times, so these fields hold most of the bytes still hypothesized. Edited saves, the status screens, one fight, and the smith can show them.
+- [ ] Verify the smaller hypothesized blocks: the title frame and icons, the text state at 0x2B4, the shops' bits at 0x2F4, the temporary flags at 0x504, and the RAM state from 0x1E20. Find out what sets byte 0x20B.
 
 ## Later candidates
 
