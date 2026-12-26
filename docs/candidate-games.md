@@ -10,7 +10,7 @@ The following games are shortlisted because a maintainer has played them or plan
 | --- | --- | --- |
 | Harvest Moon: Back to Nature | PlayStation | The first game. Played by a maintainer. |
 | Suikoden II | PlayStation | Played by a maintainer. Imports Suikoden saves, and Suikoden III imports its saves, so a layout helps players move saves between games. A completion tracker could follow the 108 Stars of Destiny. [Partly mapped](#partly-mapped-elsewhere). |
-| Suikoden | PlayStation | Planned to be played in the remaster collection, whose save format differs from the original. [Partly mapped](#partly-mapped-elsewhere). |
+| Suikoden | PlayStation | [Started](../games/suikoden/README.md). Planned to be played in the remaster collection, whose save format differs from the original. [Partly mapped](#partly-mapped-elsewhere). |
 | Wild Arms | PlayStation | Planned to be played. Translation tools exist for its text. [Partly mapped](#partly-mapped-elsewhere). |
 | Harvest Moon: Friends of Mineral Town | Game Boy Advance | A remake of Back to Nature. Data Crystal has a partial memory map, but no save layout. |
 
@@ -26,7 +26,7 @@ The following games have published save offsets, but no complete layout turned u
 | Legend of Legaia | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1949) lists offsets for money, coins, and items, with attachments for stats and other data. It says that the save has a checksum. |
 | Monster Rancher 2 | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1913) lists offsets for the name, money, records, cards, and items, with attachments for stats and other data. It says that the save has a checksum. |
 
-For Suikoden, a speedrunning tool, [Suikoden-Bizhawk-HUD](https://github.com/ak505188/Suikoden-Bizhawk-HUD/tree/f1d93051ee6084a293b969781cf22e6edf0efa66), also lists RAM addresses. Its 78 character records and the start of its recruitment states sit at one constant distance from the thread's card offsets, which suggests that the save copies that part of RAM unchanged. No experiment has tested this yet.
+For Suikoden, a speedrunning tool, [Suikoden-Bizhawk-HUD](https://github.com/ak505188/Suikoden-Bizhawk-HUD/tree/f1d93051ee6084a293b969781cf22e6edf0efa66), also lists RAM addresses. Its 78 character records and the start of its recruitment states sit at one constant distance from the thread's card offsets, which suggested that the save copies that part of RAM unchanged. [E003](../games/suikoden/evidence-log.md#e003-match-ram-to-the-first-save) confirmed it on the Rev 1 release.
 
 A [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster also helps with both games:
 

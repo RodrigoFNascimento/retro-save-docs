@@ -99,6 +99,26 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Test the nightly affection drop: in the decompilation, a girl you didn't talk to that day loses 200 affection on a 1-in-10 roll, and the write-up gives no reason it stays hypothesized ([Villagers](../games/harvest-moon-back-to-nature/save-layout.md#villagers)). Over eleven nights in the house, the four girls without flag bit 9 lost exactly 200 in 8 of their 44 nights, other villagers 1 friendship in 29 of 286, and Karen, with bit 9 set each evening, never lost any ([E073](../games/harvest-moon-back-to-nature/evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)). Status: verified. A graveyard event on the way took 1,000 affection from every girl and 20 friendship from almost every villager; what in it did so is unknown.
 - [ ] Compare other releases of the game, if you have their discs, and record how their layouts differ.
 
+## Suikoden
+
+- [x] Identify the release: record the disc serial and the disc image's checksum, and match them against Redump ([E001](../games/suikoden/evidence-log.md#e001-identify-the-disc)).
+- [x] Collect the published offsets, and list them as hypotheses to test ([Offsets to test](../games/suikoden/README.md#offsets-to-test)).
+- [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.
+- [x] Isolate the save on the memory card and record its size ([E002](../games/suikoden/evidence-log.md#e002-isolate-the-first-save)).
+- [x] Match the game's memory to the save, and test whether RAM and the save sit at one constant distance ([E003](../games/suikoden/evidence-log.md#e003-match-ram-to-the-first-save)).
+- [x] Find and document the checksum ([E004](../games/suikoden/evidence-log.md#e004-find-the-checksum)).
+- [x] Confirm the checksum by loading edited saves: one with it fixed, one with it wrong in both copies, and one with only the first copy damaged ([E006](../games/suikoden/evidence-log.md#e006-load-edited-saves-to-test-the-checksum)).
+- [x] Document the basic fields that the first save shows: money, the party, and the character records ([E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states)).
+- [x] Confirm the hero's name, money, the party, and the main fields of the character record by editing a save ([E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)).
+- [ ] Find where the game shows the 178 item bytes, and confirm them. They aren't the item menu's "Party item" list ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)), so look for a warehouse later in the game.
+- [ ] Confirm the recruitment bytes, their count, and their values, with a save made after a character is recruited.
+- [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).
+- [ ] Confirm the play time at 0x1E10, by saving again after loading an edited one.
+- [ ] Find where the save keeps the "Party item" list.
+- [ ] Publish version 1 of the spec and write-up.
+- [ ] Document the event and treasure flags, marking each one verified or hypothesized.
+- [ ] Compare the first release, if you have its disc, and record how its layout differs.
+
 ## Later candidates
 
 See [Candidate games](candidate-games.md).

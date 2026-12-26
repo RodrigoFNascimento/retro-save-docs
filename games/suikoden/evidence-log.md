@@ -1,0 +1,146 @@
+# Evidence log: Suikoden
+
+This log records every experiment on this game's save. The spec and write-up cite entries by ID. For the entry format, see [Methodology](../../docs/methodology.md#evidence-log-format).
+
+Add entries newest first, in this form:
+
+```markdown
+## E001: SHORT_TITLE
+
+- **Date:** YYYY-MM-DD
+- **Release:** RELEASE
+- **Starting point:** SAVE_OR_SAVE_STATE
+- **Change:** CHANGE_MADE
+- **Bytes changed:** OFFSET: OLD_VALUE → NEW_VALUE
+- **Conclusion:** CONCLUSION (status: verified | hypothesized | unknown)
+```
+
+Replace the following placeholders:
+
+- `SHORT_TITLE`: a few words naming the experiment, such as "Spend 100 potch".
+- `RELEASE`: the release used, as listed in the game's README.
+- `SAVE_OR_SAVE_STATE`: the labeled save or save state the experiment started from.
+- `CHANGE_MADE`: the single change made in the game, or the bytes edited.
+- `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
+- `CONCLUSION`: what the change shows, and the status it supports.
+
+## E009: Load edited saves to test the item list, the place, and money's size
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, saved at an inn's desk on screen 3 of area 0, at position 0x18, 0x20.
+- **Change:** three edited copies of the save, with both copies and both checksums changed, were added to the card beside the original. The card is `030-item-list-test`. Each was loaded in a game started from the disc.
+- **Bytes changed:** by header level:
+  - **21:** the 178 item bytes from 0x315, each set to a count from 1 to 9. The item menu's "Party item" list was empty.
+  - **22:** the header's 0x209 from 0 to 9 and 0x20A from 0 to 4. The load menu showed Toran instead of Gregmin. The save still loaded in the inn. The position at 0x288 and 0x28A was set to 0x17 and 0x2C, with the screen left at 3: the hero stood by the inn's door instead of at the desk. Money was set to 23,456,789, or `15 EC 65 01`, and the menu showed 3456789. The hero's record offset 0x44 went from 1 to 2: his weapon became an Axe, level 1, and his ATK went from 18 to 22.
+  - **23:** 0x285 from 3 to 2, with the position left alone. The hero stood in the room that save 14 of E007 showed, but farther right.
+- **Conclusion:** 0x285 is the screen, and 0x288 and 0x28A are the position. The header's 0x209 and 0x20A choose the place name in the load menu, and don't move the hero. Money is 4 bytes, because the menu showed the last seven digits of the whole value. Record offset 0x44 is the weapon type. The 178 item bytes aren't the "Party item" list; what they are stays open (status: verified, except for the item bytes).
+
+## E008: Compare the bytes from 0x414 across the save states
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** save states `001-no-party` to `007-before-first-save`, made in story order.
+- **Change:** none by editing. The RAM of each state was read at the addresses that E003 gives.
+- **Bytes changed:** at save offsets 0x410 to 0x437, only these:
+  - 0x414 and 0x415: `78 02` in state 001, `F8 03` in 002, `F8 13` in 003, `F8 33` in 004 to 006, and `F8 73` in 007. The save holds `F8 73`. Each change only sets bits.
+  - 0x428: 0 in states 001 and 002, `04` from state 003.
+  - 0x437: 0 in states 001 and 002, `10` from state 003.
+- **Conclusion:** bits here are set as the story goes on, and none was cleared, which is how event flags behave. Which event sets each bit isn't known (status: hypothesized).
+
+## E007: Load edited saves to test the hero, the party, and the location
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`.
+- **Change:** five edited copies of the save, with both copies and both checksums changed, were added to the card beside the original. The card is `015-basic-fields-test`. Each was loaded in a game started from the disc, and screenshots of the menus were compared with the values written.
+- **Bytes changed:** by header level:
+  - **11:** the header's name was set to Zed and the name at 0x1DF8 to Rob, and the header's play time to 5:07 and 0x1E10 to 2:03. Money was set to 765,432. In the hero's record: HP 123 of 321, magic uses 4, 3, 2, and 1, level 12, experience 345, the six stats 41 to 46 in order, weapon level 7, and rune 3. The item count went from 5 to 6, Medicine's quantity from 6 to 3, and a sixth slot got item 0x1A with quantity 2. The menus showed Rob and every one of these values: Water Rune, Medicine 3, and Antitoxin 2. The weapon's name changed from Wolf Fang Staff to Dragon Fang Staff. ATK became 73 and ARM 51, although neither was written. The load menu listed the save as Zed, with a play time of 5:07, so it reads both from the header.
+  - **12:** party size 3 and formation `00 01 02 FF FF FF`. The menu showed Bob, Ted, and Pahn, in that order.
+  - **13:** 0x28D from 0x6C, Ted, to 0x23. Viktor stood in Ted's place, with 26 of 26 HP, as in his record.
+  - **14:** 0x285 from 3 to 2, and 0x288 to 0x28B set to `13 00 21 00`, the values in state `002-party-member-1-joined`. The hero stood in another room, not at the inn's desk.
+  - **15:** area 4, screen 0, and world map zone 9, which the HUD lists as Toran Castle, with castle level 1, recruitment bytes 0x1D78 to 0x1DE3 all 1, and item bytes 0x315 to 0x3C6 all 5. The hero stood with two others at a waterside entrance blocked by a boulder. The screen was pale, and the game froze there. Nothing about recruitment or the item bytes could be read.
+- **Conclusion:** the fields changed in saves 11 to 13 are where the published offsets put them. ATK and ARM changed although no byte was written for them, so the game computes them. 0x284 to 0x28B set the hero's place; save 14 changed the screen and the position together, so their separate parts aren't settled. Recruitment, the 178 item bytes, and the castle level stay untested (status: verified, for the hero's fields and the party).
+
+## E006: Load edited saves to test the checksum
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, with 1,350 potch and the hero at level 1.
+- **Change:** three edited copies of the save were added to the card as `BASLUS-00292GENSOU01` to `03`, beside the original. The card is `005-checksum-test`. Each copy got its own level in the header, at 0x208, to tell them apart in the load menu, and new money at 0x2A0. The game was started from the disc, without a save state, and each save was loaded in turn.
+- **Bytes changed:** in each edited save, against the original:
+
+  | Header level | Money, first copy | Money, second copy | Stored checksum | What the game did |
+  | --- | --- | --- | --- | --- |
+  | 1 (the original) | 1,350 | 1,350 | Correct | Loaded, 1350 potch |
+  | 2 | 1,111 | 1,111 | Correct in both copies | Loaded, 1111 potch |
+  | 3 | 2,222 | 2,222 | Left at the original's 0xBCA4, wrong in both copies | Refused: "Data damaged (press button)" |
+  | 4 | 9,999 | 3,333 | The second copy's sum, stored in both copies | Loaded, 3333 potch |
+
+  The load menu listed levels 1, 2, 3, and 4. In the game, the hero was at level 1 in every save that loaded.
+- **Conclusion:** the game checks the sum that E004 describes, and refuses a save when both copies fail it. When only the first copy fails, it loads the second. The bytes at 0x2A0 are the money. The level at 0x208 is only for the load menu; it doesn't set the hero's level (status: verified).
+
+## E005: Compare the first save with the menus and the earlier save states
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** save states `001-no-party` to `007-before-first-save`, screenshots of the menus just before the save, and card copy `004-first-save`.
+- **Change:** none by editing. Between the states, characters joined and left, and money fell from 1,500 to 1,350. RAM was taken out of each state and read at the addresses that E003 gives.
+- **Bytes changed:** the fields below, at save offsets:
+  - Money, 0x2A0: `DC 05 00 00` (1,500) in states 001 to 006 → `46 05 00 00` (1,350) in state 007 and in the save. The menu shows 1350.
+  - Party size, 0x287: 1, 2, 2, 2, 3, 4, 5 in the seven states. The save holds 5, and the menu shows five members.
+  - 0x28C holds `08 6C 06 01 02 FF` in every state, whoever is in the party. By the HUD's character IDs, that is the hero, Ted, Pahn, Cleo, and Gremio.
+  - 0x292 holds `00 04 FF FF FF FF` with no party and `00 04 02 03 01 FF` in the save. Read as indexes into the list at 0x28C, the save's bytes give the hero, Gremio, Pahn, Cleo, and Ted, the order that the menu shows.
+  - Character records: the first five, from 0x518, match the menus for the hero, Gremio, Pahn, Cleo, and Ted. HP, magic uses, level, experience, the six stats, the weapon level, and the worn items all agree. Ted's weapon level, 3, is at record offset 0x45.
+  - Item slots: the hero's five are `01 00 01 00`, `0A 00 02 00`, `20 00 04 00`, `1C 00 05 00`, and `19 00 00 06`: Bandanna, Tunic, Gloves, Boots, and Medicine 6. The third byte is the slot where the item is worn, 1 for the helmet, 2 for armor, and 4 and 5 for the two others, and 0 when it isn't worn.
+  - Item IDs: each of the nine kinds of item seen has the ID that its place in the Save-editor.com thread's list gives, which is the item's save offset in that list less 0x314.
+  - Recruitment, from 0x1D78: 0x70 bytes, all 0 in every state and in the save, although four others are in the party.
+- **Conclusion:** the published offsets fit this release for money, the party, and the character records. The weapon fields follow the HUD and the thread's table for the hero, not the thread's general table. Being in the party doesn't set a recruitment byte at this point in the story. An edited save must confirm each field (status: hypothesized).
+
+## E004: Find the checksum
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the save of card copy `004-first-save`, and RAM dump `001-first-save`.
+- **Change:** none. The code that writes save offset 0x210 was found in the dump, at 0x80129CA8, and the code that checks it at 0x8012C370. The sum they describe was then computed over the save.
+- **Bytes changed:** none. Results:
+  - The 2 bytes at 0x210 are `A4 BC`. With those 2 bytes set to 0, the sum of the bytes from 0x0 to 0x1FE3, modulo 0x10000, is 0xBCA4. The second copy, from 0x2000, gives the same.
+  - The sum over all 0x2000 bytes is 0xBCC0, so the last 0x1C bytes aren't covered.
+  - The code that checks a save computes the same sum over the first copy. When it doesn't match, the code computes the sum over the second copy and compares it with the first copy's stored checksum.
+- **Conclusion:** the checksum is a 16-bit little-endian sum of the unsigned bytes 0x0 to 0x1FE3, with the checksum's own bytes counted as 0. The formula reproduces the one save seen so far. Loading edited saves must confirm that the game refuses a wrong one, and when it uses the second copy (status: hypothesized).
+
+## E003: Match RAM to the first save
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the game paused on "Saved (Press button)", after the save of E002.
+- **Change:** none. RAM was read through DuckStation's GDB server as `001-first-save.bin`, and compared with the save at a distance of 0x1B7D7C.
+- **Bytes changed:** from save offset 0x284 to 0x1FE3, one byte differs, at 0x1FE2. The save's code copies 0x1D60 bytes from RAM 0x801B8000 to save offset 0x284, which is exactly that range. The header before it, 0x200 to 0x211, isn't in RAM at that distance.
+- **Conclusion:** the save holds an unchanged copy of the 0x1D60 bytes of RAM from 0x801B8000. An address in that range is 0x801B7D7C plus the save offset, as the published offsets suggested. Why 0x1FE2 differs is open (status: verified, for one save).
+
+## E002: Isolate the first save
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** save state `007-before-first-save`, at an inn in Gregminster, on a card with no saves.
+- **Change:** the game was saved to a new file. `watch-cards` copied the card as `004-first-save`. The three copies before it hold no save; they differ only in 12 bytes from card offset 0x1F80, outside the save blocks.
+- **Bytes changed:** the card gained one save. Results:
+  - The save's filename is `BASLUS-00292GENSOU00`. It takes 2 blocks, 16,384 bytes.
+  - The second block is a copy of the first: no byte differs between save offsets 0x0 to 0x1FFF and 0x2000 to 0x3FFF.
+  - The title is in full-width characters and reads SUIKODEN, then LV1.
+  - After the title and icon frames, a header starts at 0x200. `2C 1F 12` is "Bob", the hero's name, in the character map that Suikoden-Bizhawk-HUD lists. 0x208 holds 1, the hero's level. 0x20C holds 39,790, which is 11 minutes and 3 seconds at 60 frames a second; the game showed 0:11.
+- **Conclusion:** the save is 0x2000 bytes, stored twice. The header holds what the save menu shows: the name, the level, the place, and the play time (status: hypothesized).
+
+## E001: Identify the disc
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1, SLUS-00292 (see the README)
+- **Starting point:** the disc image to be used in every experiment.
+- **Change:** none. [`identify-disc`](../../docs/tooling.md#identify-a-disc-image) read the image, and its CRC-32 was then searched on [Redump](https://redump.info/), which has moved there from redump.org.
+- **Bytes changed:** none; this is an identification, not a pair. Results:
+  - The image is 590,119,152 bytes: 250,901 raw sectors of 2,352 bytes, Mode 2.
+  - CRC-32 `e0df06e0`, MD5 `0a5aaa5aaa7649b1cb48a900f1649c8c`, SHA-1 `409453aaedfb6bb7d5bb8a228cce5f04b7c35ee0`.
+  - `SYSTEM.CNF` boots `cdrom:\SLUS_002.92;1`. The volume identifier is empty.
+  - The search opened [disc 7712](https://redump.info/disc/7712), Suikoden (Rev 1), USA, serial SLUS-00292, one track. Its size, sector count, CRC-32, MD5, and SHA-1 all match the image.
+  - A search for the serial lists one other disc, [disc 1234](https://redump.info/disc/1234), the first release. It has 250,908 sectors and CRC-32 `5cb74712`, so it doesn't match.
+- **Conclusion:** the image is the North American Rev 1 release, as Redump disc 7712 records it (status: verified).
