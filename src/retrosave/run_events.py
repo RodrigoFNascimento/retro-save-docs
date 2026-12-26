@@ -3,7 +3,8 @@
 Usage:
     run-events DISC --base CARD [--kind auto|press|object] [--recruits]
                [--event AREA:SCREEN:EVENT ...] [--limit N] [--log FILE]
-               [--name NAME] [--dry-run]
+               [--answer N] [--edit EDITS] [--at X,Y] [--money N]
+               [--presses N] [--name NAME] [--dry-run]
 
 The script reads the event scripts from the disc, as suikoden-events does, and
 picks the events that set a flag that event-flags.md still marks hypothesized.
@@ -22,6 +23,9 @@ Each result is one line, with a word first:
     MISS    the event started, but none of those expected went on
     NOSTART the event didn't start
     STOP    the game stopped or loaded another save, and the script starts the emulator again
+
+An event that sets no flag and recruits nobody is skipped, because there is
+nothing to check.
 
 The results show what the scripts do, and only for North America, Rev 1.
 """
@@ -88,20 +92,31 @@ CASTLE_LEVEL = 0x2B8
 # Two commands that name party members who act: a list of them after a count, and
 # four bytes for each, which start with the character and end with a position.
 OP_CAST, OP_LINE_UP = 0x3B, 0x34
+OP_CHOICE = 0x05
 OP_ACTOR = 0x07
+# Commands whose first byte is who acts: a person's number on the screen, or from
+# 0x40 on, a member of the party. Command 0x33 waits until everyone stops walking.
+ACTING = {OP_ACTOR, 0x0B, 0x11, 0x17, 0x32}
+PARTY_ACTORS = 0x40
 
 # Trigger conditions.
-FACING, PRESS = 0x04, 0x05
+BUTTON, FACING, PRESS = 0x03, 0x04, 0x05
+MONEY_LEAST, CARRIES = 0x0D, 0x17
 FLAG_SET, FLAG_CLEAR, TEMP_SET, TEMP_CLEAR = 0x07, 0x08, 0x09, 0x0A
 X_RANGE, Y_RANGE = (0x01, 0x0B), (0x02, 0x0C)
 IN_PARTY, NOT_IN_PARTY = 0x0E, 0x0F
 ACTIVE, NEVER, GONE, LEVEL_CASTLE, RANDOM, ACTIVE_COUNT, EVER = (
     0x10, 0x11, 0x12, 0x14, 0x15, 0x16, 0x19,
 )  # fmt: skip
+# Conditions on a character that can't hold together.
+OPPOSITES = {
+    IN_PARTY: (NOT_IN_PARTY,), NOT_IN_PARTY: (IN_PARTY,),
+    ACTIVE: (NEVER, GONE), NEVER: (ACTIVE, GONE, EVER), GONE: (ACTIVE, NEVER), EVER: (NEVER,),
+}  # fmt: skip
 SUPPORTED = {
     *X_RANGE, *Y_RANGE, FACING, PRESS, FLAG_SET, FLAG_CLEAR, TEMP_SET, TEMP_CLEAR,
     IN_PARTY, NOT_IN_PARTY, ACTIVE, NEVER, GONE, LEVEL_CASTLE, RANDOM, ACTIVE_COUNT,
-    EVER,
+    EVER, BUTTON, MONEY_LEAST, CARRIES,
 }  # fmt: skip
 
 # An event record with this bit prepares the screen, such as where people stand.
@@ -110,6 +125,9 @@ PERSON = 0x01
 # A position that a script sets later.
 PLACED_LATER = (0xFE, 0xFF)
 
+# The hero's record: how many item slots are in use, and the slots, 4 bytes each.
+ITEM_COUNT, ITEMS, ITEM_SLOTS = 0x518 + 0x1F, 0x518 + 0x20, 9
+
 # Where to stand on a screen that no script sends the party to.
 UNKNOWN_POSITION = (0x17, 0x17)
 
@@ -117,10 +135,13 @@ UNKNOWN_POSITION = (0x17, 0x17)
 # starts, and after it ends. And presses without a new command, as in a menu.
 GIVE_UP, ENDED, STUCK = 10, 5, 40
 LOAD_TRIES = 4
+TEXT_WAIT = 60
 
 # The hero's money tells the saves of a card apart, because a press in the
 # list of saves can get lost.
 MONEY = 0x2A0
+# Condition 0x0D counts money in hundreds.
+MONEY_UNIT = 100
 MONEY_TAG = 5000
 
 # Where the hero stands to act on something, in the order tried, as the offset
@@ -152,6 +173,11 @@ class Plan:
     button: str | None = None
     side: str = ""
     area: Area | None = None
+    # With `first`, the event that leads to this one, and its area.
+    first: str = ""
+    first_area: Area | None = None
+    # The largest number that a random condition of the trigger draws up to.
+    random: int = 0
 
 
 @cache
@@ -181,6 +207,18 @@ def _commands(area: Area) -> dict[int, str]:
 def running(area: Area, pointer: int) -> str | None:
     """The event whose script the pointer is in, if the area has one there."""
     return _commands(area).get(pointer)
+
+
+@cache
+def _choices(area: Area) -> frozenset[int]:
+    """The addresses where the script pointer stays while the player picks an answer."""
+    return frozenset(
+        address
+        for event in events_of(area)
+        for step in event.steps
+        if step.op == OP_CHOICE
+        for address in range(step.address, step.address + 2 + len(step.args))
+    )
 
 
 def event_name(area: Area, event: Event) -> str:
@@ -222,6 +260,21 @@ def flags_set(event: Event) -> set[Bit]:
         for step in event.steps
         if step.op == OP_SET
         for mask in bits(step.args[1])
+    }
+
+
+def flags_taken(event: Event) -> set[Bit]:
+    """The flags that say an object is gone, such as an opened chest.
+
+    The object shows while they're clear. Some chests' scripts don't set theirs.
+    """
+    if not event.flags & OBJECT_FLAGS:
+        return set()
+    return {
+        (FLAGS_OFFSET + args[0], mask)
+        for op, args in event.object_flags
+        if op != FLAG_SET
+        for mask in bits(args[1])
     }
 
 
@@ -269,6 +322,23 @@ def standing(events: list[Event], event: Event) -> tuple[Event, list[Event]]:
     raise SkipError("no position")
 
 
+def people_shown(events: list[Event], event: Event, needed: list) -> list:
+    """The conditions that show the people who act in the event.
+
+    The game stops, or waits for ever, when a script acts on someone who isn't
+    there. Conditions that contradict the ones needed are left out: the script
+    has a branch for them, or an event before this one showed the person.
+    """
+    people = [e for e in events if e.flags & PERSON and e.position != (0, 0)]
+    acting = {step.args[0] for step in event.steps if step.op in ACTING}
+    found: list = []
+    for number in sorted(n for n in acting if n < min(len(people), PARTY_ACTORS)):
+        shown = people[number].visible
+        if not _conflict(needed + found, shown):
+            found += [c for c in shown if c not in needed + found]
+    return found
+
+
 def placed_by(events: list[Event], head: Event, needed: list) -> tuple[tuple[int, int], list]:
     """Where an event that prepares the screen puts a person, and its conditions.
 
@@ -296,8 +366,27 @@ def placed_by(events: list[Event], head: Event, needed: list) -> tuple[tuple[int
     return min(found)[2:]
 
 
+def _prepared(events: list[Event], save: bytes) -> dict[int, tuple[int, int]]:
+    """Where the events that prepare the screen leave its people, for this save.
+
+    Command 7 takes the person's number, 1 for the position from left to right
+    or 2 for top to bottom, and the value. All those whose trigger holds run.
+    """
+    at: dict[int, dict[int, int]] = {}
+    for event in events:
+        if event.flags & PREPARES and holds(save, event.conditions):
+            for step in event.steps:
+                if step.op == OP_ACTOR and step.args[1] in (1, 2):
+                    at.setdefault(step.args[0], {})[step.args[1]] = step.args[2]
+    return {number: (way[1], way[2]) for number, way in at.items() if len(way) == 2}
+
+
 def _conflict(first: list, second: list) -> bool:
-    """Whether two lists of conditions ask for the same flag set and clear."""
+    """Whether two lists of conditions contradict each other on a flag or a character."""
+    wanted = {(op, args) for op, args in first}
+    for op, args in second:
+        if op in OPPOSITES and any((other, args) in wanted for other in OPPOSITES[op]):
+            return True
     asked: list[set[Bit]] = [set(), set()]
     for op, args in [*first, *second]:
         if op in (FLAG_SET, FLAG_CLEAR):
@@ -350,14 +439,20 @@ def holds(save: bytes, conditions: list[tuple[int, bytes]]) -> bool:
             true = save[CASTLE_LEVEL] >= args[1]
         elif op == ACTIVE_COUNT:
             true = sum(recruit(n) == 1 for n in range(RECRUIT_COUNT)) >= args[0]
+        elif op == MONEY_LEAST:
+            true = int.from_bytes(save[MONEY : MONEY + 4], "little") >= MONEY_UNIT * args[0]
+        elif op == CARRIES:
+            slots = range(min(save[ITEM_COUNT], ITEM_SLOTS))
+            true = any(save[ITEMS + 4 * n] == args[0] for n in slots)
         else:
-            true = op in (FACING, PRESS, RANDOM)
+            true = op in (BUTTON, FACING, PRESS, RANDOM)
         if not true:
             return False
     return True
 
 
-def _condition_edits(conditions: list[tuple[int, bytes]]) -> tuple[list[str], dict]:
+def _condition_edits(conditions: list[tuple[int, bytes]],
+                     money: int = MONEY_TAG) -> tuple[list[str], dict]:
     """The edits that make conditions true, and what they ask of the party."""
     edits: list[str] = []
     asks: dict = {"in": [], "out": [], "x": None, "y": None, "face": None}
@@ -383,6 +478,11 @@ def _condition_edits(conditions: list[tuple[int, bytes]]) -> tuple[list[str], di
             edits.append(f"{RECRUIT_OFFSET + args[0]:#x}={state:02x}")
         elif op == LEVEL_CASTLE:
             edits.append(f"{CASTLE_LEVEL:#x}={args[1]:02x}")
+        elif op == MONEY_LEAST and MONEY_UNIT * args[0] > money:
+            raise SkipError(f"it needs {MONEY_UNIT * args[0]} in money: give it with --money")
+        elif op == CARRIES:
+            # The hero's first slot, one item, not worn.
+            edits.append(f"{ITEM_COUNT:#x}=01 {ITEMS:#x}={args[0]:02x}000001")
         elif op == ACTIVE_COUNT:
             numbers = [n for n in range(RECRUIT_COUNT) if n != HERO][: args[0]]
             edits += [f"{RECRUIT_OFFSET + n:#x}=01" for n in numbers]
@@ -408,24 +508,38 @@ def _named_flags(conditions: list[tuple[int, bytes]]) -> set[Bit]:
 
 
 def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
-              original: bytes, side: str = "below") -> Plan:
-    """Build the save that starts an event. `original` is the unedited save."""
+              original: bytes, side: str = "below",
+              goal: tuple[Area, Event] | None = None, extra: str = "",
+              at: tuple[int, int] | None = None, money: int = MONEY_TAG) -> Plan:
+    """Build the save that starts an event. `original` is the unedited save.
+
+    With `goal`, the event leads to that one, whose flags are the ones expected.
+    `extra` holds more edits, made last. `at` is where a person stands, for one
+    whom a script moves in a way that the events don't tell.
+    """
     if area.name not in places:
         raise SkipError("no place byte is known")
     zone, number = places[area.name]
     kind = event_kind(event)
     on_screen = [e for e in events_of(area) if e.screen == event.screen]
-    want, recruits = flags_set(event), recruited(event)
+    target_area, target = goal or (area, event)
+    want, recruits = flags_set(target) | flags_taken(target), recruited(target)
+    if not want and not recruits:
+        raise SkipError("its script sets no flag, so there is nothing to check")
 
     before: list[Event] = []
     shown = event.visible
     position: tuple[int, int] | None = None
     button = None
     if kind != "auto":
-        head, before = standing(on_screen, event)
-        if before:
+        if at:
+            head = next((e for e in on_screen if e.actor == event.actor and e.flags & PERSON
+                         and e.position != (0, 0)), event)
+        else:
+            head, before = standing(on_screen, event)
+        if before or at:
             shown = head.visible
-        position = head.position
+        position = at or head.position
         if position[0] in PLACED_LATER:
             position, prepared = placed_by(on_screen, head, event.conditions + shown)
             shown = shown + prepared
@@ -439,7 +553,11 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
             (FLAG_SET if op == FLAG_SET else FLAG_CLEAR, args)
             for op, args in event.object_flags
         ]  # fmt: skip
-    edits, asks = _condition_edits(needed)
+    needed = needed + people_shown(on_screen, event, needed)
+    if goal:
+        there = [e for e in events_of(target_area) if e.screen == target.screen]
+        needed = needed + people_shown(there, target, needed)
+    edits, asks = _condition_edits(needed, money)
     tested = _named_flags(needed)
     # Flags that the event sets start clear, unless its trigger asks for them.
     edits = [f"{o:#x}-{m:#04x}" for o, m in sorted(want - tested)] + edits
@@ -452,9 +570,17 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
         ways = entrances(areas.values(), places, area.name, event.screen)
         position = _place(asks["x"], asks["y"], ways, others)
 
-    members = [HERO, *(n for n in cast(event) + asks["in"] if n != HERO)]
+    acting = cast(event)
+    for other in on_screen if not acting else ():
+        # An event that prepares the screen for this one can line the party up.
+        shared = _named_flags(event.conditions) & _named_flags(other.conditions)
+        if other.flags & PREPARES and shared and not _conflict(needed, other.conditions):
+            acting += [n for n in cast(other) if n not in acting]
+    if goal:
+        acting += [n for n in cast(target) if n not in acting]
+    members = [HERO, *(n for n in acting + asks["in"] if n != HERO)]
     members = [n for n in dict.fromkeys(members) if n not in asks["out"]]
-    if len(members) == 1 and not cast(event):
+    if len(members) == 1 and not acting:
         size = original[0x287]
         members = [n for n in original[PARTY_LIST : PARTY_LIST + size] if n not in asks["out"]]
     members = members[:PARTY_SIZE]
@@ -470,6 +596,9 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
         level = {"VB5B": 2, "VB5C": 3}.get(area.name[:4], 1)
         where.append(f"{CASTLE_LEVEL:#x}={level:02x}")
     edits = where + edits
+    placed = bytearray(original)
+    apply_edits(placed, " ".join(edits), GAMES[GAME][1])
+    recruits = {n for n in recruits if not placed[RECRUIT_OFFSET + n] & 1}
 
     # Keep other events that the save would start from running first.
     protected = tested | want
@@ -489,8 +618,21 @@ def make_plan(areas: dict[str, Area], places: dict, area: Area, event: Event,
                 edits.append(f"{FLAGS_OFFSET + args[0]:#x}{sign}{args[1]:#04x}")
                 protected |= pair
                 break
-    return Plan(event_name(area, event), kind, " ".join(edits), want, recruits,
-                button, side if kind != "auto" else "", area)
+    if extra:
+        edits.append(extra)
+    if kind == "press" and not at:
+        # An event that prepares the screen can have moved the person.
+        save = bytearray(original)
+        apply_edits(save, " ".join(edits), GAMES[GAME][1])
+        people = [e for e in on_screen if e.flags & PERSON and e.position != (0, 0)]
+        moved = _prepared(on_screen, bytes(save)).get(people.index(head)) if head in people else None
+        if moved and not set(moved) & set(PLACED_LATER) and moved != head.position:
+            x, y = moved[0] + dx, moved[1] + dy
+            edits.append(f"0x288=u16:{x} 0x28a=u16:{y}")
+    return Plan(event_name(target_area, target), kind, " ".join(edits), want, recruits,
+                button, side if kind != "auto" else "", target_area,
+                event_name(area, event) if goal else "", area if goal else None,
+                max((args[0] for op, args in event.conditions if op == RANDOM), default=0))
 
 
 def _place(across: tuple | None, down: tuple | None, ways: list,
@@ -538,8 +680,10 @@ def new_recruits(old: bytes, new: bytes) -> set[int]:
     }  # fmt: skip
 
 
-def verdict(plan: Plan, old: bytes, new: bytes, ran: Iterable[str] = ()) -> str:
-    on, _ = changed_bits(old, new)
+def verdict(plan: Plan, old: bytes, new: bytes, ran: Iterable[str] = (),
+            seen: Iterable[Bit] = ()) -> str:
+    """The result's word. `seen` holds flags that went on, and that a later script cleared."""
+    on = changed_bits(old, new)[0] | (set(seen) & plan.want)
     joined = new_recruits(old, new)
     if plan.want <= on and plan.recruits <= joined:
         return "OK" if (on, joined) == (plan.want, plan.recruits) else "EXTRA"
@@ -557,14 +701,16 @@ def show_people(found: set[int]) -> str:
 
 
 def report(plan: Plan, word: str, old: bytes, new: bytes, presses: int,
-           ran: Iterable[str] = ()) -> str:
+           ran: Iterable[str] = (), seen: Iterable[Bit] = ()) -> str:
     on, off = changed_bits(old, new)
+    cleared = (set(seen) & plan.want) - on
     return (
         f"{plan.name} {word} want {show_bits(plan.want)} on {show_bits(on)} "
         f"off {show_bits(off)} recruits {show_people(plan.recruits)} "
         f"joined {show_people(new_recruits(old, new))} "
         f"side {plan.side or '-'} presses {presses} "
         f"ran {','.join(ran) or '-'}"
+        + (f" on for a while {show_bits(cleared)}" if cleared else "")
     )
 
 
@@ -572,9 +718,11 @@ class Runner:
     """Run plans in PCSX-Redux, a card of saves at a time."""
 
     def __init__(self, base: bytes, name: str, client: ReduxClient, driver: Driver,
-                 slot: int = 7, presses: int = 150, answer: int = 1, log=print) -> None:
+                 slot: int = 7, presses: int = 150, answer: int = 1, log=print,
+                 money: int = MONEY_TAG) -> None:
         self.base, self.name, self.client, self.driver = base, name, client, driver
         self.slot, self.presses, self.answer, self.log = slot, presses, answer, log
+        self.money = money
         self.cards = 0
         self.profile = PROFILES[GAME]
 
@@ -588,7 +736,7 @@ class Runner:
         self.cards += 1
         path = LOCAL / "games" / GAME / "edited" / f"{self.name}{self.cards}.mcd"
         first, *rest = [
-            f"{MONEY:#x}=u32:{MONEY_TAG + n} {plan.edits}" for n, plan in enumerate(plans, 1)
+            f"{MONEY:#x}=u32:{self.money + n} {plan.edits}" for n, plan in enumerate(plans, 1)
         ]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(build(self.base, GAME, first, rest))
@@ -611,37 +759,62 @@ class Runner:
             except LoadError:
                 pass  # an event over a black screen looks like a load that didn't end
             address = STATE_ADDRESS + MONEY - STATE_SAVE_OFFSET
-            if self.client.read_i32(address) == MONEY_TAG + number:
+            if self.client.read_i32(address) == self.money + number:
                 return
         raise StoppedError(f"save {number} didn't load in {LOAD_TRIES} tries")
 
     def page(self, plan: Plan, save: bytes) -> str:
         """Page through one loaded event, and return the result's line."""
         ran: list[str] = []
-        count = idle = still = last = 0
+        area = plan.first_area or plan.area
+        count = idle = still = last = answered = 0
+        give_up = GIVE_UP * (2 if plan.first else 1) + 8 * plan.random
         now = self.state(save)
-        while count < self.presses and verdict(plan, save, now) not in ("OK", "EXTRA"):
+        seen: set[Bit] = set()
+        while count < self.presses and verdict(plan, save, now, seen=seen) not in ("OK", "EXTRA"):
             (pointer,) = struct.unpack("<I", self.client.read(SCRIPT_POINTER))
-            name = running(plan.area, pointer)
+            if plan.first_area and now[0x284:0x287:2] != save[0x284:0x287:2]:
+                area = plan.area
+            name = running(area, pointer)
             if name and name not in ran:
                 ran.append(name)
             idle = 0 if name else idle + 1
             still = still + 1 if name and pointer == last else 0
             last = pointer
-            if idle > (ENDED if plan.name in ran else GIVE_UP) or still > STUCK:
+            if idle > (ENDED if plan.name in ran else give_up) or still > STUCK:
                 break
-            if plan.button and not name and plan.name not in ran:
+            if plan.button and not name and not {plan.name, plan.first} & set(ran):
                 self.driver.press(plan.button, 12, 3)
-            elif name:
+            elif not name and plan.first in ran and plan.name not in ran:
+                # The event before left the hero near the person, one way or another.
+                self.driver.press(FACING_BUTTONS[idle % 4], 12, 3)
+            elif name and self.answer > 1 and pointer != answered and pointer in _choices(area):
+                # Once for each choice, after its text is drawn: another press of
+                # DOWN would move on from the answer.
+                self.driver.wait(TEXT_WAIT)
                 for _ in range(self.answer - 1):
                     self.driver.press("DOWN", 12, 3)
+                answered = pointer
             self.driver.press("CROSS", 30, 3)
             count += 1
             now = self.state(save)
+            seen |= changed_bits(save, now)[0]
         self.driver.wait(30)
         now = self.state(save)
-        line = report(plan, verdict(plan, save, now, ran), save, now, count, ran)
+        seen |= changed_bits(save, now)[0]
+        line = report(plan, verdict(plan, save, now, ran, seen), save, now, count, ran, seen)
         return line + (f" stuck at {pointer:x}" if still > STUCK else "")
+
+    def stopped(self, plan: Plan, save: bytes) -> str:
+        """What RAM holds after a freeze: the flags on, and the script's next command."""
+        try:
+            ram = self.client.read_ram()
+        except LinkError:
+            return "RAM not read"
+        start = STATE_ADDRESS & 0x1FFFFF
+        now = save[:STATE_SAVE_OFFSET] + ram[start : start + 0x1B60]
+        (pointer,) = struct.unpack_from("<I", ram, SCRIPT_POINTER & 0x1FFFFF)
+        return f"on {show_bits(changed_bits(save, now)[0])} script at {pointer:x}"
 
     def run(self, plans: list[Plan], shots: Path | None = None) -> dict[str, str]:
         """Run each plan. Returns each event's result word."""
@@ -656,8 +829,8 @@ class Runner:
                 try:
                     self.load(number)
                     line = self.page(plan, save)
-                except StoppedError:
-                    line = f"{plan.name} STOP side {plan.side or '-'}"
+                except StoppedError as error:
+                    line = f"{plan.name} STOP {self.stopped(plan, save)} {error}"
                 words[plan.name] = line.split()[1]
                 self.log(line)
                 if shots is not None:
@@ -677,7 +850,12 @@ def logged(text: str, retry: bool) -> set[str]:
 
 def choose(areas: dict[str, Area], open_flags: dict[str, set[Bit]], kinds: set[str],
            names: set[str], recruits: bool) -> list[tuple[Area, Event]]:
-    """The events to run: those named, or those that set a flag still open."""
+    """The events to run: those named, or those that set a flag still open.
+
+    A name can be two events with a slash between them, for the event that leads
+    to another. Only the second is returned.
+    """
+    names = {name.split("/")[-1] for name in names}
     found = []
     for area in areas.values():
         for event in events_of(area):
@@ -691,6 +869,11 @@ def choose(areas: dict[str, Area], open_flags: dict[str, set[Bit]], kinds: set[s
     return found
 
 
+def _position(text: str) -> tuple[int, int]:
+    x, y = text.split(",")
+    return int(x, 0), int(y, 0)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="run-events",
@@ -702,11 +885,20 @@ def _parser() -> argparse.ArgumentParser:
                         help="only events that start this way; give it once for each")
     parser.add_argument("--recruits", action="store_true", help="only events that recruit someone")
     parser.add_argument("--event", action="append", default=[], metavar="AREA:SCREEN:EVENT",
-                        help="run this event, whatever its flags' status")
+                        help="run this event, whatever its flags' status; give FIRST/EVENT to "
+                             "start from the event FIRST, which leads to it")
     parser.add_argument("--side", action="append", choices=tuple(SIDES),
                         help="where to stand for a press; by default below, then left, right, and above")
     parser.add_argument("--answer", type=int, default=1, metavar="N",
                         help="pick the Nth answer of every choice; the first by default")
+    parser.add_argument("--edit", default="", metavar="EDITS",
+                        help="more edits for every save, as build-card takes them, made last")
+    parser.add_argument("--at", type=_position, metavar="X,Y",
+                        help="where the person stands, for one that the script can't place")
+    parser.add_argument("--money", type=int, default=MONEY_TAG,
+                        help=f"the hero's money, plus the save's number; {MONEY_TAG} by default")
+    parser.add_argument("--presses", type=int, default=150,
+                        help="how many presses of X to give an event; 150 by default")
     parser.add_argument("--limit", type=int, help="run at most this many events")
     parser.add_argument("--log", type=Path, help="append the results here, and skip events already in it")
     parser.add_argument("--retry", action="store_true",
@@ -732,6 +924,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.log and args.log.exists():
             done = logged(args.log.read_text(encoding="utf-8"), args.retry)
         kinds = set(args.kind or ("auto", "press", "object"))
+        leads = {name.split("/")[1]: name.split("/")[0] for name in args.event if "/" in name}
+        by_name = {event_name(a, e): (a, e) for a in areas.values() for e in events_of(a)}
+        if unknown := {n for name in args.event for n in name.split("/")} - set(by_name):
+            raise ValueError(f"no such event: {', '.join(sorted(unknown))}")
         picked = [
             (area, event)
             for area, event in choose(areas, open_flags, kinds, set(args.event), args.recruits)
@@ -746,18 +942,23 @@ def main(argv: list[str] | None = None) -> int:
 
         driver = Driver(ReduxClient(port=args.port), LOCAL / "games" / GAME / "screens",
                         stall_timeout=8, log=lambda _: None)
-        runner = Runner(base, args.name, driver.client, driver, args.slot, answer=args.answer, log=log)
+        runner = Runner(base, args.name, driver.client, driver, args.slot, args.presses, args.answer, log, args.money)
         skipped: dict[str, str] = {}
         for side in args.side or SIDES:
             plans = []
             for area, event in picked:
-                if side != "below" and not args.side and event_kind(event) == "auto":
+                name = event_name(area, event)
+                start, goal = (area, event), None
+                if name in leads:
+                    start, goal = by_name[leads[name]], (area, event)
+                if side != "below" and not args.side and event_kind(start[1]) == "auto":
                     continue
                 try:
-                    plans.append(make_plan(areas, places, area, event, original, side))
-                    skipped.pop(event_name(area, event), None)
+                    plans.append(make_plan(areas, places, *start, original, side, goal,
+                                           args.edit, args.at, args.money))
+                    skipped.pop(name, None)
                 except SkipError as error:
-                    skipped[event_name(area, event)] = str(error)
+                    skipped[name] = str(error)
             if args.dry_run:
                 for plan in plans:
                     print(f"{plan.name} {plan.kind} want {show_bits(plan.want)} "

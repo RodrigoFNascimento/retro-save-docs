@@ -146,8 +146,8 @@ def test_position_keeps_out_of_an_exit_that_overlaps_the_trigger():
 
 
 def test_unsupported_condition_and_unknown_position():
-    with pytest.raises(SkipError, match="0x17"):
-        _plan([_event(0, [(0x17, 1)], [(0x09, 1, 1)])])
+    with pytest.raises(SkipError, match="0x18"):
+        _plan([_event(0, [(0x18, 1)], [(0x09, 1, 1)])])
     _, save = _plan([_event(0, [(0x07, 1, 1)], [(0x09, 2, 1)])])
     assert (save[0x288], save[0x28A]) == (0x17, 0x17)
 
@@ -241,6 +241,9 @@ class FakeRunner(Runner):
             raise StoppedError("stopped")
         return f"{plan.name} OK"
 
+    def stopped(self, plan, save):
+        return ""
+
 
 def test_the_runner_packs_seven_saves_and_starts_again_after_a_stop():
     runner = FakeRunner({"e2"})
@@ -309,9 +312,65 @@ def test_an_event_is_followed_until_its_flags_are_on():
 
 def test_another_answer_is_picked_while_the_event_runs():
     runner, plan, game = _game({(0x415, 1)})
+    choice = Step(0x100, 0x05, b"\0\2\1")
+    plan.area = FakeArea("VX1", [_event(0)])
+    next(plan.area.events()).steps = [choice, Step(0x104, 0x09, b"\1\1"), Step(0x107, 0xFD, b"")]
     runner.answer = 3
     runner.page(plan, _save())
     assert game.pressed == ["UP", "CROSS", "DOWN", "DOWN", "CROSS"]
+
+
+def test_no_answer_is_picked_outside_a_choice():
+    runner, plan, game = _game({(0x415, 1)})
+    runner.answer = 3
+    runner.page(plan, _save())
+    assert "DOWN" not in game.pressed
+
+
+def test_the_people_that_a_script_acts_on_are_shown():
+    walker = _event(1, flags=1, position=(9, 9), visible=[(0x07, 3, 4)])
+    hidden = _event(2, flags=1, position=(5, 5), visible=[(0x08, 1, 1)])
+    event = _event(0, [(0x07, 1, 1)], [(0x32, 0, 1, 1, 5), (0x32, 1, 1, 1, 5), (0x09, 2, 1)])
+    plan, save = _plan([event, walker, hidden])
+    assert save[0x417] & 4  # the first person shows
+    assert save[0x415] & 1  # the second would need the trigger's flag clear
+
+
+def test_money_and_an_item_that_a_trigger_asks_for():
+    _, save = _plan([_event(0, [(0x0D, 10), (0x17, 0x6C)], [(0x09, 1, 1)])])
+    assert save[0x537] == 1 and save[0x538:0x53C] == bytes([0x6C, 0, 0, 1])
+    rich = bytearray(save)
+    rich[0x2A0:0x2A4] = (1000).to_bytes(4, "little")
+    assert holds(bytes(rich), [(0x0D, b"\x0a"), (0x17, b"\x6c")])
+    assert not holds(bytes(rich), [(0x0D, b"\x0b")])
+    assert not holds(bytes(rich), [(0x17, b"\x6d")])
+    with pytest.raises(SkipError, match="20000"):
+        _plan([_event(0, [(0x0D, 200)], [(0x09, 1, 1)])])
+
+
+def test_an_event_that_leads_to_another_expects_the_others_flags():
+    first = _event(0, [(0x07, 1, 1)], [(0x09, 1, 2), (0x03, 2, 9, 9)])
+    second = _event(1, [(0x07, 1, 2)], [(0x09, 1, 4)], screen=2)
+    area = FakeArea("VX1", [first, second])
+    plan = make_plan({"VX1": area}, PLACES, area, first, _save(), goal=(area, second), extra="0x420+0x01")
+    assert (plan.name, plan.first, plan.want) == ("VX1:2:1", "VX1:1:0", {(0x415, 4)})
+    save = bytearray(_save())
+    apply_edits(save, plan.edits, GAMES["suikoden"][1])
+    assert save[0x285] == 1 and save[0x415] == 1 and save[0x420] == 1
+
+
+def test_a_person_that_a_preparing_event_moved_is_met_there():
+    person = _event(0, [(0x05,)], [(0x09, 1, 1)], flags=1, position=(9, 9))
+    mover = _event(1, [], [(0x07, 0, 1, 20), (0x07, 0, 2, 30)], flags=0x10)
+    _, save = _plan([person, mover])
+    assert (save[0x288], save[0x28A]) == (20, 32)
+
+
+def test_a_position_given_by_hand():
+    area = FakeArea("VX1", [_event(0, [(0x05,)], [(0x09, 1, 1)], flags=1)])
+    event = next(area.events())
+    plan = make_plan({"VX1": area}, PLACES, area, event, _save(), at=(13, 19))
+    assert "0x288=u16:13 0x28a=u16:21" in plan.edits
 
 
 def test_an_event_that_waits_for_the_hero_to_face_a_way():
@@ -337,3 +396,42 @@ def test_a_save_that_a_lost_press_replaced_is_loaded_again():
 
 def test_stopped_is_a_load_error():
     assert issubclass(StoppedError, LoadError)
+
+
+def test_the_party_that_a_preparing_event_lines_up():
+    event = _event(0, [(0x07, 1, 1)], [(0x09, 1, 2)])
+    lines_up = _event(1, [(0x07, 1, 1)], [(0x34, 2, 2, 1, 1, 1, 35, 1, 1, 1)], flags=0x10)
+    other = _event(2, [(0x08, 1, 1)], [(0x3B, 1, 3)], flags=0x10)
+    _, save = _plan([event, lines_up, other])
+    assert save[0x28C:0x290] == bytes([HERO, 2, 35, 0xFF])
+
+
+def test_a_flag_that_a_later_script_clears_still_counts():
+    old = _save()
+    plan = Plan("VX1:1:0", "auto", "", {(0x415, 1)})
+    assert verdict(plan, old, old, ["VX1:1:0"], seen={(0x415, 1)}) == "OK"
+    line = report(plan, "OK", old, old, 1, ["VX1:1:0"], {(0x415, 1), (0x416, 1)})
+    assert line.endswith("on for a while 415.0")
+
+
+def test_a_freeze_is_reported_with_the_flags_and_the_script():
+    runner, plan, _ = _game({(0x415, 1)})
+    ram = bytearray(0x200000)
+    ram[0x1B8000 : 0x1B8000 + 0x1B60] = _save()[0x284 : 0x284 + 0x1B60]
+    ram[0x1B8000 + 0x415 - 0x284] |= 1
+    ram[0x17AF84:0x17AF88] = (0x80011C90).to_bytes(4, "little")
+    runner.client.read_ram = lambda: bytes(ram)
+    assert runner.stopped(plan, _save()) == "on 415.0 script at 80011c90"
+
+
+def test_a_chest_whose_script_sets_no_flag_is_still_checked():
+    chest = _event(0, [(0x08, 0xB8, 2), (0x05,)], [(0x49, 5)], flags=0x20, position=(9, 9),
+                   objects=[(0x08, 0xB8, 2)])
+    plan, save = _plan([chest])
+    assert plan.want == {(0x4CC, 2)} and not save[0x4CC] & 2
+    assert verdict(plan, save, save, [plan.name]) == "MISS"
+
+
+def test_an_event_with_nothing_to_check_is_skipped():
+    with pytest.raises(SkipError, match="nothing to check"):
+        _plan([_event(0, [(0x07, 1, 1)], [(0x02,)])])

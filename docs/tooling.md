@@ -440,23 +440,32 @@ uv run run-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --base local/g
 ```
 
 - `--kind` limits the run to events that start by themselves (`auto`), that need a press next to a person or a spot (`press`), or that belong to a chest or another object (`object`). `--recruits` keeps only those that recruit someone, and `--limit N` the first N.
-- `--event AREA:SCREEN:EVENT` runs one event, whatever its flags' status.
+- `--event AREA:SCREEN:EVENT` runs one event, whatever its flags' status. Give two with a slash, such as `--event VA3:1:39/VA3:2:8`, to start from an event that leads to the one you want, when that one needs the people or the party that the first leaves on the screen.
 - `--answer N` picks the Nth answer of every choice, for a dialogue that repeats until you agree, or that sets other flags for another answer. The first is the default.
+- `--edit "EDITS"` adds edits to every save, made last, such as a flag that a script tests to pick its branch, or a smaller party.
+- `--at X,Y` says where the person stands, when the script can't tell.
+- `--money N` sets the hero's money, for a script that asks for more, or for less.
+- `--presses N` gives an event more presses of X than the default 150.
 - `--dry-run` prints each save's edits and the flags expected, and starts nothing.
 - `--log FILE` appends each result to a file, and skips the events already in it, so that you can stop a run and start it again. With `--retry`, it skips only those that set all their flags.
 - `--shots DIR` writes a screenshot of each event's end.
 - `--side` picks where to stand for a press. Without it, the script stands below, and tries the left, the right, and above for the events that didn't start.
 
-Each result starts with a word: `OK` when everything expected went on and nothing else, `EXTRA` when other flags went on too, `PART` when only some went on, `MISS` when the event started and none did, `NOSTART` when the event didn't start, and `STOP` when the game froze. The line ends with the events that ran, in order, so you can see when another one ran first, and with the address of the command where it was stuck, if it was. A script stuck at command 0x33 waits for someone who isn't there to finish moving. After a freeze, the script starts the emulator again and goes on with the next event. It uses save state slot 7, or the one you give with `--slot`.
+Each result starts with a word: `OK` when everything expected went on and nothing else, `EXTRA` when other flags went on too, `PART` when only some went on, `MISS` when the event started and none did, `NOSTART` when the event didn't start, and `STOP` when the game froze. The line ends with the events that ran, in order, so you can see when another one ran first, and with the address of the command where it was stuck, if it was. A script stuck at command 0x33 waits for someone who isn't there, or whose way is blocked, to finish walking. A `STOP` line gives the flags that were on when the game froze, and `on for a while` lists flags that a later script cleared again. An event that sets no flag is skipped, because there's nothing to check. After a freeze, the script starts the emulator again and goes on with the next event. It uses save state slot 7, or the one you give with `--slot`.
 
 For each save, the script:
 
-- makes the conditions of the trigger true, and those that show the person or the object;
+- makes the conditions of the trigger true, and those that show the person or the object, and everyone else that the script acts on: without them the game waits for ever, or freezes;
 - puts the hero in the trigger's range, out of the ranges of other events, or at a place where a script sends the party to that screen;
-- faces the hero the way condition 4 asks: 0 is up, 1 right, 2 down, and 3 left (3 wasn't tested);
-- gives the party the characters that commands 0x3B and 0x34 list, without those who join in the event;
+- holds the direction that condition 4 asks for: 0 is up, 1 right, 2 down, and 3 left (3 wasn't tested);
+- gives the party the characters that commands 0x3B and 0x34 list, in the event or in the one that prepares its screen, without those who join in the event;
+- puts the hero next to where the events that prepare the screen leave the person;
 - changes a flag of any other event that would start first, when the event it runs doesn't test that flag;
 - sets the hero's money to 5,000 plus the save's number on the card, and loads the save again when RAM holds another number.
+
+The game can freeze or not depending on who is in the party, for reasons not known. When an event stops or gets stuck, try a party of the hero alone: `--edit "0x287=01 0x28c=08ffffffffff 0x292=00ffffffffff"`.
+
+When you add a kind of event to a script that checks results, make sure that it expects something. In E023, 58 events passed because the list of flags expected was empty, and a pass after 0 presses was the only sign.
 
 The address at RAM 0x8017AF84 is the script's next command, or 0 when no script runs. It says which event is running, and is a better sign of progress than the bytes at 0x2B4, which stay the same in many dialogues. The script gives an event up 10 presses after nothing runs.
 
