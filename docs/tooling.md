@@ -235,6 +235,8 @@ The script exits with 0 when a room shows, with 2 when a screen doesn't show or 
 
 With PCSX-Redux 33635.20261208.1.x64 at real-time speed, `load-card e069-z-base` loaded the Harvest Moon card E069 had built, in one call: the title menu showed after 9 presses of START, the diary list matched its reference, and a room showed at frame 5,017, after 10 checks. The area head read place 0/2, the house, and the last screenshot showed the farmer in it. The reference screenshots were E069's, taken with the same emulator and disc.
 
+For Suikoden, add `--game suikoden`. The references are `redux-title-menu.png` and `redux-file-list.png` in `local/games/suikoden/screens/`. At speed 4, its cards loaded in under 30 seconds: the title menu showed after 4 or 5 presses of START, and a room at about frame 4,500. The game takes START to the title menu, but only X picks a row, and "Load file?" takes a second X. In the game, Square opens the menu, X talks and confirms, and Circle goes back. The first press after a choice opens can be lost: wait 200 frames before you move its cursor.
+
 ### Save to a diary
 
 `save-diary` saves Harvest Moon: Back to Nature to a diary in PCSX-Redux and waits for the next morning. Run it with the farmer in his house:
@@ -278,6 +280,18 @@ Take a long `x:` value from a card, with `card-fields show` or a short script, i
 To bring the farmer to an animal, edit the card to put the animal on the farm near the house's door, with its place area 1 and a position, as E052 did with a chicken, and run [`route animal`](#record-and-walk-routes). In the barn, the troughs blocked a walk by hand through ten screenshots without reaching the cow, and on the farm a script reached it at once ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
 
 On a sunny morning on the farm, a villager can bring a gift: the event stops the farmer's walk, and the gift ends up in his hands, where it keeps X from acting on anything else. Page through the event, and put the gift away with R2, before you test what X does ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
+
+### Build a card of edited saves
+
+`build-card` copies a card that holds one save, changes bytes in the save, and repairs what the game checks. It supports Suikoden, whose repair is the checksum and the second copy. For Harvest Moon, use [`card-fields edit`](#edit-and-show-save-fields-by-name).
+
+```powershell
+uv run build-card local/games/suikoden/cards/004-first-save.mcd -o local/games/suikoden/edited/NAME.mcd --game suikoden --in-place "0x285=02 0x2A0=u32:1111 0x414-0x80 0x439+0x04"
+```
+
+An edit is an offset from the start of the save, then `=` and hex bytes, `=u8:`, `=u16:`, or `=u32:` and a number, `+` and a mask of bits to set, or `-` and a mask of bits to clear. `--in-place` edits the card's own save, which leaves one save for `load-card` to pick. `--add` keeps the original and adds an edited copy, once for each time you give it; change the level at 0x208 to tell the copies apart in the load menu. The script never writes over the base card.
+
+To run an event from Suikoden's scripts, set the area, the screen, and the position, and make its conditions true. Take the area byte from [the table of places](../games/suikoden/README.md#places), not from the file's name: three cards of [E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) loaded the wrong place before the table was found. An event's record in the area file starts with its position, two 16-bit values, and a trigger without condition 5 starts by itself. Condition 5 waits for a press.
 
 ### Snapshot RAM
 

@@ -98,6 +98,24 @@ PROFILES = {
         room_wait=120,
         room_tries=20,
     ),
+    # Suikoden, SLUS-00292 Rev 1, as E012 loaded its cards. The title menu
+    # opens on "Continue game". "Load file?" takes a second press, and
+    # "Loading file" stays over the sky for some 300 frames.
+    "suikoden": GameProfile(
+        disc="disc/Suikoden (v1.1).cue",
+        bios="bios/SCPH101.BIN",
+        boot_frames=1500,
+        title=ScreenCheck("redux-title-menu.png", (90, 100, 222, 134), 8.0),
+        title_press="START",
+        title_wait=90,
+        title_presses=16,
+        to_saves=(("CROSS", 600),),
+        saves=ScreenCheck("redux-file-list.png", (28, 28, 120, 58), 25.0),
+        pick_save=(("CROSS", 90), ("CROSS", 600)),
+        room_bytes=20_000,
+        room_wait=120,
+        room_tries=20,
+    ),
 }
 
 
