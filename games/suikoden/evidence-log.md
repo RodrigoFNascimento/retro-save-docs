@@ -24,6 +24,15 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E016: Run the event where a character is gone for good
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, with Pahn, character 6, in the party. His record holds three items: 0x0A, 0x02, and 0x20. The code at 0x80133184 clears bit 0 of a recruitment byte, sets bit 1, and moves the character's items. Script command 0x20 calls it when its first argument is 0xFE, which happens in two events: `VB7D:0:5` for Pahn and `VD5:1:0` for Gremio.
+- **Change:** card `e016-dies`: zone 1, area 0x29, screen 0, position 0x17, 0x17, flags 0x435 bit 7 and 0x436 bit 1 set, and Pahn's recruitment byte 0x1D7E set to 1. It was loaded in PCSX-Redux, and the event `VB7D:0:5` was paged through with [`probe-save`](../../docs/tooling.md#watch-the-save-in-ram).
+- **Bytes changed:** in one step, at the end of the event: 0x1D7E from 1 to 2. The vault's counts 0x316, 0x31E, and 0x334, for items 0x02, 0x0A, and 0x20, from 0 to 1. Pahn's item count, 0x5D7, from 3 to 0. Party size from 5 to 4, and his entry in the list at 0x28C from 6 to 0xFF. The event also moved the party: 0x284 went from 0x29 to 0x83.
+- **Conclusion:** bit 1 of a recruitment byte marks a character who is gone for good, and their items go to the vault (status: verified for Pahn). Script command 0x45 with 0xFF only flips bit 0, for characters who leave for a time, and recruiting a character whose bit 1 is set clears the byte before it sets bit 0; both come from the code at 0x801396E0 (status: hypothesized). What bit 7 of the area byte means isn't known.
+
 ## E015: Find the party's items, the settings, and the display bytes at the end
 
 - **Date:** 2026-12-26

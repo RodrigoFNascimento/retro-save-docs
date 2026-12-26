@@ -8,7 +8,7 @@ Record the release each experiment uses. Two North American releases share the s
 
 | Release | Serial | Redump entry | Data track's CRC-32 | Used in experiments |
 | --- | --- | --- | --- | --- |
-| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E015 |
+| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E016 |
 | North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | None |
 
 The disc image used in every experiment matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
@@ -92,7 +92,7 @@ The status "Verified" means that edited saves showed the new value in the game (
 | Event flags. The scripts name 672 of them | 0x414 to 0x4FE at least | Bits | [E008](evidence-log.md#e008-compare-the-bytes-from-0x414-across-the-save-states), [E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) | Verified for 0x414 bit 7, 0x439 bit 1, and 0x4BE bit 0; the rest hypothesized |
 | More script bits. The scripts name four, in 0x504 and 0x509 | From 0x504, extent unknown | Bits | [E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts) | Hypothesized |
 | Character records | 0x518 to 0x1D77 | 78 records of 0x50 bytes | Both | See [Character record](#character-record) |
-| Recruitment, bits for each of 108 characters. Recruiting one sets bit 0 | 0x1D78 to 0x1DE3 | 1 byte each | Both, [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) | Bit 0 verified for three characters; bit 1 hypothesized |
+| Recruitment, bits for each of 108 characters. Bit 0: recruited. Bit 1: gone for good | 0x1D78 to 0x1DE3 | 1 byte each | Both, [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) | Verified for bits 0 and 1 |
 | Hero's name | 0x1DF8 | 8 | [E004](evidence-log.md#e004-find-the-checksum) | Verified |
 | Play time at the last save, in frames. The game counts on from it | 0x1E10 | 4 | HUD, [E013](evidence-log.md#e013-save-after-loading-an-edited-play-time) | Verified |
 | Message speed: 1 normal, 2 slow, and by the menu's order 0 fast | 0x1E14 | 1 | E015 | Verified for 1 and 2 |
@@ -102,8 +102,8 @@ The status "Verified" means that edited saves showed the new value in the game (
 
 These points need an experiment:
 
-- **Recruitment's bits.** The thread gives 110 bytes and the HUD 108. The thread writes 1 for a recruited character, while a [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster gives 9 for recruited and 10 for dead. The game's code uses 108 bytes, and counts a character when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). What the other bits mean is open. Gremio, Pahn, and Cleo are in the party in the first save, and their bytes are still 0. In the game, recruiting three characters set their bytes from 0 to 1 ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)).
-- **Items of a character who leaves.** The code seems to add them to the vault ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). No run has tested it.
+- **Recruitment's bits.** The thread gives 110 bytes and the HUD 108. The thread writes 1 for a recruited character, while a [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster gives 9 for recruited and 10 for dead. The game's code uses 108 bytes, and counts a character when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). Bit 1 marks a character who is gone for good ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)). What the other bits mean is open. Gremio, Pahn, and Cleo are in the party in the first save, and their bytes are still 0. In the game, recruiting three characters set their bytes from 0 to 1 ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)).
+- **Area byte's bit 7.** An event left 0x83 in the area byte ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)). What the bit means is open.
 - **Event flags.** Scripts on the disc set, clear, and test them by a byte number and a mask ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) lists each flag with the events that use it. Every flag set in the first save and the save states is one that a script sets in the area they are in ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)). Three of them, tested in the game, did what the list says ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)). What each flag means still has to be described.
 
 ### Places

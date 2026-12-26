@@ -37,8 +37,8 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Skip changes to the last directory frame in `watch-cards`, so that checking a card makes no copies ([Watch the memory cards](tooling.md#watch-the-memory-cards)).
 - [x] Write a script that builds a card of edited saves from a list of field edits: copy the original's blocks and directory frames, number the filenames, recompute the checksums, and check the result. Done for Suikoden as [`build-card`](tooling.md#build-a-card-of-edited-saves); Harvest Moon has `card-fields edit`.
 - [ ] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states.
-- [ ] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run.
-- [ ] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet.
+- [x] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run. Done as [`probe-save`](tooling.md#watch-the-save-in-ram).
+- [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
 
 ## Harvest Moon: Back to Nature
 
@@ -127,7 +127,7 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Confirm the play time at 0x1E10, by saving again after loading an edited one ([E013](../games/suikoden/evidence-log.md#e013-save-after-loading-an-edited-play-time)).
 - [x] Find where the save keeps the "Party item" list ([E015](../games/suikoden/evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)).
 - [ ] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, 0x2B9, and the bits from 0x2F4.
-- [ ] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves.
+- [x] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves for good ([E016](../games/suikoden/evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)).
 - [ ] Publish version 1 of the spec and write-up.
 - [ ] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized.
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
