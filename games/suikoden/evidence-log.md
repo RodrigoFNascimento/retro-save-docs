@@ -24,6 +24,32 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E026: See the program's own flags go on
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, RAM dump `001-first-save`, and the flags that a program sets, not a script: 12 in the list, and those that E017 found in the code.
+- **Change:** the code of script command 0x42, of the world map, and of the programs `COIN` and `KARUTA` was read, to learn when each flag goes on. Then each was made to happen in PCSX-Redux from an edited save, and the flags were read in RAM. The cards are `e026-*`. Scripts walked the hero and played the two games with the pad only. They read the right cup and the cards from RAM.
+- **Bytes changed:** results:
+
+  | Flag | What was done | In RAM |
+  | --- | --- | --- |
+  | 0x42B bits 0 to 7 | `VC3` screen 21: stepped on the left plate (`VC3:21:5`) and the right one (`VC3:21:10`) in the order left, right, right, left, left, left, right, right | 0x42B: 01, 03, 07, 0F, 1F, 3F, 7F, FF |
+  | 0x438 bits 0 to 3 | Opened the window menu (`VB5CA:3:5`) with items 0x5F to 0x62 | 0x438: 00 → 0F, and the four items gone |
+  | 0x438 bits 4 to 7 | Opened the sound menu (`VB5CA:3:4`) with items 0x5B to 0x5E | 0x438: 00 → F0, and the four items gone |
+  | 0x43A bit 7 | Loaded a save in the range of `VS1:1:3`, `VS1:2:9`, and `VAD:8:3` | 0x43A: 00 → 80, each time |
+  | 0x43F bit 6 | Took the boat from `VD4:0:6` to the world map with the bit set | 0x43F: 40 → 00 |
+  | 0x440 bit 2 | Ran `VB5B1:5:0`, and went on until the area changed | 0x440: 00 → 04, then 00 in the new area |
+  | 0x4B6 bit 6 | Took the challenge of `VE1:0:42`, bet 10,000, and found the coin | 0x4B6: 20 → 60, with a gain of 10,000 |
+  | 0x4B7 bit 6 | Took the challenge of `VG1:5:9`, and cleared the easiest table in 823 frames | 0x4B7: 20 → 60, and 0x1E18 from 900 to 823 |
+  | 0x4D5 bit 6 | Steered the boat to the whirlpool in zone 10, at 0x42, 0x5A | 0x4D5: 00 → 40, one position away |
+
+  - **Command 0x42.** Its byte picks one of 29 actions from a table at RAM 0x800C1AC0. 0x14 to 0x18 change 0x43A bits 3 to 7, 0x19 would switch 0x43F bit 6, and 0x1B switches 0x440 bit 2. No script on the disc has 0x19.
+  - **The plates.** `VC3:21:5` runs command 0x42 with 0x09, and `VC3:21:10` with 0x0A. The program compares each step with eight bytes at RAM 0x801719C0, and counts the steps outside the save. A fourth step on the right plate, where the list asks for the left, took 0x42B from 07 to 00, and the count to 0. With all eight on, `VC3:21:15` ran and set 0x42A bit 2.
+  - **The games.** The coin game sets its flag when 0x4B6 bit 5 is set, bit 7 is clear, and the gain since the game began is 5,000 or more. The card game does with bits 5 and 7 of 0x4B7, and a time under the one kept for that table. The other three tables run the same code, and weren't played.
+  - **The whirlpool.** The code asks for zone 10, 0x4D5 bit 2 clear, and a tile from 0x132 to 0x139. In zone 9, a similar tile shows a message and sets no flag, from the code (status: hypothesized).
+- **Conclusion:** the program sets these flags when the table says (status: verified). What 0x43F bit 6 is for isn't known: nothing on the disc was found to set it.
+
 ## E025: Walk to the events that were left
 
 - **Date:** 2026-12-26

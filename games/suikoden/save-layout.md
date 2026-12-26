@@ -337,7 +337,6 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 ## Not documented yet
 
 - What reads the shops' bits, and the unknown bytes above.
-- When the program sets the 12 event flags of the list still marked hypothesized. Every flag that a script sets is verified, except 0x41D bit 6, whose command the game never reaches ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)).
 - Whether the first North American release has the same layout.
 
 ## Changes

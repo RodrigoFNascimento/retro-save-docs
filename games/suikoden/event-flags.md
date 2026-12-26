@@ -10,7 +10,7 @@ Read the tables this way:
 - **Tests:** how many conditions in triggers, visibility lists, and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: a chest or another object, whose own list names the flag. *Script*: only the event's place, trigger, and commands, because it shows no text that explains it. *Program*: the game's program, not a script. *None*: nothing found sets it.
 
-A verified flag went on when its event ran in the game. What it records still comes from reading the event. The flags still hypothesized are those that the game's program sets, not a script. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach.
+A verified flag went on when its event ran in the game. What it records still comes from reading the event. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach.
 
 The program itself also uses flags that no script names; see [Flags that the program sets](#flags-that-the-program-sets).
 
@@ -87,7 +87,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x436 bit 6 | Scene with Kasim outside the party in VAD screen 9 has run | `VAD:9:15` | 8 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x436 bit 7 | Scene with Kasim in the party in VAD screen 9 has run | `VAD:9:25` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x437 bit 4 | Teo held a farewell dinner before leaving for the north | `VA1:2:13` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x43A bit 7 | Switched by the program, from script command 0x42 | `VAD:8:3` use | 1 | Program | Hypothesized |
+| 0x43A bit 7 | Switched by script command 0x42 with 0x18 | `VAD:8:3` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x43E bit 6 | The party has visited Gregminster | `VAC:0:15` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x440 bit 3 | The party celebrated the destruction of the Empire | `VAC:16:1` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x440 bit 4 | Pahn remarked that the Empire had been destroyed | `VAC:16:2` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -375,7 +375,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x441 bit 3 | Kasios asked whether the hero came to hear him sing | `VB5C1:1:6` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x441 bit 4 | Ivanov handed over binoculars | `VB5C3:0:8` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B4 bit 0 | Marie opened her inn and asked for a good cook | `VB5A1:0:5` | 4 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
-| 0x4D5 bit 6 | Set by the program on the world map | `VB5BG:2:2` use | 6 | Program | Hypothesized |
+| 0x4D5 bit 6 | The party's boat reached the whirlpool in zone 10 of the world map, while 0x4D5 bit 2 was clear | `VB5BG:2:2` use | 6 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x4DA bit 0 | Flik reported the crackdown, and attacking the Fortress of Garan was proposed | `VB5A2:0:32` | 28 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DB bit 0 | Gen and Kamandol offered a test ride on their high-speed boat | `VB5CG:0:2` | 11 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4E3 bit 0 | Kasumi reported Kasim Hazil's buildup, and seeking the Dragon Knights was agreed | `VB5C4:0:73` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -459,14 +459,14 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x42A bit 0 | Automatic scene in VC3 screen 15, event 20 has run | `VC3:15:20` | 3 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x42A bit 1 | Automatic scene in VC3 screen 21, event 5 has run | `VC3:21:5` | 10 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x42A bit 2 | Scene in VC3 screen 21 ran after all eight 42B flags were set | `VC3:21:15` | 2 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x42B bit 0 | Step 1 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 1 | Step 2 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 2 | Step 3 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 3 | Step 4 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 4 | Step 5 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 5 | Step 6 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 6 | Step 7 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
-| 0x42B bit 7 | Step 8 of a sequence that the program marks from script command 0x42; cleared together | `VC3:0:6` use | 1 | Program | Hypothesized |
+| 0x42B bit 0 | Step 1 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 1 | Step 2 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 2 | Step 3 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 3 | Step 4 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 4 | Step 5 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 5 | Step 6 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 6 | Step 7 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x42B bit 7 | Step 8 of 8 on two floor plates, in the order that the program asks for. A wrong step clears all eight | `VC3:21:5`, `VC3:21:10` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x437 bit 3 | A battle in VC3 screen 29 took place | `VC3:29:2` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43C bit 0 | The party has visited Dwarves' vault | `VC3:0:0` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4C5 bit 2 | Treasure taken: Sunbeam crystal | `VC3:5:11` | 1 | Object | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -652,7 +652,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x43D bit 2 | The party has visited Warriors' Village | `VE1:0:54` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B6 bit 5 | Marco challenged the hero to win 5000 bits to recruit him | `VE1:0:42` | 0 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4B6 bit 6 | Set by the coin game's program for winnings of 5,000 or more | `VE1:0:41` use | 1 | Program | Hypothesized |
+| 0x4B6 bit 6 | The hero won 5,000 potch or more at the coin game, after the challenge of 0x4B6 bit 5 | `VE1:0:41` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x4B6 bit 7 | Marco kept his promise and joined | `VE1:0:41` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 2 | Player interaction in VE1 screen 0 event 49 has happened | `VE1:0:49` | 5 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DF bit 0 | The party met Hix, Tengaar, and Zorak in the Warriors' Village | `VE1:0:0` | 21 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -787,7 +787,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4B7 bit 3 | Someone offered salt in exchange for a yardstick during Sarah's errand | `VG1:0:20` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 4 | Someone offered a yardstick in exchange for sugar during Sarah's errand | `VG1:5:6` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 5 | Georges challenged the hero to a game to recruit him | `VG1:5:9` | 0 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4B7 bit 6 | Set by the card game's program when the player beats the needed set of times | `VG1:5:8` use | 1 | Program | Hypothesized |
+| 0x4B7 bit 6 | The hero beat one of the card game's four set times, after the challenge of 0x4B7 bit 5 | `VG1:5:8` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x4B7 bit 7 | Georges lost the game and joined | `VG1:5:8` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 0 | Kun To agreed to lend Tai Ho ten boats and joined | `VG1:6:0` | 17 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 1 | Mose and Ronnie finished loading and joined | `VG1:0:0` | 25 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -907,7 +907,7 @@ These flags come from the game's code ([E017](evidence-log.md#e017-read-the-visi
 
 | Flag | What it records | Status |
 | --- | --- | --- |
-| 0x438 bits 0 to 3 | The window types of the items Window setting 0 to 3 can be chosen. Opening the window menu sets the bit and takes the item | Verified for bit 1 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized |
-| 0x438 bits 4 to 7 | The same, for the melodies of Sound setting 0 to 3 | Verified for bit 5 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized |
-| 0x43F bit 6 | Switched by script command 0x42, and cleared on the world map | Hypothesized |
-| 0x440 bit 2 | Switched by script command 0x42 | Hypothesized |
+| 0x438 bits 0 to 3 | The window types of the items Window setting 0 to 3 can be chosen. Opening the window menu sets the bits and takes the items | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x438 bits 4 to 7 | The same, for the melodies of Sound setting 0 to 3 | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x43F bit 6 | Not known. The world map clears it. Script command 0x42 with 0x19 would switch it, but no script has that | Clearing verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)); no script sets it |
+| 0x440 bit 2 | Switched by script command 0x42 with 0x1B, and cleared when the next area loads | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
