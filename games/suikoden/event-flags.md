@@ -47,7 +47,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x419 bit 0 | Gremio and the others brought the wounded Ted inside the house | `VA1:1:24` | 7 | Text | Hypothesized |
 | 0x419 bit 2 | Ted passed out, and Pahn suggested contacting the Imperial Guard | `VA1:1:32` | 5 | Text | Hypothesized |
 | 0x419 bit 3 | Ted woke with a fever, showed a rune, and entrusted it to the hero | `VA1:1:8` | 6 | Text | Hypothesized |
-| 0x419 bit 4 | The player talked to Ted in VA1 screen 1 after Ted entrusted the rune | `VA1:1:25` | 2 | Script | Hypothesized |
+| 0x419 bit 4 | Ted said that he could sleep at last, after handing over the rune | `VA1:1:25` | 2 | Text | Hypothesized |
 | 0x419 bit 5 | Kraze came for Ted, and the party escaped while Ted stayed behind | `VA1:1:33` | 15 | Text | Hypothesized |
 | 0x419 bit 6 | Automatic scene in VA1 screen 0 has run | `VA1:0:41` | 19 | Script | Hypothesized |
 | 0x419 bit 7 | Marie let the soaked party hide from the Imperial soldiers | `VA1:5:1` | 23 | Text | Hypothesized |
@@ -336,14 +336,14 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x423 bit 2 | A soaked Kirkis was found and carried inside | `VB5AG:0:4` | 6 | Text | Hypothesized |
 | 0x423 bit 3 | Kirkis woke, asked for help, and joined for a reconnaissance mission | `VB5A2:0:19` | 10 | Text | Hypothesized |
 | 0x427 bit 4 | Varkas and Sydonia offered to join the Liberation Army | `VB5A1:0:15` | 24 | Text | Hypothesized |
-| 0x427 bit 5 | A battle took place at headquarters after the celebration | `VB5A2:4:15` | 7 | Script | Hypothesized |
+| 0x427 bit 5 | An enemy demanded the hero's rune at headquarters, and a battle followed | `VB5A2:4:15` | 7 | Text | Hypothesized |
 | 0x427 bit 6 | An intruder infiltrated the Liberation Army headquarters and was confronted | `VB5A2:4:17` | 9 | Text | Hypothesized |
 | 0x427 bit 7 | Pahn, Gremio, and Viktor settled who guards the hero overnight | `VB5A2:4:19` | 6 | Text | Hypothesized |
 | 0x428 bit 0 | Gremio greeted the hero in the morning and joined the party | `VB5A2:0:6` | 3 | Text | Hypothesized |
 | 0x428 bit 1 | Kirkis explained the route to his village through the Forest Village | `VB5AG:0:5` | 2 | Text | Hypothesized |
 | 0x42A bit 4 | Krin and Kasumi argued over whether a captured stranger was a spy | `VB5AG:0:6` | 27 | Text | Hypothesized |
 | 0x431 bit 0 | The party returned from the Dragon Knights and questioned the captive Taggart | `VB5C4:0:134` | 18 | Text | Hypothesized |
-| 0x431 bit 1 | Mathiu called on the commander, leading to another scene | `VB5C4:3:7` | 11 | Script | Hypothesized |
+| 0x431 bit 1 | The hero was told that harder battles were coming and would need sacrifices | `VB5C4:3:7` | 11 | Text | Hypothesized |
 | 0x431 bit 2 | Mathiu asked the commander to go when everyone was waiting | `VB5C4:0:12` | 7 | Text | Hypothesized |
 | 0x432 bit 1 | Mathiu planned a decoy attack to rescue Warren and Viktor | `VB5C4:0:136` | 6 | Text | Hypothesized |
 | 0x432 bit 2 | Scene following Mathiu's rescue plan has run in VB5C4 | `VB5C4:0:137` | 4 | Script | Hypothesized |
@@ -716,7 +716,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E2 bit 2 | Tengaar joined after Neclord's defeat, and Viktor left to visit family graves | `VE6:0:22` | 58 | Text | Hypothesized |
 | 0x4E2 bit 3 | The painting "King of the Night" was examined | `VE3:5:3` | 5 | Text | Hypothesized |
 | 0x4E2 bit 4 | Viktor defeated Neclord, and Hix was reunited with Tengaar | `VE3:23:1` | 17 | Text | Hypothesized |
-| 0x4E2 bit 5 | The player talked with Zorak in VE6 before Neclord's defeat | `VE6:0:19` | 2 | Script | Hypothesized |
+| 0x4E2 bit 5 | Zorak begged the hero to save Tengaar | `VE6:0:19` | 2 | Text | Hypothesized |
 | 0x4E2 bit 6 | The painting "Peasant Girl" was examined | `VE3:5:0` | 2 | Text | Hypothesized |
 | 0x4E2 bit 7 | The painting "Chestnut Tree" was examined | `VE3:5:1` | 2 | Text | Hypothesized |
 | 0x4F1 bit 0 | The painting "Girl in the Early Afternoon" was examined | `VE3:5:2` | 2 | Text | Hypothesized |
@@ -757,11 +757,11 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4E4 bit 5 | Futch woke and learned the antidote had needed Black's liver | `VF3:2:9` | 29 | Text | Hypothesized |
 | 0x4E4 bit 6 | Humphrey and Flik noted that an alliance was not yet committed | `VF3:1:0` | 17 | Text | Hypothesized |
 | 0x4E4 bit 7 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 10 | Text | Hypothesized |
-| 0x4F0 bit 0 | Automatic scene with Milia after Liukan's diagnosis has run | `VF3:0:3` | 8 | Script | Hypothesized |
+| 0x4F0 bit 0 | The party was offered a flight to Seek Valley on Thrash | `VF3:0:3` | 8 | Text | Hypothesized |
 | 0x4F0 bit 1 | Automatic scene in VF3 screen 0 event 0 has run | `VF3:0:0` | 4 | Script | Hypothesized |
-| 0x4F0 bit 4 | Automatic scene with Milia after Liukan's diagnosis has run | `VF3:0:3` | 4 | Script | Hypothesized |
+| 0x4F0 bit 4 | The party was offered a flight to Seek Valley on Thrash | `VF3:0:3` | 4 | Text | Hypothesized |
 | 0x4F0 bit 5 | Joshua joined, and Futch left the Dragon's Den to join too | `VF3:2:13` | 3 | Text | Hypothesized |
-| 0x4F0 bit 6 | Automatic scene with Milia in VF3 screen 0 has run | `VF3:0:2` | 3 | Script | Hypothesized |
+| 0x4F0 bit 6 | The party was offered a flight home on Thrash | `VF3:0:2` | 3 | Text | Hypothesized |
 | 0x4F0 bit 7 | Follow-up to getting Old Book Vol. 4 has run | `VF3:2:23` | 2 | Script | Hypothesized |
 
 ## Flying Garden

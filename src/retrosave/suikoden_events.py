@@ -95,6 +95,11 @@ _NATIVE_BY_AREA = {
 NATIVE_TEST_FLAG = 0x16
 NATIVE_TEST_RECRUITED = 0x1A
 
+# Codes in a text that take argument bytes, and how many (E021).
+TEXT_NAME = 0x06
+_TEXT_CODES = {0x04: 1, 0x05: 1, TEXT_NAME: 1, 0x07: 2, 0x08: 1}
+_TEXT_NAMES = {0: "{HERO}", 1: "{CASTLE}"}
+
 # Trigger conditions: the number of argument bytes of each.
 CONDITION_END = 0x06
 _CONDITIONS = {
@@ -360,7 +365,11 @@ def _argument_count(area: Area, address: int) -> int:
 
 
 def decode_text(area: Area, address: int) -> str:
-    """Read a text up to its 0 byte, with other codes in angle brackets."""
+    """Read a text up to its 0 byte, with other codes in angle brackets.
+
+    A code's argument can be 0, which doesn't end the text. Code 6 prints a
+    name that the player chose: 0 for the hero's, and 1 for the castle's.
+    """
     out = []
     while code := area.u8(address):
         if code == 0x10:
@@ -372,7 +381,10 @@ def decode_text(area: Area, address: int) -> str:
         elif 0x45 <= code <= 0x4E:
             out.append(chr(ord("0") + code - 0x45))
         else:
-            out.append(f"<{code:02x}>")
+            args = area.take(address + 1, _TEXT_CODES.get(code, 0))
+            named = _TEXT_NAMES.get(args[0]) if code == TEXT_NAME else None
+            out.append(named or f"<{bytes([code, *args]).hex(' ')}>")
+            address += len(args)
         address += 1
     return "".join(out)
 

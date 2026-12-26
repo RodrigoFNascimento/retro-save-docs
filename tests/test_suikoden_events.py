@@ -133,6 +133,11 @@ def test_decode_text():
     assert decode_text(area, BASE + SCRIPT) == "Aa 0<01>"
 
 
+def test_decode_text_reads_the_arguments_of_a_code():
+    area = _area(b"\x2b\x06\x00\x11\x06\x01\x07\x00\x02\x05\x1f\x12\x00")
+    assert decode_text(area, BASE + SCRIPT) == "A{HERO}a{CASTLE}<07 00 02><05 1f>b"
+
+
 def test_area_text_is_picked_by_group_and_number():
     data = bytearray(_area(b"\x1c\x00\x01\x02\xfd").data)
     group, text = 0x300, 0x340
