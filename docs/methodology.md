@@ -203,6 +203,7 @@ To write a version's Changes entry, list the experiments since the last version 
 Most of a save exists from the first day, so early-game experiments cover a lot. For later content, use these shortcuts:
 
 - **Save states:** branch many experiments from one state without replaying. A DuckStation state also holds the whole of RAM, compressed with Zstandard, so you can compare states made earlier without opening the emulator ([E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states)).
+- **State pointer:** when the code reaches the save's data through one pointer, list every offset that instructions use with it. For Suikoden, one search of a RAM dump gave about 50 offsets, among them the party's items, the settings, and the vault, before any test ([E015](../games/suikoden/evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)).
 - **Event scripts:** read the game's scripts from the disc before you plan to play through the story. Find the code that sets a known flag in a RAM dump. If it reads the flag's number from a stream of bytes, it's a script command, and the scripts list every flag the story uses. Suikoden's flags work this way ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
 - **Cheat codes:** jump forward by setting the year, affection, or money. The resulting state can be inconsistent, but it shows where a value is stored.
 - **Edited saves:** set flags directly, without reaching the event.

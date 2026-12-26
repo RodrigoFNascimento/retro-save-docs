@@ -24,6 +24,61 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E015: Find the party's items, the settings, and the display bytes at the end
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and a RAM dump of PCSX-Redux with the item menu open.
+- **Change:** the dump was searched for every instruction that uses the state's pointer, at 0x8017DB24, and the offsets were listed. Two cards were then built with [`build-card`](../../docs/tooling.md#build-a-card-of-edited-saves), and loaded in PCSX-Redux: `e015-party-items`, with `07 8E 90 91 92 93 95 96` from 0x2A4, and `e015-setup`, with `02 01 01` from 0x1E14.
+- **Bytes changed:** results:
+  - **Party items.** The item menu's "Party item" list, empty in the original, showed seven names: Killer, Spark, Hazy, Gale, Sunbeam, Fortune, and Prosperity crystal. The code at 0x800CA510 adds an ID at 0x2A5 plus the count, only while the count is below 7, and the code at 0x800CA560 removes one and moves the later ones up.
+  - **Settings.** The setup menu showed Slow, Opaque, and Mono, where the original shows Normal, Transparent, and Stereo. Choosing Normal in the menu changed 0x1E14 from 2 to 1. Fast wasn't loaded; by the order of the menu, it is 0.
+  - **Display bytes.** 0x1E54 to 0x1F6E hold a brightness that went from 0x04 to 0x40 when the menu opened, and 0x80 while the room showed, in steps of 0x28 bytes. The code near 0x800CA118 writes them from 0x1FE3, only when 0x1FE2 isn't 0. 0x1E20 to 0x1E4F hold RAM addresses in the first save, such as `00 A0 19 80`.
+- **Conclusion:** the party's items are a count at 0x2A4 and up to seven IDs from 0x2A5. 0x1E14, 0x1E15, and 0x1E16 are the message speed, window, and sound settings (status: verified). The bytes from 0x1E20 to 0x1FE3 are pointers and screen-fade state that the copy of RAM carries along. 0x1FE2 says whether a fade is running, which explains the one byte that differed in E003 (status: hypothesized, from the code and from watching RAM).
+
+## E014: Open the castle vault with known item counts
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`. The disc's file `AZUKARI.BIN` holds the text of a vault's menu, and its code reads the byte at save offset 0x314 plus an item's ID.
+- **Change:** card `e014-vault`: area 0x21 of zone 1, screen 0, position 0x2D, 0x30, castle level 1, 0x1DCD, the recruitment byte of character 0x55, set to 1, and the 178 item bytes set to 1 to 9 in turn. It was loaded in PCSX-Redux, and RAM was compared after each press.
+- **Bytes changed:** results:
+  - Character 0x55, Rock, stood in the castle and opened the vault. Its "Withdraw" list had 36 pages of 5 items, which fits 178. Pages 1 to 3 showed 15 items in ID order, with the counts written: Bandanna 1, Headband 2, Pointed hat 3, and so on.
+  - Withdrawing Bandanna: 0x315 from 1 to 0, the hero's item count from 5 to 6, and ID 1 in his sixth slot. Withdrawing Headband did the same with 0x316, from 2 to 1.
+  - Dropping the hero's Medicine, a slot with quantity 6: 0x32D from 7 to 8, and his item count from 5 to 4.
+- **Conclusion:** 0x315 to 0x3C6 count the items in the castle's vault, by ID (status: verified). A stack of six Medicine counts as one. Pages 4 to 36 weren't read. Character 0x55 stood there with a recruitment byte of 1.
+
+## E013: Save after loading an edited play time
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`.
+- **Change:** card `e013-time`: the header's play time at 0x20C set to 5:07, 1,105,200 frames, and 0x1E10 to 2:03, 442,800 frames. It was loaded in PCSX-Redux, and the game was saved over it at the inn's desk.
+- **Bytes changed:** the save menu showed 5:07 before the save and 2:03 after it. In the new save, 0x20C and 0x1E10 both hold 445,189, which is 2,389 frames more than the edited 0x1E10. The checksum changed, and the second copy equals the first. Also changed, by the load alone: 0x28D, 0x290, 0x293, and 0x296, from `08 6C 06 01 02 FF 00 04 02 03 01 FF` at 0x28C to `08 02 06 01 6C FF 00 01 02 03 04 FF`, which name the same five characters in the same order. 0x1E3C and 0x1E40 went from 2 to 0, and 0x1FF4 to 0x1FF7 from `02 02 02 16` to 0.
+- **Conclusion:** 0x1E10 is the play time that the game counts on from. A save writes it to 0x1E10 and to the header (status: verified). When it loads a save, the game sorts the list of characters at 0x28C.
+
+## E012: Run a story event, a chest, and a recruitment
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and three events from the list of E011, chosen because the trigger's conditions fit in an edited save.
+- **Change:** each card holds the save edited in place with `build-card`, and was loaded in PCSX-Redux with [`load-card`](../../docs/tooling.md#load-a-card-into-pcsx-redux). RAM from 0x801B8000 was compared with the card after each press:
+
+  | Card | Event | Edits |
+  | --- | --- | --- |
+  | `e012-a-story` | `VA1:2:2` | Screen 2, position 0x13, 0x21, flag 0x414 bit 7 cleared |
+  | `e012-b-chest` | `VA7:1:2` | Area 6, screen 1, position 0x34, 0x0E |
+  | `e012-c4-recruit` | `VB8:1:1` | Zone 1, area 0x2A, screen 1, position 0x17, 0x17, flags 0x439 bit 2 and 0x441 bit 5 set |
+  | `e012-d-control` | `VB8:1:1` | As above, with flag 0x439 bit 1 set too |
+
+- **Bytes changed:** apart from the sorted list of characters (E013), and 0x2B4 and 0x2B5, which change whenever text shows:
+  - **Story:** the event started by itself. 0x414 went from 0x78 to 0xF8, and Ted joined: party size 5 to 6, and the sixth place filled. He was in the party already, and the game didn't stop a second one. The event didn't start again.
+  - **Chest:** facing up from two units below it, one press showed "Boots acquired!". 0x4BE went from 0 to 1, the hero's item count from 5 to 6, and his sixth slot got item 0x1C.
+  - **Recruitment:** the event started by itself, and announced that three characters join. 0x439 went from 0x04 to 0x06. The recruitment bytes of characters 0x0B, 0x29, and 0x2B, at 0x1D83, 0x1DA1, and 0x1DA3, went from 0 to 1, and their records rose to levels 40, 36, and 37. The event's command 0x4B names 0x27, 0x23, and 0x24 for them. Each record started at level 1, so the command adds that many levels.
+  - **Control:** the room was empty, no event started, and nothing changed.
+- **Areas:** the first three recruitment cards loaded other places, because the area byte isn't the number in the file's name. The game's table at 0x8016F67C points at a list of area files for each of 12 zones; the README gives it. `VB8` is area 0x2A of zone 1.
+- **Conclusion:** the flags at 0x414 bit 7, 0x439 bit 1, and 0x4BE bit 0 do what the scripts say, the triggers test them as `suikoden-events` lists them, and recruiting a character sets bit 0 of their byte (status: verified for these). The rest of the list comes from the same commands, but wasn't run (status: hypothesized).
+
 ## E011: List every flag and recruitment from the disc's event scripts
 
 - **Date:** 2026-12-26

@@ -35,8 +35,9 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [ ] Add a `save-diary --nights N` option that sleeps N nights in a row and prints chosen fields before and after each night, stopping with a screenshot when a morning event takes the farmer out of the house. E073 wrote this loop as a scratch script.
 
 - [x] Skip changes to the last directory frame in `watch-cards`, so that checking a card makes no copies ([Watch the memory cards](tooling.md#watch-the-memory-cards)).
-- [ ] Write a script that builds a card of edited saves from a list of field edits, for any game with a spec: copy the original's blocks and directory frames, number the filenames, recompute the checksums, and check the result. [E006](../games/suikoden/evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), and [E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size) each used a scratch copy of the same builder.
+- [x] Write a script that builds a card of edited saves from a list of field edits: copy the original's blocks and directory frames, number the filenames, recompute the checksums, and check the result. Done for Suikoden as [`build-card`](tooling.md#build-a-card-of-edited-saves); Harvest Moon has `card-fields edit`.
 - [ ] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states.
+- [ ] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run.
 - [ ] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet.
 
 ## Harvest Moon: Back to Nature
@@ -115,16 +116,18 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Confirm the checksum by loading edited saves: one with it fixed, one with it wrong in both copies, and one with only the first copy damaged ([E006](../games/suikoden/evidence-log.md#e006-load-edited-saves-to-test-the-checksum)).
 - [x] Document the basic fields that the first save shows: money, the party, and the character records ([E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states)).
 - [x] Confirm the hero's name, money, the party, and the main fields of the character record by editing a save ([E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)).
-- [ ] Find where the game shows the 178 item bytes, and confirm them. They aren't the item menu's "Party item" list ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)), so look for a warehouse later in the game.
+- [x] Find where the game shows the 178 item bytes, and confirm them: they count the items in the castle's vault ([E014](../games/suikoden/evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)).
 - [x] Find the code that changes the flags and the recruitment bytes ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
 - [x] Work out the script commands from their handler table: each command's length, and what those that change the save do ([E011](../games/suikoden/evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)).
 - [x] Write a script that reads the event scripts from the disc, and lists each flag and recruitment byte they set, clear, or test, by area: [`suikoden-events`](tooling.md#list-what-suikodens-event-scripts-do).
 - [ ] Read the conditions that show or hide a screen's people, and the files of the army battles, for more uses of flags and recruitment.
-- [ ] Set up PCSX-Redux for Suikoden: boot the disc, load a card, and recognize the title and load menus.
-- [ ] Confirm a sample of the flags and recruitments in PCSX-Redux: load an edited save placed just before the event, run it, and compare RAM before and after.
+- [x] Set up PCSX-Redux for Suikoden: boot the disc, load a card, and recognize the title and load menus: `load-card --game suikoden` ([Load a card into PCSX-Redux](tooling.md#load-a-card-into-pcsx-redux)).
+- [x] Confirm a sample of the flags and recruitments in PCSX-Redux: load an edited save placed just before the event, run it, and compare RAM before and after: one story flag, one chest, and one recruitment of three characters ([E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)).
 - [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).
-- [ ] Confirm the play time at 0x1E10, by saving again after loading an edited one.
-- [ ] Find where the save keeps the "Party item" list.
+- [x] Confirm the play time at 0x1E10, by saving again after loading an edited one ([E013](../games/suikoden/evidence-log.md#e013-save-after-loading-an-edited-play-time)).
+- [x] Find where the save keeps the "Party item" list ([E015](../games/suikoden/evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)).
+- [ ] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, 0x2B9, and the bits from 0x2F4.
+- [ ] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves.
 - [ ] Publish version 1 of the spec and write-up.
 - [ ] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized.
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
