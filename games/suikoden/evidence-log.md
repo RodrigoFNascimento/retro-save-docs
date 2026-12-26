@@ -24,6 +24,50 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E025: Walk to the events that were left
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, RAM dump `e014-item-menu`, and the 26 flags of event scripts still hypothesized after E024.
+- **Change:** the code that numbers a screen's people, draws its map, and answers a press of X was read in the dump. With it, [`run-events`](../../docs/tooling.md#run-suikodens-events) walks the hero to a person after an event places them, and goes through chains of events. Each event ran from an edited save. The cards are `e025-*`. For `VB2:0:33`, the last steps were pressed by hand, because the animal walks about.
+- **Bytes changed:** the flag went on in each of these runs:
+
+  | Flag | Event | What the run needed |
+  | --- | --- | --- |
+  | 0x419 bit 3 | `VA1:1:8` | `VA1:1:32` before it |
+  | 0x419 bit 4 | `VA1:1:25` | `VA1:1:32` and `VA1:1:8` before it |
+  | 0x41B bit 3 | `VA2:0:32` | |
+  | 0x41C bits 4 and 5 | `VA8:10:11`, `VA8:10:12` | `VA8:10:5` before each |
+  | 0x41C bit 6 | `VA8:10:6` | `VA8:10:3`, `5`, `11`, and `12` before it, the second answer, and characters 0x08, 0x6D, 0x02, 0x01, and 0x23 as the party |
+  | 0x41D bit 2 | `VA5:1:6` | `VA5:1:13` before it |
+  | 0x41D bit 3 | `VA5:1:3` | `VA5:1:2`, `13`, and `6` before it |
+  | 0x41F bits 2 and 3 | `VB1:5:15` | The second answer. The first sets bit 2 only |
+  | 0x420 bit 2 | `VB2:6:2` | Less money than another event of the screen asks for |
+  | 0x420 bits 6 and 7 | `VB5G:1:0`, `VB5G:1:1` | |
+  | 0x421 bit 6 | `VB3:2:7` | The second answer |
+  | 0x423 bit 2 | `VB5AG:0:9` | |
+  | 0x42C bit 5 | `VA3:1:38` | |
+  | 0x436 bit 0 | `VB7D:0:1` | The second answer, and a duel won with raised stats |
+  | 0x436 bit 1 | `VB7D:0:1` | The second answer, and a duel lost |
+  | 0x43F bit 5 | `VB2:0:33` | A press next to the animal: 0x43F went from 0x00 to 0x20 |
+  | 0x4B5 bit 6 | `VD3:0:17` | A random draw of 1 in 3 |
+  | 0x4DA bit 1 | `VB4:0:1` | The hero alone, and the second answer |
+  | 0x4E7 bit 3 | `VI1:0:5` | `VI1:0:4` before it |
+  | 0x4E9 bit 3 | `VI2:0:1` | The second answer. The game froze after the flag went on |
+  | 0x4FD bit 2 | `VAD:9:17` | The hero at 19, 35, near the people who act |
+
+  - **0x4FD bit 7.** `VB5C4:0:25` sets it, and `VB5C4:0:26` clears it. No read of RAM caught it on. But `VB5C4:0:26` needs it on to start, and it ran to its end from a save that had it off. Character 0x15 left the party, as the first event's script says.
+  - **0x41D bit 6.** `VA3:1:25` prepares the screen. The game runs such a script in one go while the byte at RAM 0x8017A180 isn't 0. Command 0x30 sets that byte, and 0x31 clears it. The script's command 0x31 comes before the one that sets the flag, so the game leaves it there: the script pointer stayed at RAM 0x800399E6, and the flag stayed off.
+  - **`VB5` screen 1.** The disc has no map for screens 1 to 8 of `VB5`: their map pointers are 0. The game reads the missing map, and the emulator stops on the bad address, at RAM 0x800C374C. `VB5G`, zone 1 and area 0x30, holds the same two events on a screen that has a map. The list named the `VB5` copies.
+  - **Other names in the list.** The list named `VA2:0:28`, `VA3:1:20`, `VB5AG:0:4`, and the events `VB7D:0:3` and `VB7D:0:5` for flags that these runs saw another event set. The first three name the same flags, and weren't run. For the duel, no script sets the flag: the duel's program does, after `VB7D:0:1`.
+  - **People's numbers.** This corrects E023 and E024. A record with bit 0 or bit 8 of its flags set has a person of its own when the word at 0x0C of the record isn't 0. When that word is 0, the record shares the person of the record before. The position doesn't matter. The old rule, a position other than 0, 0, gave 12 records the wrong person.
+  - **People on the screen.** The word at RAM 0x8017DAA0 points to a list of 0x18 bytes for each person: position across at byte 0, down at byte 1, and direction at byte 4, with 0 for down, 1 for up, 2 for left, and 3 for right. The hero's is at RAM 0x8017BD74.
+  - **Walls.** The word at RAM 0x8017AAE4 points to the map: width and height in blocks of 2 by 2 positions, then at 0x14 a pointer to each block's number, and at 0x30 a pointer to four bits for each number, which say what quarters are blocked. The hero takes 2 by 2 positions. Four frames of a held direction move the hero by one.
+  - **A press of X.** It acts on a person one position above the hero, or two positions below, left, or right, and up to one position off to the side.
+  - **Script pointer.** After a script ends, the word at RAM 0x8017AF84 can stay on the byte after its last command, where another event often starts. So the events that E023 and E024 took for stuck there may have ended.
+  - **Random draws.** Condition 0x15 draws from the BIOS's random numbers. Their seed is at RAM 0x80009010, and a save state restores it, so the draw repeats until the seed is written.
+- **Conclusion:** the 25 flags that [Event flags](event-flags.md) marks as verified with this entry are set by the events that it names (status: verified; for 0x4FD bit 7, from the event that needs it). The game's scripts never set 0x41D bit 6 on this release (status: verified for the run seen, and from the code). `VB5`'s missing maps are verified on the disc. The rule for people's numbers and the layouts in RAM are verified by the walks that used them.
+
 ## E024: Trace the events that failed
 
 - **Date:** 2026-12-26
@@ -46,7 +90,7 @@ Replace the following placeholders:
   - **Labels.** Command 0x2E looks for its label byte by byte, and doesn't step over the arguments of commands. In `VG1:0:43`, the second answer lands inside the arguments of a command 0x03, which then read as "set 0x443 bits 0, 2, and 3". The game does the same: those flags went on. They look like an accident of the script.
   - **Branches.** `VE3:5:0`, `VE3:5:2`, and `VE3:5:3` set one of two sets of flags, by a flag that they test, and each set was seen in its own run. `VD1:0:0` sets its second flag when the hero has 10 potch, and not with 5,000 or 500,000.
   - **A flag that doesn't last.** `VB5C4:0:24` sets 0x4FD bit 6, and `VB5C4:0:27` clears it. No read of RAM caught it on. But `VB5C4:0:27` needs it on to start, and it started from a save that had it off.
-  - **Still open.** `VB5` screen 1 freezes while it loads, so `VB5:1:0` and `VB5:1:1` can't run. For eight people, no position was found, because the events that place them end before the hero can walk there. The rest are stuck or didn't start, for reasons not traced.
+  - **Still open.** `VB5` screen 1 freezes while it loads, so `VB5:1:0` and `VB5:1:1` can't run. For eight people, no position was found, because the events that place them end before the hero can walk there. The rest are stuck or didn't start, for reasons not traced. E025 settles all of these.
   - **Not checked.** The recruitments of `VC6:14:4`, `VD1:1:0`, `VD6:0:0`, and `VE6:0:22` weren't seen, though their flags were.
 - **Conclusion:** the 89 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified; for 0x4FD bit 6, from the event that needs it). Conditions 0x03, 0x0D, and 0x17 do what the code says (status: verified for the bytes tested). 0x18 is hypothesized.
 
@@ -72,7 +116,7 @@ Replace the following placeholders:
   - **`VA1:1:19`.** The event that never started in E022 has a trigger that overlaps an exit's. From a position outside the exit's range, 0x415 bit 6 went on. The script that ran was that of `VA1:1:21`, another trigger for the same scene.
   - **Script pointer.** The word at RAM 0x8017AF84 is the address of the script command that runs next, and 0 when none runs. It followed each event's commands as listed from the disc.
   - **Condition 4.** It asks which way the hero faces: 0 for up, 1 for right, and 2 for down. Events with each of these started when the hero turned that way, and not when they turned another way. 3 for left follows from the order (status: hypothesized). E024 corrects this: the game tests the direction held on the pad.
-  - **Several events for one person.** Records with position 0, 0 belong to the person of the record before. For a position of 0xFE, command 0x07 in another event places the person. Standing where these rules say started the events.
+  - **Several events for one person.** Records with position 0, 0 belong to the person of the record before. For a position of 0xFE, command 0x07 in another event places the person. Standing where these rules say started the events. E025 corrects the first rule.
 - **Conclusion:** the 502 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified). The runs don't test what a flag means beyond that, or what tests it. The events that failed don't contradict the list: in those looked at, the game waited for someone who wasn't there, or the script took another branch. E024 traces them.
 
 ## E022: Run 30 events and compare their flags
