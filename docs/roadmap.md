@@ -130,8 +130,9 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves for good ([E016](../games/suikoden/evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)).
 - [x] Publish version 1 of the spec and write-up ([Save layout](../games/suikoden/save-layout.md)). The spec counts 41.5% of the bytes verified, 39.9% hypothesized, and 18.6% unknown.
 - [x] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized ([Event flags](../games/suikoden/event-flags.md), [E019](../games/suikoden/evidence-log.md#e019-describe-the-event-flags)).
-- [ ] Test what's still hypothesized in the game: bits 4 to 7 of a recruitment byte after an army battle, the castle's levels 3 and 4, the card game's times at 0x1E18, and more event flags.
-- [ ] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks.
+- [x] Test bits 4 to 7 of a recruitment byte after an army battle, the castle's levels 3 and 4, and the card game's times at 0x1E18 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
+- [ ] Run a sample of 30 events, and mark the flags that they set as verified.
+- [x] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks. The answer to the second gave the castle's name, at 0x1E08 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
 
 ## Later candidates

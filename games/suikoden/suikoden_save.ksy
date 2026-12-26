@@ -1,6 +1,6 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292, Rev 1), version 1
+  title: Suikoden save (SLUS-00292, Rev 1), version 2
   ks-version: '0.11'
   endian: le
 doc: |
@@ -95,8 +95,8 @@ types:
         type: u1
         -status: verified
         doc: |
-          The area within the zone. save-layout.md lists them. One event left
-          bit 7 set (E016); what the bit means is unknown.
+          The area within the zone. save-layout.md lists them. In the castle, a
+          script picks the area by the castle's level (E021).
       - id: screen
         type: u1
         -status: verified
@@ -197,8 +197,8 @@ types:
         -status: verified
         doc: |
           The castle's level, 0 without a castle, up to 4. Recruiting raises
-          it at 25, 45, and 90 characters (E017). Only the step at 25 was
-          tested (E018).
+          it to 2 at 25 characters, if flag 0x423 bit 1 is set, to 3 at 45,
+          and to 4 at 90 (E018, E021).
       - id: books_given
         type: u1
         -status: verified
@@ -309,7 +309,8 @@ types:
         -status: verified
         doc: |
           The menu window's frame, 0 to 4, where 1 to 4 come from the items
-          Window setting 0 to 3. 2 and 3 were seen (E018).
+          Window setting 0 to 3. 2 and 3 were seen (E018). A text that says
+          the hero's or the castle's name sets it to 0 in RAM (E021).
       - id: window_color
         type: u1
         -status: verified
@@ -323,16 +324,25 @@ types:
         doc: |
           The sound of the menus. "Normal" and "Animal" were tested (E018).
       - id: unknown_1e03
-        size: 0xd
+        size: 0x5
         -status: unknown
         doc: |
           0 in the one save seen.
+      - id: castle_name
+        type: u1
+        repeat: expr
+        repeat-expr: 8
+        -status: verified
+        doc: |
+          The castle's name, coded as hero_name is (E021). All 0 before the
+          castle has one.
       - id: play_time
         type: u4
         -status: verified
         doc: |
           The play time at the last save, in frames at 60 a second. The game
-          counts on from it (E013).
+          counts on from it (E013). A text that says the hero's or the
+          castle's name sets its lowest byte to 0 in RAM (E021).
       - id: message_speed
         type: u1
         enum: message_speed
@@ -358,9 +368,10 @@ types:
         type: u2
         repeat: expr
         repeat-expr: 4
-        -status: hypothesized
+        -status: verified
         doc: |
-          The card game's best times, in frames (E017).
+          The card game's best times, in frames at 60 a second, for 5, 7, 10,
+          and 15 pairs (E021).
       - id: run_state
         size: 0x1c4
         -status: hypothesized
@@ -545,8 +556,8 @@ types:
         doc: |
           Bit 0 is set for a character who was recruited, and bit 1 for one
           who is gone for good (E012, E016). Bits 4 to 7 get the number of
-          the army battle where the character fell, from the code (E017).
-          Bits 2 and 3 are unknown.
+          the army battle where the character fell (E017). Battle 3 was
+          tested (E021). Bits 2 and 3 are unknown.
     instances:
       is_recruited:
         value: (value & 1) != 0

@@ -2,7 +2,7 @@
 
 Version 2, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and wasn't tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.6% of the save's bytes as verified, 39.9% as hypothesized, and 18.5% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.8% of the save's bytes as verified, 39.8% as hypothesized, and 18.4% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
 
@@ -57,7 +57,7 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 
 | Save offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x284 | 1 | Area within the zone; see [Places](#places). One event left bit 7 set ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)), and what the bit means is unknown | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
+| 0x284 | 1 | Area within the zone; see [Places](#places) | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
 | 0x285 | 1 | Screen within the area | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
 | 0x286 | 1 | Zone of the world map, 0 to 11 | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
 | 0x287 | 1 | Party size, with the hero | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)) |
@@ -79,7 +79,7 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x2A0 | 4 | Money, in potch. The menu shows its last seven digits, and the game caps it at 999,999 where it adds to it | Verified ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)); the cap hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
 | 0x2A4 | 1 | How many shared party items there are, 7 at most | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x2A5 | 7 | IDs of the shared party items | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
-| 0x2B8 | 1 | Castle level: 0 without a castle, up to 4. The code raises it to 2 at 25 characters recruited, if flag 0x423 bit 1 is set, to 3 at 45, and to 4 at 90 | Verified for the step to 2 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x2B8 | 1 | Castle level: 0 without a castle, up to 4. Recruiting raises it to 2 at 25 characters, if flag 0x423 bit 1 is set, to 3 at 45, and to 4 at 90 | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 | 0x2B9 | 1 | Old books given to the library, bit 0 for Vol. 1 to bit 7 for Vol. 8 | Verified for bits 1 and 7 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)); the rest hypothesized |
 | 0x2BA | 1 | 0x2BB as it was when the painting program last started | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
 | 0x2BB | 1 | Paints given to the painter: bits 0 to 6 for red, blue, yellow, green, white, black, and pink, and bit 7 for all seven | Verified for bits 1, 6, and 7 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)); the rest hypothesized |
@@ -138,7 +138,7 @@ One byte for each character runs from 0x1D78 to 0x1DE3, at 0x1D78 plus the [char
 | 0 | The character was recruited | Verified ([E012](evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment)) |
 | 1 | The character is gone for good | Verified ([E016](evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)) |
 | 2 and 3 | Unknown | Unknown |
-| 4 to 7 | Number of the army battle where the character fell | Hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 4 to 7 | Number of the army battle where the character fell | Verified for battle 3 ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 
 The game counts a character as present when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). The companions who are with the hero from the start still have 0 here in the first save.
 
@@ -151,14 +151,17 @@ The game counts a character as present when bit 0 is set and bit 1 is clear ([E0
 | 0x1E00 | 1 | Window type, 0 to 4 | Verified for 2 and 3 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x1E01 | 1 | Window color, 0 to 7 | Verified for 1 and 3 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x1E02 | 1 | Menu sound: 0 normal, 1 voice, 2 animal, 3 percussion | Verified for 0 and 2 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
-| 0x1E03 | 0xD | 0 in the one save seen | Unknown |
+| 0x1E03 | 5 | 0 in the one save seen | Unknown |
+| 0x1E08 | 8 | Castle's name, coded as [Names](#names) says | Verified ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 | 0x1E10 | 4 | Play time at the last save, in frames at 60 a second. The game counts on from it | Verified ([E013](evidence-log.md#e013-save-after-loading-an-edited-play-time)) |
 | 0x1E14 | 1 | Message speed: 0 fast, 1 normal, 2 slow | Verified for 1 and 2 ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x1E15 | 1 | Window: 0 transparent, 1 opaque | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x1E16 | 1 | Sound: 0 stereo, 1 mono | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x1E17 | 1 | Written by the save menu ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Unknown |
-| 0x1E18 | 8 | Four best times of the card game, in frames, 2 bytes each | Hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x1E18 | 8 | Four best times of the card game, for 5, 7, 10, and 15 pairs, in frames at 60 a second, 2 bytes each. The game sets them to 15, 25, 40, and 55 seconds while flag 0x4B7 bit 6 is clear | Verified ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 | 0x1E20 | 0x1C4 | Pointers and the state of the screen's fade, which the copy of RAM carries along. 0x1E44 is the number of the last army battle or other program | Hypothesized ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end), [E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+
+When the game shows a text that says the hero's or the castle's name, it first ends both 8-byte names with a 0 in the byte after them. Those bytes hold other fields: the window type at 0x1E00, and the lowest byte of the play time at 0x1E10. So such a text sets the window type to 0, and takes up to 255 frames, about 4 seconds, off the play time ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)). 694 of the texts that the scripts show say the hero's name, so 0 at 0x1E00 doesn't tell you that the player never changed the window.
 
 ## Codes
 
@@ -216,15 +219,128 @@ The byte at 0x286 picks the zone, and the byte at 0x284 the area. The files and 
 
 | Zone | Area | File | Load menu name |
 | --- | --- | --- | --- |
+| 0 | 0x00 | `VA1` | Gregminster |
+| 0 | 0x01 | `VA2` | Rockland |
+| 0 | 0x02 | `VA3` | Lenankamp |
+| 0 | 0x03 | `VA4` | Magician's Island |
+| 0 | 0x04 | `VA5` | Sarady |
+| 0 | 0x05 | `VA6` | Kwaba |
+| 0 | 0x06 | `VA7` | Mt. Seifu |
+| 0 | 0x07 | `VA8` | Mt. Tigerwolf |
+| 0 | 0x08 | `VA8` | Mt. Tigerwolf |
+| 0 | 0x09 | `VAA` | Gregminster |
+| 0 | 0x0A | `VA4B` | None |
+| 0 | 0x0B | `VAAD` | None |
+| 1 | 0x00 | `VB1` | Seika |
+| 1 | 0x01 | `VB2` | Kaku |
+| 1 | 0x02 | `VB3` | Kouan |
+| 1 | 0x03 | `VB4` | Garan |
+| 1 | 0x04 | `VB5` | Castle of Toran |
+| 1 | 0x05 | `VB6` | Great Forest |
+| 1 | 0x06 | `VB7` | Castle of Toran |
+| 1 | 0x07 | `VA6` | Kwaba |
+| 1 | 0x10 | `VB5CG` | Headquarters |
+| 1 | 0x11 | `VB5C1` | Headquarters |
+| 1 | 0x12 | `VB5C2` | Headquarters |
+| 1 | 0x13 | `VB5C3` | Headquarters |
+| 1 | 0x14 | `VB5C4` | Headquarters |
+| 1 | 0x15 | `VB5CA` | Headquarters |
+| 1 | 0x16 | `VB5CB` | Headquarters |
+| 1 | 0x17 | `VB5CC` | Headquarters |
+| 1 | 0x18 | `VB5BG` | Headquarters |
+| 1 | 0x19 | `VB5B1` | Headquarters |
+| 1 | 0x1A | `VB5B2` | Headquarters |
+| 1 | 0x1B | `VB5B3` | Headquarters |
+| 1 | 0x1C | `VB5B4` | Headquarters |
+| 1 | 0x1D | `VB5BA` | Headquarters |
+| 1 | 0x1E | `VB5BB` | Headquarters |
+| 1 | 0x20 | `VB5AG` | Headquarters |
+| 1 | 0x21 | `VB5A1` | Headquarters |
+| 1 | 0x22 | `VB5A2` | Headquarters |
+| 1 | 0x26 | `VB5AB` | Headquarters |
+| 1 | 0x28 | `VB7A` | Castle of Toran |
+| 1 | 0x29 | `VB7D` | None |
+| 1 | 0x2A | `VB8` | Pirates' Fortress |
+| 1 | 0x2B | `VB9` | None |
+| 1 | 0x2C | `VB5I0` | None |
+| 1 | 0x2D | `VB5I2` | None |
+| 1 | 0x2E | `VB5I3` | None |
+| 1 | 0x2F | `VB5I4` | None |
+| 1 | 0x30 | `VB5G` | None |
+| 2 | 0x00 | `VC1` | Dwarf Trail |
+| 2 | 0x01 | `VC2` | Village of the Dwarves |
+| 2 | 0x02 | `VC3` | Dwarves' vault |
+| 2 | 0x03 | `VC4` | Village of the Elves |
+| 2 | 0x04 | `VC5` | Burnt village of the Elves |
+| 2 | 0x05 | `VC6` | Pannu Yakuta |
+| 2 | 0x06 | `VB6` | Great Forest |
+| 2 | 0x07 | `VC1` | Dwarf Trail |
+| 2 | 0x08 | `VCD` | Antei |
+| 3 | 0x00 | `VD1` | Antei |
+| 3 | 0x01 | `VD2` | Teien |
+| 3 | 0x02 | `VD3` | Rikon |
+| 3 | 0x03 | `VD5` | Soniere |
+| 3 | 0x04 | `VD6` | Scarleticia |
+| 3 | 0x05 | `VD7` | Northern Checkpoint |
+| 3 | 0x06 | `VB4` | Garan |
+| 3 | 0x07 | `VE4` | Lorimar |
+| 3 | 0x08 | `VF1` | Dragon's Den |
+| 4 | 0x00 | `VE1` | Warriors' Village |
+| 4 | 0x01 | `VE2` | Qlon |
+| 4 | 0x02 | `VE3` | Neclord's Castle |
+| 4 | 0x03 | `VE4` | Lorimar |
+| 4 | 0x04 | `VE5` | Qlon |
+| 4 | 0x05 | `VE6` | Neclord's Castle |
+| 5 | 0x00 | `VF1` | Dragon's Den |
+| 5 | 0x01 | `VF2` | Seek Valley |
+| 5 | 0x02 | `VF3` | Dragon Knights' Fortress |
+| 5 | 0x03 | `VA9` | Flying Garden |
+| 5 | 0x04 | `VF4` | None |
+| 6 | 0x00 | `VG1` | Kirov |
+| 6 | 0x01 | `VG2` | Kalekka |
+| 6 | 0x02 | `VG3` | Secret factory |
+| 6 | 0x03 | `VG2` | Kalekka |
+| 7 | 0x00 | `VH1` | Moravia |
+| 7 | 0x01 | `VD7` | Northern Checkpoint |
+| 7 | 0x02 | `VH2` | Maneuvers Site |
+| 8 | 0x00 | `VI1` | None |
+| 8 | 0x01 | `VI2` | None |
+| 9 | 0x00 | `VS2` | Shasarazade |
+| 9 | 0x01 | `VB2` | Kaku |
+| 9 | 0x02 | `VG1` | Kirov |
+| 9 | 0x03 | `VB8` | Pirates' Fortress |
+| 9 | 0x04 | `VB5` | Castle of Toran |
+| 9 | 0x05 | `VD2` | Teien |
+| 9 | 0x06 | `VB7` | Castle of Toran |
+| 9 | 0x31 | `VS1` | Shasarazade |
+| 10 | 0x00 | `VD4` | Liukan's hermitage |
+| 10 | 0x01 | `VD4` | Liukan's hermitage |
+| 10 | 0x02 | `VD3` | Rikon |
+| 11 | 0x00 | `VAC` | Gregminster |
+| 11 | 0x01 | `VZ2` | Rockland |
+| 11 | 0x02 | `VZ3` | Lenankamp |
+| 11 | 0x03 | `VZ5` | Sarady |
+| 11 | 0x04 | `VA6` | Kwaba |
+| 11 | 0x05 | `VA7` | Mt. Seifu |
+| 11 | 0x06 | `VA8` | Mt. Tigerwolf |
+| 11 | 0x07 | `VA8` | Mt. Tigerwolf |
+| 11 | 0x08 | `VAD` | Gregminster |
+| 11 | 0x09 | `VZ7` | None |
+| 11 | 0x0A | `VZ8` | None |
+| 11 | 0x0B | `VZ1` | None |
+| 11 | 0x0C | `VZV` | None |
+
+In zone 9, areas 0x10 to 0x30 are the same as in zone 1.
+
+The headquarters have one set of areas for each castle level: 0x20 to 0x26 for level 1, 0x18 to 0x1E for level 2, and 0x10 to 0x17 for levels 3 and 4. A script that sends the party there adds the area's number within the set to the first area of the current level's set ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)). At level 0, the game reads past the end of its table, and an edited save can end up in an area that doesn't exist.
 
 ## Not documented yet
 
 - What reads the shops' bits, and the unknown bytes above.
-- What bit 7 of the area byte means.
-- Why 0x1E10 went to 0 in RAM after the window menu opened in E018's test, and after the painter spoke again in E020's.
 - Most event flags' meanings, which come from reading their events and weren't run.
 - Whether the first North American release has the same layout.
 
 ## Changes
 
-- **Version 2, 2026-12-26.** The first version.
+- **Version 2, 2026-12-26.** The castle's name at 0x1E08, and the text that resets the window type and the play time. The castle's levels, the card game's times, and the battle's number are verified, and the table of places is back.
+- **Version 1, 2026-12-26.** The first version.

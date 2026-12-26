@@ -24,6 +24,31 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E021: Trace the area byte's bit 7 and the play time's reset, and run a battle
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, RAM dump `e014-item-menu`, and the disc image.
+- **Change:** the handler of script command 0x03 was read in the dump, and a write breakpoint on the play time, at RAM 0x801B9B8C, logged the code that wrote it. Then these cards were built and loaded in PCSX-Redux, with the expected values written down first:
+
+  | Card | Edits |
+  | --- | --- |
+  | `e021-go1` to `e021-go4` | E016's event, with castle level 1, 2, 3, and 4 |
+  | `e021-level44`, `e021-level45`, `e021-level89`, `e021-level90` | E012's recruitment of three characters, with 41, 42, 86, and 87 others recruited, and castle level 2, 2, 3, and 3 |
+  | `e021-name` | E018's window menu, with 0x1E00 and 0x1E01 set to 3, and 0x1E10 to 442,879, 0x6C1FF |
+  | `e021-pack`, save `castle` | Castle level 4, Qlon recruited, 0x1E08 set to "Fort", 0x1E00 set to 3, next to Qlon |
+  | `e021-cards0`, `e021-cards1` | Castle level 4 and Georges recruited, next to him. The second also has flag 0x4B7 bit 6 set, and 600, 1,200, 1,800, and 2,400 at 0x1E18. `e021-pack` holds the same save as `cards1` |
+  | `e021-battles`, saves `teo1` and `sca2` | All 107 characters other than the hero recruited, at the triggers of `VB5C4:0:96` and `VB5B3:0:51` |
+
+- **Bytes changed:** results:
+  - **Area byte.** When command 0x03's first byte is 0xFD, the game adds the script's area to a number from a table at 0x801716D8, picked by the castle's level: 0x20 for level 1, 0x18 for level 2, and 0x10 for levels 3 and 4. For level 0 it reads entry 255, past the table's end, which holds 0x80. E016's card had castle level 0, and its event asks for area 3, which gives 0x83. With levels 1 to 4, the event left 0x23, 0x1B, 0x13, and 0x13 at 0x284, as expected.
+  - **Play time.** The breakpoint stopped at 0x800C4F10. That routine writes 0 to 0x1E00 and to 0x1E10, the bytes after the 8-byte names at 0x1DF8 and 0x1E08. The game calls it for code 6 in a text, which prints one of the two names: 0 for the first, and 1 for the second. In `e021-name`, Window's first line says the hero's name, and 0x1E00 went from 3 to 0, and 0x1E10 from 0xFF to 0. The other bytes of the play time stayed, so E018 and E020 saw only its lowest byte go to 0.
+  - **Castle's name.** Qlon said "This is Fort Castle", and the same two bytes went to 0. Of the texts that the scripts show, 694 print the hero's name, and 22 the castle's.
+  - **Castle level.** With 44 recruited after the event, 0x2B8 stayed 2, and with 45 it went to 3. With 89 it stayed 3, and with 90 it went to 4.
+  - **Card game.** In `e021-cards0`, starting the game wrote 900, 1,500, 2,400, and 3,300 to 0x1E18. In `e021-cards1`, the times stayed, and the menu showed the records 10"00, 20"00, 30"00, and 40"00 for 5, 7, 10, and 15 matches. No game was won, so a new record wasn't seen.
+  - **Battles.** In battle 3, `SCA2`, one character fell after repeated charges. Their recruitment byte, 0x1DB6, went from 0x01 to 0x32: bit 0 clear, bit 1 set, and 3 in bits 4 to 7. Their item went to the vault, at 0x31E. 0x1E44 held 3. Battles 2 and 4, `SCA1` and `TEO1`, ended by script before anyone fell.
+- **Conclusion:** bit 7 of the area byte has no meaning of its own: it came from an edited save with castle level 0. The 8 bytes at 0x1E08 are the castle's name, 0x1E18 holds the card game's four best times, the castle's level rises at 45 and 90 recruited, and bits 4 to 7 of a recruitment byte are the battle where the character fell (status: verified, the last for battle 3). A text that says either name resets the window type and the play time's lowest byte in RAM, which the next save then keeps (status: verified in RAM; no save was made after it).
+
 ## E020: Read the castle's programs and the trigger conditions
 
 - **Date:** 2026-12-26

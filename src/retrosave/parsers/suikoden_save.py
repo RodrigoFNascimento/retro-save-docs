@@ -593,7 +593,11 @@ class SuikodenSave(KaitaiStruct):
             self.window_type = self._io.read_u1()
             self.window_color = self._io.read_u1()
             self.menu_sound = KaitaiStream.resolve_enum(SuikodenSave.MenuSound, self._io.read_u1())
-            self.unknown_1e03 = self._io.read_bytes(13)
+            self.unknown_1e03 = self._io.read_bytes(5)
+            self.castle_name = []
+            for i in range(8):
+                self.castle_name.append(self._io.read_u1())
+
             self.play_time = self._io.read_u4le()
             self.message_speed = KaitaiStream.resolve_enum(SuikodenSave.MessageSpeed, self._io.read_u1())
             self.window_opaque = self._io.read_u1()
@@ -645,6 +649,9 @@ class SuikodenSave(KaitaiStruct):
                 self.recruitment[i]._fetch_instances()
 
             for i in range(len(self.hero_name)):
+                pass
+
+            for i in range(len(self.castle_name)):
                 pass
 
             for i in range(len(self.card_game_times)):
