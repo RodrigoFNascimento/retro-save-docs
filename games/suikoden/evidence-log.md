@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E010: Find the code that changes flags and recruitment
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** RAM dump `001-first-save`, and the disc image.
+- **Change:** none. The dump was searched for instructions that use the state's pointer with the offsets of the flags, 0x190 from RAM 0x801B8000, and of the recruitment bytes, 0x1AF4 from it.
+- **Bytes changed:** none. Results:
+  - **Flags.** The code at 0x8013CB74 reads two bytes from a script, a byte number and a mask, and clears those bits in the byte at save offset 0x414 plus the byte number. The code from 0x8013CBBC reads the same byte range. Code at 0x8013BB28 sets bits by the same kind of pair, and code near 0x8013733C tests a flag.
+  - **Commands.** The addresses of these handlers sit in two tables, of 35 entries at 0x80171728 and 41 at 0x801717BC. The current script's position was 0x8004DD62, and the 32 bytes there are on the disc, uncompressed, at sector 50,598.
+  - **Recruitment.** Two routines, at 0x800C4F14 and 0x801395AC, count the bytes from 0x1D78 that have bit 0 set and bit 1 clear, over 0x6C, 108, bytes. Handlers in both tables, at 0x80139E94 and 0x801396E0, write these bytes.
+  - **Item bytes.** The routine near 0x80133230 flips bit 0 and sets bit 1 of a character's recruitment byte, then goes through that character's items and, for those that pass a check, adds 1 to the byte at save offset 0x314 plus the item's ID.
+- **Conclusion:** the story's flags are named in scripts that can be read from the disc. Recruitment is 108 bytes of bits, not a single value: a character counts when bit 0 is set and bit 1 isn't, which fits the 9 for recruited and 10 for dead that the remaster uses. The routine near 0x80133230 looks like the one for a character who leaves or dies, and the 178 item bytes would then be a store that takes their items. All of this comes from reading code, and no run has tested it (status: hypothesized).
+
 ## E009: Load edited saves to test the item list, the place, and money's size
 
 - **Date:** 2026-12-26
