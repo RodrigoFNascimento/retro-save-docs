@@ -24,6 +24,66 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E019: Describe the event flags
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the disc image, and the list of flags from E011, extended in E017.
+- **Change:** none. For each flag, one event that sets it was read: its trigger, its commands, and its text, which `suikoden-events --scripts --text` prints. The descriptions are in this project's own words. AI agents wrote them from the events, and a check found four that share six words in a row with the game's text, all names or plain phrases. A sample of about 40 was read, not all of them.
+- **Bytes changed:** none. Results:
+  - 672 flags: 387 are described from an event's text, 136 are objects such as chests, with their items from the script, 132 are described from the event's place and trigger only, 12 are set by the program, and 5 have no setter that this project found.
+  - The 36 flags from 0x43B bit 0 to 0x43F bit 4, except 0x43C bit 2, are one for each place, in the order of the area files. An event on one of the place's first screens sets each, often the one that takes the party out to the world map, and no script tests them. They read as a list of the places that the party has been to.
+  - Script command 0x4C with 3 gives money: a byte, plus 100 times the next, plus 10,000 times the last.
+- **Conclusion:** [Event flags](event-flags.md) lists what each flag records (status: hypothesized, apart from the flags that E012 and E018 ran). To verify one, run its event as E012 does.
+
+## E018: Test the castle level, the must-stay list, the shop's bits, and the menu choices
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and the predictions of E017.
+- **Change:** each card holds the save edited in place with `build-card`. It was loaded in PCSX-Redux, and RAM was compared after each step with `probe-save`:
+
+  | Card | Edits |
+  | --- | --- |
+  | `e017-level25` | E012's recruitment of three characters, with 22 others recruited, castle level 1, and flag 0x423 bit 1 set |
+  | `e017-level24` | The same with 21 others |
+  | `e017-level25-noflag` | As the first, with flag 0x423 bit 1 clear |
+  | `e018-rock0`, `e018-rock1`, `e018-rock3` | The vault's room of E014, with Rock's recruitment byte, 0x1DCD, set to 0, 1, and 3 |
+  | `e018-party` | Zone 1, area 2, screen 5, position 0x18, 0x0C, six members, flags 0x421 bit 7 and 0x422 bit 0 set, and character 1, Cleo, at 0x2AC |
+  | `e017-world` | Area 0, screen 0, position 0x64, 0x69, just inside Gregminster's gate |
+  | `e018-shop` | Area 0, screen 6, position 0x0B, 0x13, at the counter |
+  | `e018-window0`, `e018-window1`, `e017-window` | 0x1E00 set to 3; 0x1E01 set to 3; and 0x1E00, 0x1E01, and 0x1E02 set to 2, 1, and 2 |
+  | `e018-window-menu`, `e018-sound-menu` | Zone 1, area 0x15, screen 3, with Window and Melodye recruited, and item 0x60 or 0x5C in the hero's sixth slot |
+
+- **Bytes changed:** results:
+  - **Castle level.** With 25 recruited after the event, 0x2B8 went from 1 to 2. With 24, or without the flag, it stayed 1.
+  - **Visibility.** Rock stood in the room only with 1 in his byte. With 0 the room itself wasn't drawn either, and with 3 the room was there and empty. His record's list asks for a character who is recruited and not gone, and not in the party. In E012, the control's empty room fits its lists too: they ask for flag 0x439 bit 1 to be clear.
+  - **Must-stay list.** The event asks you to take someone out of a full party. The hero and Cleo showed in blue. Gremio was then taken out, and the event added the new member, character 0x1E: 0x2AD went from 0xFF to 0x1E, his recruitment byte, 0x1D96, from 0 to 1, and his place at 0x28D from 0xFF to 0x1E. Flags 0x422 bits 1, 6, and 7 went on, as the script says. Picking a blue name wasn't tried.
+  - **World map.** Walking out of the gate changed 0x2B2 from 0 to 1.
+  - **Shop.** Opening the shop's menu changed 0x2F7 from 0 to 6, the bits of items 0x19, Medicine, and 0x1A, Antitoxin. The list of wares wasn't opened.
+  - **Window.** 0x1E00 changed the window's frame and pattern, and 0x1E01 its color. In the castle, Window's menu took item 0x60, Window setting 1, and set flag 0x438 bit 1. Choosing the second frame and the second color, then Quit, changed 0x1E00 from 0 to 2 and 0x1E01 from 0 to 1. The menu shows eight colors.
+  - **Sound.** Melodye's menu took item 0x5C, Sound setting 1, and set flag 0x438 bit 5. Choosing "Animal" changed 0x1E02 from 0 to 2.
+- **Conclusion:** these are verified: 0x2AC as the list of characters who must stay in the party, 0x2B2 as whether the party is on the world map, 0x2B8 as the castle's level, the bits from 0x2F4 for the two items tested, 0x1E00 as the window's type, 0x1E01 as its color, and 0x1E02 as the menu's sound. The level's other steps, at 45 and 90 recruited, and what reads the shop's bits, weren't tested (status: hypothesized).
+
+## E017: Read the visibility lists, the army battles, and the other fields in the code
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the disc image, and RAM dumps `001-first-save` and `e014-item-menu`.
+- **Change:** none. Every `.BIN` file on the disc, and the main program in the dumps, was searched for instructions that use the state's pointer at 0x8017DB24, or the state's own address, and the offsets were listed.
+- **Bytes changed:** none. Results:
+  - **Visibility lists.** An event record without the object bits can point at a list of conditions with its word at 0x0C, in the format of a trigger. 1,612 records do, and every list decodes. They test 211 flags, and whether a character is recruited, gone, or in the party. They name no flag and no character that E011 didn't have. The record's byte at 0x06 is the number of the character or figure that it shows. [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) now reads them. Counting them, 45 flags are set and never tested by a script.
+  - **Army battles.** The nine files `WAR_*.BIN` start at 0x80010000. Each reads bit 0 of all 108 recruitment bytes, through a table of character numbers, to decide who can fight. When a character falls, it calls the routine at 0x80133184 of E016, with the number at 0x1E44. That routine puts the number in bits 4 to 7 of the recruitment byte, besides setting bit 1. No code was found that reads those bits. One battle action adds 2,000 potch, up to 999,999. At the end, all but one write the place where the party goes next. None uses an event flag.
+  - **0x1E44.** Script command 0x47 with 0xFF writes this number and starts another program: 0 to 8 are the army battles, in the order `KUWA`, `GARA`, `SCA1`, `SCA2`, `TEO1`, `TEO2`, `KITA`, `SHAS`, `LAST`. 9 is `DRAGON0` and 10 `GAMEOVER`. The numbers above that are other programs, such as the castle's games and menus.
+  - **0x2AC to 0x2B1.** Up to six character numbers, with 0xFF for an empty place. Script command 0x4A with 0 adds one, and any other first byte removes one. The party screen treats these characters, and character 8, the hero, apart from the others.
+  - **0x2B2.** The world map's start sets it to 1, and an area's start to 0. The item menu tests it.
+  - **0x2B8.** Recruiting someone, or adding someone to the party, counts the recruitment bytes with bit 0 or bit 1. The level goes from 1 to 2 at 25, if flag 0x423 bit 1 is set, from 2 to 3 at 45, and from 3 to 4 at 90.
+  - **0x2B9.** No code uses it. The earlier search listed it by mistake, because it followed a register past a jump.
+  - **0x2F4 on.** Opening a shop sets a bit for each item that the shop sells: bit number = the item's ID, in 4-byte words, which is the same as byte ID div 8 and bit ID mod 8. For IDs up to 178, the bits reach 0x30A. No code was found that reads them.
+  - **0x1E00 to 0x1E02.** The castle's programs `WIN_SEL` and `MEL_SEL` write them. **0x1E18 to 0x1E1F** hold four 2-byte times of the card game `KARUTA`, which starts them at 900, 1,500, 2,400, and 3,300 while flag 0x4B7 bit 6 is clear. **0x1E17** gets a byte from the save menu just before the copy to the card; it was 0 in the one file seen.
+  - **Flags in the program.** `WIN_SEL` sets 0x438 bits 0 to 3 when the party carries items 0x5F to 0x62, and `MEL_SEL` bits 4 to 7 for items 0x5B to 0x5E. The coin game sets 0x4B6 bit 6 at 5,000 potch won. Script command 0x42 switches bits in 0x43A, 0x43F, and 0x440, and steps through 0x42B.
+- **Conclusion:** no other file changes recruitment or flags in a way that the scripts don't show, apart from the uses above (status: hypothesized, from reading code; E018 tests it). A search by pointer can miss code that builds the address in another way. The search found no use of 0x2B3, 0x2B6, 0x2B7, 0x2B9 to 0x2F3, 0x30C to 0x314, and 0x3C7 to 0x413.
+
 ## E016: Run the event where a character is gone for good
 
 - **Date:** 2026-12-26
