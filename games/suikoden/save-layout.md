@@ -337,7 +337,7 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 ## Not documented yet
 
 - What reads the shops' bits, and the unknown bytes above.
-- Most event flags' meanings, which come from reading their events and weren't run.
+- The event flags still marked hypothesized, whose events weren't run or didn't set them ([E023](evidence-log.md#e023-run-555-events-with-run-events)).
 - Whether the first North American release has the same layout.
 
 ## Changes

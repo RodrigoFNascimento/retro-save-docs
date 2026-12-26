@@ -24,6 +24,29 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E023: Run 555 events with run-events
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and the 568 events that set a flag still hypothesized after E022.
+- **Change:** [`run-events`](../../docs/tooling.md#run-suikodens-events) built a save for each event, as E022 did, and took the flags and recruitments expected from the script before the run. It loaded each save in PCSX-Redux, paged through the event, and compared the flags from 0x414 to 0x4FF and the recruitment bytes with the save. The cards are `e023-*`. 13 events couldn't be set up: for 10 of them, no position was found for the person to talk to, and 3 have a condition that isn't understood. Events that failed were run again after each fix below, up to three times with the first answer to each question and once with the second. The results are the best of each event's runs.
+- **Bytes changed:** results:
+
+  | How the event starts | Events | All expected flags set | Some | None | Didn't start | Game stopped |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | A press at a chest or another object | 135 | 135 | 0 | 0 | 0 | 0 |
+  | A press next to a person or a spot | 110 | 97 | 5 | 2 | 6 | 0 |
+  | By itself | 310 | 282 | 6 | 12 | 2 | 8 |
+  | Total | 555 | 514 | 11 | 14 | 8 | 8 |
+
+  - **Recruitment.** 27 of the 514 events recruit someone. In each, bit 0 of the recruitment byte of everyone the script names went on, for 41 characters in all.
+  - **Other flags.** 82 of the 514 set other flags too. Bits of 0x43A and 0x42B went on, which script command 0x42 changes (E017). Every other extra flag is one that another event of the same area sets.
+  - **`VA1:1:19`.** The event that never started in E022 has a trigger that overlaps an exit's. From a position outside the exit's range, 0x415 bit 6 went on. The script that ran was that of `VA1:1:21`, another trigger for the same scene.
+  - **Script pointer.** The word at RAM 0x8017AF84 is the address of the script command that runs next, and 0 when none runs. It followed each event's commands as listed from the disc.
+  - **Condition 4.** It asks which way the hero faces: 0 for up, 1 for right, and 2 for down. Events with each of these started when the hero turned that way, and not when they turned another way. 3 for left follows from the order (status: hypothesized).
+  - **Several events for one person.** Records with position 0, 0 belong to the person of the record before. For a position of 0xFE, command 0x07 in another event places the person. Standing where these rules say started the events.
+- **Conclusion:** the 502 flags that [Event flags](event-flags.md) marks with this entry are set by the events that it names (status: verified). The runs don't test what a flag means beyond that, or what tests it. The events that failed don't contradict the list: in those looked at, the game waited for someone who wasn't there, or the script took another branch. Why each of the 41 failed wasn't traced.
+
 ## E022: Run 30 events and compare their flags
 
 - **Date:** 2026-12-26
