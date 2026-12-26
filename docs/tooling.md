@@ -431,6 +431,39 @@ uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --area VA
 
 The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The whole output with `--scripts --text` is 1.7 MB, so search it for the event you need. The script doesn't read the files of the army battles, or flags that the program itself changes. In a trigger, `13[CHARACTER LEVEL]` asks for a level, `14[ff N]` for a castle level, `16[N]` for N active characters, and `15[N]` is a random draw, 1 in N + 1 ([E020](../games/suikoden/evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)).
 
+### Run Suikoden's events
+
+`run-events` checks what [`suikoden-events`](#list-what-suikodens-event-scripts-do) reads against the game. It picks the events that set a flag that [Event flags](../games/suikoden/event-flags.md) still marks hypothesized, builds a save that starts each one, packs 7 saves on a card, runs each event in PCSX-Redux, and compares the flags and recruitments in RAM with the ones the script names. Give it the disc and a card with one save:
+
+```powershell
+uv run run-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --base local/games/suikoden/cards/004-first-save.mcd --kind object --log local/scratch/suikoden/chests.log
+```
+
+- `--kind` limits the run to events that start by themselves (`auto`), that need a press next to a person or a spot (`press`), or that belong to a chest or another object (`object`). `--recruits` keeps only those that recruit someone, and `--limit N` the first N.
+- `--event AREA:SCREEN:EVENT` runs one event, whatever its flags' status.
+- `--answer N` picks the Nth answer of every choice, for a dialogue that repeats until you agree, or that sets other flags for another answer. The first is the default.
+- `--dry-run` prints each save's edits and the flags expected, and starts nothing.
+- `--log FILE` appends each result to a file, and skips the events already in it, so that you can stop a run and start it again. With `--retry`, it skips only those that set all their flags.
+- `--shots DIR` writes a screenshot of each event's end.
+- `--side` picks where to stand for a press. Without it, the script stands below, and tries the left, the right, and above for the events that didn't start.
+
+Each result starts with a word: `OK` when everything expected went on and nothing else, `EXTRA` when other flags went on too, `PART` when only some went on, `MISS` when the event started and none did, `NOSTART` when the event didn't start, and `STOP` when the game froze. The line ends with the events that ran, in order, so you can see when another one ran first, and with the address of the command where it was stuck, if it was. A script stuck at command 0x33 waits for someone who isn't there to finish moving. After a freeze, the script starts the emulator again and goes on with the next event. It uses save state slot 7, or the one you give with `--slot`.
+
+For each save, the script:
+
+- makes the conditions of the trigger true, and those that show the person or the object;
+- puts the hero in the trigger's range, out of the ranges of other events, or at a place where a script sends the party to that screen;
+- faces the hero the way condition 4 asks: 0 is up, 1 right, 2 down, and 3 left (3 wasn't tested);
+- gives the party the characters that commands 0x3B and 0x34 list, without those who join in the event;
+- changes a flag of any other event that would start first, when the event it runs doesn't test that flag;
+- sets the hero's money to 5,000 plus the save's number on the card, and loads the save again when RAM holds another number.
+
+The address at RAM 0x8017AF84 is the script's next command, or 0 when no script runs. It says which event is running, and is a better sign of progress than the bytes at 0x2B4, which stay the same in many dialogues. The script gives an event up 10 presses after nothing runs.
+
+Speed 16 in `pcsx.json` gave the same results as speed 4, and a card of 7 chests took 30 to 40 seconds instead of 55. At that speed, the list of saves can lose a press of DOWN, which loads another save: that is why the money is checked.
+
+A person with several events has one record for each: the first gives the position, the rest have 0, 0, and the game runs the first whose trigger holds. A position of 0xFE means that a script places the person, with command 0x07, most often in an event with bit 0x10 of its record's flags, which prepares the screen.
+
 ### List what the disc does with each event flag
 
 `event-flags` reads Harvest Moon: Back to Nature's event data from the disc and lists, for each event flag, what names it: the event scripts that set, clear, or test it, the events' triggers that need it set or clear, the event whose done flag it is, and the treasure zones that set it. It ends with the flags that nothing on the disc names. With `--events`, it lists each event's trigger entries instead, decoded: the place, the hours and days, the seasons, weekdays, and weather, the affection a villager needs, and the done and story flags. With `--flag`, it lists only the flags you give. With `--why EVENT`, it reads RAM from PCSX-Redux, takes the current area's section from the area head, and checks each of the event's triggers there against RAM, test by test, in the game's order: the request-busy flag, the area flags, the year, day, and hour, the place, the done and story flags, the season, weekday, and weather, and the done flag. Each test shows `pass`, `FAIL`, or `?` for one it doesn't read, such as a variable, a bond, or the trigger mode, which the game posts only at that moment, such as mode 2 on entering an area. Run it in the area where the event should start, right after you enter.

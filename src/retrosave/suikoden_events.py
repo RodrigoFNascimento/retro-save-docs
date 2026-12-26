@@ -149,6 +149,12 @@ class Event:
     visible: list[tuple[int, bytes]]
     script: int
     steps: list[Step] = field(default_factory=list)
+    position: tuple[int, int] = (0, 0)
+    actor: int = 0  # the character or figure that the event shows
+
+    @property
+    def number(self) -> tuple[int, int]:
+        return self.screen, self.index
 
 
 class Area:
@@ -218,6 +224,8 @@ class Area:
                 event = Event(
                     screen, index, flags, conditions, objects, visible, script
                 )
+                event.position = struct.unpack("<HH", self.take(record, 4))
+                event.actor = self.u8(record + 6)
                 event.steps = self.script(event.script)
                 yield event
 

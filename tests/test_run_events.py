@@ -1,0 +1,339 @@
+"""Tests for building and judging Suikoden's event runs, on synthetic bytes only."""
+
+from __future__ import annotations
+
+import pytest
+
+from retrosave.build_card import GAMES, apply_edits
+from retrosave.load_card import LoadError, StoppedError
+from retrosave.run_events import (
+    HERO,
+    Plan,
+    Runner,
+    SkipError,
+    cast,
+    changed_bits,
+    choose,
+    entrances,
+    holds,
+    logged,
+    make_plan,
+    new_recruits,
+    read_open_flags,
+    read_places,
+    report,
+    running,
+    standing,
+    verdict,
+)
+from retrosave.suikoden_events import Event, Step
+
+PLACES = {"VX1": (2, 5), "VX2": (2, 6), "VX3": (3, 5)}
+
+
+class FakeArea:
+    """An area with events that are already decoded."""
+
+    def __init__(self, name: str, events: list[Event]) -> None:
+        self.name = name
+        self._events = events
+
+    def events(self):
+        return iter(self._events)
+
+
+def _event(index: int, conditions=(), script=(), *, screen: int = 1, flags: int = 0,
+           objects=(), visible=(), position=(0, 0), actor: int = 0) -> Event:
+    steps = [Step(n, op, bytes(args)) for n, (op, *args) in enumerate(script)]
+    pairs = [[(op, bytes(args)) for op, *args in listed] for listed in (conditions, objects, visible)]
+    return Event(screen, index, flags, *pairs, 0, steps, position, actor)
+
+
+def _save() -> bytes:
+    save = bytearray(0x2000)
+    save[0x287] = 2
+    save[0x28C:0x298] = bytes([HERO, 6, *[0xFF] * 4, 0, 1, *[0xFF] * 4])
+    return bytes(save)
+
+
+def _plan(events: list[Event], number: int = 0, side: str = "below") -> tuple[Plan, bytes]:
+    area = FakeArea("VX1", events)
+    plan = make_plan({"VX1": area}, PLACES, area, events[number], _save(), side)
+    edited = bytearray(_save())
+    apply_edits(edited, plan.edits, GAMES["suikoden"][1])
+    return plan, bytes(edited)
+
+
+def test_an_event_that_starts_by_position():
+    event = _event(
+        0,
+        [(0x0B, 10, 14), (0x0C, 20, 20), (0x07, 1, 0x10), (0x08, 2, 0x01), (0x10, 0x12), (0x14, 0xFF, 3)],
+        [(0x3B, 2, 8, 4), (0x09, 3, 0x81), (0x45, 0x13), (0xFD,)],
+    )
+    plan, save = _plan([event])
+    assert (plan.name, plan.kind, plan.button) == ("VX1:1:0", "auto", None)
+    assert plan.want == {(0x417, 0x01), (0x417, 0x80)} and plan.recruits == {0x13}
+    assert save[0x284:0x28C] == bytes([5, 1, 2, 2, 12, 0, 20, 0])
+    assert save[0x28C:0x298] == bytes([8, 4, 255, 255, 255, 255, 0, 1, 255, 255, 255, 255])
+    assert save[0x2B8] == 3
+    assert holds(save, event.conditions)
+
+
+def test_a_chest_is_opened_from_below_and_then_from_the_sides():
+    event = _event(0, [(0x08, 4, 0x02), (0x05,)], [(0x09, 4, 0x02)], flags=0x20,
+                   objects=[(0x08, 4, 0x02)], position=(30, 12))
+    plan, save = _plan([event])
+    assert (plan.kind, plan.button) == ("object", "UP")
+    assert (save[0x288], save[0x28A]) == (30, 14)
+    plan, save = _plan([event], side="left")
+    assert plan.button == "RIGHT" and (save[0x288], save[0x28A]) == (28, 12)
+
+
+def test_a_person_with_several_events_stands_where_the_first_record_says():
+    first = _event(0, [(0x07, 1, 0x01), (0x05,)], flags=3, position=(8, 9), actor=7,
+                   visible=[(0x07, 9, 0x04)])
+    second = _event(1, [(0x08, 2, 0x01), (0x05,)], [(0x09, 2, 0x01)], flags=3, actor=7)
+    third = _event(2, [(0x05,)], [(0x09, 3, 0x01)], flags=3, actor=7)
+    assert standing([first, second, third], third) == (first, [second, first])
+    plan, save = _plan([first, second, third], 2)
+    assert (save[0x288], save[0x28A]) == (8, 11)
+    assert save[0x41D] & 0x04  # what shows the person
+    # The second event's trigger would hold, so its flag is set to keep it quiet.
+    assert not holds(save, second.conditions) and holds(save, third.conditions)
+
+
+def test_a_person_that_a_script_places_is_skipped():
+    event = _event(0, [(0x05,)], [(0x09, 3, 0x01)], flags=3, position=(254, 254))
+    with pytest.raises(SkipError, match="places the person"):
+        _plan([event])
+
+
+def test_a_person_placed_by_an_event_that_prepares_the_screen():
+    placed = {"flags": 3, "position": (254, 254)}
+    spot = _event(0, [(0x05,)], flags=2, position=(1, 1))
+    other = _event(1, [(0x05,)], actor=4, **placed)
+    person = _event(2, [(0x05,), (0x07, 1, 1)], [(0x09, 3, 1)], actor=5, **placed)
+    wrong = _event(3, [(0x08, 1, 1)], [(0x07, 1, 1, 60), (0x07, 1, 2, 61)], flags=0x10)
+    right = _event(4, [(0x07, 1, 1), (0x08, 6, 1)],
+                   [(0x07, 0, 1, 50), (0x07, 0, 2, 51), (0x07, 1, 1, 20), (0x07, 1, 2, 21)], flags=0x10)
+    _, save = _plan([spot, other, person, wrong, right], 2)
+    assert (save[0x288], save[0x28A]) == (20, 23)
+    assert holds(save, right.conditions)
+
+
+def test_other_automatic_events_are_kept_from_starting():
+    target = _event(0, [(0x07, 1, 0x01)], [(0x09, 2, 0x01)])
+    chatty = _event(1, [(0x07, 1, 0x01), (0x08, 5, 0x08)], [(0x09, 5, 0x08)])
+    prepares = _event(2, [(0x08, 6, 0x08)], flags=0x10)
+    way = _event(3, [(0x0B, 1, 1), (0x0C, 1, 1)], [(0x03, 1, 40, 50)])
+    _, save = _plan([target, chatty, prepares, way])
+    assert (save[0x288], save[0x28A]) == (40, 50)
+    assert holds(save, target.conditions) and not holds(save, chatty.conditions)
+    assert holds(save, prepares.conditions)
+
+
+def test_a_flag_that_the_trigger_needs_set_is_not_expected_to_go_on():
+    event = _event(0, [(0x0B, 1, 3), (0x0C, 1, 3), (0x07, 1, 0x01)], [(0x09, 1, 0x03)])
+    plan, save = _plan([event])
+    assert plan.want == {(0x415, 0x02)} and save[0x415] == 0x01
+
+
+def test_position_keeps_out_of_an_exit_that_overlaps_the_trigger():
+    way_out = _event(0, [(0x0B, 10, 12), (0x0C, 22, 23)], [(0x03, 2, 1, 1)])
+    event = _event(1, [(0x0B, 10, 13), (0x0C, 22, 24)], [(0x09, 1, 1)])
+    _, save = _plan([way_out, event], 1)
+    assert (save[0x288], save[0x28A]) == (11, 24)
+
+
+def test_unsupported_condition_and_unknown_position():
+    with pytest.raises(SkipError, match="0x17"):
+        _plan([_event(0, [(0x17, 1)], [(0x09, 1, 1)])])
+    _, save = _plan([_event(0, [(0x07, 1, 1)], [(0x09, 2, 1)])])
+    assert (save[0x288], save[0x28A]) == (0x17, 0x17)
+
+
+def test_cast_leaves_out_those_who_join_first():
+    event = _event(0, script=[(0x1F, 0xFF, 4), (0x3B, 3, 8, 4, 6), (0x3B, 1, 6)])
+    assert cast(event) == [8, 6]
+    event = _event(0, script=[(0x34, 0xFF), (0x34, 2, 2, 2, 56, 57, 1, 2, 56, 57)])
+    assert cast(event) == [2, 1]
+
+
+def test_entrances_from_each_form_of_the_command():
+    here = FakeArea("VX1", [_event(0, script=[(0x03, 1, 4, 5), (0x03, 2, 6, 7)])])
+    near = FakeArea("VX2", [_event(0, script=[(0x03, 0xFC, 5, 1, 8, 9), (0x03, 1, 1, 1)])])
+    far = FakeArea("VX3", [_event(0, script=[(0x03, 0xFA, 2, 5, 1, 10, 11), (0x03, 0xFC, 5, 1, 2, 2)])])
+    assert entrances([here, near, far], PLACES, "VX1", 1) == [(4, 5), (8, 9), (10, 11)]
+
+
+def test_choose_by_open_flag_kind_recruit_and_name():
+    chest = _event(0, [(0x05,)], [(0x09, 1, 1)], flags=0x20)
+    joins = _event(1, script=[(0x45, 3)])
+    talk = _event(2, [(0x05,)])
+    area = FakeArea("VX1", [chest, joins, talk])
+    every = {"auto", "press", "object"}
+    flags = {"VX1:1:0": {(0x415, 1)}, "VX1:1:1": {(0x415, 2)}}
+
+    def names(*args) -> list[int]:
+        return [event.index for _, event in choose({"VX1": area}, flags, *args)]
+
+    assert names(every, set(), False) == [0, 1]
+    assert names({"object"}, set(), False) == [0]
+    assert names(every, set(), True) == [1]
+    assert names(set(), {"VX1:1:2"}, False) == [2]
+
+
+def test_read_the_documents_tables():
+    places = read_places("| 0 | 0x07 | `VA8` | X |\n| 0 | 0x08 | `VA8` | X |\n| 1 | 0x2A | `VB8` | Y |\n")
+    assert places == {"VA8": (0, 7), "VB8": (1, 0x2A)}
+    table = (
+        "| 0x414 bit 7 | Text | `VA1:2:2` | 3 | Text | Verified ([E012](x)) |\n"
+        "| 0x41A bit 2 | Text | `VA1:0:37` | 3 | Text | Hypothesized |\n"
+        "| Flag | What | Event | Tests | Basis | Status |\n"
+    )
+    assert read_open_flags(table) == {"VA1:0:37": {(0x41A, 0x04)}}
+
+
+def test_verdicts():
+    plan = Plan("VX1:1:0", "auto", "", {(0x414, 1), (0x414, 2)}, {5})
+    old = bytes(0x2000)
+
+    def after(**changes: int) -> bytes:
+        new = bytearray(old)
+        for key, value in changes.items():
+            new[int(key[1:], 16)] = value
+        return bytes(new)
+
+    assert verdict(plan, old, after(x414=3, x1D7D=1)) == "OK"
+    assert verdict(plan, old, after(x414=7, x1D7D=1)) == "EXTRA"
+    assert verdict(plan, old, after(x414=3)) == "PART"
+    assert verdict(plan, old, after(x415=1), ["VX1:1:0"]) == "MISS"
+    assert verdict(plan, old, after(x415=1), ["VX1:1:4"]) == "NOSTART"
+    assert verdict(plan, old, old) == "NOSTART"
+    assert changed_bits(after(x414=3), after(x414=5)) == ({(0x414, 4)}, {(0x414, 2)})
+    assert new_recruits(old, after(x1D7D=1, x1D7E=2)) == {5}
+    assert "on 414.0,414.1 off - recruits 05 joined - " in report(plan, "PART", old, after(x414=3), 4)
+
+
+def test_the_log_says_what_to_skip_and_what_to_retry():
+    text = "# card c1: A:1:1 B:1:1\nA:1:1 OK want -\nB:1:1 MISS want -\nC:1:1 STOP side -\nC:1:1 EXTRA want -\n"
+    assert logged(text, False) == {"A:1:1", "B:1:1", "C:1:1"}
+    assert logged(text, True) == {"A:1:1", "C:1:1"}
+
+
+class FakeRunner(Runner):
+    """A runner whose emulator is a list of results."""
+
+    def __init__(self, stops: set[str]) -> None:
+        super().__init__(b"", "", None, None, log=lambda _: None)
+        self.stops = stops
+        self.groups: list[list[str]] = []
+
+    def start(self, plans):
+        self.groups.append([plan.name for plan in plans])
+        return [b""] * len(plans)
+
+    def load(self, number):
+        self.at = self.groups[-1][number - 1]
+
+    def page(self, plan, save):
+        if plan.name in self.stops:
+            raise StoppedError("stopped")
+        return f"{plan.name} OK"
+
+
+def test_the_runner_packs_seven_saves_and_starts_again_after_a_stop():
+    runner = FakeRunner({"e2"})
+    words = runner.run([Plan(f"e{n}", "auto", "", set()) for n in range(9)])
+    assert words == {f"e{n}": "STOP" if n == 2 else "OK" for n in range(9)}
+    assert runner.groups == [[f"e{n}" for n in range(7)], [f"e{n}" for n in range(3, 9)]]
+
+
+def test_the_running_event_comes_from_the_script_pointer():
+    first, second = _event(0, script=[(0x02,)]), _event(1)
+    second.steps = [Step(0x100, 0x09, b"\1\1"), Step(0x103, 0xFD, b"")]
+    area = FakeArea("VX1", [first, second])
+    assert running(area, 0x102) == "VX1:1:1"
+    assert running(area, 0x103) is None  # a script that has ended
+
+
+class FakeGame:
+    """A client and a driver of a game with one event, which starts on UP, then X."""
+
+    def __init__(self, area, save: bytes, lost: int = 0) -> None:
+        self.area, self.lost, self.loads = area, lost, 0
+        self.ram = bytearray(save[0x284:])
+        self.pointer = 0
+        self.pressed: list[str] = []
+
+    def load_state(self, slot):
+        self.loads += 1
+
+    def pick(self, profile, number):
+        self.ram[0x1C:0x20] = (5000 + number - (self.loads <= self.lost)).to_bytes(4, "little")
+
+    def wait(self, count):
+        pass
+
+    def press(self, button, wait, frames=10):
+        self.pressed.append(button)
+        if button == "CROSS" and self.pressed[-2:-1] == ["UP"]:
+            self.pointer = 0x100
+        elif button == "CROSS" and self.pointer:
+            self.ram[0x415 - 0x284] |= 1
+            self.pointer = 0
+
+    def read(self, address, size=4):
+        if address == 0x8017AF84:
+            return self.pointer.to_bytes(4, "little")
+        return bytes(self.ram[address - 0x801B8000 :][:size])
+
+    def read_i32(self, address):
+        return int.from_bytes(self.read(address), "little")
+
+
+def _game(want, lost=0):
+    event = _event(0)
+    event.steps = [Step(0x100, 0x09, b"\1\1"), Step(0x103, 0xFD, b"")]
+    area = FakeArea("VX1", [event])
+    game = FakeGame(area, _save(), lost)
+    plan = Plan("VX1:1:0", "press", "", want, button="UP", area=area)
+    return Runner(b"", "", game, game, log=lambda _: None), plan, game
+
+
+def test_an_event_is_followed_until_its_flags_are_on():
+    runner, plan, game = _game({(0x415, 1)})
+    assert runner.page(plan, _save()).startswith("VX1:1:0 OK want 415.0 on 415.0 ")
+    assert game.pressed == ["UP", "CROSS", "CROSS"]
+
+
+def test_another_answer_is_picked_while_the_event_runs():
+    runner, plan, game = _game({(0x415, 1)})
+    runner.answer = 3
+    runner.page(plan, _save())
+    assert game.pressed == ["UP", "CROSS", "DOWN", "DOWN", "CROSS"]
+
+
+def test_an_event_that_waits_for_the_hero_to_face_a_way():
+    event = _event(0, [(0x0B, 1, 3), (0x0C, 5, 5), (0x04, 2)], [(0x09, 1, 1)])
+    plan, _ = _plan([event])
+    assert (plan.kind, plan.button) == ("auto", "DOWN")
+
+
+def test_an_event_that_ends_without_its_flag_is_a_miss():
+    runner, plan, _ = _game({(0x416, 1)})
+    line = runner.page(plan, _save())
+    assert line.split()[1] == "MISS" and line.endswith("ran VX1:1:0")
+
+
+def test_a_save_that_a_lost_press_replaced_is_loaded_again():
+    runner, _, game = _game(set(), lost=2)
+    runner.load(3)
+    assert game.loads == 3
+    runner, _, game = _game(set(), lost=9)
+    with pytest.raises(StoppedError, match="didn't load"):
+        runner.load(3)
+
+
+def test_stopped_is_a_load_error():
+    assert issubclass(StoppedError, LoadError)

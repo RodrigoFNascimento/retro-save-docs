@@ -58,6 +58,10 @@ class LoadError(Exception):
     """The game didn't reach the screen that the next step needs."""
 
 
+class StoppedError(LoadError):
+    """The game stopped counting frames, so only a restart helps."""
+
+
 @dataclass(frozen=True)
 class ScreenCheck:
     """A part of the screen that must match a reference screenshot."""
@@ -192,7 +196,7 @@ class Driver:
             if now != last:
                 last, last_change = now, time.monotonic()
             elif time.monotonic() - last_change > self.stall_timeout:
-                raise LoadError(f"the game stopped at frame {now}: no new frame in {self.stall_timeout:.0f} s")
+                raise StoppedError(f"the game stopped at frame {now}: no new frame in {self.stall_timeout:.0f} s")
             time.sleep(0.02)
         return now
 
