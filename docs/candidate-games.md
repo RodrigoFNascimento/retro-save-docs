@@ -21,14 +21,17 @@ The following games have published save offsets, but no complete layout turned u
 | Game | Platform | What exists |
 | --- | --- | --- |
 | Suikoden | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1295) lists memory card offsets for money, recruited characters, items, and the main stats of 78 characters. It says that the save has a checksum, but not how to compute it. No map of the event or treasure flags turned up. |
-| Suikoden II | PlayStation | A [Japanese thread](https://emu.web-g-p.com/info/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2103) lists offsets for money, play time, party, items, and stats, and says that the save has no checksum. GameFAQs has a [save hacking guide](https://gamefaqs.gamespot.com/ps/198844-suikoden-ii/faqs/7234), seen only in search results because the site blocked the visit. |
+| Suikoden II | PlayStation | A [Japanese thread](https://emu.web-g-p.com/info/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2103) lists offsets for money, play time, party, items, and stats, and says that the save has no checksum. A [save hacking guide](https://gamefaqs.gamespot.com/ps/198844-suikoden-ii/faqs/7234) on GameFAQs, version 1.1, gives offsets for the same data, names, and recruited characters. Its money and play time offsets agree with the thread's, once you subtract the 0x2000 bytes before the card's first save block. |
 | Wild Arms | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2009) lists offsets for money, items, and magic, with attachments for stats and other data. It says that the save has no checksum. |
 | Legend of Legaia | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1949) lists offsets for money, coins, and items, with attachments for stats and other data. It says that the save has a checksum. |
 | Monster Rancher 2 | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1913) lists offsets for the name, money, records, cards, and items, with attachments for stats and other data. It says that the save has a checksum. |
 
 For Suikoden, a speedrunning tool, [Suikoden-Bizhawk-HUD](https://github.com/ak505188/Suikoden-Bizhawk-HUD/tree/f1d93051ee6084a293b969781cf22e6edf0efa66), also lists RAM addresses. Its 78 character records and the start of its recruitment states sit at one constant distance from the thread's card offsets, which suggests that the save copies that part of RAM unchanged. No experiment has tested this yet.
 
-Before you start Suikoden, open this [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354&start=15) in a browser. A search summary says that a poster there is mapping the original game's event and treasure flags, but the site blocked automated access, so this is unconfirmed.
+A [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster also helps with both games:
+
+- For Suikoden, it lists the remaster's character IDs and three recruitment values: 0 for not recruited, 9 for recruited, and 10 for dead. No experiment has tested whether the original uses them.
+- For Suikoden II, a poster lists addresses for the recruitment status of 24 characters in the original game. The status values 01, 06, 07, 94, and 95 also appear in the GameFAQs guide. In April 2025, the poster was recording event and treasure flags too, but the thread doesn't list any.
 
 ## Other games with no layout found
 
