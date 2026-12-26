@@ -15,6 +15,7 @@ from retrosave.load_card import (
     difference,
     find_card,
     launch_arguments,
+    main,
 )
 from retrosave.screen import decode_png
 from test_screen import make_png
@@ -61,6 +62,10 @@ class FakeClient:
         self.states.append(slot)
         return "OK"
 
+    def load_state(self, slot: int) -> str:
+        self.presses.append(f"load {slot}")
+        return "OK"
+
 
 @pytest.fixture
 def screens(tmp_path: Path) -> Path:
@@ -85,6 +90,27 @@ def test_load_goes_from_the_title_to_a_room(screens):
     assert frame > 0 and not client.screens
     assert lines[0].startswith("title menu after 2 presses")
     assert lines[-2].startswith("in a room") and "after 2 checks" in lines[-2]
+
+
+def test_load_picks_a_save_and_keeps_a_state_at_the_list(screens):
+    client = FakeClient([_png(LIGHT), _png(DARK), b"x" * 2000])
+    Driver(client, screens, log=lambda _: None).load(PROFILE, pick=3, list_state=7)
+    assert client.presses == ["START", "CROSS", "CROSS", "DOWN", "DOWN", "CROSS"]
+    assert client.states == [7]
+
+
+def test_load_from_list_skips_the_title(screens):
+    client = FakeClient([b"x" * 2000])
+    Driver(client, screens, log=lambda _: None).load_from_list(PROFILE, 7, pick=2, save_state=5)
+    assert client.presses == ["load 7", "DOWN", "CROSS"]
+    assert client.states == [5]
+
+
+@pytest.mark.parametrize("arguments", [["card", "--from-list", "7"], ["--from-list", "7", "--no-restart"],
+                                       ["card", "--pick", "0"], []])
+def test_arguments_that_do_not_fit_are_refused(arguments):
+    with pytest.raises(SystemExit):
+        main(arguments)
 
 
 def test_load_keeps_each_screenshot(screens, tmp_path):

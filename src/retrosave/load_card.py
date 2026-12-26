@@ -1,7 +1,9 @@
 """Load a memory card into PCSX-Redux and wait until the game shows a room.
 
 Usage:
-    load-card CARD [--game GAME] [--save-state SLOT] [--screens DIR] [--keep-screens DIR]
+    load-card CARD [--game GAME] [--pick N] [--save-state SLOT] [--list-state SLOT]
+              [--screens DIR] [--keep-screens DIR]
+    load-card --from-list SLOT [--pick N] [--game GAME] [--save-state SLOT]
     load-card --no-restart [--game GAME] [--save-state SLOT]
 
 PCSX-Redux reads the card in slot 1 only when it starts, so the script stops
@@ -16,6 +18,10 @@ that the diary list shows, picks the first diary, and takes a screenshot every
 The title menu and the diary list are recognized by comparing a part of the
 screen with reference screenshots in the game's local screens folder. They
 are screenshots of the game, so they stay in local/ and are never committed.
+
+To test several edited saves without starting the emulator for each, put them
+on one card, and load it with --list-state, which saves a state at the list
+of saves. Then --from-list loads any of them, --pick N for the Nth, from there.
 
 CARD is a path to a .mcd file, or the name of a card in the game's edited/ or
 cards/ folder under local/games/GAME/, without .mcd.
@@ -44,6 +50,7 @@ CONTROL_SCRIPT = ROOT / "src" / "retrosave" / "lua" / "pcsx_redux_control.lua"
 PROCESS_NAMES = ("pcsx-redux.main", "pcsx-redux.exe")
 START_TIMEOUT = 60.0  # seconds for the new emulator's web server to answer
 STALL_TIMEOUT = 30.0  # seconds without a new frame before the game counts as stopped
+LIST_WAIT = 14  # frames between presses in the list of saves, and after its state loads
 NEW_EMULATOR_FRAMES = 600  # a new emulator's control script has counted fewer frames than this
 
 
@@ -223,8 +230,24 @@ class Driver:
         score = difference(shown, reference, check.box, check.offset)
         return score <= check.limit, score
 
-    def load(self, profile: GameProfile, save_state: int | None = None) -> int:
+    def load(self, profile: GameProfile, save_state: int | None = None, pick: int = 1,
+             list_state: int | None = None) -> int:
         """From a newly started game to a room; returns the frame count there."""
+        self.open_list(profile)
+        if list_state is not None:
+            self.client.save_state(list_state)
+            self.log(f"saved state {list_state} at the list of saves")
+        return self.pick(profile, pick, save_state)
+
+    def load_from_list(self, profile: GameProfile, list_state: int, pick: int = 1,
+                       save_state: int | None = None) -> int:
+        """From a save state at the list of saves to a room, on the same card."""
+        self.client.load_state(list_state)
+        self.wait(LIST_WAIT)
+        return self.pick(profile, pick, save_state)
+
+    def open_list(self, profile: GameProfile) -> None:
+        """From a newly started game to the list of saves."""
         self.wait(profile.boot_frames)
         for presses in range(1, profile.title_presses + 1):
             self.press(profile.title_press, profile.title_wait)
@@ -240,6 +263,11 @@ class Driver:
         if not found:
             raise LoadError(f"the list of saves didn't show (difference {score:.1f})")
         self.log(f"list of saves shown (difference {score:.1f})")
+
+    def pick(self, profile: GameProfile, number: int = 1, save_state: int | None = None) -> int:
+        """Load the save with this number, counted from 1, from the list of saves."""
+        for _ in range(number - 1):
+            self.press("DOWN", LIST_WAIT, 4)
         for button, wait in profile.pick_save:
             self.press(button, wait)
         frame = self.wait_for_room(profile.room_bytes, profile.room_wait, profile.room_tries)
@@ -285,6 +313,13 @@ def restart(profile: GameProfile, game: str, card: Path, client: ReduxClient,
         raise LoadError(f"the emulator that answers has counted {frames} frames: is an old one still running?")
 
 
+def _positive(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("count saves from 1")
+    return number
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Load a memory card into PCSX-Redux and wait until the game shows a room."
@@ -295,6 +330,12 @@ def _parser() -> argparse.ArgumentParser:
                         help="the reference screenshots' folder; local/games/GAME/screens by default")
     parser.add_argument("--save-state", type=int, metavar="SLOT",
                         help="save a state in this slot once a room shows")
+    parser.add_argument("--pick", type=_positive, default=1, metavar="N",
+                        help="load the Nth save of the list, counted from 1; tested on Suikoden only")
+    parser.add_argument("--list-state", type=int, metavar="SLOT",
+                        help="save a state in this slot at the list of saves, for --from-list")
+    parser.add_argument("--from-list", type=int, metavar="SLOT",
+                        help="load the state that --list-state saved, instead of starting the emulator again")
     parser.add_argument("--keep-screens", type=Path, metavar="DIR",
                         help="write each screenshot that the script takes to DIR, to see where it stopped")
     parser.add_argument("--no-restart", action="store_true",
@@ -306,17 +347,24 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.card is None and not args.no_restart:
-        parser.error("give a card, or --no-restart to drive the emulator that is running")
+    if args.from_list is not None and (args.card or args.no_restart or args.list_state is not None):
+        parser.error("--from-list uses the card in the running emulator: "
+                     "leave out the card, --no-restart, and --list-state")
+    if args.card is None and not args.no_restart and args.from_list is None:
+        parser.error("give a card, or --no-restart or --from-list to drive the emulator that is running")
     profile = PROFILES[args.game]
     client = ReduxClient(port=args.port)
     screens = args.screens or LOCAL / "games" / args.game / "screens"
     try:
+        driver = Driver(client, screens, args.keep_screens)
+        if args.from_list is not None:
+            driver.load_from_list(profile, args.from_list, args.pick, args.save_state)
+            return 0
         if not args.no_restart:
             card = find_card(args.card, args.game)
             restart(profile, args.game, card, client)
             print(f"PCSX-Redux started with {card.name}")
-        Driver(client, screens, args.keep_screens).load(profile, args.save_state)
+        driver.load(profile, args.save_state, args.pick, args.list_state)
     except LoadError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

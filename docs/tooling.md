@@ -213,6 +213,8 @@ Talk to a character with a short press, such as `CROSS:3`. In Harvest Moon, a 10
 
 An event can keep running while the farmer walks about, so its request stays in state 1 after its text closes. In E069, Mary's welcome in the library waited for the farmer to talk to her, and then kept running while he read the shelves. Before you press X until a request ends, dump the event's script and read what its last steps wait for ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
 
+To find the code that writes an address, set a write breakpoint in Lua. Start PCSX-Redux with `-interpreter` and `-debugger`, and with `-dofile` on a script of your own that runs the control script with `dofile` and then calls `PCSX.addBreakpoint(ADDRESS, 'Write', SIZE, 'NAME', function(address, width, cause) ... return true end)`. In the function, `PCSX.getRegisters()` gives `pc` and, in `GPR.n.ra`, the caller. Keep the object that `addBreakpoint` returns in a global variable. It showed in one run which routine cleared a byte, and who called it ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
+
 ### Load a card into PCSX-Redux
 
 `load-card` loads a memory card into PCSX-Redux and waits until the game shows a room. Give it the card's name in the game's `edited/` or `cards/` folder under `local/games/GAME/`, without `.mcd`, or a path to a `.mcd` file:
@@ -230,6 +232,15 @@ It knows the title menu and the diary list by comparing a part of the screen wit
 - `--save-state SLOT` saves a state once the room shows, so that you can [retry from it](#run-faster-and-retry-from-a-save-state). It overwrites what the slot held. Pick a slot whose state you no longer need, from your list of what each slot holds: an agent's permission check refused a first run with `--save-state 9`, because it would have overwritten slot 9's state.
 - `--keep-screens DIR` writes each screenshot that the script takes to DIR, numbered, so that you can see where a load stopped. Keep a screen check's box tight on text that differs between screens, and its limit low, as [Save to a diary](#save-to-a-diary) explains.
 - `--no-restart` drives the emulator that is running, from its start, without a card.
+- `--pick N` loads the Nth save of the list, counted from 1. It was tested on Suikoden only.
+- `--list-state SLOT` saves a state at the list of saves, and `--from-list SLOT` starts from that state, on the card that is already in the emulator, instead of starting the emulator again.
+
+Pack the saves you want to test onto one card, and load each from the list. In Suikoden, a save takes two blocks, so `build-card` with `--in-place` and six `--add` fits 7 on a card. At speed 4, starting the emulator took 15 to 60 seconds, and each load from the list about 7 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)):
+
+```powershell
+uv run load-card --game suikoden e022-events1 --list-state 7
+uv run load-card --game suikoden --from-list 7 --pick 4
+```
 
 The script exits with 0 when a room shows, with 2 when a screen doesn't show or the game stops counting frames for 30 seconds, and with 1 when it can't reach the emulator. A load that ends in an event over a black screen looks like "Now Loading" to the size check, so when the check runs out, look at the last kept screenshot or read RAM before you call the load stuck.
 
