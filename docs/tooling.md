@@ -235,7 +235,7 @@ The script exits with 0 when a room shows, with 2 when a screen doesn't show or 
 
 With PCSX-Redux 33635.20261208.1.x64 at real-time speed, `load-card e069-z-base` loaded the Harvest Moon card E069 had built, in one call: the title menu showed after 9 presses of START, the diary list matched its reference, and a room showed at frame 5,017, after 10 checks. The area head read place 0/2, the house, and the last screenshot showed the farmer in it. The reference screenshots were E069's, taken with the same emulator and disc.
 
-For Suikoden, add `--game suikoden`. The references are `redux-title-menu.png` and `redux-file-list.png` in `local/games/suikoden/screens/`. At speed 4, its cards loaded in under 30 seconds: the title menu showed after 4 or 5 presses of START, and a room at about frame 4,500. The game takes START to the title menu, but only X picks a row, and "Load file?" takes a second X. In the game, Square opens the menu, X talks and confirms, and Circle goes back. The first press after a choice opens can be lost: wait 200 frames before you move its cursor.
+For Suikoden, add `--game suikoden`. The references are `redux-title-menu.png` and `redux-file-list.png` in `local/games/suikoden/screens/`. At speed 4, its cards loaded in under 30 seconds: the title menu showed after 4 or 5 presses of START, and a room at about frame 4,500. The game takes START to the title menu, but only X picks a row, and "Load file?" takes a second X. In the game, Square opens the menu, X talks and confirms, and Circle goes back. The first press after a choice opens can be lost: wait 200 frames before you move its cursor. At speed 1, a load took 75 seconds. Don't put a shorter `timeout` on `load-card`: when it runs out, it can kill the emulator too, and the error, a connection closed by the remote host, looks like a crash.
 
 ### Save to a diary
 
@@ -416,7 +416,7 @@ uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --charact
 uv run suikoden-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --area VA1 --scripts --text
 ```
 
-The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The whole output with `--scripts --text` is 1.7 MB, so search it for the event you need. The script doesn't read the files of the army battles, or flags that the program itself changes.
+The whole report is about 110 KB, so save it to a file under `local/` and search it. With `--text`, the script prints the game's own dialogue: use it to work out what a flag means, describe that in your own words, and never commit the output. The whole output with `--scripts --text` is 1.7 MB, so search it for the event you need. The script doesn't read the files of the army battles, or flags that the program itself changes. In a trigger, `13[CHARACTER LEVEL]` asks for a level, `14[ff N]` for a castle level, `16[N]` for N active characters, and `15[N]` is a random draw, 1 in N + 1 ([E020](../games/suikoden/evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)).
 
 ### List what the disc does with each event flag
 
