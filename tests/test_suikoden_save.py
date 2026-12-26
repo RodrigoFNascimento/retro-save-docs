@@ -26,7 +26,7 @@ def save() -> SuikodenSave:
     put(copy, 0x28C, "6B", 8, 2, 1, 255, 255, 255)
     put(copy, 0x2A0, "I", 123_456)
     put(copy, 0x2AC, "6B", 1, 255, 255, 255, 255, 255)
-    put(copy, 0x2B8, "B", 3)
+    put(copy, 0x2B8, "4B", 3, 0x82, 0x3F, 0xFF)
     put(copy, 0x314 + 0x19, "B", 7)
     put(copy, 0x4FF, "B", 0x80)
     put(copy, 0x518, "B", 8)
@@ -69,6 +69,7 @@ def test_header_and_place(save: SuikodenSave) -> None:
 def test_castle_vault_and_flags(save: SuikodenSave) -> None:
     copy = save.copies[0]
     assert copy.castle_level == 3
+    assert (copy.books_given, copy.paints_before, copy.paints_given) == (0x82, 0x3F, 0xFF)
     assert copy.vault[0x19 - 1] == 7
     assert sum(copy.vault) == 7
     assert copy.event_flags[-1] == 0x80

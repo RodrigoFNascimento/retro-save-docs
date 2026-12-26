@@ -371,7 +371,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x439 bit 4 | Mathiu gave the party a letter for Leon Silverberg | `VB5C4:0:16` | 2 | Text | Hypothesized |
 | 0x440 bit 1 | Someone offered to change party members at headquarters | `VB5A2:0:26` | 3 | Text | Hypothesized |
 | 0x441 bit 0 | The new recruits celebrated with food at headquarters | `VB5A2:4:5` | 2 | Text | Hypothesized |
-| 0x441 bit 2 | No script found that sets it | `VB5C3:0:8` use | 1 | None | Unknown |
+| 0x441 bit 2 | Ivanov has all seven paints and finished his painting | `VB5C3:0:8` use | 1 | Program | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
 | 0x441 bit 3 | Kasios asked whether the hero came to hear him sing | `VB5C1:1:6` | 2 | Text | Hypothesized |
 | 0x441 bit 4 | Ivanov handed over binoculars | `VB5C3:0:8` | 2 | Text | Hypothesized |
 | 0x4B4 bit 0 | Marie opened her inn and asked for a good cook | `VB5A1:0:5` | 4 | Text | Hypothesized |

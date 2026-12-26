@@ -24,6 +24,27 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E020: Read the castle's programs and the trigger conditions
+
+- **Date:** 2026-12-26
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the disc image, RAM dump `e014-item-menu`, and card copy `004-first-save`.
+- **Change:** every `.BIN` file was searched again, now also for code that writes the state's address, 0x801B8000, to a pointer of its own and reads the save through it. E017's search missed that code. The handlers of the trigger conditions were read in the dump. Three cards then tested what the search found. Each places the party in zone 1, area 0x13, screen 0, with castle level 4 and Hugo and Ivanov recruited:
+
+  | Card | Edits |
+  | --- | --- |
+  | `e020-books` | Old Book Vol. 2 and Vol. 8 in the hero's slots, next to Hugo |
+  | `e020-paint` | Blue paint and Pink paint in the hero's slots, next to Ivanov |
+  | `e020-last-paint` | 0x2BB set to 0x3F, and Pink paint in the hero's slot, next to Ivanov |
+
+- **Bytes changed:** results:
+  - **Books.** Talking to Hugo took both books and changed 0x2B9 from 0 to 0x82, bits 1 and 7. The shelf then showed two books.
+  - **Paints.** Talking to Ivanov took both paints and changed 0x2BB from 0 to 0x42, bits 1 and 6.
+  - **The last paint.** With 0x3F there, Pink paint changed 0x2BB to 0xFF and 0x2BA from 0 to 0x3F, and set flag 0x441 bit 2, for which E019 found no setter. In the code, the program copies 0x2BB to 0x2BA when it starts, and sets bit 7 of 0x2BB and the flag when bits 0 to 6 are all set.
+  - **Conditions.** From the code: 0x13 asks for a character at a level or above, 0x14 for a castle level or above, and 0x16 for a number of active characters or more. 0x15 is a random draw: it holds 1 time in N + 1, for its byte N.
+  - **Duels.** The three duel programs, such as `PAN_TEO`, hold the same code, which sets flag 0x436 bit 0 or 1 by who wins. In one case it also clears bit 0 of Pahn's recruitment byte and sets bits 1 and 6. Bit 6 alone is a 4 in bits 4 to 7, the number of the army battle `TEO1` around the duel, which fits E017's reading.
+- **Conclusion:** 0x2B9 holds the old books given to Hugo, a bit for each volume from bit 0, and 0x2BB the paints given to Ivanov, a bit for each from item 0x63 at bit 0, with bit 7 for all seven (status: verified for the bits tested; the others follow from the item order, hypothesized). 0x2BA holds the paints as they were when the painting program last started (status: verified). E017 was wrong to say that nothing uses these bytes. The conditions and the duels are hypothesized, from reading code.
+
 ## E019: Describe the event flags
 
 - **Date:** 2026-12-26
@@ -78,11 +99,11 @@ Replace the following placeholders:
   - **0x2AC to 0x2B1.** Up to six character numbers, with 0xFF for an empty place. Script command 0x4A with 0 adds one, and any other first byte removes one. The party screen treats these characters, and character 8, the hero, apart from the others.
   - **0x2B2.** The world map's start sets it to 1, and an area's start to 0. The item menu tests it.
   - **0x2B8.** Recruiting someone, or adding someone to the party, counts the recruitment bytes with bit 0 or bit 1. The level goes from 1 to 2 at 25, if flag 0x423 bit 1 is set, from 2 to 3 at 45, and from 3 to 4 at 90.
-  - **0x2B9.** No code uses it. The earlier search listed it by mistake, because it followed a register past a jump.
+  - **0x2B9.** This search found no use of it. That was a mistake: [E020](#e020-read-the-castles-programs-and-the-trigger-conditions) shows that the castle's library and painting programs use 0x2B9 to 0x2BB.
   - **0x2F4 on.** Opening a shop sets a bit for each item that the shop sells: bit number = the item's ID, in 4-byte words, which is the same as byte ID div 8 and bit ID mod 8. For IDs up to 178, the bits reach 0x30A. No code was found that reads them.
   - **0x1E00 to 0x1E02.** The castle's programs `WIN_SEL` and `MEL_SEL` write them. **0x1E18 to 0x1E1F** hold four 2-byte times of the card game `KARUTA`, which starts them at 900, 1,500, 2,400, and 3,300 while flag 0x4B7 bit 6 is clear. **0x1E17** gets a byte from the save menu just before the copy to the card; it was 0 in the one file seen.
   - **Flags in the program.** `WIN_SEL` sets 0x438 bits 0 to 3 when the party carries items 0x5F to 0x62, and `MEL_SEL` bits 4 to 7 for items 0x5B to 0x5E. The coin game sets 0x4B6 bit 6 at 5,000 potch won. Script command 0x42 switches bits in 0x43A, 0x43F, and 0x440, and steps through 0x42B.
-- **Conclusion:** no other file changes recruitment or flags in a way that the scripts don't show, apart from the uses above (status: hypothesized, from reading code; E018 tests it). A search by pointer can miss code that builds the address in another way. The search found no use of 0x2B3, 0x2B6, 0x2B7, 0x2B9 to 0x2F3, 0x30C to 0x314, and 0x3C7 to 0x413.
+- **Conclusion:** no other file changes recruitment or flags in a way that the scripts don't show, apart from the uses above (status: hypothesized, from reading code; E018 tests it). A search by pointer can miss code that builds the address in another way. The search found no use of 0x2B3, 0x2B6, 0x2B7, 0x2BC to 0x2F3, 0x30C to 0x314, and 0x3C7 to 0x413.
 
 ## E016: Run the event where a character is gone for good
 

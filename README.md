@@ -6,7 +6,7 @@ The documentation is for people who build tools that read old saves, such as com
 
 ## Status
 
-Version 7 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), describing every byte of the save, with each field marked verified, hypothesized, or unknown. Version 1 of the second is published: [Suikoden (PlayStation)](games/suikoden/save-layout.md), with its main fields verified and part of the save still unknown. See [the roadmap](docs/roadmap.md) for what comes next.
+Version 7 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), describing every byte of the save, with each field marked verified, hypothesized, or unknown. Version 2 of the second is published: [Suikoden (PlayStation)](games/suikoden/save-layout.md), with its main fields verified and part of the save still unknown. See [the roadmap](docs/roadmap.md) for what comes next.
 
 ## Why save layouts need documenting
 

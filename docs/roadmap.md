@@ -109,7 +109,7 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 
 - [x] Identify the release: record the disc serial and the disc image's checksum, and match them against Redump ([E001](../games/suikoden/evidence-log.md#e001-identify-the-disc)).
 - [x] Collect the published offsets, and list them as hypotheses to test ([Offsets to test](../games/suikoden/README.md#offsets-to-test)).
-- [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.
+- [x] Read the guides on recruitment, endings, and items, and list the facts that the save has to record ([Facts from the guides](../games/suikoden/README.md#facts-from-the-guides), [E020](../games/suikoden/evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)).
 - [x] Isolate the save on the memory card and record its size ([E002](../games/suikoden/evidence-log.md#e002-isolate-the-first-save)).
 - [x] Match the game's memory to the save, and test whether RAM and the save sit at one constant distance ([E003](../games/suikoden/evidence-log.md#e003-match-ram-to-the-first-save)).
 - [x] Find and document the checksum ([E004](../games/suikoden/evidence-log.md#e004-find-the-checksum)).
@@ -126,10 +126,12 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).
 - [x] Confirm the play time at 0x1E10, by saving again after loading an edited one ([E013](../games/suikoden/evidence-log.md#e013-save-after-loading-an-edited-play-time)).
 - [x] Find where the save keeps the "Party item" list ([E015](../games/suikoden/evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)).
-- [x] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, and the bits from 0x2F4, and the castle level and the window and sound choices. No code uses 0x2B9 ([E018](../games/suikoden/evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)).
+- [x] Test the fields that the code reads and no entry covers yet: 0x2AC to 0x2B1, 0x2B2, and the bits from 0x2F4, and the castle level and the window and sound choices ([E018](../games/suikoden/evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)).
 - [x] Test what sets bit 1 of a recruitment byte, and whether the vault gets the items of a character who leaves for good ([E016](../games/suikoden/evidence-log.md#e016-run-the-event-where-a-character-is-gone-for-good)).
 - [x] Publish version 1 of the spec and write-up ([Save layout](../games/suikoden/save-layout.md)). The spec counts 41.5% of the bytes verified, 39.9% hypothesized, and 18.6% unknown.
 - [x] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized ([Event flags](../games/suikoden/event-flags.md), [E019](../games/suikoden/evidence-log.md#e019-describe-the-event-flags)).
+- [ ] Test what's still hypothesized in the game: bits 4 to 7 of a recruitment byte after an army battle, the castle's levels 3 and 4, the card game's times at 0x1E18, and more event flags.
+- [ ] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks.
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
 
 ## Later candidates

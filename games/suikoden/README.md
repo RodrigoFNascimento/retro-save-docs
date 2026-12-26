@@ -8,7 +8,7 @@ Record the release each experiment uses. Two North American releases share the s
 
 | Release | Serial | Redump entry | Data track's CRC-32 | Used in experiments |
 | --- | --- | --- | --- | --- |
-| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E019 |
+| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E020 |
 | North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | None |
 
 The disc image used in every experiment matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
@@ -36,13 +36,37 @@ Each source below is cited for what it provides. Nothing from a source counts as
 
 ### Mechanics
 
-These GameFAQs guides are found but not read yet. They should say which facts the save has to record:
+These GameFAQs guides were read for the facts that the save has to record:
 
-- [Character Recruitment FAQ](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/13944) and [Recruitment Guide](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/57391)
-- [Character Endings Guide](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/31959)
-- [Special Item FAQ](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/4225)
+- [Recruitment Guide](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/57391), by Hobson. The [Character Recruitment FAQ](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/13944) wasn't read.
+- [Character Endings Guide](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/31959), by ProjectEoj
+- [Special Item FAQ](https://gamefaqs.gamespot.com/ps/198843-suikoden/faqs/4225), by ZyXx
 
 The [GameFAQs cheats page](https://gamefaqs.gamespot.com/ps/198843-suikoden/cheats) lists no GameShark codes. One tip there says that Suikoden II can tell whether you took 100 potch from an armor stand in Gregminster castle, which suggests that the save holds a flag for that treasure.
+
+### Facts from the guides
+
+This table says where the save records each fact that the guides mention. The offsets come from this project's evidence, not from the guides. [Event flags](event-flags.md) has each flag's status.
+
+| Fact | Where the save records it |
+| --- | --- |
+| Who joined, and who is gone for good | The [recruitment bytes](save-layout.md#recruitment) |
+| Castle size, which decides when many characters can join | 0x2B8 |
+| Hugo's old books | 0x2B9 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
+| Ivanov's paints | 0x2BB, and flag 0x441 bit 2 for the finished painting ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
+| Window and sound settings given | Flag 0x438 |
+| Favors for Sarah, and the stew for Lester | Flags 0x4B7 bits 0 to 4, and 0x4B6 bit 2 |
+| Lotte's cat, Zen's seeds, and Leon's letter | Flags 0x43F bit 5, 0x4B6 bit 1, and 0x439 bit 4 |
+| Bits won from Marco, and Georges's game | Flags 0x4B6 bits 5 to 7, and 0x4B7 bits 5 to 7. The best times are at 0x1E18 |
+| Chests | One flag each, such as those of the runes, books, and paints that the guides place |
+| Quincy's 80 recruits, and the 108 Stars | Nothing of its own: the scripts count the recruitment bytes |
+| Eikei and Rubi, who ask for a level | Nothing of its own: the scripts read the level in the character record |
+| Each character's ending | No byte found. The guide lists one ending for each, so the recruitment bytes may be enough; this isn't tested |
+
+The disc disagrees with the recruitment guide in two places ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)):
+
+- **Rubi.** The guide asks for Kirkis at level 40. The script asks for level 35.
+- **Antonio.** The guide says to stay at the inn three times. No byte counts the stays: each time you talk to Marie, the script has 1 chance in 9 to ask for a cook. Clive's place in Rikon is a draw too, 1 in 3 each time you enter, at castle level 4.
 
 ### Not read
 

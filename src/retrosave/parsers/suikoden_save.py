@@ -547,7 +547,10 @@ class SuikodenSave(KaitaiStruct):
             self.text_state = self._io.read_u2le()
             self.unknown_2b6 = self._io.read_bytes(2)
             self.castle_level = self._io.read_u1()
-            self.unknown_2b9 = self._io.read_bytes(59)
+            self.books_given = self._io.read_u1()
+            self.paints_before = self._io.read_u1()
+            self.paints_given = self._io.read_u1()
+            self.unknown_2bc = self._io.read_bytes(56)
             self.shop_items = []
             for i in range(24):
                 self.shop_items.append(self._io.read_u1())

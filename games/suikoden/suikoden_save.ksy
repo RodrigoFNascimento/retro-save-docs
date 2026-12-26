@@ -199,11 +199,30 @@ types:
           The castle's level, 0 without a castle, up to 4. Recruiting raises
           it at 25, 45, and 90 characters (E017). Only the step at 25 was
           tested (E018).
-      - id: unknown_2b9
-        size: 0x3b
+      - id: books_given
+        type: u1
+        -status: verified
+        doc: |
+          The old books that the library has: bit 0 for Old Book Vol. 1, up to
+          bit 7 for Vol. 8. Bits 1 and 7 were tested (E020).
+      - id: paints_before
+        type: u1
+        -status: verified
+        doc: |
+          paints_given as it was when the painting program last started
+          (E020).
+      - id: paints_given
+        type: u1
+        -status: verified
+        doc: |
+          The paints that the painter has: bit 0 for item 0x63, Red paint, up
+          to bit 6 for item 0x69, Pink paint. The game sets bit 7 when he has
+          all seven. Bits 1, 6, and 7 were tested (E020).
+      - id: unknown_2bc
+        size: 0x38
         -status: unknown
         doc: |
-          No code found that uses it (E017).
+          No code found that uses it (E017, E020).
       - id: shop_items
         type: u1
         repeat: expr

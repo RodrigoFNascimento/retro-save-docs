@@ -1,8 +1,8 @@
 # Save layout: Suikoden
 
-Version 1, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and wasn't tested; see [Versions](README.md#versions).
+Version 2, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and wasn't tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.5% of the save's bytes as verified, 39.9% as hypothesized, and 18.6% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.6% of the save's bytes as verified, 39.9% as hypothesized, and 18.5% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
 
@@ -80,7 +80,10 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x2A4 | 1 | How many shared party items there are, 7 at most | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x2A5 | 7 | IDs of the shared party items | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x2B8 | 1 | Castle level: 0 without a castle, up to 4. The code raises it to 2 at 25 characters recruited, if flag 0x423 bit 1 is set, to 3 at 45, and to 4 at 90 | Verified for the step to 2 ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
-| 0x2B9 | 0x3B | No code found that uses it ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Unknown |
+| 0x2B9 | 1 | Old books given to the library, bit 0 for Vol. 1 to bit 7 for Vol. 8 | Verified for bits 1 and 7 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)); the rest hypothesized |
+| 0x2BA | 1 | 0x2BB as it was when the painting program last started | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
+| 0x2BB | 1 | Paints given to the painter: bits 0 to 6 for red, blue, yellow, green, white, black, and pink, and bit 7 for all seven | Verified for bits 1, 6, and 7 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)); the rest hypothesized |
+| 0x2BC | 0x38 | No code found that uses it ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) | Unknown |
 | 0x2F4 | 0x18 | Items that the shops you opened sell: item ID's byte is ID div 8, and its bit ID mod 8. No code was found that reads it | Verified for items 0x19 and 0x1A ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized |
 | 0x30C | 9 | No code found that uses it | Unknown |
 | 0x315 | 0xB2 | Castle vault: how many of each item it holds, 1 byte each, at 0x314 plus the item's ID | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
@@ -218,10 +221,10 @@ The byte at 0x286 picks the zone, and the byte at 0x284 the area. The files and 
 
 - What reads the shops' bits, and the unknown bytes above.
 - What bit 7 of the area byte means.
-- Why 0x1E10 went to 0 in RAM when the window menu opened in E018's test.
+- Why 0x1E10 went to 0 in RAM after the window menu opened in E018's test, and after the painter spoke again in E020's.
 - Most event flags' meanings, which come from reading their events and weren't run.
 - Whether the first North American release has the same layout.
 
 ## Changes
 
-- **Version 1, 2026-12-26.** The first version.
+- **Version 2, 2026-12-26.** The first version.
