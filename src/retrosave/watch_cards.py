@@ -6,7 +6,8 @@ Usage:
 Each time a card file in MEMCARDS changes, the script waits until the file has
 been quiet for --settle seconds, then copies it to DEST as NNN-LABEL.mcd, with
 the next free number. It copies every change, because one save can reach the
-file in more than one write. Type a new label and press Enter at any time to
+file in more than one write. A change only to the last directory frame, which
+games rewrite when they check the card, makes no copy. Type a new label and press Enter at any time to
 set the label for the next copies. Each copy is also recorded in
 DEST/watch-log.tsv.
 """
@@ -24,11 +25,20 @@ from datetime import datetime
 from pathlib import Path
 
 from retrosave.compare_saves import count_changed
-from retrosave.psx_memcard import CARD_SIZE
+from retrosave.psx_memcard import BLOCK_SIZE, CARD_SIZE, FRAME_SIZE
 
 LOG_NAME = "watch-log.tsv"
 LOG_HEADER = "time\tcopy\tsource\tbytes\tchanged_from_previous\n"
 _NUMBERED = re.compile(r"^(\d{3,})-")
+
+
+def without_last_frame(data: bytes) -> bytes:
+    """The card's bytes without the last frame of its directory block.
+
+    Harvest Moon and Suikoden rewrite this frame, card offsets 0x1F80 to
+    0x1FFF, when they check a card. It holds no save.
+    """
+    return data[: BLOCK_SIZE - FRAME_SIZE] + data[BLOCK_SIZE:]
 
 
 def clean_label(text: str) -> str:
@@ -51,7 +61,8 @@ class CardCopier:
     """Copy card files to a folder when their bytes change.
 
     The copier remembers the last bytes it saw for each source file, so a
-    write that leaves the card unchanged makes no copy.
+    write that leaves the card unchanged makes no copy. Nor does a write that
+    changes only the last directory frame.
     """
 
     def __init__(self, dest: Path, label: str = "unlabeled", out=None) -> None:
@@ -87,6 +98,13 @@ class CardCopier:
         data = source.read_bytes()
         previous = self._last.get(source)
         if previous == data:
+            return None
+        if (
+            previous is not None
+            and len(previous) == len(data)
+            and without_last_frame(previous) == without_last_frame(data)
+        ):
+            self._last[source] = data
             return None
 
         self.dest.mkdir(parents=True, exist_ok=True)

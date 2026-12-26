@@ -85,3 +85,26 @@ def test_empty_label_keeps_the_current_one(tmp_path):
     copier = CardCopier(tmp_path, "start", out=io.StringIO())
     assert copier.set_label(" ?? ") is None
     assert copier.label == "start"
+
+
+def test_card_check_frame_alone_makes_no_copy(tmp_path):
+    source = tmp_path / "GAME_1.mcd"
+    dest = tmp_path / "cards"
+    copier = CardCopier(dest, "save", out=io.StringIO())
+    data = bytearray(_card(0xFF))
+    source.write_bytes(bytes(data))
+    assert copier.copy_if_changed(source) is not None
+
+    data[0x1F80:0x2000] = bytes(0x80)
+    source.write_bytes(bytes(data))
+    assert copier.copy_if_changed(source) is None
+
+    # The bytes on each side of the frame still count as a change.
+    data[0x1F7F] = 0
+    source.write_bytes(bytes(data))
+    assert copier.copy_if_changed(source).name == "002-save.mcd"
+    data[0x2000] = 0
+    source.write_bytes(bytes(data))
+    copy = copier.copy_if_changed(source)
+    assert copy.name == "003-save.mcd"
+    assert copy.read_bytes() == bytes(data)
