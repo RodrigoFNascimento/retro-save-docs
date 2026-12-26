@@ -1,7 +1,8 @@
 """Read pixels from an emulator's PNG screenshot, without Pillow.
 
 PCSX-Redux saves its screenshots as 8-bit RGBA PNG files. This module decodes
-8-bit RGB and RGBA PNG files that aren't interlaced, which covers them.
+8-bit RGB and RGBA PNG files that aren't interlaced, which covers them. It
+also joins screenshots into one contact sheet.
 """
 
 from __future__ import annotations
@@ -98,3 +99,38 @@ def decode_png(data: bytes) -> Image:
         raise PngError(f"the image data doesn't decompress: {error}") from error
     channels = CHANNELS[color]
     return Image(width, height, channels, _unfilter(raw, width, height, channels))
+
+
+def encode_png(image: Image) -> bytes:
+    """Encode an image as a PNG file, with no row filters."""
+    stride = image.width * image.channels
+    raw = b"".join(
+        b"\0" + image.pixels[row * stride : (row + 1) * stride] for row in range(image.height)
+    )
+    color = next(kind for kind, count in CHANNELS.items() if count == image.channels)
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    header = struct.pack(">IIBBBBB", image.width, image.height, 8, color, 0, 0, 0)
+    return PNG_SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def contact_sheet(images: list[Image], columns: int = 4) -> Image:
+    """Join images in reading order on one RGB sheet, each in a cell of the largest one's size."""
+    if not images or columns < 1:
+        raise PngError("a contact sheet needs at least one image and one column")
+    columns = min(columns, len(images))
+    width, height = max(i.width for i in images), max(i.height for i in images)
+    rows = -(-len(images) // columns)
+    stride = columns * width * 3
+    out = bytearray(stride * rows * height)
+    for number, image in enumerate(images):
+        left, top = number % columns * width * 3, number // columns * height
+        size = image.width * image.channels
+        for y in range(image.height):
+            line = image.pixels[y * size : (y + 1) * size]
+            start = (top + y) * stride + left
+            for channel in range(3):
+                out[start + channel : start + image.width * 3 : 3] = line[channel :: image.channels]
+    return Image(columns * width, rows * height, 3, bytes(out))

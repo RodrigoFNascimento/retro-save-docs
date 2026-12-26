@@ -175,7 +175,7 @@ An event can close one box and open the next after a pause, and `close` stops in
 
 Put a sequence's steps and reads in one call. Each call starts `uv` and connects to the emulator again, so a loop of calls with one press each is slow, and each call's output costs tokens. To press until a text box closes, use the `close` step. When a script must decide between presses in another way, call `ReduxClient` from one Python script instead of `redux-control` in a shell loop.
 
-To look at many screenshots, tile them into one contact sheet, such as four across, with `uv run --with pillow`, and read the sheet once. In E069, one sheet of 14 screenshots showed the whole ending's text, in reading order, where 14 separate images would have cost 14 reads ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
+To look at many screenshots, tile them into one contact sheet with `contact_sheet` from `retrosave.screen`, which needs no Pillow, and read the sheet once. In E069, one sheet of 14 screenshots showed the whole ending's text, in reading order, where 14 separate images would have cost 14 reads ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
 
 To find the spot where a button opens something, such as a chest, script a search: steer to each point of a small grid, face each direction, take a screenshot, press the button, and take another. A screen that changes in more than a few percent of its bytes marks the spot. Compare the decompressed pixel data, not the PNG files. Pillow isn't one of the project's dependencies, but Python's `zlib` can decompress a PNG's pixel data, and a short script can crop and enlarge a part of a screenshot, such as a row of hearts, so that you can count it. These scripts stay in `local/`.
 
@@ -199,7 +199,7 @@ To read more than 4 bytes from a script, such as a 0x30-byte animation block, ca
 
 The save image isn't one block in RAM: each region has its own address. Harvest Moon's animals, from image offset 0, are at 0x800742EC, but the farmer's hands and the coop's eggs aren't at 0x800742EC plus their image offset, and reading them there gave wrong bytes. Find each region's address from a field you already know in it, such as the farmer's position for the player, before you read its other fields ([E071](../games/harvest-moon-back-to-nature/evidence-log.md#e071-load-saves-with-a-held-farm-action-and-with-animal-flag-bits-set)).
 
-The project has no image library, so a script can't crop or enlarge a screenshot. To see a small part of the screen, take the screenshot and read it whole, or compare boxes with `load_card.difference`.
+`retrosave.screen` can decode, join, and encode screenshots, but not crop or enlarge one. To see a small part of the screen, take the screenshot and read it whole, or compare boxes with `load_card.difference`.
 
 Don't write an item into a character's hands that the game didn't put there itself. In Harvest Moon, the farmer stopped answering the D-pad after X with a basket written into his hands, and a later test had to start again from a save state ([E044](../games/harvest-moon-back-to-nature/evidence-log.md#e044-load-a-save-with-the-clock-and-estates-other-fields-edited)).
 
@@ -292,6 +292,16 @@ uv run build-card local/games/suikoden/cards/004-first-save.mcd -o local/games/s
 An edit is an offset from the start of the save, then `=` and hex bytes, `=u8:`, `=u16:`, or `=u32:` and a number, `+` and a mask of bits to set, or `-` and a mask of bits to clear. `--in-place` edits the card's own save, which leaves one save for `load-card` to pick. `--add` keeps the original and adds an edited copy, once for each time you give it; change the level at 0x208 to tell the copies apart in the load menu. The script never writes over the base card.
 
 To run an event from Suikoden's scripts, set the area, the screen, and the position, and make its conditions true. Take the area byte from [the table of places](../games/suikoden/README.md#places), not from the file's name: three cards of [E012](../games/suikoden/evidence-log.md#e012-run-a-story-event-a-chest-and-a-recruitment) loaded the wrong place before the table was found. An event's record in the area file starts with its position, two 16-bit values, and a trigger without condition 5 starts by itself. Condition 5 waits for a press.
+
+### Watch the save in RAM
+
+`probe-save` runs steps in PCSX-Redux, and after each one prints the bytes of the save's copy in RAM that changed, by save offset. It supports Suikoden. Load a card first, then page through an event:
+
+```powershell
+uv run probe-save --game suikoden --card e016-dies --sheet local/scratch/suikoden/sheet.png shot UP:8 talk:30 shot
+```
+
+The steps are [`redux-control`'s](#drive-pcsx-redux) buttons, `wait`, `save`, and `load`, and also `shot`, which takes a screenshot, and `talk:N`, which presses X N times with 60 frames between, and takes a screenshot after every 10. `--card` compares the first read with that card's save, so that you see what loading it changed. `--sheet` joins the screenshots, four across, into one PNG. Bytes that change all the time, such as Suikoden's screen fade, are left out unless you give `--all`. In a menu, `talk` can change a setting, so page only through text.
 
 ### Snapshot RAM
 
