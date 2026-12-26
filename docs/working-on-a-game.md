@@ -1,0 +1,46 @@
+# Working on a game
+
+This guide is the routine an AI agent follows when the user says "work on GAME". You choose the work, do it, and keep going until only the user can move it forward. [Methodology](methodology.md) says how to run the experiments themselves.
+
+## Start
+
+1. Run `git status` and `git log --oneline -5`. If a session that stopped early left changes, read them, then finish and commit them or explain why you don't.
+2. Search [the roadmap](roadmap.md) for the game's open items, marked `- [ ]`.
+3. Read the game's `README.md`, and in its evidence log only the entries that the next item cites.
+
+If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's.
+
+## Repeat for each item
+
+1. **Choose.** Take the first open item that you can do without the user. Prefer one that unblocks others. If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item.
+2. **Try the cheapest source of evidence first:** saves, dumps, and logs you already have; then the disc's data and the game's code; then an automated emulator run; and last, a request to the user.
+3. **Do it.** Write down the values you expect before each test. After two attempts at the same obstacle fail for the same reason, record what you tried and move to another item.
+4. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item.
+5. **Test and commit.** Run the full test suite in parallel parts, then commit, one commit per topic.
+6. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
+7. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Skip lessons that only repeat an existing rule.
+
+## When to ask the user
+
+Collect the questions and requests that come up, and keep working on whatever doesn't depend on them. Stop when every open item depends on the user. Then send one message that lists everything you need, each with exact steps. Typical needs are:
+
+- A disc image, a first save, or play that edited saves and the emulator can't replace.
+- Software to install, with whether it needs administrator rights.
+- A choice that changes what the project covers or publishes.
+- A result that contradicts a field marked verified, when the evidence can't settle it.
+
+Don't ask for permission to commit, push, write lessons, start subagents, or go on to the next item. The user has given it.
+
+## Keep the cost down
+
+- Write long output, such as disassembly, whole reports, and test logs, to a file under `local/scratch/GAME_NAME/`, then search it. Print only what you need to decide the next step.
+- Batch commands that don't depend on each other into one call.
+- Work on one item at a time. Use a subagent when a search or a long read would fill your context with text you need only a summary of, or when a mechanical job suits a cheaper model. Don't use one for work that takes a few calls.
+- Never let two agents edit the same files, or control the same emulator, at once.
+- Keep messages to the user short: what changed, what it means, and what you need.
+
+## When to change sessions
+
+The repository is the handoff: a new session must be able to continue from it alone. Commit first, so that a usage limit or a closed session loses at most one item's work.
+
+Move to a new session when an item is finished and either the next one needs little of what you've read, or your context has been summarized. Stay when the next item builds on details you haven't written down, or write them down first. The new session's brief needs only the game, the next item, and anything that isn't in the repository, such as local files.

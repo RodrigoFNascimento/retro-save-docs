@@ -8,9 +8,11 @@ Retro save docs documents the save file layouts of older console games that have
 
 The project contains documentation and small Python scripts that support it. Add a script only when its roadmap item is started. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts.
 
+When the user asks you to work on a game, follow [Working on a game](docs/working-on-a-game.md). You choose the next item, and you continue until you need the user.
+
 ## Project map
 
-- `docs/`: project-wide guides: background, method, emulator setup, tooling, data policy, roadmap, and candidate games.
+- `docs/`: project-wide guides: background, method, the routine for working on a game, emulator setup, tooling, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md`, `evidence-log.md`, the `save-layout.md` write-up, and the Kaitai Struct specs of its save.
 - `specs/`: Kaitai Struct specs of formats that many games share, such as the PlayStation memory card.
 - `src/retrosave/`: the Python scripts, with `pyproject.toml` and `uv.lock` at the root. `src/retrosave/parsers/` holds parsers generated from the specs; regenerate them with `compile-specs` instead of editing them.
@@ -41,7 +43,8 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Inspect the relevant existing files before editing them.
 - Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate. To find the open items, search the roadmap for `- [ ]` and its `##` headings instead of reading it whole: its finished items run to hundreds of characters, and the whole file came back as 57 KB of output.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
-- Commit finished work without asking, once the tests pass, in one commit per topic. Ask before you push.
+- Commit finished work without asking, once the tests pass, in one commit per topic. Push when you judge that the work is ready, after you check that it holds nothing that the data rules forbid: the repository is public.
+- Use subagents when they save time or tokens, as [Working on a game](docs/working-on-a-game.md#keep-the-cost-down) describes.
 - Write commit messages in the Conventional Commits format.
 - Every text file uses LF line endings, as `.gitattributes` sets.
 - When a script writes Windows paths into a file, use raw strings or forward slashes. In a Python string, a path such as `src\retrosave` holds a carriage return instead of `\r`. Check edited files for stray carriage returns.
@@ -52,4 +55,4 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 
 ## Lessons learned
 
-Keep what you learn in the repository, not in a tool's private memory. When you finish a roadmap item, list what you learned, name the file each lesson belongs in, and ask the user before writing or committing the lessons. Among the lessons, include ways to make the process more efficient and use fewer tokens: steps you repeated by hand that a script or a tool option could do, calls you could have batched, output you read in full that a summary would have covered, and experiments you had to run again. For each, say whether it is a note in the docs or a change to a script, which needs its own roadmap item.
+Keep what you learn in the repository, not in a tool's private memory. When you learn something that would save a later session time or prevent a mistake, write it in the file it belongs in and commit it, without asking. Look for ways to make the process more efficient and use fewer tokens: steps you repeated by hand that a script or a tool option could do, calls you could have batched, output you read in full that a summary would have covered, and experiments you had to run again. Make the improvement when it's small, and record it in the docs. When it's a new script, or it would interrupt the current item, add a roadmap item for it.
