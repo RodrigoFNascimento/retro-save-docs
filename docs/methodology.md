@@ -28,6 +28,7 @@ Gather what's already known, and cite every source in the game's `README.md`:
 
 - **Cheat codes.** Each GameShark or Action Replay code is a memory address and a value, so codes such as "maximum money" tell you where the running game keeps that value.
 - **Guides and FAQs.** They explain the mechanics: thresholds, events and their conditions, and rules. They tell you which fields the save should contain.
+- **Offsets from different places.** A list of card offsets and a list of RAM addresses check each other. If many of their fields sit at one constant distance, the save probably copies that part of RAM. For Suikoden, that distance held for 78 character records, and the first save confirmed it ([E003](../games/suikoden/evidence-log.md#e003-match-ram-to-the-first-save)).
 - **Memory maps and related games.** Maps of the game's memory, or of a remake or sequel, suggest what to look for, even when their addresses don't apply.
 - **Decompilations.** A decompilation of the same release can show the save's structure and checksum directly. Check which release it matches, cite it, and summarize what it shows; never copy its code. Its record types can also tell you how to fill an empty record, such as an animal the farm doesn't have yet ([E019](../games/harvest-moon-back-to-nature/evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)).
 
@@ -61,6 +62,8 @@ If the emulator can't dump memory, use known addresses instead. Read a value suc
 
 Find out whether the game protects its save with a checksum, which bytes it covers, and how it's computed. Test common methods, such as sums and CRC variants, against several saves. You need the checksum before step 6, because the game rejects edited saves whose checksum doesn't match.
 
+If simple sums don't match, don't widen the search: a search over many ranges and CRCs finds matches by chance. Without a decompilation, read the game's own code. Take the RAM dump while the game shows that it saved, so the save code is still loaded, and disassemble around each instruction that stores to the checksum's offset. For Suikoden this gave the sum, the range it covers, and the use of a backup copy in one pass ([E004](../games/suikoden/evidence-log.md#e004-find-the-checksum)).
+
 To confirm a checksum, make one edit, such as a new money value, in three copies of a save, and load each in the game:
 
 1. One with every checksum fixed. The game should load it and show the edited value.
@@ -92,6 +95,8 @@ Before you plan new play, read the bytes you're interested in across every card 
 For Harvest Moon, build each edited card with [`card-fields edit`](tooling.md#edit-and-show-save-fields-by-name), and read the results with `card-fields show` from the saved card or from RAM. Keep the commands in the evidence log's change. A scratch script that writes bytes at offsets gets copied from one experiment to the next, and reading RAM at a guessed address gave wrong bytes in E071.
 
 For each hypothesis, such as "bit 3 of this byte marks the second power berry", change the bytes in a copy of the save, fix the checksum, load the save, and check what the game shows. A field becomes verified only after this check, or after a reproducible experiment that leaves no other explanation.
+
+Put several edited saves on one card, beside the untouched original, so that one card tests them all. Copy the save's blocks and directory frames, and change the number at the end of the filename if the game keeps several files. Give each save a different value in a field that the load menu shows, to tell them apart there. In Suikoden, five edited saves with their own header levels fit beside the original on one card ([E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)). Start the game from the disc for each run, not from a save state, so that it reads the card you built.
 
 To find a field's size, set a byte that only the larger size would read. For example, set a money value's fourth byte to 1 and its low bytes to 100. If the game shows 100, the field is 3 bytes or fewer; Harvest Moon showed its maximum, 9,999,999, so it reads all 4 ([E015](../games/harvest-moon-back-to-nature/evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields)).
 
@@ -197,7 +202,8 @@ To write a version's Changes entry, list the experiments since the last version 
 
 Most of a save exists from the first day, so early-game experiments cover a lot. For later content, use these shortcuts:
 
-- **Save states:** branch many experiments from one state without replaying.
+- **Save states:** branch many experiments from one state without replaying. A DuckStation state also holds the whole of RAM, compressed with Zstandard, so you can compare states made earlier without opening the emulator ([E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states)).
+- **Event scripts:** read the game's scripts from the disc before you plan to play through the story. Find the code that sets a known flag in a RAM dump. If it reads the flag's number from a stream of bytes, it's a script command, and the scripts list every flag the story uses. Suikoden's flags work this way ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
 - **Cheat codes:** jump forward by setting the year, affection, or money. The resulting state can be inconsistent, but it shows where a value is stored.
 - **Edited saves:** set flags directly, without reaching the event.
 - **Rollovers:** to test what happens when a season or year changes, write the last day of the period into the clock in RAM, then sleep and save. Harvest Moon cleared its first-year flag this way, without a year of play ([E022](../games/harvest-moon-back-to-nature/evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500)).
@@ -238,4 +244,4 @@ Save files stay out of the repository. The log describes them well enough for so
 - **Trusting a decompilation's names.** A name describes what the decompiler's author guessed, not what the field does in the game. Harvest Moon's "ending tracks" are the library's bookshelves: the zones of kind 35 that call the tracks' code all sit in the library. Before you design an experiment, find where the game reads the field, such as the zone kinds in the disc's area data, and test it there ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
 - **Predicting a branch from part of its inputs.** Before you predict which branch a rule takes, read every input of every condition in the base save, and look for values exactly on a threshold. In E069, the ending's route read 13, not the 12 expected, because two villagers' friendship was exactly 50 and the rule tests under 50 ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
 - **Trusting an edited value after the load.** A game can rewrite a field as it loads a save, from another field. Harvest Moon set a chicken's kind from its age, so an edited chicken of 5 days loaded as a chick. Read the record in RAM after the load, and compare your results with that, not with what you wrote ([E028](../games/harvest-moon-back-to-nature/evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)).
-- **Reading a card change at boot as a save.** Booting a game can change the card file outside its save: booting Harvest Moon rewrote card offsets 0x1F80 to 0x1FFF, the last directory frame, outside the save. `watch-cards` copies that write too, so compare the save itself, not the whole card.
+- **Reading a card change at boot as a save.** Booting a game can change the card file outside its save: booting Harvest Moon rewrote card offsets 0x1F80 to 0x1FFF, the last directory frame, outside the save. `watch-cards` skips a change to that frame alone, but another tool may not, so compare the save itself, not the whole card.

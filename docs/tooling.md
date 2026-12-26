@@ -104,7 +104,7 @@ On the Harvest Moon card copies and dumps of E002 to E005, `compare-saves` gave 
 
 ### Watch the memory cards
 
-`watch-cards` watches an emulator's memory card folder, and copies a card to your `cards/` folder each time the card changes. It copies every change, because one save can reach the card file in more than one write (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). A write that leaves the card's bytes unchanged makes no copy.
+`watch-cards` watches an emulator's memory card folder, and copies a card to your `cards/` folder each time the card changes. It copies every change, because one save can reach the card file in more than one write (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). A write that leaves the card's bytes unchanged makes no copy. Nor does a write that changes only card offsets 0x1F80 to 0x1FFF, the last directory frame, which holds no save. Suikoden rewrote it several times each session, which made 30 useless copies in the runs of [E006](../games/suikoden/evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), and [E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size) before the script skipped it.
 
 Start it before you play, with the game's card and the label for the first save:
 
@@ -129,7 +129,7 @@ On a scratch folder, `watch-cards` copied the Harvest Moon card copies `001-firs
 
 ### Identify a disc image
 
-`identify-disc` reports what you need to match a disc image against [Redump](http://redump.org/): the file's size, its CRC-32, MD5, and SHA-1, its sector format and sector count, the volume identifier, and the file that `SYSTEM.CNF` boots, with the serial that the file's name gives. It reads the sectors and the ISO 9660 file system as the [psx-spx CDROM disk format](https://psx-spx.consoledev.net/cdromformat/) describes them.
+`identify-disc` reports what you need to match a disc image against [Redump](https://redump.info/): the file's size, its CRC-32, MD5, and SHA-1, its sector format and sector count, the volume identifier, and the file that `SYSTEM.CNF` boots, with the serial that the file's name gives. It reads the sectors and the ISO 9660 file system as the [psx-spx CDROM disk format](https://psx-spx.consoledev.net/cdromformat/) describes them.
 
 Give it the disc's data track, such as a `.bin` or `.iso` file:
 
@@ -139,7 +139,7 @@ uv run identify-disc local/games/GAME_NAME/disc/IMAGE.bin
 
 The checksums cover the whole file as it is, because Redump lists checksums of raw tracks. The script tells raw 2,352-byte sectors, whose first sector starts with the CD sync pattern, from 2,048-byte user data sectors, whatever the file's extension. A converted image with 2,048-byte sectors still gives its serial, but its checksums won't match Redump's.
 
-The serial comes from the boot file's name, such as `SLUS_011.15` for SLUS-01115. The disc doesn't store it as such, so confirm it with the Redump entry that the CRC-32 finds. When the boot file's name doesn't follow that pattern, the script warns and gives no serial.
+The serial comes from the boot file's name, such as `SLUS_011.15` for SLUS-01115. The disc doesn't store it as such, so confirm it with the Redump entry that the CRC-32 finds. A serial can also cover more than one release: both North American releases of Suikoden are SLUS-00292, and only the checksums tell them apart ([E001](../games/suikoden/evidence-log.md#e001-identify-the-disc)). When the boot file's name doesn't follow that pattern, the script warns and gives no serial.
 
 On the Harvest Moon disc image, `identify-disc` gave the same size, sector count, checksums, volume identifier, and boot line as [E006](../games/harvest-moon-back-to-nature/evidence-log.md#e006-identify-the-disc), and the serial SLUS-01115.
 

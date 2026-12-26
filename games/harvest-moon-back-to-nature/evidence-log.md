@@ -1385,12 +1385,12 @@ Replace the following placeholders:
 - **Date:** 2026-12-08
 - **Release:** North America, SLUS-01115 (see the README)
 - **Starting point:** the disc image used in E001 to E005.
-- **Change:** none. The image was read with a short Python script: its checksums were computed over the whole file, and `SYSTEM.CNF` was read through the disc's ISO 9660 file system. The checksums were then searched on [Redump](http://redump.org/).
+- **Change:** none. The image was read with a short Python script: its checksums were computed over the whole file, and `SYSTEM.CNF` was read through the disc's ISO 9660 file system. The checksums were then searched on [Redump](https://redump.info/).
 - **Bytes changed:** none; this is an identification, not a pair. Results:
   - The image is 213,954,384 bytes: 90,967 raw sectors of 2,352 bytes, each starting with the CD sync pattern. The first sector's header marks it Mode 2.
   - CRC-32 `b0e8f078`, MD5 `424f9fbda58e95f597e39b4bdde239b1`, SHA-1 `cb26381fa1336bdd15f07469e59f1143ccf37b03`.
   - `SYSTEM.CNF` boots `cdrom:\\SLUS_011.15;1`, with two backslashes. The volume identifier is `HARVESTMOON`.
-  - A Redump search for the CRC-32 returns one disc: [disc 86](http://redump.org/disc/86/), Harvest Moon: Back to Nature, USA, serial SLUS-01115, original edition, one track. Its size, sector count, CRC-32, MD5, and SHA-1 all match the image.
+  - A Redump search for the CRC-32 returns one disc: [disc 86](https://redump.info/disc/86), Harvest Moon: Back to Nature, USA, serial SLUS-01115, original edition, one track. Its size, sector count, CRC-32, MD5, and SHA-1 all match the image.
 - **Conclusion:** every experiment so far used the North American original release, SLUS-01115, as Redump disc 86 records it (status: verified).
 
 ## E005: Spend 200G, then save

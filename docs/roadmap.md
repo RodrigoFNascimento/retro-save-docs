@@ -34,9 +34,14 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [ ] Let `card-fields show ram` read the villager records from the game's live records, at RAM 0x80076220, 0x1D4 bytes each, with the friendship at byte 2, the affection at byte 4, and the flags at byte 0x1E. E073's scratch script typed these offsets by hand.
 - [ ] Add a `save-diary --nights N` option that sleeps N nights in a row and prints chosen fields before and after each night, stopping with a screenshot when a morning event takes the farmer out of the house. E073 wrote this loop as a scratch script.
 
+- [x] Skip changes to the last directory frame in `watch-cards`, so that checking a card makes no copies ([Watch the memory cards](tooling.md#watch-the-memory-cards)).
+- [ ] Write a script that builds a card of edited saves from a list of field edits, for any game with a spec: copy the original's blocks and directory frames, number the filenames, recompute the checksums, and check the result. [E006](../games/suikoden/evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), and [E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size) each used a scratch copy of the same builder.
+- [ ] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states.
+- [ ] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet.
+
 ## Harvest Moon: Back to Nature
 
-- [x] Identify the release: record the disc serial and the disc image's checksum, and match them against a disc database such as [Redump](http://redump.org/).
+- [x] Identify the release: record the disc serial and the disc image's checksum, and match them against a disc database such as [Redump](https://redump.info/).
 - [x] Collect existing knowledge: cheat codes, guides, and related memory maps.
 - [x] Isolate the save on the memory card and record its size.
 - [x] Match the game's memory to the save.
@@ -111,12 +116,16 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Document the basic fields that the first save shows: money, the party, and the character records ([E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states)).
 - [x] Confirm the hero's name, money, the party, and the main fields of the character record by editing a save ([E007](../games/suikoden/evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)).
 - [ ] Find where the game shows the 178 item bytes, and confirm them. They aren't the item menu's "Party item" list ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)), so look for a warehouse later in the game.
-- [ ] Confirm the recruitment bytes, their count, and their values, with a save made after a character is recruited.
+- [x] Find the code that changes the flags and the recruitment bytes ([E010](../games/suikoden/evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)).
+- [ ] Work out the script commands from their two handler tables: each command's length and what it does.
+- [ ] Write a script that reads the event scripts from the disc, and lists each flag and recruitment byte they set, clear, or test, by area.
+- [ ] Set up PCSX-Redux for Suikoden: boot the disc, load a card, and recognize the title and load menus.
+- [ ] Confirm a sample of the flags and recruitments in PCSX-Redux: load an edited save placed just before the event, run it, and compare RAM before and after.
 - [x] Confirm the location and the header's place ([E009](../games/suikoden/evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)).
 - [ ] Confirm the play time at 0x1E10, by saving again after loading an edited one.
 - [ ] Find where the save keeps the "Party item" list.
 - [ ] Publish version 1 of the spec and write-up.
-- [ ] Document the event and treasure flags, marking each one verified or hypothesized.
+- [ ] Document the event and treasure flags from the disc's scripts, marking each one verified or hypothesized.
 - [ ] Compare the first release, if you have its disc, and record how its layout differs.
 
 ## Later candidates
