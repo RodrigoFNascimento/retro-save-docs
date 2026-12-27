@@ -138,6 +138,22 @@ def test_main_prints_the_report_and_flags_missing_statuses(tmp_path, capsys):
     assert "Fields with no status:\n  tail" in capsys.readouterr().out
 
 
+def test_gaps_lists_what_is_not_verified_with_its_reason(tmp_path, capsys):
+    spec = tmp_path / "sample.ksy"
+    text = SPEC.replace("    size: 4\n    -status: unknown\n", "    size: 4\n    -status: unknown\n    -why: Nothing reads it.\n")
+    spec.write_text(text, encoding="utf-8")
+    assert spec_coverage.gap_sizes(measure(text)) == [
+        ("records[].value", 4, None),
+        ("records[].rest", 4, None),
+        ("tail", 4, "Nothing reads it."),
+        ("block.known", 2, None),
+    ]
+    assert spec_coverage.main([str(spec), "--gaps"]) == 0
+    out = capsys.readouterr().out
+    assert "tail" in out and "Nothing reads it." in out and "NEEDS WORK" in out
+    assert "header" not in out
+
+
 def test_every_field_of_the_harvest_moon_image_spec_has_a_status():
     spec = ROOT / "games" / "harvest-moon-back-to-nature" / "hmbtn_save_image.ksy"
     coverage = measure(spec.read_text(encoding="utf-8"))

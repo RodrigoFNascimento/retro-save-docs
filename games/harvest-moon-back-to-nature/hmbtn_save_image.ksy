@@ -419,6 +419,7 @@ types:
       - id: flags
         type: u4
         -status: hypothesized
+        -why: "The untested bits serve moments that a save made at the diary doesn't hold (E071)."
         doc: |
           Byte 0x34. The actor flags. E028 verified bit 0 fed today, bit 1
           talked to today, bit 4 fed yesterday, bit 5 trained today, bit 9
@@ -2002,6 +2003,7 @@ types:
       - id: happiness
         type: s4
         -status: hypothesized
+        -why: "Nothing in the game changes it (E067)."
         doc: |
           0 to 0xFFFF, in the decompilation. Kept through a load and a night
           (E045). It stays hypothesized because nothing in the game changes
@@ -2069,6 +2071,7 @@ types:
       - id: sound_sequence
         size: 2
         -status: hypothesized
+        -why: "Only a new game reads it, so a loaded save never uses it (E045)."
         doc: |
           Kept through a load and a night (E045). In the decompilation,
           only a new game reads it, to play the voice after the name is

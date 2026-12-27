@@ -6,7 +6,7 @@ The documentation is for people who build tools that read old saves, such as com
 
 ## Status
 
-Version 7 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), describing every byte of the save, with each field marked verified, hypothesized, or unknown. Version 2 of the second is published: [Suikoden (PlayStation)](games/suikoden/save-layout.md), with its main fields verified and part of the save still unknown. See [the roadmap](docs/roadmap.md) for what comes next.
+Version 7 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), describing every byte of the save, with each field marked verified, hypothesized, or unknown. Version 5 of the second is published: [Suikoden (PlayStation)](games/suikoden/save-layout.md), with 82.5% of its bytes verified and 14.6% still unknown. See [the roadmap](docs/roadmap.md) for what comes next.
 
 ## Why save layouts need documenting
 
@@ -33,9 +33,9 @@ Each game folder holds these files:
 
 Every documented field has one of these statuses:
 
-- **Verified:** confirmed by changing the field in a save and checking what the game shows, or by a reproducible experiment recorded in the evidence log.
+- **Verified:** confirmed by changing the field in a save and checking what the game shows, or by a reproducible experiment recorded in the evidence log. Bytes that a test shows the game doesn't use are verified as unused.
 - **Hypothesized:** consistent with the evidence so far, but not yet confirmed.
-- **Unknown:** the bytes change, but their meaning isn't known.
+- **Unknown:** nobody knows yet what the bytes mean, or whether the game uses them.
 
 Treat hypothesized fields as leads, not facts. For the full process, see [Methodology](docs/methodology.md).
 

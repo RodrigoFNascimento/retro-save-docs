@@ -1,6 +1,6 @@
 # Working on a game
 
-This guide is the routine an AI agent follows when the user says "work on GAME". You choose the work, do it, and keep going until only the user can move it forward. [Methodology](methodology.md) says how to run the experiments themselves.
+This guide is the routine an AI agent follows when the user says "work on GAME". You choose the work, do it, and keep going until [the game is finished](#when-a-game-is-finished) or only the user can move it forward. The goal is to understand the whole save. The roadmap is only the plan for it. [Methodology](methodology.md) says how to run the experiments themselves.
 
 ## Start
 
@@ -11,12 +11,24 @@ This guide is the routine an AI agent follows when the user says "work on GAME".
 
 If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's.
 
+## When a game is finished
+
+A game is finished when the save is understood, not when its roadmap items are checked off. All of these must be true:
+
+- Every byte is verified, or its field has a `-why` key that says why no experiment can settle it. "No code was found that uses it" isn't a reason. It's a prediction to test: when the test agrees, the bytes are verified as unused ([Methodology](methodology.md#7-write-up)).
+- `spec-coverage --gaps` shows no field that needs work.
+- The write-up names no value, bit, or case that an experiment could still test. A byte can count as verified while only some of its bits were tested, so read the write-up's tables too.
+
+When the roadmap has no open items left for a game, check these three points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all three hold. Otherwise, give the coverage and say what's left.
+
+Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
+
 ## Repeat for each item
 
-1. **Choose.** Take the first open item that you can do without the user. Prefer one that unblocks others. If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item.
+1. **Choose.** Take the first open item that you can do without the user. Prefer one that unblocks others. If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item. If no item is open, check [whether the game is finished](#when-a-game-is-finished), and add what's missing.
 2. **Try the cheapest source of evidence first:** saves, dumps, and logs you already have; then the disc's data and the game's code; then an automated emulator run; and last, a request to the user.
 3. **Do it.** Write down the values you expect before each test. After two attempts at the same obstacle fail for the same reason, record what you tried and move to another item.
-4. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item.
+4. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item. When part of the item stays open, or a field turns out to be unknown, add a new item for it before you check this one off. Name each field in backticks as the spec does, such as `unknown_2bc`: a test fails when a field that isn't verified has neither a `-why` key nor an open item that names it.
 5. **Test and commit.** Run the full test suite in parallel parts, then commit, one commit per topic.
 6. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
 7. **Make a new game findable.** After you push the first version of a game's `save-layout.md`, add the game to the repository's GitHub topics, which GitHub search matches: `gh repo edit --add-topic GAME_NAME`. Add its console too when it's the first game of that console. Use the short name people search for, such as `harvest-moon`, in lowercase with hyphens. A search finds a hyphenated topic only when it's typed with the hyphen: `harvest-moon save` found the repository, and `harvest moon save` didn't. GitHub allows 20 topics. Leave the games out of the repository's description, so that it doesn't need an update for each one.
@@ -24,7 +36,7 @@ If the game has no folder yet, read its entry in [Candidate games](candidate-gam
 
 ## When to ask the user
 
-Collect the questions and requests that come up, and keep working on whatever doesn't depend on them. Stop when every open item depends on the user. Then send one message that lists everything you need, each with exact steps. Typical needs are:
+Collect the questions and requests that come up, and keep working on whatever doesn't depend on them. Stop when every open item depends on the user, or the game is finished. Then send one message that lists everything you need, each with exact steps. Typical needs are:
 
 - A disc image, a first save, or play that edited saves and the emulator can't replace.
 - Software to install, with whether it needs administrator rights.

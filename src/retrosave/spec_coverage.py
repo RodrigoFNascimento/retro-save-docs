@@ -1,7 +1,7 @@
 """Report how much of a Kaitai Struct spec is verified, byte by byte.
 
 Usage:
-    spec-coverage SPEC [--fields]
+    spec-coverage SPEC [--fields | --gaps]
 
 Reads a .ksy spec and gives each byte it describes the status of the
 innermost field that covers it. A field's status comes from its `-status`
@@ -19,7 +19,10 @@ field covers is undescribed, and a field that covers bytes but has no
 
 The report lists each field of the spec's top-level seq with its offset,
 size, and byte counts, then the totals. With --fields, it lists each field
-that has a status, by path, instead of the top-level summary. It ends with
+that has a status, by path, instead of the top-level summary. With --gaps,
+it lists each field whose own status isn't verified, the most bytes first,
+with the reason in its `-why` key. A field keeps a `-why` key only when no
+experiment can settle it; the others still need work. The report ends with
 the fields that have no status, and exits with status 1 when there's one.
 
 The script reads only fixed layouts: sizes, positions, and repeat counts
@@ -59,6 +62,8 @@ class Coverage:
     # The path of each field that has a status, with the bytes it covers.
     fields: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
     missing: list[str] = field(default_factory=list)
+    # The path of each field whose own status isn't verified, with its -why.
+    gaps: dict[str, str | None] = field(default_factory=dict)
     # Each top-level seq field: (id, offset, size).
     regions: list[tuple[str, int, int]] = field(default_factory=list)
 
@@ -201,6 +206,8 @@ class Layout:
                     coverage.statuses[base + j] = byte_status
                 ranges.append((base, element))
             coverage.fields.setdefault(path, []).extend(ranges)
+            if any(s != "verified" for s in self.per_byte(status, element, path)):
+                coverage.gaps[path] = attr.get("-why")
         if user_type:
             typedef = self.lookup(kind, path)
             inner = weaker(status, cap) if status is not None else cap
@@ -234,6 +241,19 @@ def weaker(status: str, cap: str | None) -> str:
     return cap
 
 
+def gap_sizes(coverage: Coverage) -> list[tuple[str, int, str | None]]:
+    """Each gap's path, bytes that aren't verified, and reason, the most bytes first."""
+    gaps = []
+    for path, why in coverage.gaps.items():
+        size = sum(
+            coverage.statuses[i] != "verified"
+            for start, length in coverage.fields[path]
+            for i in range(start, start + length)
+        )
+        gaps.append((path, size, why))
+    return sorted(gaps, key=lambda gap: -gap[1])
+
+
 def measure(spec_text: str) -> Coverage:
     """Lay out a spec, given as YAML text, and return its coverage."""
     spec = yaml.safe_load(spec_text)
@@ -250,9 +270,13 @@ def header(first: str) -> str:
     return f"{first:<28}{'offset':>8}{'size':>8}" + "".join(f"{name:>14}" for name in COLUMNS)
 
 
-def report(coverage: Coverage, fields: bool = False) -> list[str]:
+def report(coverage: Coverage, fields: bool = False, gaps: bool = False) -> list[str]:
     lines = []
-    if fields:
+    if gaps:
+        lines.append(f"{'field':<52}{'bytes':>8}  why")
+        for path, size, why in gap_sizes(coverage):
+            lines.append(f"{path:<52}{size:>8}  {why or 'NEEDS WORK'}")
+    elif fields:
         lines.append(f"{'field':<52}{'offsets':>24}  status")
         for path, ranges in coverage.fields.items():
             first, size = ranges[0]
@@ -284,14 +308,18 @@ def main(argv: list[str] | None = None) -> int:
         "hypothesized, unknown, or undescribed.",
     )
     parser.add_argument("spec", type=Path, help="the .ksy spec")
-    parser.add_argument("--fields", action="store_true", help="list each field with a status")
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument("--fields", action="store_true", help="list each field with a status")
+    view.add_argument(
+        "--gaps", action="store_true", help="list each field that isn't verified, and why"
+    )
     args = parser.parse_args(argv)
     try:
         coverage = measure(args.spec.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError, SpecError) as error:
         print(f"spec-coverage: {error}", file=sys.stderr)
         return 2
-    print("\n".join(report(coverage, args.fields)))
+    print("\n".join(report(coverage, args.fields, args.gaps)))
     return 1 if coverage.missing else 0
 
 

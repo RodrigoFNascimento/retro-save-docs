@@ -19,6 +19,10 @@ When the user asks you to work on a game, follow [Working on a game](docs/workin
 - `tests/`: tests for the scripts, which run on synthetic bytes only.
 - `local/`: your git-ignored working folder for emulators, BIOS files, disc images, memory cards, save states, and memory dumps. Never commit anything from it, and never move its files into tracked folders. [Emulator setup](docs/emulator-setup.md#local-working-folder) describes its layout.
 
+## Goal
+
+The goal for each game is to understand its save completely. The roadmap is a plan for that, not the goal. Never call a game finished because its roadmap items are checked off: check [When a game is finished](docs/working-on-a-game.md#when-a-game-is-finished), and add roadmap items for whatever is missing.
+
 ## Rules for claims
 
 - Every documented field needs an evidence log entry from this project's own experiments, or a cited source.

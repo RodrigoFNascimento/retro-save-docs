@@ -583,6 +583,8 @@ Besides the three statuses, the report has two columns:
 
 `--fields` lists each field that has a status, with its offset, size, how many times it repeats, and its statuses, instead of the regions.
 
+`--gaps` lists each field whose own status isn't verified, the most bytes first. It shows the field's `-why` key, or `NEEDS WORK` when it has none. Add `-why` only when no experiment can settle the field, and say what was tried. `tests/test_roadmap_gaps.py` fails when a field that needs work isn't named in an open roadmap item of its game, so a roadmap can't run out before the save is understood.
+
 Follow these rules when you set a status:
 
 - A status belongs to the field in its type, so it applies to every record of that type. When a field is verified for some records only, use the status that most records have: the villager record's affection is hypothesized, because only 5 of the 37 villagers were tested.
