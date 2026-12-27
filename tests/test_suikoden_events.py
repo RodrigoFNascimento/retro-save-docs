@@ -147,3 +147,13 @@ def test_area_text_is_picked_by_group_and_number():
     area = Area("VX1", bytes(data))
     (event,) = area.events()
     assert area.text(0, event.steps[0]) == "Aa"
+
+
+def test_an_empty_screen_does_not_end_the_table():
+    data = bytearray(_area(b"\x09\x0d\x10\xfd").data)
+    entry = data[EVENTS : EVENTS + 0x10]
+    data[EVENTS : EVENTS + 0x20] = bytes(0x10) + entry
+    area = Area("VX1", bytes(data))
+    assert area.screen_count == 2
+    (event,) = area.events()
+    assert event.screen == 1

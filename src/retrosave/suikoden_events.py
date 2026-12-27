@@ -186,11 +186,17 @@ class Area:
         """
         end = self.area_text if self.area_text > self.screen_events else 1 << 32
         entry = self.screen_events
-        while entry + SCREEN_EVENTS_SIZE <= end and self.u32(entry) >= BASE:
+        count = 0
+        while entry + SCREEN_EVENTS_SIZE <= end:
             pointers = self.u32(entry), self.u32(entry + 0xC)
-            end = min([end, *(at for at in pointers if at > self.screen_events)])
             entry += SCREEN_EVENTS_SIZE
-        return (entry - self.screen_events) // SCREEN_EVENTS_SIZE
+            if pointers[0] >= BASE:
+                count = (entry - self.screen_events) // SCREEN_EVENTS_SIZE
+            elif pointers[0] or self.u8(entry - SCREEN_EVENTS_SIZE + 4):
+                break
+            # Otherwise the entry is empty. VB3 has one in the middle.
+            end = min([end, *(at for at in pointers if at > self.screen_events)])
+        return count
 
     def _offset(self, address: int, size: int) -> int:
         offset = address - BASE
