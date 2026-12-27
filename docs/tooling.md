@@ -286,7 +286,13 @@ uv run card-fields show ram "player.held[1]"
 
 A field is a spec path, with an index for each repeated field on the way, such as `animals.field_actions[0].countdown`, or `@OFFSET:SIZE` for raw bytes of the save image, such as `@0x228E:1` for an event flag byte. `edit` copies the card, takes the image of diary `--from-diary`, which is `--diary` by default, applies `--set`, `--or`, and `--clear` in the order you give them, puts the image into diary `--diary`, 1 by default, and recomputes the checksums in the order [Checksum](../games/harvest-moon-back-to-nature/save-layout.md#checksum) gives. It prints each edit with its image and save offsets and the old and new bytes. A value is a number, such as `-3800` or `0x15B`, written little-endian across the field, or `x:` and hex bytes for a field of any size, such as a whole farm action. `--or` and `--clear` set and clear a mask's bits. The diary must already be on the card: the script doesn't add directory entries. A copy of another diary's blocks keeps that diary's title frame, which the next save rebuilds. The edited card goes to `local/games/harvest-moon-back-to-nature/edited/`, and `--force` replaces one that exists.
 
-`show` prints each field with its image offset, its value, and its value in hex; for a field of a user type or a repeated field, it prints every field inside it. From a card, it reads diary `--diary`, 1 by default. With `ram`, it reads the field where the game keeps it while it runs: the image offset less its region's image offset, plus the region's RAM address, from [the region table](../games/harvest-moon-back-to-nature/save-layout.md#save-image). A field in a region that the game doesn't copy from RAM, such as the villager records, stops it with an error.
+`show` prints each field with its image offset, its value, and its value in hex; for a field of a user type or a repeated field, it prints every field inside it. From a card, it reads diary `--diary`, 1 by default. With `ram`, it reads the field where the game keeps it while it runs: the image offset less its region's image offset, plus the region's RAM address, from [the region table](../games/harvest-moon-back-to-nature/save-layout.md#save-image). The save code builds the villager records from six fields of each villager's live record, so `show ram` reads those fields there, at the offsets in the decompilation's `villager.h`:
+
+```powershell
+uv run card-fields show ram "villagers[3].affection" "villagers[3].flags"
+```
+
+In the RAM dumps of E001, E004, and E005, all 37 villagers' six fields held what the save made at the same time holds. A field in a region that the game doesn't copy from RAM, such as the bytes at 0x213A, stops the script with an error.
 
 `card-fields` rebuilt E071's cards A and B, from card copy 031, byte for byte as E071's scratch script had built them, and `show ram` read card B's chickens, dog, and hands in the running game as the scratch script had.
 

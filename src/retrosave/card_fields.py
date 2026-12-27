@@ -16,7 +16,8 @@ bits, and --clear clears them.
 
 `show` prints each field, and every field inside a field of a user type, with
 its image offset. From RAM, it reads the field where the game keeps it while
-it runs, from the save image's region table.
+it runs, from the save image's region table, or for the villager records, from
+the live records that the save code builds them from.
 
 BASE and CARD are .mcd files, or the names of cards in the game's local
 edited or cards folder; OUT is a .mcd file, or a name for the edited folder.
@@ -68,6 +69,23 @@ RAM_REGIONS = (
     (0x632C, 0x8007AFA4, 0x34),
     (0x6360, 0x8007AFD8, 0x18),
 )
+# The save code builds each 14-byte villager record from six fields of the
+# villager's live record: offset in the save's record, size, offset in the live
+# record. From the decompilation's villager.h; E073 used the friendship, the
+# affection, and the flags in the running game.
+VILLAGERS = 0x1F34
+VILLAGER_COUNT = 37
+VILLAGER_SIZE = 14
+LIVE_VILLAGERS = 0x80076220
+LIVE_VILLAGER_SIZE = 0x1D4
+VILLAGER_FIELDS = (
+    (0, 4, 0x24),  # birthday
+    (4, 2, 0x02),  # friendship
+    (6, 2, 0x04),  # affection
+    (8, 2, 0x1E),  # flags
+    (10, 2, 0x20),  # place_flags
+    (12, 2, 0x22),  # step
+)
 RAM_BASE = 0x80000000
 
 
@@ -117,8 +135,13 @@ def ram_address(image_offset: int, size: int) -> int:
     for start, address, length in RAM_REGIONS:
         if start <= image_offset and image_offset + size <= start + length:
             return address + image_offset - start
+    index, inside = divmod(image_offset - VILLAGERS, VILLAGER_SIZE)
+    if 0 <= index < VILLAGER_COUNT:
+        for start, length, live in VILLAGER_FIELDS:
+            if start <= inside and inside + size <= start + length:
+                return LIVE_VILLAGERS + LIVE_VILLAGER_SIZE * index + live + inside - start
     raise FieldError(f"image offset {image_offset:#x} isn't in a region that the game copies "
-                     "from RAM, or the field spans two regions")
+                     "from RAM, or the bytes span two regions or two fields of a villager")
 
 
 # Fields.

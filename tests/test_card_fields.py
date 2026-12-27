@@ -155,4 +155,17 @@ def test_harvest_moons_ram_regions_follow_the_spec():
     assert ram_address(spec.find("animals.chickens[1].actor.flags").offset, 4) == 0x800742EC + 0xE8
     assert ram_address(spec.find("player.held[1].item_id").offset, 2) == 0x80071A00 + 0x30EA - 0x3060
     with pytest.raises(FieldError, match="isn't in a region"):
-        ram_address(0x1F34, 2)
+        ram_address(0x213A, 2)
+
+
+def test_harvest_moons_villagers_come_from_their_live_records():
+    spec = load_spec()
+    expected = {"birthday[1]": 0x26, "friendship": 2, "affection": 4, "flags": 0x1E, "place_flags": 0x20, "step": 0x22}
+    for name, live in expected.items():
+        field = spec.find(f"villagers[36].{name}")
+        assert ram_address(field.offset, field.size) == 0x80076220 + 0x1D4 * 36 + live
+    assert ram_address(spec.find("villagers[3].affection").offset, 2) == 0x800767A0  # Karen's, from E012
+    for field in spec.leaves(spec.find("villagers")):
+        ram_address(field.offset, field.size)
+    with pytest.raises(FieldError, match="two fields of a villager"):
+        ram_address(0x1F34 + 2, 4)
