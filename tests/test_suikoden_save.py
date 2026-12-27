@@ -80,6 +80,7 @@ def test_character_records(save: SuikodenSave) -> None:
     assert hero.id == SuikodenSave.Character.hero
     assert (second.hp_max, second.hp, second.level, second.rune) == (300, 299, 20, 9)
     assert (second.items[8].item.value, second.items[8].quantity) == (0x1A, 6)
+    assert (len(second.growth), len(second.rune_pieces)) == (6, 5)
 
 
 def test_recruitment(save: SuikodenSave) -> None:

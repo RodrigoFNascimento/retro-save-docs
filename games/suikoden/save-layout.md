@@ -1,8 +1,8 @@
 # Save layout: Suikoden
 
-Version 3, 2026-12-26. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
+Version 4, 2026-12-27. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 41.8% of the save's bytes as verified, 39.8% as hypothesized, and 18.4% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 68.4% of the save's bytes as verified, 15.0% as hypothesized, and 16.5% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
 
@@ -104,12 +104,11 @@ Each flag is one bit. [Event flags](event-flags.md) lists the 672 that the disc'
 
 ### Character records
 
-78 records of 0x50 bytes run from 0x518 to 0x1D77. The hero's is the first. Find any other by its ID. Offsets count from the start of the record. ATK and ARM aren't stored, as far as is known: the game computes them. The edits of [E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location) tested the hero's record, and [E005](evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states) compared the first five with the menus.
+78 records of 0x50 bytes run from 0x518 to 0x1D77. The hero's is the first. Find any other by its ID. Offsets count from the start of the record. ATK and ARM aren't stored, as far as is known: the game computes them. The edits of [E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location) tested the hero's record, and [E005](evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states) compared the first five with the menus. [E028](evidence-log.md#e028-test-the-rest-of-the-character-record) tested the fields that E007 left.
 
 | Record offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x00 | 1 | [Character ID](#characters) | Hypothesized |
-| 0x01 | 3 | 0 in the records seen | Unknown |
+| 0x00 | 4 | [Character ID](#characters). The game compares all 4 bytes, so the last three must stay 0 | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x04 | 2 | Maximum HP | Verified |
 | 0x06 | 2 | Current HP | Verified |
 | 0x08 | 1 | 0 in the records seen | Unknown |
@@ -117,17 +116,34 @@ Each flag is one bit. [Event flags](event-flags.md) lists the 672 that the disc'
 | 0x0D | 1 | Level | Verified |
 | 0x0E | 2 | Experience toward the next level | Verified |
 | 0x10 | 6 | Power, skill, defense, speed, magic, and luck, 1 byte each | Verified |
-| 0x16 | 2 | Conditions, such as poison | Hypothesized |
-| 0x18 | 7 | Growth of the six stats, then of HP, 1 byte each | Hypothesized |
+| 0x16 | 2 | Conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and three balloons. A character with the third balloon is missing from fights. The other bits do nothing that was seen | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
+| 0x18 | 6 | [Growth](#growth) of the six stats, in the same order, 1 byte each. The first one, for power, sets the growth of HP too | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
+| 0x1E | 1 | The HUD calls it the growth of HP, but a level gained doesn't use it, and no code was found that reads it | Unknown ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x1F | 1 | How many item slots are in use | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
-| 0x20 | 0x24 | Nine item slots of 4 bytes: item ID, an unknown byte, where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, and up to 5. Some items have its bit 7 set, which is unexplained | Verified for the ID and quantity; the rest hypothesized or unknown |
+| 0x20 | 0x24 | Nine item slots of 4 bytes: item ID, an unknown byte, where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, 3 for the shield, and 4 and 5 for the two others. Bit 7 of the place means that the item can't be taken off | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)), except the unknown byte |
 | 0x44 | 1 | Weapon type | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
 | 0x45 | 1 | Weapon level | Verified |
-| 0x46 | 1 | Kind of rune piece on the weapon | Hypothesized |
-| 0x47 | 5 | Fire, water, wind, thunder, and earth pieces, 1 byte each | Hypothesized |
+| 0x46 | 1 | Kind of rune piece on the weapon: 0 none, 1 fire, 2 water, 3 wind, 4 thunder, 5 earth | Verified for 0, 1, 2, and 5 ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
+| 0x47 | 5 | How many fire, water, wind, thunder, and earth pieces it has, 1 byte each. A weapon holds one kind, and up to 9 pieces | Verified for fire, water, and earth ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x4C | 1 | Rune ID | Verified |
-| 0x4D | 1 | Whether the rune is locked | Hypothesized |
+| 0x4D | 1 | Whether the rune is locked: a rune shop takes the rune off only at 0 | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x4E | 2 | 0 in the records seen | Unknown |
+
+#### Growth
+
+A growth byte picks how much a stat rises with each level. The first save has values from 0 to 8. This table gives the average gain for each of them, read from the game's code. The gains measured at level 2 for 0 and 8 agree ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)). HP uses the byte for power, with a table of its own:
+
+| Growth | Stat, up to level 19 | Level 20 to 59 | Level 60 and up | HP, up to level 19 | Level 20 to 59 | Level 60 and up |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0.9 | 0.7 | 0.4 | 3.8 | 6.2 | 4.3 |
+| 1 | 1.3 | 0.9 | 0.5 | 5.0 | 6.9 | 4.3 |
+| 2 | 1.7 | 1.1 | 0.6 | 6.1 | 7.8 | 4.9 |
+| 3 | 2.1 | 1.4 | 0.6 | 7.6 | 8.5 | 5.1 |
+| 4 | 2.5 | 1.7 | 0.6 | 8.4 | 9.5 | 4.9 |
+| 5 | 2.9 | 1.9 | 0.6 | 9.2 | 10.8 | 4.9 |
+| 6 | 3.3 | 2.2 | 0.7 | 10.7 | 11.5 | 4.9 |
+| 7 | 3.8 | 2.4 | 0.8 | 12.2 | 12.2 | 5.1 |
+| 8 | 4.4 | 2.6 | 1.0 | 13.7 | 13.5 | 5.4 |
 
 ### Recruitment
 
@@ -340,6 +356,7 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 
 ## Changes
 
+- **Version 4, 2026-12-27.** The rest of the character record is verified: the ID, the conditions, the growth, the items that can't be taken off, the rune pieces, and the locked rune. HP grows by the byte for power.
 - **Version 3, 2026-12-26.** Every event flag of the list was tested, 0x438 is verified in full, and the first North American release has the same layout.
 - **Version 2, 2026-12-26.** The castle's name at 0x1E08, and the text that resets the window type and the play time. The castle's levels, the card game's times, and the battle's number are verified, and the table of places is back.
 - **Version 1, 2026-12-26.** The first version.

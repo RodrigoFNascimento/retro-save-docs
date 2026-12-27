@@ -371,8 +371,7 @@ class SuikodenSave(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.id = KaitaiStream.resolve_enum(SuikodenSave.Character, self._io.read_u1())
-            self.unknown_01 = self._io.read_bytes(3)
+            self.id = KaitaiStream.resolve_enum(SuikodenSave.Character, self._io.read_u4le())
             self.hp_max = self._io.read_u2le()
             self.hp = self._io.read_u2le()
             self.unknown_08 = self._io.read_bytes(1)
@@ -390,9 +389,10 @@ class SuikodenSave(KaitaiStruct):
             self.luck = self._io.read_u1()
             self.status = self._io.read_u2le()
             self.growth = []
-            for i in range(7):
+            for i in range(6):
                 self.growth.append(self._io.read_u1())
 
+            self.unknown_1e = self._io.read_bytes(1)
             self.item_count = self._io.read_u1()
             self._raw_items = []
             self.items = []

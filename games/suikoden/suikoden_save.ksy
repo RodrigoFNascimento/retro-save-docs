@@ -1,6 +1,6 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292), version 3
+  title: Suikoden save (SLUS-00292), version 4
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -391,16 +391,12 @@ types:
   character_record:
     seq:
       - id: id
-        type: u1
+        type: u4
         enum: character
-        -status: hypothesized
+        -status: verified
         doc: |
-          The character that the record is about.
-      - id: unknown_01
-        size: 3
-        -status: unknown
-        doc: |
-          0 in the records seen.
+          The character that the record is about. The game compares all 4
+          bytes (E028).
       - id: hp_max
         type: u2
         -status: verified
@@ -465,17 +461,24 @@ types:
           LUK (E007).
       - id: status
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Conditions such as poison, by the HUD. Resting in a script sets it
-          to 0.
+          Conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and
+          three balloons (E028). Resting in a script sets it to 0.
       - id: growth
         type: u1
         repeat: expr
-        repeat-expr: 7
-        -status: hypothesized
+        repeat-expr: 6
+        -status: verified
         doc: |
-          How the six stats, in the order above, and then HP grow, by the HUD.
+          How the six stats grow, in the order above. The first one sets the
+          growth of HP too (E028).
+      - id: unknown_1e
+        size: 1
+        -status: unknown
+        doc: |
+          The growth of HP, by the HUD, but gaining a level doesn't use it
+          (E028).
       - id: item_count
         type: u1
         -status: verified
@@ -500,17 +503,18 @@ types:
           The weapon's level (E007).
       - id: rune_piece_type
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The kind of rune piece on the weapon, by the HUD.
+          The kind of rune piece on the weapon: 0 none, 1 fire, 2 water, 3
+          wind, 4 thunder, 5 earth. 3 and 4 weren't tested (E028).
       - id: rune_pieces
         type: u1
         repeat: expr
         repeat-expr: 5
-        -status: hypothesized
+        -status: verified
         doc: |
-          Fire, water, wind, thunder, and earth pieces on the weapon, by the
-          HUD.
+          Fire, water, wind, thunder, and earth pieces on the weapon. Wind and
+          thunder weren't tested (E028).
       - id: rune
         type: u1
         -status: verified
@@ -518,9 +522,9 @@ types:
           The rune that the character bears (E007).
       - id: rune_locked
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          Whether the rune can be taken off, by the HUD.
+          Not 0 when a rune shop can't take the rune off (E028).
       - id: unknown_4e
         size: 2
         -status: unknown
@@ -542,11 +546,11 @@ types:
           one as its high byte (E017).
       - id: worn_at
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          0 when it isn't worn, or the place where it is, 1 to 5: 1 for the
-          helmet and 2 for armor (E005). In the first save, some items have
-          bit 7 set too, and what it means is unknown.
+          0 when it isn't worn, or the place where it is: 1 for the helmet, 2
+          for armor, 3 for the shield, and 4 and 5 for the two others. Bit 7
+          is set for an item that can't be taken off (E005, E028).
       - id: quantity
         type: u1
         -status: verified

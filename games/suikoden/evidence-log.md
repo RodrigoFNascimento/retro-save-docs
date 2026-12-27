@@ -24,6 +24,44 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E028: Test the rest of the character record
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and RAM dump `001-first-save` for the code.
+- **Change:** the code that reads and writes a character's record was listed from the dump. Edited saves then tested each field in PCSX-Redux. The cards are `e028-*`:
+
+  | Save | Edits |
+  | --- | --- |
+  | `menu` | 0x16 set to 1, 2, 4, 8, and 0x10 in the first five records, and the place of the hero's Bandanna from 0x01 to 0x81 |
+  | `ids` | The ID of the second record from `02 00 00 00` to `02 01 00 00`, and that of the sixth from 0x23 to 0x02 |
+  | `shield` | A sixth item for the hero, `43 00 03 00`, and 0x16 set to 0x0F, 0x0E, and 8 in the first three records |
+  | `w` | On the world map: HP 999, and 0x16 set to 1, 2, 4, 8, and 0x0E in the first five records |
+  | `VA1:8:2`, a rune shop | Rune 3 in the first four records, with 0x4D set to 1, 0, 2, and 0x80 |
+  | `VA3:6:2`, a blacksmith | `02 00 03 00 00 00` from 0x46 for the hero, `01 09 00 00 00 00` for Gremio, and rune pieces among their items |
+  | `fight` | On the world map: level 1, experience 999, and the growth bytes that the table below lists |
+
+- **Bytes changed:** results:
+  - **ID.** The routine at 0x8013875C finds a record by comparing its first 4 bytes, as one number, with the character's ID. In `ids`, Gremio, character 2, showed 26 of 26 HP, which is the sixth record's, instead of 22 of 22. So the game passed over the second record, whose second byte wasn't 0.
+  - **Conditions.** The menu showed a skull for 1, one balloon for 2, two balloons for 4, and nothing for 8 or 0x10. With 0x0F, it showed the skull and the two balloons, and with 0x0E, the two balloons. In a fight, the characters with 2 and 4 each held a balloon, and those with 8 and 0x0E weren't there. After a fight, the code at 0x800DE234 writes the conditions back with only bits 0 to 3.
+  - **Poison.** On the world map, the hero's HP fell from 999 to 203 to 4 and stayed there, until the condition went from 1 to 0. The code at 0x801264E4 explains it: from time to time as the party walks, it clears the condition with 1 chance in 16, and otherwise takes a fifth of the maximum HP, if more than that is left. A fifth of 999 is 199, and 203 and 4 are what's left after four and five times.
+  - **Items worn.** With 0x81, the equipment screen offered only the Bandanna. With 0x01, it offered "Not" too, and choosing it set the byte to 0. Place 3 showed as the shield. The screen names the five places Helmet, Armor, Shield, Other1, and Other2.
+  - **Rune.** The shop answered "Can't be returned" for 0x4D at 1 and at 2. With 0, it took the rune off: 0x4C went from 3 to 0, and item 0x3F, Water crystal, joined Gremio's items. 0x80 wasn't tried.
+  - **Rune pieces.** The blacksmith showed "Water rune piece 3" for the hero and "Fire rune piece 9" for Gremio. Adding a water piece changed 0x48 from 3 to 4. Adding an earth piece to 3 water pieces, after a warning that they'd be lost, changed the six bytes from `02 00 03 00 00 00` to `05 00 00 00 00 01`. By the code, a weapon takes 9 pieces at most.
+  - **Growth.** The same fight was won 14 times with different random seeds, and each character gained one level each time. The gains follow the first six bytes, one for each stat. HP follows the first byte too, the one for power, and not the seventh:
+
+    | Character | Growth bytes | HP gained | Stats gained |
+    | --- | --- | --- | --- |
+    | Hero | `08 08 08 08 08 08 00` | 13 to 15 | 4 or 5 in all six |
+    | Gremio | `00 00 00 00 00 00 08` | 3 to 5 | 0 or 1 in all six |
+    | Pahn | `00 00 00 00 00 00 00` | 3 to 5 | 0 or 1 in all six |
+    | Cleo | `08 00 00 00 00 00 00` | 13 or 14 | 4 or 5 in power, 0 or 1 in the others |
+    | Ted | `00 00 00 00 08 00 08` | 3 to 5 | 4 or 5 in magic, 0 or 1 in the others |
+
+    The routine at 0x800E9CC4 raises the level. It reads 0x18 to 0x1D, and never 0x1E. Each byte picks a row in a table of average gains, and the level a column: up to 19, up to 59, or higher. Rows 9, 10, and 14 have other limits. HP has a table of its own.
+  - **Driving the menus.** SQUARE opens the menu. Script command 0x43 opens a shop, by its first byte: 3 is a blacksmith, 4 a rune shop, and 5 an appraiser.
+- **Conclusion:** the ID takes 4 bytes. 0x16 holds the conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and three balloons, where the third takes the character out of the fight. 0x18 to 0x1D are the growth of the six stats, and 0x18 is also that of HP. An item's bit 7 at the place means that it can't be taken off. 0x46 to 0x4B are the rune pieces, and 0x4D locks the rune (status: verified; the pieces for wind and thunder weren't tried, but follow the same code). The HUD's seventh growth byte, 0x1E, has no effect on a level gained, and no code was found that reads it, so its meaning is unknown.
+
 ## E027: Compare the first release
 
 - **Date:** 2026-12-26
