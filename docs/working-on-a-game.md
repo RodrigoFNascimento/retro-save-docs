@@ -19,7 +19,8 @@ If the game has no folder yet, read its entry in [Candidate games](candidate-gam
 4. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item.
 5. **Test and commit.** Run the full test suite in parallel parts, then commit, one commit per topic.
 6. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
-7. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Skip lessons that only repeat an existing rule.
+7. **Make a new game findable.** After you push the first version of a game's `save-layout.md`, add the game to the repository's GitHub topics, which GitHub search matches: `gh repo edit --add-topic GAME_NAME`. Add its console too when it's the first game of that console. Use the short name people search for, such as `harvest-moon`, in lowercase with hyphens. GitHub allows 20 topics. Leave the games out of the repository's description, so that it doesn't need an update for each one.
+8. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Skip lessons that only repeat an existing rule.
 
 ## When to ask the user
 
