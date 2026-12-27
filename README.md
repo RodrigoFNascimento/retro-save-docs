@@ -52,7 +52,7 @@ Corrections and new evidence are welcome. Each claim needs an entry in the game'
 
 ## How AI is used
 
-This project uses Claude, an AI model by Anthropic, to write analysis scripts, run most of the experiments in an emulator, compare saves, propose what bytes mean, and draft documentation. A person directs the project and reviews every claim. A field is marked verified only after the evidence log shows it was confirmed in the game.
+This project uses Claude, an AI model by Anthropic, to write analysis scripts, run most of the experiments in an emulator, compare saves, propose what bytes mean, and draft documentation. Claude also decides when the evidence is enough to mark a field verified. A person directs the project, but doesn't review every claim. To check a claim yourself, follow its link to the evidence log, which records the experiment behind it so that you can repeat it.
 
 ## License
 
