@@ -270,7 +270,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x422 bit 6 | Pahn apologized and rejoined, asking the commander to forgive him | `VB3:9:1` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x422 bit 7 | Lepant left Eileen to join, and she insisted on coming along | `VB3:9:3` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x43B bit 2 | The party has visited Kouan | `VB3:0:6` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x440 bit 0 | A party member carries the roulette's best prize, item 0x50. The roulette then gives another | `VB3:28:5` | 2 | Script | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x440 bit 0 | A party member carries the roulette's best prize, item 0x50. The roulette then gives another | `VB3:28:5` | 2 | Script | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed), [E037](evidence-log.md#e037-run-the-roulettes-event-without-its-prize)) |
 | 0x442 bit 6 | Cleo and Gremio appealed to the hero in VB3 | `VB3:7:5` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x443 bit 6 | Krin let the party in and waited outside | `VB3:0:15` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x443 bit 7 | The party has left Kouan for the world map | `VB3:0:17` | 3 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |

@@ -24,6 +24,15 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E037: Run the roulette's event without its prize
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`. E036 ran `VB3:28:5` only with item 0x50 in the hero's pack, so nothing showed that 0x440 bit 0 stays off without it.
+- **Change:** card `e030-r1` holds three saves in screen 28 of `VB3`, with 0x440 bit 0 clear. They differ only in the hero's first item slot, at 0x538, and its count, at 0x537. The first has item 0x50, the second has item 0x4F, and the third has no item. Then, with the third still running, the slot was written in RAM: first item 0x4F, then item 0x50. On card `e030-s1`, the third save alone, the same two items were written into the first slot of character 0x02, who is in the party, at 0x588, with the count at 0x587.
+- **Bytes changed:** 0x440 bit 0 went on in the first save. It stayed off in the second and the third. In the running game, it stayed off for 3 seconds after 0x4F was written, and was on 3 seconds after 0x50 was. Character 0x02's slot gave the same two results.
+- **Conclusion:** `VB3:28:5` sets 0x440 bit 0 only when the party carries item 0x50 (status: verified). The carrier can be the hero or another member.
+
 ## E036: Search again for what the first searches missed
 
 - **Date:** 2026-12-27
