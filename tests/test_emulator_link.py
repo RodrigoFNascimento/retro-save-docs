@@ -234,3 +234,12 @@ def test_lua_script_runs_no_received_code():
         assert word not in code
     assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {
         "frames", "press", "read", "walk", "walkstatus", "stopwalk"}
+
+
+def test_lua_watch_script_runs_no_received_code():
+    source = LUA.with_name("pcsx_redux_watch.lua").read_text(encoding="utf-8")
+    code = "\n".join(line.split("--")[0] for line in source.splitlines())
+    assert code.count("dofile") == 1 and 'dofile(here .. "pcsx_redux_control.lua")' in code
+    for word in ("loadstring", "load(", "require", "os.", "io."):
+        assert word not in code
+    assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {"watchadd", "watchlog", "watchclear"}

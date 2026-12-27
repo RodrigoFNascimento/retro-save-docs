@@ -34,6 +34,7 @@ spec-coverage = "retrosave.spec_coverage:main"
 steer = "retrosave.steer:main"
 suikoden-events = "retrosave.suikoden_events:main"
 watch-cards = "retrosave.watch_cards:main"
+watch-code = "retrosave.watch_code:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

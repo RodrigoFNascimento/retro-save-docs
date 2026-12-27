@@ -2,7 +2,7 @@
 
 Usage:
     load-card CARD [--game GAME] [--pick N] [--save-state SLOT] [--list-state SLOT]
-              [--screens DIR] [--keep-screens DIR]
+              [--screens DIR] [--keep-screens DIR] [--watch]
     load-card --from-list SLOT [--pick N] [--game GAME] [--save-state SLOT]
     load-card --no-restart [--game GAME] [--save-state SLOT]
 
@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / "local"
 EMULATOR_DIR = LOCAL / "emulators" / "pcsx-redux"
 CONTROL_SCRIPT = ROOT / "src" / "retrosave" / "lua" / "pcsx_redux_control.lua"
+WATCH_SCRIPT = CONTROL_SCRIPT.with_name("pcsx_redux_watch.lua")  # loads the control script too
 # The emulator runs from an image named pcsx-redux.main, without .exe, which
 # pcsx-redux.exe starts.
 PROCESS_NAMES = ("pcsx-redux.main", "pcsx-redux.exe")
@@ -162,8 +163,11 @@ def find_card(card: str, game: str, local: Path = LOCAL) -> Path:
 
 
 def launch_arguments(profile: GameProfile, game: str, card_name: str,
-                     emulator_dir: Path = EMULATOR_DIR) -> list[str]:
-    """PCSX-Redux's arguments, with paths relative to its folder, as the emulator setup gives them."""
+                     emulator_dir: Path = EMULATOR_DIR, watch: bool = False) -> list[str]:
+    """PCSX-Redux's arguments, with paths relative to its folder, as the emulator setup gives them.
+
+    With `watch`, it runs with what breakpoints need, and with the watch script.
+    """
     def relative(path: Path) -> str:
         return os.path.relpath(path, emulator_dir)
     return [
@@ -172,7 +176,8 @@ def launch_arguments(profile: GameProfile, game: str, card_name: str,
         "-iso", relative(LOCAL / "games" / game / profile.disc),
         "-memcard1", str(Path("memcards") / card_name),
         "-webserver",
-        "-dofile", relative(CONTROL_SCRIPT),
+        *(("-interpreter", "-debugger") if watch else ()),
+        "-dofile", relative(WATCH_SCRIPT if watch else CONTROL_SCRIPT),
         "-run",
     ]
 
@@ -294,7 +299,7 @@ def answers(client: ReduxClient) -> int | None:
 
 
 def restart(profile: GameProfile, game: str, card: Path, client: ReduxClient,
-            emulator_dir: Path = EMULATOR_DIR) -> None:
+            emulator_dir: Path = EMULATOR_DIR, watch: bool = False) -> None:
     """Stop PCSX-Redux, copy the card in, start it again, and wait for the new web server."""
     stop_emulator()
     deadline = time.monotonic() + START_TIMEOUT
@@ -306,7 +311,8 @@ def restart(profile: GameProfile, game: str, card: Path, client: ReduxClient,
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(card, target)
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen([str(emulator_dir / "pcsx-redux.exe"), *launch_arguments(profile, game, card.name, emulator_dir)],
+    arguments = launch_arguments(profile, game, card.name, emulator_dir, watch)
+    subprocess.Popen([str(emulator_dir / "pcsx-redux.exe"), *arguments],
                      cwd=emulator_dir, creationflags=flags,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     while (frames := answers(client)) is None:
@@ -344,6 +350,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="write each screenshot that the script takes to DIR, to see where it stopped")
     parser.add_argument("--no-restart", action="store_true",
                         help="don't restart: drive the emulator that is running from its start, without a card")
+    parser.add_argument("--watch", action="store_true",
+                        help="start the emulator with breakpoints and the watch script, for watch-code")
     parser.add_argument("--port", type=int, default=8080)
     return parser
 
@@ -356,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
                      "leave out the card, --no-restart, and --list-state")
     if args.card is None and not args.no_restart and args.from_list is None:
         parser.error("give a card, or --no-restart or --from-list to drive the emulator that is running")
+    if args.watch and args.card is None:
+        parser.error("--watch starts the emulator again, so it needs a card")
     profile = PROFILES[args.game]
     client = ReduxClient(port=args.port)
     screens = args.screens or LOCAL / "games" / args.game / "screens"
@@ -366,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if not args.no_restart:
             card = find_card(args.card, args.game)
-            restart(profile, args.game, card, client)
+            restart(profile, args.game, card, client, watch=args.watch)
             print(f"PCSX-Redux started with {card.name}")
         driver.load(profile, args.save_state, args.pick, args.list_state)
     except LoadError as error:

@@ -270,6 +270,32 @@ class ReduxClient:
     def stop_walk(self) -> WalkStatus:
         return WalkStatus.parse(self._request("/lua/stopwalk").decode())
 
+    def _watch_request(self, path: str) -> str:
+        try:
+            reply = self._request(f"/lua/{path}").decode()
+        except LinkError as error:
+            if "404" in str(error):
+                raise LinkError("the watch script isn't loaded: start the emulator with "
+                                "load-card --watch") from error
+            raise
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+        return reply
+
+    def watch(self, address: int, size: int) -> bool:
+        """Log the code that uses these bytes from now on. False if they're watched already."""
+        ram_offset(address)
+        ram_offset(address + size - 1)
+        return self._watch_request(f"watchadd?address={address:#x}&size={size}") == "watching"
+
+    def watch_log(self) -> str:
+        """The watch script's log, in the format that pcsx_redux_watch.lua gives."""
+        return self._watch_request("watchlog")
+
+    def watch_clear(self) -> None:
+        """Stop watching everything, and forget what was logged."""
+        self._watch_request("watchclear")
+
     def wait_frames(self, count: int, poll: float = 0.02) -> int:
         """Wait until the game has run this many more frames."""
         end = self.frames() + count
