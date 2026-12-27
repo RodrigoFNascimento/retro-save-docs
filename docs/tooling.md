@@ -213,9 +213,9 @@ Talk to a character with a short press, such as `CROSS:3`. In Harvest Moon, a 10
 
 An event can keep running while the farmer walks about, so its request stays in state 1 after its text closes. In E069, Mary's welcome in the library waited for the farmer to talk to her, and then kept running while he read the shelves. Before you press X until a request ends, dump the event's script and read what its last steps wait for ([E069](../games/harvest-moon-back-to-nature/evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)).
 
-To find the code that writes an address, set a write breakpoint in Lua. Start PCSX-Redux with `-interpreter` and `-debugger`, and with `-dofile` on a script of your own that runs the control script with `dofile` and then calls `PCSX.addBreakpoint(ADDRESS, 'Write', SIZE, 'NAME', function(address, width, cause) ... return true end)`. In the function, `PCSX.getRegisters()` gives `pc` and, in `GPR.n.ra`, the caller. Keep the object that `addBreakpoint` returns in a global variable. It showed in one run which routine cleared a byte, and who called it ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
+To find the code that uses save bytes, run [`watch-code`](#log-the-code-that-uses-save-bytes), which sets the breakpoints for you. For another address, or to log more registers, set a breakpoint in Lua yourself. Start PCSX-Redux with `-interpreter` and `-debugger`, and with `-dofile` on a script of your own that runs the control script with `dofile` and then calls `PCSX.addBreakpoint(ADDRESS, 'Write', SIZE, 'NAME', function(address, width, cause) ... return true end)`. In the function, `PCSX.getRegisters()` gives `pc` and, in `GPR.n.ra`, the caller. Keep the object that `addBreakpoint` returns in a global variable. It showed in one run which routine cleared a byte, and who called it ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
 
-To show that nothing uses a set of bytes, add a `'Read'` and a `'Write'` breakpoint over each block, however long, and count the hits by `pc` in a table. Return `true`, so that the game doesn't pause, and return the table's text from a handler of `PCSX.WebServer.Handlers`, so that a script can fetch it after each step. The game still ran at about 200 frames a second with 24 such breakpoints, and one session covered every unknown byte of Suikoden's save ([E031](../games/suikoden/evidence-log.md#e031-test-the-last-bytes-of-the-character-record), [E032](../games/suikoden/evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)). Only one script may drive the emulator at a time: when a second one pressed buttons while a card still loaded in the background, both results were useless.
+To show that nothing uses a set of bytes, watch them with `watch-code` through a whole session. In a script of your own, add a `'Read'` and a `'Write'` breakpoint over each block, however long, and count the hits by `pc` in a table. Return `true`, so that the game doesn't pause, and return the table's text from a handler of `PCSX.WebServer.Handlers`, so that a script can fetch it after each step. The game still ran at about 200 frames a second with 24 such breakpoints, and one session covered every unknown byte of Suikoden's save ([E031](../games/suikoden/evidence-log.md#e031-test-the-last-bytes-of-the-character-record), [E032](../games/suikoden/evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)). Only one script may drive the emulator at a time: when a second one pressed buttons while a card still loaded in the background, both results were useless.
 
 To test many values of one field, reach the place once and save a state there. Then load the state, write the value into RAM with `ReduxClient.write_ram`, and play from it: E034 tried about 30 values this way, in about 4 seconds each ([E034](../games/suikoden/evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)).
 
@@ -236,6 +236,7 @@ It knows the title menu and the diary list by comparing a part of the screen wit
 - `--save-state SLOT` saves a state once the room shows, so that you can [retry from it](#run-faster-and-retry-from-a-save-state). It overwrites what the slot held. Pick a slot whose state you no longer need, from your list of what each slot holds: an agent's permission check refused a first run with `--save-state 9`, because it would have overwritten slot 9's state.
 - `--keep-screens DIR` writes each screenshot that the script takes to DIR, numbered, so that you can see where a load stopped. Keep a screen check's box tight on text that differs between screens, and its limit low, as [Save to a diary](#save-to-a-diary) explains.
 - `--no-restart` drives the emulator that is running, from its start, without a card.
+- `--watch` starts the emulator with breakpoints on and the watch script loaded, for [`watch-code`](#log-the-code-that-uses-save-bytes).
 - `--pick N` loads the Nth save of the list, counted from 1. It was tested on Suikoden only.
 - `--list-state SLOT` saves a state at the list of saves, and `--from-list SLOT` starts from that state, on the card that is already in the emulator, instead of starting the emulator again.
 
@@ -272,7 +273,13 @@ To find where a cursor or a line of text sits, compare two screenshots inside a 
 
 With PCSX-Redux 33635.20261208.1.x64 at real-time speed, after `load-card 010-bought-chicken-saved`, `save-diary 2` saved over Diary 2, which the first run had made, through the overwrite question, and `save-diary 3` saved to the empty Diary 3 without one. Each call took about 30 seconds and woke in the house. The card then held Diary 1 at day index 4, as loaded, Diary 2 at day index 6, and Diary 3 at day index 7.
 
-To sleep many nights in a row, call `save-diary` from one Python script that reads the fields under test before and after each night and prints one line per night. Run it in the background, and read the lines when it ends. A morning event can take the farmer out of the house, and `save-diary` then stops with "no diary here": in Harvest Moon, the graveyard's prayer on Spring 9 and another event on Spring 17 stopped E073's run. Look at a screenshot, page through the event, and start the script again from the next night ([E073](../games/harvest-moon-back-to-nature/evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).
+To sleep many nights in a row, give `--nights N`, and `--show FIELD` for each field under test, named as for [`card-fields`](#edit-and-show-save-fields-by-name):
+
+```powershell
+uv run save-diary 1 --nights 6 --show "villagers[3].affection" --show "villagers[7].affection"
+```
+
+It prints one line for each night, with each field's value in RAM before and after it, and saves over the same diary each time. Run it in the background, and read the lines when it ends: at real-time speed, each night took about 50 seconds. A morning event can take the farmer out of the house: the graveyard's prayer on Spring 9 and another event on Spring 17 stopped E073's run. The script then prints the last night's steps, writes a screenshot to `local/scratch/save-diary-stopped.png`, or to `--stopped FILE`, and exits with 2. Look at the screenshot, page through the event, and start the script again for the nights that are left. On E073's card, `--nights 6` slept three nights and stopped at the graveyard's prayer, on the morning where E073 met it. To keep each night's card, or to write to RAM between nights, call `save` and `sleep_nights` from a script of your own ([E073](../games/harvest-moon-back-to-nature/evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).
 
 ### Edit and show save fields by name
 
@@ -292,7 +299,7 @@ A field is a spec path, with an index for each repeated field on the way, such a
 uv run card-fields show ram "villagers[3].affection" "villagers[3].flags"
 ```
 
-In the RAM dumps of E001, E004, and E005, all 37 villagers' six fields held what the save made at the same time holds. A field in a region that the game doesn't copy from RAM, such as the bytes at 0x213A, stops the script with an error.
+In the RAM dumps of E001, E004, and E005, all 37 villagers' six fields held what the save made at the same time holds, and in the running game, Karen's matched E073's card, with 0x200 in her flags. A field in a region that the game doesn't copy from RAM, such as the bytes at 0x213A, stops the script with an error.
 
 `card-fields` rebuilt E071's cards A and B, from card copy 031, byte for byte as E071's scratch script had built them, and `show ram` read card B's chickens, dog, and hands in the running game as the scratch script had.
 
@@ -325,6 +332,39 @@ uv run probe-save --game suikoden --card e016-dies --sheet local/scratch/suikode
 ```
 
 The steps are [`redux-control`'s](#drive-pcsx-redux) buttons, `wait`, `save`, and `load`, and also `shot`, which takes a screenshot, and `talk:N`, which presses X N times with 60 frames between, and takes a screenshot after every 10. `--card` compares the first read with that card's save, so that you see what loading it changed. `--sheet` joins the screenshots, four across, into one PNG. Bytes that change all the time, such as Suikoden's screen fade, are left out unless you give `--all`. In a menu, `talk` can change a setting, so page only through text.
+
+### Log the code that uses save bytes
+
+`watch-code` logs each instruction that reads or writes the save bytes you choose, while the game runs in PCSX-Redux. Start the emulator with `load-card --watch`, then name the bytes, and give [`redux-control`'s steps](#drive-pcsx-redux) after `--steps`, or play by hand:
+
+```powershell
+uv run load-card 004-first-save --game suikoden --watch
+uv run watch-code --game suikoden 0x284:4 0x2A0:4 --steps UP:20 SQUARE wait:120
+uv run watch-code --game suikoden 0x284:4 0x2A0:4
+```
+
+For Suikoden, name bytes by save offset, as `OFFSET` or `OFFSET:SIZE`. For Harvest Moon, name fields as for [`card-fields`](#edit-and-show-save-fields-by-name), such as `player.idle_frames`. The first call starts watching, and each later call with the same bytes prints everything logged since then. `--clear` stops watching all bytes and forgets the log first. Each line gives the instruction's address, its width, how many times it ran, the return address and the frame of its first run, and the bytes it reached; `--all` prints them all when there are more than 6.
+
+The breakpoints cover whole words, and the script keeps only the accesses that reach your bytes. It doesn't log a copy that the hardware makes by DMA, or a save state's load. It was tested with PCSX-Redux 33635.20261208.1.x64 on both games.
+
+### Find the code that uses save bytes
+
+`find-code` lists each instruction in a disc's program files that reads or writes the save bytes you choose. Name them as for `watch-code`:
+
+```powershell
+uv run find-code "local/games/suikoden/disc/Suikoden (v1.1).bin" --game suikoden 0x2F4:0x20 --pointers local/games/suikoden/dumps/001-first-save.bin
+```
+
+It traces each register back over the whole routine, through branches, loops, jump tables, and the stack, to an address that the code builds from constants, or to a pointer to the save's copy. It finds the pointers that a program file sets itself, and `--pointers` adds those that a RAM dump holds. Give a dump whenever you have one: Suikoden keeps a second pointer to its state at 0x8017C164, which the search of the disc alone missed, and with it an instruction that `watch-code` had logged.
+
+- `indexed from` marks an address with an unknown index added to it, which may reach the bytes after it. `--near N` sets how many bytes before yours it can start, 0x40 by default. With `--near 0`, only an address that starts in your bytes counts.
+- `pass` marks a call that gets the address of your bytes as an argument.
+- `--files` prints one line for each file.
+- In place of the disc image, a RAM dump searches the programs that were loaded when it was made.
+
+It doesn't follow an address into the routine that a call passes it to. Harvest Moon passes its records to most of its routines, so there it finds only part of the uses: it missed the instruction at 0x800C981C, which `watch-code` saw read `player.idle_frames` in every other frame. No result is a prediction, not proof, so [test it in the game](methodology.md#7-write-up).
+
+On Suikoden Rev 1, it read 346 program files, as [E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed) did, in about 10 seconds. It found the bits from 0x2F4 in the 12 area files that E036 lists, and in the main program. For the bytes that E036 calls unused, it found only two loops that start at 0x314, the byte before the item list. It listed all five instructions that `watch-code` logged for 0x285, 0x287, and 0x2A0 while the hero walked and opened the menu.
 
 ### Snapshot RAM
 
