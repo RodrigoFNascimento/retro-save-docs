@@ -24,6 +24,19 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E030: Find the second byte of an item slot
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, the nine RAM dumps, and the program in the dump `001-first-save`.
+- **Change:** the byte was compared in the dumps first. Then a save with junk in the second byte of all 702 slots, and in the other unknown bytes, was loaded in PCSX-Redux next to an unedited one, and the item menu was opened in both. Lua breakpoints logged each instruction that read or wrote an unknown byte. Last, from the unedited save, only the byte of one slot was changed in RAM. The card is `e030-a1`.
+- **Bytes changed:** results:
+  - **Dumps.** The byte is 0 in every slot of the 78 records, in all nine dumps.
+  - **Junk.** The menu listed the hero's five items without a name. Only the quantity of the last one, 6, showed. In the unedited save, it listed Bandanna, Tunic, Gloves, Boots, and Medicine 6.
+  - **Reads.** Each read of the byte by the menu's list was a 2-byte load (`lhu`) from the slot's first byte, such as at 0x800D450C and 0x800CB6F8. The number picks the item's record in the table at RAM 0x80167658.
+  - **One slot.** The hero's Medicine went from `19 00 00 06` to `19 5E 00 06`, and lost its name, while the other four items kept theirs. Handed over to Gremio, it arrived as `19 5E 00 06`: the code at 0x800CA3D4 copies the 4 bytes of a slot together. It didn't join Gremio's own Medicine, `19 00 00 06`. With 01 as the second byte, which makes item 0x101, the game stopped when the menu opened.
+- **Conclusion:** the item ID takes 2 bytes, low byte first, and the unknown byte is its high byte (status: verified). It is always 0, because no item has an ID above 0xFF.
+
 ## E029: Test the smaller blocks
 
 - **Date:** 2026-12-27

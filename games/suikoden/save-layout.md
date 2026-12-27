@@ -2,7 +2,7 @@
 
 Version 5, 2026-12-27. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 82.5% of the save's bytes as verified, 2.9% as hypothesized, and 14.6% as unknown. The hypothesized bytes are the event flags, which take one status as a block. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 91.1% of the save's bytes as verified, 2.9% as hypothesized, and 6.0% as unknown. The hypothesized bytes are the event flags, which take one status as a block. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
 
@@ -135,7 +135,7 @@ The game sets the 20 bytes from 0x504 to 0 each time the hero enters another scr
 | 0x18 | 6 | [Growth](#growth) of the six stats, in the same order, 1 byte each. The first one, for power, sets the growth of HP too | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x1E | 1 | The HUD calls it the growth of HP, but a level gained doesn't use it, and no code was found that reads it | Unknown ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x1F | 1 | How many item slots are in use | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
-| 0x20 | 0x24 | Nine item slots of 4 bytes: item ID, an unknown byte, where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, 3 for the shield, and 4 and 5 for the two others. Bit 7 of the place means that the item can't be taken off | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)), except the unknown byte |
+| 0x20 | 0x24 | Nine item slots of 4 bytes: item ID (2 bytes, the second always 0), where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, 3 for the shield, and 4 and 5 for the two others. Bit 7 of the place means that the item can't be taken off | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E030](evidence-log.md#e030-find-the-second-byte-of-an-item-slot)) |
 | 0x44 | 1 | Weapon type | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
 | 0x45 | 1 | Weapon level | Verified |
 | 0x46 | 1 | Kind of rune piece on the weapon: 0 none, 1 fire, 2 water, 3 wind, 4 thunder, 5 earth | Verified for 0, 1, 2, and 5 ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |

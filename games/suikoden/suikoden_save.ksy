@@ -600,17 +600,12 @@ types:
   item_slot:
     seq:
       - id: item
-        type: u1
+        type: u2
         enum: item
         -status: verified
         doc: |
-          The item (E007).
-      - id: unknown_1
-        size: 1
-        -status: unknown
-        doc: |
-          0 in the slots seen. The game reads the item as 2 bytes, with this
-          one as its high byte (E017).
+          The item (E007). The high byte is always 0, because no ID is above
+          0xFF, but the game reads both bytes (E030).
       - id: worn_at
         type: u1
         -status: verified

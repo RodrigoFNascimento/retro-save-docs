@@ -438,8 +438,7 @@ class SuikodenSave(KaitaiStruct):
             self._read()
 
         def _read(self):
-            self.item = KaitaiStream.resolve_enum(SuikodenSave.Item, self._io.read_u1())
-            self.unknown_1 = self._io.read_bytes(1)
+            self.item = KaitaiStream.resolve_enum(SuikodenSave.Item, self._io.read_u2le())
             self.worn_at = self._io.read_u1()
             self.quantity = self._io.read_u1()
 
