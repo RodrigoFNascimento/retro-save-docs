@@ -215,6 +215,10 @@ An event can keep running while the farmer walks about, so its request stays in 
 
 To find the code that writes an address, set a write breakpoint in Lua. Start PCSX-Redux with `-interpreter` and `-debugger`, and with `-dofile` on a script of your own that runs the control script with `dofile` and then calls `PCSX.addBreakpoint(ADDRESS, 'Write', SIZE, 'NAME', function(address, width, cause) ... return true end)`. In the function, `PCSX.getRegisters()` gives `pc` and, in `GPR.n.ra`, the caller. Keep the object that `addBreakpoint` returns in a global variable. It showed in one run which routine cleared a byte, and who called it ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
 
+To show that nothing uses a set of bytes, add a `'Read'` and a `'Write'` breakpoint over each block, however long, and count the hits by `pc` in a table. Return `true`, so that the game doesn't pause, and return the table's text from a handler of `PCSX.WebServer.Handlers`, so that a script can fetch it after each step. The game still ran at about 200 frames a second with 24 such breakpoints, and one session covered every unknown byte of Suikoden's save ([E031](../games/suikoden/evidence-log.md#e031-test-the-last-bytes-of-the-character-record), [E032](../games/suikoden/evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)). Only one script may drive the emulator at a time: when a second one pressed buttons while a card still loaded in the background, both results were useless.
+
+To test many values of one field, reach the place once and save a state there. Then load the state, write the value into RAM with `ReduxClient.write_ram`, and play from it: E034 tried about 30 values this way, in about 4 seconds each ([E034](../games/suikoden/evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)).
+
 ### Load a card into PCSX-Redux
 
 `load-card` loads a memory card into PCSX-Redux and waits until the game shows a room. Give it the card's name in the game's `edited/` or `cards/` folder under `local/games/GAME/`, without `.mcd`, or a path to a `.mcd` file:

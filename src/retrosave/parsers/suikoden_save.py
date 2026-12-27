@@ -334,7 +334,8 @@ class SuikodenSave(KaitaiStruct):
         normal = 0
         voice = 1
         animal = 2
-        percussion = 3
+        wind = 3
+        percussion = 4
 
     class MessageSpeed(IntEnum):
         fast = 0
@@ -374,7 +375,7 @@ class SuikodenSave(KaitaiStruct):
             self.id = KaitaiStream.resolve_enum(SuikodenSave.Character, self._io.read_u4le())
             self.hp_max = self._io.read_u2le()
             self.hp = self._io.read_u2le()
-            self.unknown_08 = self._io.read_bytes(1)
+            self.magic_uses_0 = self._io.read_u1()
             self.magic_uses = []
             for i in range(4):
                 self.magic_uses.append(self._io.read_u1())
@@ -392,7 +393,7 @@ class SuikodenSave(KaitaiStruct):
             for i in range(6):
                 self.growth.append(self._io.read_u1())
 
-            self.unknown_1e = self._io.read_bytes(1)
+            self.unused_1e = self._io.read_bytes(1)
             self.item_count = self._io.read_u1()
             self._raw_items = []
             self.items = []
@@ -410,7 +411,7 @@ class SuikodenSave(KaitaiStruct):
 
             self.rune = self._io.read_u1()
             self.rune_locked = self._io.read_u1()
-            self.unknown_4e = self._io.read_bytes(2)
+            self.unused_4e = self._io.read_bytes(2)
 
 
         def _fetch_instances(self):
@@ -568,7 +569,9 @@ class SuikodenSave(KaitaiStruct):
             for i in range(6):
                 self.formation.append(self._io.read_u1())
 
-            self.unknown_298 = self._io.read_bytes(8)
+            self.unused_298 = self._io.read_bytes(6)
+            self.companion = KaitaiStream.resolve_enum(SuikodenSave.Character, self._io.read_u1())
+            self.unused_29f = self._io.read_bytes(1)
             self.money = self._io.read_u4le()
             self.party_item_count = self._io.read_u1()
             self.party_items = []
@@ -580,29 +583,29 @@ class SuikodenSave(KaitaiStruct):
                 self.must_stay.append(KaitaiStream.resolve_enum(SuikodenSave.Character, self._io.read_u1()))
 
             self.on_world_map = self._io.read_u1()
-            self.unknown_2b3 = self._io.read_bytes(1)
+            self.unused_2b3 = self._io.read_bytes(1)
             self.last_script_sound = self._io.read_u2le()
-            self.unknown_2b6 = self._io.read_bytes(2)
+            self.unused_2b6 = self._io.read_bytes(2)
             self.castle_level = self._io.read_u1()
             self.books_given = self._io.read_u1()
             self.paints_before = self._io.read_u1()
             self.paints_given = self._io.read_u1()
-            self.unknown_2bc = self._io.read_bytes(56)
+            self.unused_2bc = self._io.read_bytes(56)
             self.shop_items = []
-            for i in range(24):
+            for i in range(32):
                 self.shop_items.append(self._io.read_u1())
 
-            self.unknown_30c = self._io.read_bytes(9)
+            self.unused_314 = self._io.read_bytes(1)
             self.vault = []
             for i in range(178):
                 self.vault.append(self._io.read_u1())
 
-            self.unknown_3c7 = self._io.read_bytes(77)
+            self.unused_3c7 = self._io.read_bytes(77)
             self.event_flags = []
             for i in range(236):
                 self.event_flags.append(self._io.read_u1())
 
-            self.unknown_500 = self._io.read_bytes(4)
+            self.unused_500 = self._io.read_bytes(4)
             self.temporary_flags = []
             for i in range(20):
                 self.temporary_flags.append(self._io.read_u1())
@@ -616,12 +619,12 @@ class SuikodenSave(KaitaiStruct):
 
             self._raw_recruitment = []
             self.recruitment = []
-            for i in range(108):
+            for i in range(110):
                 self._raw_recruitment.append(self._io.read_bytes(1))
                 _io__raw_recruitment = KaitaiStream(BytesIO(self._raw_recruitment[i]))
                 self.recruitment.append(SuikodenSave.Recruitment(_io__raw_recruitment, self, self._root))
 
-            self.unknown_1de4 = self._io.read_bytes(20)
+            self.unused_1de6 = self._io.read_bytes(18)
             self.hero_name = []
             for i in range(8):
                 self.hero_name.append(self._io.read_u1())
@@ -629,7 +632,7 @@ class SuikodenSave(KaitaiStruct):
             self.window_type = self._io.read_u1()
             self.window_color = self._io.read_u1()
             self.menu_sound = KaitaiStream.resolve_enum(SuikodenSave.MenuSound, self._io.read_u1())
-            self.unknown_1e03 = self._io.read_bytes(5)
+            self.unused_1e03 = self._io.read_bytes(5)
             self.castle_name = []
             for i in range(8):
                 self.castle_name.append(self._io.read_u1())

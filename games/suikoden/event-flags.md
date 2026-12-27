@@ -1,6 +1,6 @@
 # Event flags: Suikoden
 
-This page lists the 672 event flags that the disc's event scripts name, for the North American release, Rev 1. The first release's scripts name the same flags in the same events ([E027](evidence-log.md#e027-compare-the-first-release)). Each flag is one bit of the save. [Save layout](save-layout.md#event-flags) says where the flags sit, and [E019](evidence-log.md#e019-describe-the-event-flags) says how this list was made. It gives away the whole story.
+This page lists the 682 event flags that the disc's event scripts name, and the 17 that only the program uses, for the North American release, Rev 1. The first release's scripts name the same flags in the same events ([E027](evidence-log.md#e027-compare-the-first-release)). Each flag is one bit of the save. [Save layout](save-layout.md#event-flags) says where the flags sit, and [E019](evidence-log.md#e019-describe-the-event-flags) says how this list was made. It gives away the whole story.
 
 Read the tables this way:
 
@@ -10,9 +10,9 @@ Read the tables this way:
 - **Tests:** how many conditions in triggers, visibility lists, and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: a chest or another object, whose own list names the flag. *Script*: only the event's place, trigger, and commands, because it shows no text that explains it. *Program*: the game's program, not a script. *None*: nothing found sets it.
 
-A verified flag went on when its event ran in the game. What it records still comes from reading the event. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach.
+A verified flag went on when its event ran in the game. What it records still comes from reading the event. For the flags that nothing sets, an edited save set them, and the events that test them ran or not as described. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). The scripts that read it do act on it ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach. Three area files also hold scripts that no event points to, and the bits that only those name count as unused.
 
-The program itself also uses flags that no script names; see [Flags that the program sets](#flags-that-the-program-sets).
+The program itself also uses flags that no script names; see [Flags that the program sets](#flags-that-the-program-sets). The other 1,189 bits of the block are unused: no event or program reaches them, and the game carries them from one save to the next ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)).
 
 ## Gregminster
 
@@ -87,7 +87,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x436 bit 6 | Scene with Kasim outside the party in VAD screen 9 has run | `VAD:9:15` | 8 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x436 bit 7 | Scene with Kasim in the party in VAD screen 9 has run | `VAD:9:25` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x437 bit 4 | Teo held a farewell dinner before leaving for the north | `VA1:2:13` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x43A bit 7 | Switched by script command 0x42 with 0x18 | `VAD:8:3` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x43A bit 7 | The screen is red. Switched by script command 0x42 with 0x18 | `VAD:8:3` | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x43E bit 6 | The party has visited Gregminster | `VAC:0:15` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x440 bit 3 | The party celebrated the destruction of the Empire | `VAC:16:1` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x440 bit 4 | Pahn remarked that the Empire had been destroyed | `VAC:16:2` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -130,7 +130,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x41B bit 7 | Odessa showed the fire spear plans and asked the party for help | `VA3:1:7` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41C bit 0 | Odessa set out for Sarady with the blueprint and joined the party | `VA3:1:6` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41D bit 5 | Imperials attacked the hideout, and Odessa left the party to respond | `VA3:2:5` | 24 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x41D bit 6 | Automatic scene in VA3 screen 1 has run after the hideout alarm | `VA3:1:25` | 2 | Script | Never set ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)) |
+| 0x41D bit 6 | Automatic scene in VA3 screen 1 has run after the hideout alarm | `VA3:1:25` | 2 | Script | Verified ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left), [E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
 | 0x41D bit 7 | Odessa cried out, and the party hurried toward the noise | `VA3:1:26` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x41E bit 0 | A battle took place in VA3 screen 1 at the hideout | `VA3:1:35` | 11 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x41E bit 1 | Odessa died after saving a child and leaving the party two requests | `VA3:1:39` | 31 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -246,7 +246,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x43B bit 1 | The party has visited Kaku | `VB2:0:0` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43F bit 5 | The party obtained Lotte's cat | `VB2:0:33` | 2 | Text | Verified ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)) |
 | 0x4B4 bit 4 | Gaspar offered to join if the hero won a dice game | `VB2:6:12` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4D6 bit 1 | No script found that sets it | `VB2:6:13` use | 3 | None | Unknown |
+| 0x4D6 bit 1 | The hero was ahead by 5,000 potch or more at the dice game | `VB2:6:13` use | 3 | Program | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x4FA bit 3 | Flik asked for help saving his comrades and was recruited | `VB2:2:1` | 29 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 
 ## Kouan
@@ -256,8 +256,8 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x421 bit 0 | Giovanni turned the party away, saying Lepant was too busy | `VB3:0:12` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x421 bit 1 | Krin offered a plan for meeting Lepant | `VB3:2:5` | 1 | Text | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x421 bit 2 | Krin proposed stealing the sword Kirinji to reach Lepant | `VB3:2:4` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x421 bit 3 | Juppo was recruited in VB3 | `VB3:9:15` | 1 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x421 bit 4 | No script or program code found that sets it | `VB3:0:16` use | 1 | None | Unknown |
+| 0x421 bit 3 | Juppo was recruited in VB3 | `VB3:20:8` | 8 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events), [E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x421 bit 4 | The party took the sword Kirinji | `VB3:30:1` | 4 | Text | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x421 bit 5 | Krin asked about the item and suggested returning to the inn | `VB3:0:16` | 5 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x421 bit 6 | Lepant got his sword back and learned Eileen had been taken | `VB3:2:7` | 8 | Text | Verified ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)) |
 | 0x421 bit 7 | Lepant demanded to see the commander who arrested his wife | `VB3:0:18` | 5 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
@@ -265,14 +265,24 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x422 bit 1 | Lepant, facing many opponents, asked for help and joined the party | `VB3:5:13` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x422 bit 2 | The party confronted Eileen's captor, and Lepant demanded her return | `VB3:9:6` | 4 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x422 bit 3 | Pahn refused the captor's order, and Eileen's captor was spared | `VB3:9:8` | 10 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x422 bit 4 | Lepant left Eileen to join, and she insisted on coming along | `VB3:9:3` | 19 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
+| 0x422 bit 4 | Lepant left Eileen to join, and she insisted on coming along | `VB3:9:3` | 20 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x422 bit 5 | Pahn apologized and rejoined, asking the commander to forgive him | `VB3:9:1` | 9 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x422 bit 6 | Pahn apologized and rejoined, asking the commander to forgive him | `VB3:9:1` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x422 bit 7 | Lepant left Eileen to join, and she insisted on coming along | `VB3:9:3` | 2 | Text | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x43B bit 2 | The party has visited Kouan | `VB3:0:6` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
+| 0x440 bit 0 | A party member carries the roulette's best prize, item 0x50. The roulette then gives another | `VB3:28:5` | 2 | Script | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x442 bit 6 | Cleo and Gremio appealed to the hero in VB3 | `VB3:7:5` | 1 | Text | Verified ([E022](evidence-log.md#e022-run-30-events-and-compare-their-flags)) |
 | 0x443 bit 6 | Krin let the party in and waited outside | `VB3:0:15` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x443 bit 7 | The party has left Kouan for the world map | `VB3:0:17` | 3 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
+| 0x4C1 bit 1 | Treasure taken: Shoulder pads | `VB3:12:4` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 2 | Treasure taken: Speed rune piece | `VB3:13:5` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 3 | Treasure taken: 700 potch | `VB3:13:6` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 4 | Treasure taken: Medicine | `VB3:13:7` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 5 | Treasure taken: Counter crystal | `VB3:17:2` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 6 | Treasure taken: Fire rune piece | `VB3:20:4` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C1 bit 7 | Treasure taken: Leather armor | `VB3:20:5` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C2 bit 0 | Treasure taken: Medicine | `VB3:20:6` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4C2 bit 1 | Treasure taken: White paint | `VB3:20:7` | 1 | Object | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x4C2 bit 2 | Treasure taken: Water rune piece | `VB3:6:1` | 1 | Object | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4C2 bit 3 | Treasure taken: Hex doll | `VB3:8:1` | 1 | Object | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 
@@ -405,7 +415,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4FD bit 1 | Tai Ho said he was tired and went to rest | `VB5CG:0:14` | 3 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4FD bit 6 | Talk event in VB5C4 after Flik's report has run | `VB5C4:0:24` | 26 | Script | Verified ([E024](evidence-log.md#e024-trace-the-events-that-failed)) |
 | 0x4FD bit 7 | Humphrey left the party | `VB5C4:0:25` | 6 | Script | Verified ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)) |
-| 0x4FE bit 0 | No script or program code found that sets it, only scripts that clear it | `VB5A2:0:15` use | 1 | None | Unknown |
+| 0x4FE bit 0 | Nothing sets it. With it set, `VB5C4:0:19` runs and clears it | `VB5A2:0:15` use | 1 | None | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 
 ## Pirates' Fortress
 
@@ -528,7 +538,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x43C bit 4 | The party has visited Antei | `VD1:0:42` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B5 bit 0 | Esmeralda met the leader and assumed she would be kidnapped for ransom | `VD1:7:2` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 0 | Kimberly met the party in her workplace before receiving any letter | `VD1:1:1` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4D7 bit 1 | No script found that sets it | `VD1:1:2` use | 1 | None | Unknown |
+| 0x4D7 bit 1 | Nothing sets it. With it set, `VD1:1:2` doesn't run | `VD1:1:2` use | 1 | None | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x4D7 bit 2 | Kimberly received Mathiu's letter and joined in exchange for dinner with Flik | `VD1:1:0` | 12 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 3 | Tesla dropped his false identity as Albert and joined | `VD1:5:0` | 14 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4D7 bit 4 | Flik paid for Vincent's unpaid meal and lost 200 bits | `VD1:0:0` | 7 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -903,11 +913,18 @@ The program itself also uses flags that no script names; see [Flags that the pro
 
 ## Flags that the program sets
 
-These flags come from the game's code ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)), and no script names them:
+These flags come from the game's code ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)), and no script names them. Scripts switch those of 0x43A by a number instead, as they do bit 7, which turns the screen red:
 
 | Flag | What it records | Status |
 | --- | --- | --- |
 | 0x438 bits 0 to 3 | The window types of the items Window setting 0 to 3 can be chosen. Opening the window menu sets the bits and takes the items | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
 | 0x438 bits 4 to 7 | The same, for the melodies of Sound setting 0 to 3 | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
-| 0x43F bit 6 | Not known. The world map clears it. Script command 0x42 with 0x19 would switch it, but no script has that | Clearing verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)); no script sets it |
-| 0x440 bit 2 | Switched by script command 0x42 with 0x1B, and cleared when the next area loads | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x43A bit 0 | A white mist covers the screen. Script command 0x42 sets it with 0x00 and clears it with 0x01, such as in `VB2:0:24` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 1 | The Escape talisman works here. Script command 0x42 sets it with 0x11 and clears it with 0x12, such as in `VA7:0:5` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 2 | The main menu doesn't open. Script command 0x42 switches it with 0x13, such as in `VE1:1:9` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 3 | The next area starts without its music. Then the bit goes off. Script command 0x42 switches it with 0x14, such as in `VA1:17:1` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 4 | The game is to store the hero's position at 0x288. It does so a frame later, and the bit goes off. Script command 0x42 switches it with 0x15, such as in `VB5C4:0:19` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 5 | The next door plays another sound, 0x547. Then the bit goes off. Script command 0x42 switches it with 0x16, such as in `VF3:1:7` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43A bit 6 | The screen shakes. Script command 0x42 switches it with 0x17, such as in `VAD:9:24` | Verified ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)) |
+| 0x43F bit 6 | Random fights are off. The world map clears it. Script command 0x42 switches it with 0x19, such as in `VB3:20:8` | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on), [E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names), [E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x440 bit 2 | The next area plays sound 0x549, and clears it. Script command 0x42 switches it with 0x1B | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on), [E035](evidence-log.md#e035-load-every-place-and-the-last-untested-values)) |

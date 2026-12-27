@@ -1,6 +1,6 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292), version 5
+  title: Suikoden save (SLUS-00292), version 6
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -147,11 +147,23 @@ types:
         doc: |
           For each place in the formation, an index into party_characters, or
           0xFF for nobody (E007).
-      - id: unknown_298
-        size: 8
-        -status: unknown
+      - id: unused_298
+        size: 6
+        -status: verified
         doc: |
-          In the one save seen, 0 except 0x29E, which was 0xFF.
+          Not used. The game carries it from one save to the next (E032).
+      - id: companion
+        type: u1
+        enum: character
+        -status: verified
+        doc: |
+          The character who walks behind the hero, or 0xFF for none. Scripts
+          set only 0x6E (E032).
+      - id: unused_29f
+        size: 1
+        -status: verified
+        doc: |
+          Not used. The game carries it from one save to the next (E032).
       - id: money
         type: u4
         -status: verified
@@ -185,22 +197,22 @@ types:
         -status: verified
         doc: |
           1 on the world map, 0 in an area (E018).
-      - id: unknown_2b3
+      - id: unused_2b3
         size: 1
-        -status: unknown
+        -status: verified
         doc: |
-          No code found that uses it.
+          Not used. The game carries it from one save to the next (E032).
       - id: last_script_sound
         type: u2
         -status: verified
         doc: |
           The number of the last sound or music that a script played (E029). No
-          code found that reads it.
-      - id: unknown_2b6
+          program reads it (E035).
+      - id: unused_2b6
         size: 2
-        -status: unknown
+        -status: verified
         doc: |
-          No code found that uses it.
+          Not used. The game carries it from one save to the next (E032).
       - id: castle_level
         type: u1
         -status: verified
@@ -213,7 +225,7 @@ types:
         -status: verified
         doc: |
           The old books that the library has: bit 0 for Old Book Vol. 1, up to
-          bit 7 for Vol. 8. Bits 1 and 7 were tested (E020).
+          bit 7 for Vol. 8 (E020, E034).
       - id: paints_before
         type: u1
         -status: verified
@@ -226,25 +238,27 @@ types:
         doc: |
           The paints that the painter has: bit 0 for item 0x63, Red paint, up
           to bit 6 for item 0x69, Pink paint. The game sets bit 7 when he has
-          all seven. Bits 1, 6, and 7 were tested (E020).
-      - id: unknown_2bc
+          all seven (E020, E034).
+      - id: unused_2bc
         size: 0x38
-        -status: unknown
+        -status: verified
         doc: |
-          No code found that uses it (E017, E020).
+          Not used. The game carries it from one save to the next (E032).
       - id: shop_items
         type: u1
         repeat: expr
-        repeat-expr: 24
+        repeat-expr: 32
         -status: verified
         doc: |
-          One bit for each item that a shop the party opened sells: byte ID
-          div 8, bit ID mod 8 (E018, E029). No code found that reads it.
-      - id: unknown_30c
-        size: 9
-        -status: unknown
+          Items that the castle's shops can offer, one bit each: byte ID div
+          8, bit ID mod 8. Opening an item shop sets the bits of what it
+          sells (E018, E029, E036).
+      - id: unused_314
+        size: 1
+        -status: verified
         doc: |
-          No code found that uses it.
+          Not used. The vault would count item 0 here, which doesn't exist
+          (E032).
       - id: vault
         type: u1
         repeat: expr
@@ -253,26 +267,26 @@ types:
         doc: |
           How many of each item the castle's vault holds. Element n is item n
           + 1 (E014).
-      - id: unknown_3c7
+      - id: unused_3c7
         size: 0x4d
-        -status: unknown
+        -status: verified
         doc: |
-          No code found that uses it.
+          Not used. The game carries it from one save to the next (E032).
       - id: event_flags
         type: u1
         repeat: expr
         repeat-expr: 236
-        -status: hypothesized
+        -status: verified
         doc: |
           Flags of the story, the talks, and the treasures, one bit each.
-          event-flags.md describes 672 of them, and 671 are verified. The game
-          never sets the other one, 0x41D bit 6 (E025). The bits that no
-          script or program names are unknown.
-      - id: unknown_500
+          event-flags.md describes the 699 that the game uses. The other
+          1,189 are unused: the game carries them from one save to the next
+          (E033).
+      - id: unused_500
         size: 4
-        -status: unknown
+        -status: verified
         doc: |
-          No script or code found that uses it.
+          Not used. The game carries it from one save to the next (E032).
       - id: temporary_flags
         type: u1
         repeat: expr
@@ -293,14 +307,15 @@ types:
         type: recruitment
         size: 1
         repeat: expr
-        repeat-expr: 108
+        repeat-expr: 110
         doc: |
-          One byte for each character. Element n belongs to character n.
-      - id: unknown_1de4
-        size: 0x14
-        -status: unknown
+          One byte for each character. Element n belongs to character n. The
+          game counts only the first 108 (E032).
+      - id: unused_1de6
+        size: 0x12
+        -status: verified
         doc: |
-          0 in the one save seen.
+          Not used. The game carries it from one save to the next (E032).
       - id: hero_name
         type: u1
         repeat: expr
@@ -314,25 +329,25 @@ types:
         -status: verified
         doc: |
           The menu window's frame, 0 to 4, where 1 to 4 come from the items
-          Window setting 0 to 3. 2 and 3 were seen (E018). A text that says
+          Window setting 0 to 3 (E018, E034). A text that says
           the hero's or the castle's name sets it to 0 in RAM (E021).
       - id: window_color
         type: u1
         -status: verified
         doc: |
           The menu window's color, 0 to 7, in the order that the window menu
-          shows them (E018).
+          shows them (E018, E034).
       - id: menu_sound
         type: u1
         enum: menu_sound
         -status: verified
         doc: |
-          The sound of the menus. "Normal" and "Animal" were tested (E018).
-      - id: unknown_1e03
+          The sound of the menus (E018, E034).
+      - id: unused_1e03
         size: 0x5
-        -status: unknown
+        -status: verified
         doc: |
-          0 in the one save seen.
+          Not used. The game carries it from one save to the next (E032).
       - id: castle_name
         type: u1
         repeat: expr
@@ -404,8 +419,8 @@ types:
         type: u4
         -status: verified
         doc: |
-          An address that the last fight set (E029). By the code, it leads to the
-          region's enemies, which is hypothesized.
+          The address of the region's list of enemy groups, which the last fight
+          set (E029, E034).
       - id: came_from
         type: u4
         -status: verified
@@ -415,14 +430,15 @@ types:
         type: u4
         -status: verified
         doc: |
-          1 for the world map, 2 for an area, 3 for a fight (E029). Higher values
-          are other programs, by the code. 0 after loading.
+          1 for the world map, 2 for an area, 3 for a fight, 4 for another
+          program, such as an army battle, and 5 or 0x63 for the game over. 0
+          after loading (E029, E034).
       - id: program_number
         type: u4
         -status: verified
         doc: |
           The number of the last group of enemies, army battle, or other program
-          (E017, E021, E029).
+          (E017, E029, E034).
       - id: routines_pointer
         type: u4
         -status: verified
@@ -474,11 +490,12 @@ types:
         -status: verified
         doc: |
           Current HP (E007).
-      - id: unknown_08
-        size: 1
-        -status: unknown
+      - id: magic_uses_0
+        type: u1
+        -status: verified
         doc: |
-          0 in the records seen.
+          0. The game writes it before the uses of levels 1 to 4, and never
+          reads it (E031).
       - id: magic_uses
         type: u1
         repeat: expr
@@ -540,12 +557,12 @@ types:
         doc: |
           How the six stats grow, in the order above. The first one sets the
           growth of HP too (E028).
-      - id: unknown_1e
+      - id: unused_1e
         size: 1
-        -status: unknown
+        -status: verified
         doc: |
-          The growth of HP, by the HUD, but gaining a level doesn't use it
-          (E028).
+          Not used, although the HUD calls it the growth of HP. The game carries
+          it from one save to the next (E028, E031).
       - id: item_count
         type: u1
         -status: verified
@@ -573,15 +590,15 @@ types:
         -status: verified
         doc: |
           The kind of rune piece on the weapon: 0 none, 1 fire, 2 water, 3
-          wind, 4 thunder, 5 earth. 3 and 4 weren't tested (E028).
+          wind, 4 thunder, 5 earth (E028, E034).
       - id: rune_pieces
         type: u1
         repeat: expr
         repeat-expr: 5
         -status: verified
         doc: |
-          Fire, water, wind, thunder, and earth pieces on the weapon. Wind and
-          thunder weren't tested (E028).
+          Fire, water, wind, thunder, and earth pieces on the weapon, up to 9
+          of one kind (E028, E034).
       - id: rune
         type: u1
         -status: verified
@@ -592,11 +609,11 @@ types:
         -status: verified
         doc: |
           Not 0 when a rune shop can't take the rune off (E028).
-      - id: unknown_4e
+      - id: unused_4e
         size: 2
-        -status: unknown
+        -status: verified
         doc: |
-          0 in the records seen.
+          Not used. The game carries it from one save to the next (E031).
   item_slot:
     seq:
       - id: item
@@ -626,8 +643,8 @@ types:
         doc: |
           Bit 0 is set for a character who was recruited, and bit 1 for one
           who is gone for good (E012, E016). Bits 4 to 7 get the number of
-          the army battle where the character fell (E017). Battle 3 was
-          tested (E021). Bits 2 and 3 are unknown.
+          the army battle where the character fell, 0 to 8 (E017, E021,
+          E034). Bits 2 and 3 are unused (E034).
     instances:
       is_recruited:
         value: (value & 1) != 0
@@ -647,7 +664,8 @@ enums:
     0: normal
     1: voice
     2: animal
-    3: percussion
+    3: wind
+    4: percussion
   character:
     0: eileen
     1: cleo

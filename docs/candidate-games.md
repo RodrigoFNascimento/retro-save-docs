@@ -30,7 +30,7 @@ For Suikoden, a speedrunning tool, [Suikoden-Bizhawk-HUD](https://github.com/ak5
 
 A [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) about the HD Remaster also helps with both games:
 
-- For Suikoden, it lists the remaster's character IDs and three recruitment values: 0 for not recruited, 9 for recruited, and 10 for dead. No experiment has tested whether the original uses them.
+- For Suikoden, it lists the remaster's character IDs and three recruitment values: 0 for not recruited, 9 for recruited, and 10 for dead. The original uses other values: it never sets bits 2 and 3 of the byte, which 9 and 10 need ([E034](../games/suikoden/evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)).
 - For Suikoden II, a poster lists addresses for the recruitment status of 24 characters in the original game. The status values 01, 06, 07, 94, and 95 also appear in the GameFAQs guide. In April 2025, the poster was recording event and treasure flags too, but the thread doesn't list any.
 
 ## Other games with no layout found

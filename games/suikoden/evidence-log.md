@@ -24,6 +24,112 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E036: Search again for what the first searches missed
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001), and the first release for the scripts
+- **Starting point:** card copy `004-first-save`, all program files on the disc, and four flags that scripts test and nothing was found to set: 0x421 bit 4, 0x4D6 bit 1, 0x4D7 bit 1, and 0x4FE bit 0.
+- **Change:** the search of E032, E033, and E035 followed only code that loads the pointer to the state just before it uses it. The new one traces each base register back, over the whole routine, to the pointer or to the address 0x801B8000 itself, which the area files build as a constant. It covers 346 program files. `suikoden-events` was corrected to read the whole table of screens. Then the uses that turned up ran in the game, on the cards `e030-h1`, `e030-i1`, `e030-n1`, `e030-n2`, `e030-o1`, `e030-u1`, and `e030-u2`.
+- **Bytes changed:** results:
+  - **The search.** 77 program files reach the state, not 20. Of the bytes called unused, only 0x30C to 0x313 have a use, with 0x2F4. No code reaches the others, except the copies between the save and RAM. The flags that the programs use are all on the list.
+  - **0x2F4 to 0x313.** The bits are a list of 256 items, not 192. The castle's shops read them, in code of 12 area files: `VB5A1`, `VB5A2`, `VB5B1` to `VB5B3`, `VB5C1` to `VB5C4`, `VB5CG`, `VS1`, and `VAD`. With the bits of items 0x04, 0x19, 0x33, 0x39, 0x9B, 0xA0, and 0xB3 set, the item shop, `VB5A1:0:13`, offered 0x19, 0x39, 0x9B, 0xA0, and 0xB3, and the equipment shop, `VB5B1:0:16`, offered 0x04 and 0x33. With no bit set, each offered only item 0x01, and its bit went on. With the bit of 0xC8, an ID that no item has, the item shop froze the game. The items end at 0xB3, so no shop sets a bit past 0x30A.
+  - **The screens.** The table of screens in `VB3` has an empty entry in the middle, and `suikoden-events` stopped there. It missed 21 entries, with 56 events. The other area files have no such gap. The disc has 4,770 event records, and 4,769 decode. The scripts name 682 flags, not 672. 145 of them belong to objects, 136 with an item. Both releases have the same events, apart from the three that E027 found.
+  - **The missed events.** Nine chests, `VB3:12:4`, `VB3:13:5` to `VB3:13:7`, `VB3:17:2`, and `VB3:20:4` to `VB3:20:7`, set 0x4C1 bits 1 to 7 and 0x4C2 bits 0 and 1. `VB3:30:1`, where the party takes Kirinji, set 0x421 bit 4. `VB3:13:8` recruited character 0x55, and `VB3:20:8` recruited 0x27 and set 0x421 bit 3. With item 0x50 in the hero's pack, `VB3:28:5` set 0x440 bit 0. The item is the roulette's best prize, and `VB3:28:2` gives it only while the bit is clear.
+  - **0x43F bit 6.** Three of the missed events run command 0x42 with 0x19. `VB3:20:8` took the bit from 0 to 1.
+  - **0x4D6 bit 1.** The dice game's program, in `VB2` and `VB5B1`, sets it when the hero is ahead by 5,000 potch or more, compared with the money at 0x2A0. A win of 2,000 with 5,002 at hand and 0 at 0x2A0 set it. A win of 1,000 with the money unchanged at 0x2A0 didn't. With the bit set, `VB2:6:13` ran, where character 0x58 joins. With it clear, `VB2:6:14` ran instead.
+  - **0x4FE bit 0.** With it set, `VB5C4:0:19` ran and cleared it. No script or program sets it.
+  - **0x4D7 bit 1.** `VD1:1:2` ran with it clear, and not with it set. No script or program sets it.
+  - **Leftover scripts.** `VA8`, `VB3`, and `VAD` hold scripts and conditions that no event points to. They name 0x4BF bit 4, 0x423 bit 0, and 0x430 bits 1 to 6, so the game never uses these bits.
+- **Conclusion:** 699 flags are used, and the other 1,189 aren't (status: verified). 0x2F4 to 0x313 are the items that the castle's shops can offer (status: verified). Of the bytes that E032 called unused, 0x298 to 0x29D, 0x29F, 0x2B3, 0x2B6, 0x2BC to 0x2F3, 0x314, and those from 0x3C7 on still are (status: verified). This replaces what E032, E033, and E035 say about 0x2F4 to 0x313 and the count of flags.
+
+## E035: Load every place, and the last untested values
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, the disc image, and the table of places in the write-up.
+- **Change:** each of the table's 110 rows went into a save, with the zone and area in the state and in the load menu's copy, seven saves to a card. The load menu was opened on each card. The 42 rows that no event of E022 to E025 had loaded were loaded, and the first 2,048 bytes of RAM at 0x80010000 were compared with the area's file. Other saves held the values that the write-up said weren't tried. The cards are `e030-p1` to `e030-p17`, `e030-q1`, `e030-q2`, and `e030-y1`.
+- **Bytes changed:** results:
+- **Places.** For each of the 42 rows, the 2,048 bytes in RAM equaled the file that the table names. The two rows with `VB7` then froze, zone 1 area 0x06 and zone 9 area 0x06, with the first save's story state. In zone 9, areas 0x10, 0x15, 0x22, and 0x2A loaded the files of the same areas in zone 1.
+  - **Names.** The program has two lists of names, at 0x80046164 and 0x800465C0, each a table of zones that leads to a table of areas. The first has the full names, and they match all 110 rows. The load menu shows the names of the second, such as "HQ", "Toran", and "Tigerwolf". For the areas without a name, it says "Data may be bad or load failed", or, for three of them, `VB7D`, `VI1`, and `VI2`, shows only the play time. The saves of all of them that were tried loaded.
+  - **Position.** With 0x0118 at 0x288, and with 0x0120 at 0x28A, the hero stood at the same place as with 0x0018 and 0x0020. After 01 was written into both high bytes in RAM, a save at the inn held 00 there. The code reads the position as one byte and stores two.
+  - **0x1E14.** With 0, the setup menu showed Fast.
+  - **0x1E17.** With 3, rune 1 on the hero, and one use of each level, the rune menu listed three spells.
+  - **0x2F4.** With all 192 bits set, the item shop of `VD1:2:3` offered its usual items and sold one. Breakpoints on the block logged only the routine that sets a bit, at 0x800D1C68. A search of every program file for code that reaches 0x2F4 found no other, and for 0x2B4 only code that writes it. A save at the inn kept every bit. E036 found code that reads the bits, in the castle's shops.
+  - **0x440 bit 2.** With the bit set, walking out of the inn ran the call at 0x80131974, which plays sound 0x549, and cleared the bit. With it clear, the call didn't run. The routine that it calls, at 0x800C3104, is the one that plays the door's sound.
+- **Conclusion:** the table of places is right in every row, and the values above are verified.
+
+## E034: Test the values that no experiment had tried
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, and the nine `WAR_*.BIN` programs.
+- **Change:** each save put the party next to what uses the value. Items, money, and rune pieces were then written into RAM, and the menus were used as a player would. The cards are `e030-v1`, `e030-wa1`, `e030-wb1`, and `e030-z1`. For the army battles, the variable that says what the battle does next was set in RAM to the step where a character falls, so that one fell in each battle. The game's own code then wrote the recruitment byte.
+- **Bytes changed:** results:
+  - **Books.** Hugo got volumes 1, 4, and 6, then 3, 4, and 7, then 5, 6, and 7, each time from none. 0x2B9 became 0x29, 0x4C, and 0x70. So volume N sets bit N - 1.
+  - **Paints.** Ivanov got the red, green, and black paints, then the yellow and green, then the white and black. 0x2BB became 0x29, 0x0C, and 0x30. So the paints from item 0x63 on set the bits from 0 on.
+  - **Windows.** With all four Window setting items, the menu lists five windows and eight colors. Each one was chosen: 0x1E00 became 0 to 4, and 0x1E01 became 0 to 7.
+  - **Sounds.** The menu lists five sounds, not four: Normal, Voice, Animal, Wind, and Percussion. Each one was chosen: 0x1E02 became 0 to 4, in that order. The write-up had 3 as Percussion, and missed Wind.
+  - **Rune pieces.** From `03 00 00 08 00 00` at 0x46, a wind piece gave `03 00 00 09 00 00`. With 9 there, the smith refused another. A thunder piece, after the warning, gave `04 00 00 00 01 00`.
+  - **Money.** At 999,990, selling a ring for 4,250 left 999,999. At 999,998, winning a fight left 999,999.
+  - **Shop.** `VD1:2:2` is a talk that asks for castle level 2, not the shop. The shop is `VD1:2:3`. It opened, and set the bits of items 0x04, 0x05, 0x11, 0x12, 0x1D, 0x32, and 0x33. The menu listed seven.
+  - **Army battles.** The nine battles started with 0 to 8 at 0x1E44, in the order of E017. When a character fell, their byte went from 0x01 to 0x02, 0x12, 0x22, 0x32, 0x42, 0x52, 0x62, 0x72, and 0x82. So the number goes into bits 4 to 7, and battle 0 leaves them at 0.
+  - **Bits 2 and 3.** No program sets bits 2 and 3 of a recruitment byte: joining sets bit 0, leaving flips bit 0, dying sets bit 1, and the battle's number goes from bit 4 up. With both bits set in the bytes of 22 recruited characters, three more joined and the castle rose to level 2, as with 0x01 in E018. With 21, it stayed at level 1. A save made at the inn with the bits set in all 110 bytes kept them.
+  - **0x1E38.** It points to a record of the region, and the word at 8 in it to a list of enemy groups: how many there are, then a pointer to each. With all nine pointers replaced by the second, the fifth, and the eighth, the fights had the enemies of that group, whatever 0x1E44 said.
+  - **0x1E40.** It was 4 in the nine army battles, and in the window and sound menus. When the party lost a fight, it became 0x63, and 0x1E44 became 10, the game over. When a duel ended with bit 1 set in the hero's recruitment byte, it became 5, also with 10. The program's main loop has no other values, apart from -1, which the code stores when the player gives up. The save made at the inn right after loading held 0, and the first save, made after walking in, holds 2.
+- **Conclusion:** every value above is verified. The menu sound's list was wrong, and is corrected.
+
+## E033: Test the flags that no script or program names
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, all 516 files on the disc, and the list of event flags.
+- **Change:** the disc's programs were searched for code that reads or writes the bytes from 0x414 to 0x4FF. Then saves with every unlisted bit set were loaded, and E032's 21 events, a fight, and the vault ran on them. For the bits that code reaches, saves were loaded with only that bit changed, and the events that switch it ran. The cards are `e030-ev1` to `e030-ev3` and `e030-f1`.
+- **Bytes changed:** results:
+  - **0x43A.** Script command 0x42 switches all eight bits, not only bit 7. The events took each bit from 0 to 1, and saves with the bit set showed what it does:
+
+    | Bit | Set by | What it does |
+    | --- | --- | --- |
+    | 0 | `VB2:0:24` | A white mist covers the screen |
+    | 1 | `VA7:0:5` | The Escape talisman works. Without the bit, it "doesn't respond" |
+    | 2 | `VE1:1:9` | The main menu doesn't open |
+    | 3 | `VA1:17:1` | The next area starts without its music, and the bit goes off |
+    | 4 | `VB5C4:0:19` | The game stores the hero's position at 0x288, and the bit goes off a frame later |
+    | 5 | `VF3:1:7` | The next door plays sound 0x547 instead of 0x506, and the bit goes off |
+    | 6 | `VAD:9:24` | The screen shakes |
+    | 7 | `VAD:8:3` | The screen turns red |
+
+  - **0x43F bit 6.** It turns random fights off. On Mt. Seifu, a fight started after 32 moves with the bit clear, and none started in 81 moves with it set.
+  - **0x440 bit 2.** The next area plays sound 0x549 when the bit is set, and clears it. E026 saw the bit go on and off, and E035 the call that plays the sound.
+  - **0x41D bit 6.** The game never sets it, but it reads it. With the bit clear, `VA3:1:25` ran. With it set, that event didn't run, and `VA3:2:6` ran in screen 2 and cleared it.
+  - **The other 1,199 bits.** No program and no script reaches them. With all of them set, 19 of the 21 events ran as E023 had recorded on its first try. The other two, `VB5C1:1:6` and `VD2:1:2`, stopped where E023's first try stopped too, because of the side that the hero came from and the choice made. A save made at the inn, on the card `e030-z1`, held every one of these bits.
+- **Conclusion:** every bit of the block is known. 689 bits are used, and the other 1,199 are unused: the game carries them from one save to the next (status: verified). Correction: E036 found ten more that scripts use, so 699 are used and 1,189 aren't.
+
+## E032: Test the blocks that no code was found to use
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, the nine RAM dumps, and all 516 files on the disc.
+- **Change:** every file was searched for code that loads the pointer to the state and then reaches one of these bytes, including loops that run past a neighboring field. Then the saves of E031 were loaded with junk in 0x298 to 0x29D, 0x29F, 0x2B3, 0x2B6, 0x2BC to 0x2F3, 0x30C to 0x314, 0x3C7 to 0x413, 0x500 to 0x503, 0x1DE6 to 0x1DF7, and 0x1E03 to 0x1E07. The same breakpoints watched them. For the bytes that code reaches, the events that change them ran.
+- **Bytes changed:** results:
+  - **0x29E.** It holds the number of a character who walks behind the hero, or 0xFF. Script command 0x1D sets it, and 0x1E sets it to 0xFF. `VAA:2:22` took it from FF to 6E, and `VAA:1:48` back to FF. They are the only events with these commands. Between them, Teo shows the hero around the palace. With 2 written there, Gremio stood behind the hero in town and followed. It is FF in all nine dumps.
+  - **0x1DE4 and 0x1DE5.** These are the recruitment bytes of characters 0x6C and 0x6D. The routine that makes a character join, at 0x80139F54, sets bit 0 for any number, and `VA3:1:6` took 0x1DE5 from 0 to 1. No script makes 0x6C join. The routines that count the recruited characters stop at 0x6B.
+  - **0x314.** The vault counts item ID there, plus the ID, so this byte would be for item 0, which no item has. The vault's menu didn't list it with junk in it.
+  - **The others.** Only the copies between the save and RAM touched them, at 0x80012FCC and 0x80129CD8. The game played normally: the inn, the menus, the fight, the shops, the vault, the army battle, and 21 events that E023 had run, with the same results as there. The save made at the inn held every junk byte.
+- **Conclusion:** 0x29E is the companion, and the recruitment bytes are 110 (status: verified). The other bytes are unused: the game carries them from one save to the next (status: verified). Correction: 0x30C to 0x313 belong to the shops' bits ([E036](#e036-search-again-for-what-the-first-searches-missed)).
+
+## E031: Test the last bytes of the character record
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, the program in the dump `001-first-save`, and the disc image.
+- **Change:** bytes 0x08, 0x1E, and 0x4E of all 78 records were set to junk: 5A, A5, and 3C C3. The other bytes without a known use got junk too (E032). The saves were loaded in PCSX-Redux next to an inn, a fight, a rune shop, an appraiser, an item shop, the castle vault, and an army battle. Lua breakpoints logged each instruction that read or wrote one of these bytes. The cards are `e030-b1`, `e030-c1`, and `e030-wa1`.
+- **Bytes changed:** results:
+  - **0x08.** A night at the inn set it to 0 for the five party members, and nobody else. The routine at 0x800CA60C writes a 0 there, and then the uses of levels 1 to 4 at 0x09 to 0x0C. An event where a character joins ran the same routine for that character. Nothing read the byte.
+  - **0x1E and 0x4E.** Nothing read or wrote them except the copies between the save and RAM. The menus for items, strength, runes, formation, equipment, and setup were opened, and the party won a fight in which all five gained three levels. The rune shop, the appraiser, the item shop, and the vault worked as usual.
+  - **Army battle.** All 107 characters other than the hero were recruited. Battle 3, `SCA2`, was played with the junk and won. The breakpoints logged nothing.
+  - **Save.** The save made at the inn held the junk at 0x1E and 0x4E of all 78 records, and at 0x08 of everyone outside the party.
+- **Conclusion:** 0x08 belongs to the magic uses, as the place of a level 0 that doesn't exist, and the game only writes 0 to it. 0x1E and 0x4E to 0x4F are unused: the game carries them from one save to the next (status: verified).
+
 ## E030: Find the second byte of an item slot
 
 - **Date:** 2026-12-27
@@ -428,7 +534,7 @@ Replace the following placeholders:
   - **Flags.** The scripts and triggers name 672 flags, in 101 bytes from 0x414 to 0x4FE. 136 belong to objects such as chests, 128 of them with an item. 48 are set and never tested by a trigger or a script. Four more bits, in 0x504 and 0x509, are set by command 0x16.
   - **Recruitment.** Characters 0x00 to 0x6B, 108 of them, have a recruiting command. File `VAAD` recruits all 108 in one script, which may be a test. 104 are recruited elsewhere too. Numbers 0x6C and 0x6D only join and leave the party.
   - **Check against the saves.** The eight RAM dumps hold up to 12 set flags. All of them are flags that a script sets. Every bit that turned on between two states is set by an event of area `VA1`, the area that every state is in. For example, 0x414 bit 7, new in state 002, is set only by event 2 of screen 2, where that state stands.
-- **Conclusion:** the list of flags comes from the disc, and the saves agree with it. What each flag means isn't described yet, and no event was run to test one (status: hypothesized). The conditions that hide or show a screen's people weren't read, nor were the files of the army battles, which may change recruitment by themselves. Three files of folder `15_AREA.Z`, `VZ7`, `VZ8`, and `VZV`, have a header with no maps, and weren't read either.
+- **Conclusion:** the list of flags comes from the disc, and the saves agree with it. What each flag means isn't described yet, and no event was run to test one (status: hypothesized). The conditions that hide or show a screen's people weren't read, nor were the files of the army battles, which may change recruitment by themselves. Three files of folder `15_AREA.Z`, `VZ7`, `VZ8`, and `VZV`, have a header with no maps, and weren't read either. Correction: the script missed 56 events of `VB3`, with ten more flags ([E036](#e036-search-again-for-what-the-first-searches-missed)).
 
 ## E010: Find the code that changes flags and recruitment
 
