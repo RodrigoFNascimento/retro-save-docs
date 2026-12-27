@@ -328,6 +328,14 @@ The steps are [`redux-control`'s](#drive-pcsx-redux) buttons, `wait`, `save`, an
 uv run snapshot-ram local/scratch/facing facing left --from pcsx-redux
 ```
 
+`--state FILE` takes RAM out of a DuckStation save state instead, with no emulator running, so states you made earlier can answer a new question:
+
+```powershell
+uv run snapshot-ram local/scratch/party no party --state local/games/suikoden/states/001-no-party.sav
+```
+
+It needs Python 3.14 or later, whose standard library decompresses Zstandard. It reads state version 109, which DuckStation 0.1-13119 writes, and refuses others, because RAM could start elsewhere in them. To add a version, compare one of its states with a snapshot of the same moment, then add it to `TESTED_VERSIONS` in `duckstation_state.py`. On the seven states of [E005](../games/suikoden/evidence-log.md#e005-compare-the-first-save-with-the-menus-and-the-earlier-save-states), it gave the same bytes as E005's scratch script.
+
 ### Narrow RAM snapshots
 
 `narrow-ram` finds the addresses whose values follow a series of changes in the game. Take a snapshot after each change, then give rules that compare two snapshots by number:

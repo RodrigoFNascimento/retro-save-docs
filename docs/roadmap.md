@@ -38,7 +38,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that builds a card of edited saves from a list of field edits: copy the original's blocks and directory frames, number the filenames, recompute the checksums, and check the result. Done for Suikoden as [`build-card`](tooling.md#build-a-card-of-edited-saves); Harvest Moon has `card-fields edit`.
 - [ ] Write a script that logs every instruction that reads or writes chosen save bytes while you play, from a list of save offsets. E030 to E036 used a scratch Lua script for it ([Drive PCSX-Redux](tooling.md#drive-pcsx-redux)).
 - [ ] Write a script that lists every instruction in a disc's program files that reads or writes chosen save bytes. It must trace each base register back to the pointer or to the constant address. E036 used a scratch script for it ([Write-up](methodology.md#7-write-up)).
-- [ ] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states.
+- [x] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states. Done as `--state` ([Snapshot RAM](tooling.md#snapshot-ram)).
 - [x] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run. Done as [`probe-save`](tooling.md#watch-the-save-in-ram).
 - [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
 
