@@ -1,6 +1,7 @@
 meta:
   id: hmbtn_save
   title: Harvest Moon - Back to Nature save (SLUS-01115), version 7
+  license: CC0-1.0
   ks-version: '0.11'
   endian: le
   imports:

@@ -4,6 +4,7 @@ meta:
   file-extension:
     - mcd
     - mcr
+  license: CC0-1.0
   ks-version: '0.11'
   endian: le
 doc: |

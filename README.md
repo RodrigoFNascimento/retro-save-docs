@@ -46,3 +46,9 @@ Corrections and new evidence are welcome. Each claim needs an entry in the game'
 ## How AI is used
 
 This project uses Claude, an AI model by Anthropic, to write analysis scripts, compare saves, propose what bytes mean, and draft documentation. A person makes the in-game changes and reviews every claim. A field is marked verified only after the evidence log shows it was confirmed in the game.
+
+## License
+
+Everything in this repository is dedicated to the public domain under [CC0 1.0](LICENSE): the documentation, the specs, and the scripts. Use it for anything, without asking and without giving credit. By contributing, you agree to release your contribution under the same terms.
+
+The games, and the names and trademarks that belong to them, remain the property of their owners.
