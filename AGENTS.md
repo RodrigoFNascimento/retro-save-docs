@@ -42,7 +42,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 
 ## Repository rules
 
-- Keep Suikoden's story out of your messages to the user, who hasn't played it: no events, deaths, betrayals, or endings, and no late-game screenshots. Report counts and progress instead. The documentation has no such limit: write there whatever helps its readers.
+- Keep Suikoden's story out of your messages to the user: no events, deaths, betrayals, or endings, and no late-game screenshots. Report counts and progress instead. The documentation has no such limit: write there whatever helps its readers.
 - Follow the user's requirements exactly and keep changes focused on the requested task.
 - Inspect the relevant existing files before editing them.
 - Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate. To find the open items, search the roadmap for `- [ ]` and its `##` headings instead of reading it whole: its finished items run to hundreds of characters, and the whole file came back as 57 KB of output.

@@ -9,19 +9,22 @@ This guide is the routine an AI agent follows when the user says "work on GAME".
 3. Read the game's `README.md`, and in its evidence log only the entries that the next item cites.
 4. List the game's folders under `local/games/`. An item that asks for a disc or a save may no longer wait for anything: Suikoden's first release sat there while its roadmap item still asked for it.
 
-If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's.
+If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's. In the same commit, move what its candidate entry says into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
 
 ## When a game is finished
 
-A game is finished when the save is understood, not when its roadmap items are checked off. All of these must be true:
+A game is finished when the save is understood, not when its roadmap items are checked off. All four of these must be true:
 
 - Every byte is verified, or its field has a `-why` key that says why no experiment can settle it. "No code was found that uses it" isn't a reason. It's a prediction to test: when the test agrees, the bytes are verified as unused ([Methodology](methodology.md#7-write-up)).
 - `spec-coverage --gaps` shows no field that needs work.
 - The write-up names no value, bit, or case that an experiment could still test. A byte can count as verified while only some of its bits were tested, so read the write-up's tables too.
+- No other page describes the game as it was before. Run `git grep -n GAME_TITLE -- '*.md' '*.ksy'`, leave out the evidence logs, and read each mention: summaries, plans, and advice that the finished work proved wrong.
 
-When the roadmap has no open items left for a game, check these three points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all three hold. Otherwise, give the coverage and say what's left.
+When the roadmap has no open items left for a game, check these points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all of them hold. Otherwise, give the coverage and say what's left.
 
 Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
+
+State a game's progress in as few places as you can, because each copy goes stale by itself. The README's status table is the one for the whole project, and other pages link to it. `tests/test_doc_status.py` checks the table against the write-ups and the specs, and fails when a started game is still a candidate. It can't check prose, which is why the last point above needs a reader: Suikoden's candidate entry still said "Started" after every byte was verified, although two commits had edited that page since.
 
 ## Repeat for each item
 

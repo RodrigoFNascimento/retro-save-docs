@@ -6,7 +6,14 @@ The documentation is for people who build tools that read old saves, such as com
 
 ## Status
 
-Version 7 of the first layout is published: [Harvest Moon: Back to Nature (PlayStation)](games/harvest-moon-back-to-nature/save-layout.md), describing every byte of the save, with each field marked verified, hypothesized, or unknown. Version 6 of the second is published: [Suikoden (PlayStation)](games/suikoden/save-layout.md), with every byte verified. See [the roadmap](docs/roadmap.md) for what comes next.
+These save layouts are published:
+
+| Game | Platform | Version | Verified |
+| --- | --- | --- | --- |
+| [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | 7 | 99.4% |
+| [Suikoden](games/suikoden/save-layout.md) | PlayStation | 6 | 100% |
+
+The last column is the share of the save's bytes whose meaning is [verified](#how-fields-are-verified). See [the roadmap](docs/roadmap.md) for the planned work, and [Candidate games](docs/candidate-games.md) for games that could come next.
 
 ## Why save layouts need documenting
 
@@ -45,7 +52,7 @@ Corrections and new evidence are welcome. Each claim needs an entry in the game'
 
 ## How AI is used
 
-This project uses Claude, an AI model by Anthropic, to write analysis scripts, compare saves, propose what bytes mean, and draft documentation. A person makes the in-game changes and reviews every claim. A field is marked verified only after the evidence log shows it was confirmed in the game.
+This project uses Claude, an AI model by Anthropic, to write analysis scripts, run most of the experiments in an emulator, compare saves, propose what bytes mean, and draft documentation. A person directs the project and reviews every claim. A field is marked verified only after the evidence log shows it was confirmed in the game.
 
 ## License
 

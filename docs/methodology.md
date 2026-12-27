@@ -4,12 +4,12 @@ This page describes how a save layout is worked out and verified, from setup to 
 
 ## Roles
 
-The work divides between the person playing and the tools:
+The work divides between a person and the tools:
 
-- **The person** decides what to test, makes the in-game changes, and judges whether a result makes sense.
-- **Scripts and AI agents** extract saves, compare them, propose what bytes mean, keep the evidence log, and draft the spec and write-up.
+- **The person** chooses the games, supplies the discs and first saves, and plays the parts that a script can't reach.
+- **Scripts and AI agents** choose the experiments, edit saves, run them in an emulator, compare the results, propose what bytes mean, keep the evidence log, and draft the spec and write-up.
 
-Knowing the game well matters: most experiments are "set up a situation and see which bytes change", which is fast when you know how to make each thing happen.
+Nobody has to know the game beforehand: guides, the disc's data, and the game's code show how to make each thing happen.
 
 ## Before you begin
 
@@ -215,7 +215,7 @@ Most of a save exists from the first day, so early-game experiments cover a lot.
 - **Queued events:** when the save holds the game's queue of events waiting to run, an edited queue starts an event's script without its trigger. Harvest Moon ran the traveling salesman's offer in the house at load from a request for event 287, though its trigger fires only on the farm. A third argument of 1 kept the event's done flag clear, so the same card could replay it ([E068](../games/harvest-moon-back-to-nature/evidence-log.md#e068-load-event-requests-in-each-state-test-day-value-2-at-the-salesmans-offer-and-hold-a-past-wedding)).
 - **Saves shared online:** show what a late-game save looks like. Treat them as untrusted files, and never commit them.
 
-Event flags are the hardest part: scattered bits with no obvious values. Trigger each event in a controlled pair when you can. Otherwise, switch unknown bits on in an edited save and check what changes in the game. Expect event flags to stay partly unknown, and mark them so.
+Event flags are the hardest part: scattered bits with no obvious values. Trigger each event in a controlled pair when you can. Otherwise, switch unknown bits on in an edited save and check what changes in the game. When the game's scripts can be read from the disc, every flag can be settled, as Suikoden's were ([E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed)). Otherwise, some may stay unknown: mark them so.
 
 Look in the decompilation for a rule that maps events to flags, such as one done flag for each event. With it, read the flags in RAM while an event plays to find its flag, and clear that flag in RAM to replay the event. When an event doesn't play, rule out its time window before you credit a flag: clear the flag in RAM and try again at the same time of day. Harvest Moon's Poultry Farm event didn't play with its done flag set, and played again 10 minutes later once the flag was cleared in RAM ([E034](../games/harvest-moon-back-to-nature/evidence-log.md#e034-clear-and-set-the-done-flags-of-events)).
 
