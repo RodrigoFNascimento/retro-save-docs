@@ -8,7 +8,8 @@ import pytest
 from test_load_card import DARK, LIGHT, FakeClient, _png
 
 from retrosave.load_card import Driver, LoadError, ScreenCheck
-from retrosave.save_diary import PROFILE, SaveProfile, save
+from retrosave.routes import RouteError
+from retrosave.save_diary import PROFILE, SaveProfile, main, night_line, read_fields, save, sleep_nights
 
 GREY = (120, 120, 120, 255)  # grey levels: DARK 10, ASK 60, GREY 120, LIGHT 200
 
@@ -87,3 +88,67 @@ def test_harvest_moons_boxes_fit_the_screen():
         left, top, right, bottom = check.box
         dx, dy = check.offset
         assert 0 <= left + dx < right + dx <= 320 and 0 <= top + dy < bottom + dy <= 240
+
+
+def test_a_night_is_one_line_with_the_changed_values():
+    before = {"a @0x0001": "5 (0x5)", "b @0x0002": "7 (0x7)"}
+    after = {"a @0x0001": "4 (0x4)", "b @0x0002": "7 (0x7)"}
+    assert night_line(3, before, after) == "night 3: a 5 (0x5) -> 4 (0x4); b 7 (0x7)"
+    assert night_line(1, {}, {}) == "night 1: slept"
+
+
+def _nights(nights, events=(), fails=()):
+    """Run nights in which a counter falls by 1 each night and by 10 each morning."""
+    state, lines = {"night": 0, "value": 100}, []
+
+    def sleep():
+        state["night"] += 1
+        if state["night"] in fails:
+            raise RouteError("the walk ended blocked")
+        state["value"] -= 1
+
+    def check_morning():
+        if state["night"] in events:
+            raise LoadError("no diary here")
+        state["value"] -= 10
+
+    sleep_nights(nights, sleep, lambda: {"v @0x0": str(state["value"])}, check_morning, lines.append)
+    return lines
+
+
+def test_sleep_nights_reads_again_before_each_night():
+    assert _nights(2) == ["night 1: v 100 -> 99", "night 2: v 89 -> 88"]
+
+
+def test_sleep_nights_stops_on_a_morning_event_or_a_failed_night(capsys):
+    with pytest.raises(LoadError, match="after night 2 of 5: no diary here"):
+        _nights(5, events=(2,))
+    with pytest.raises(LoadError, match="night 3 of 5 failed: the walk ended blocked"):
+        _nights(5, fails=(3,))
+
+
+def test_read_fields_reads_ram_once():
+    from retrosave.card_fields import load_spec
+
+    class Client:
+        reads = 0
+
+        def read_ram(self):
+            self.reads += 1
+            ram = bytearray(0x200000)
+            ram[0x767A0:0x767A2] = (12000).to_bytes(2, "little")
+            return bytes(ram)
+
+    client = Client()
+    values = read_fields(client, load_spec(), ["villagers[3].affection", "villagers[3].flags"])
+    assert list(values.values()) == ["12000 (0x2ee0)", "0 (0x0)"]
+    assert client.reads == 1
+    assert read_fields(client, load_spec(), []) == {} and client.reads == 1
+
+
+def test_command_line_rejects_nights_it_cant_sleep(capsys):
+    for arguments in (["1", "--nights", "0"], ["1", "--nights", "2", "--no-walk"]):
+        with pytest.raises(SystemExit):
+            main(arguments)
+    assert main(["1", "--show", "villagers[3].afection"]) == 2
+    assert "no field 'afection'" in capsys.readouterr().err
