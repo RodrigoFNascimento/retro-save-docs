@@ -1,8 +1,8 @@
 # Save layout: Suikoden
 
-Version 4, 2026-12-27. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
+Version 5, 2026-12-27. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 68.4% of the save's bytes as verified, 15.0% as hypothesized, and 16.5% as unknown. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
+The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts 82.5% of the save's bytes as verified, 2.9% as hypothesized, and 14.6% as unknown. The hypothesized bytes are the event flags, which take one status as a block. [`spec-coverage`](../../docs/tooling.md) prints these numbers.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. "Verified" means that the game showed or used an edited value, or changed the byte as predicted. Numbers of more than one byte are little-endian. This page and the event flags give away the story.
 
@@ -22,12 +22,13 @@ One save takes two memory card blocks, 16,384 bytes. The second block is a copy 
 
 | Save offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x0 | 0x80 | Title frame of the [memory card format](../../specs/psx_memcard.ksy) | Hypothesized |
-| 0x80 | 0x180 | Three icon frames | Hypothesized |
+| 0x0 | 0x80 | Title frame of the [memory card format](../../specs/psx_memcard.ksy). The title reads SUIKODEN and the hero's level | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
+| 0x80 | 0x180 | Three icon frames, the same in each save | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x200 | 0x14 | [Load menu fields](#load-menu-fields) | See the section |
-| 0x212 | 0x72 | 0 in the one save seen | Unknown |
+| 0x212 | 0x6F | Always 0: the game clears it in each save | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
+| 0x281 | 3 | [Leftover memory](#leftover-memory) | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x284 | 0x1D60 | Copy of RAM from 0x801B8000 ([E003](evidence-log.md#e003-match-ram-to-the-first-save)): the game's state, and every field below | Verified |
-| 0x1FE4 | 0x1C | Outside the checksum. It varies from save to save, and reads like leftovers ([E027](evidence-log.md#e027-compare-the-first-release)) | Unknown |
+| 0x1FE4 | 0x1C | [Leftover memory](#leftover-memory), outside the checksum | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 
 An address in the copied range is 0x801B7D7C plus the save offset.
 
@@ -41,9 +42,13 @@ The load menu reads these copies, and loading takes the values from the state in
 | 0x208 | 1 | The hero's level | Verified |
 | 0x209 | 1 | The zone, a copy of 0x286 | Verified |
 | 0x20A | 1 | The area, a copy of 0x284. With the zone, it picks the [place name](#places) | Verified |
-| 0x20B | 1 | 0 in the saves of Rev 1, and 9 in the one of the first release ([E027](evidence-log.md#e027-compare-the-first-release)) | Unknown |
+| 0x20B | 1 | [Leftover memory](#leftover-memory) | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x20C | 4 | The play time, in frames at 60 a second | Verified |
 | 0x210 | 2 | The [checksum](#checksum) | Verified |
+
+### Leftover memory
+
+The game builds a save in memory that it doesn't clear first, and never writes 0x20B, 0x281 to 0x283, or 0x1FE4 to 0x1FFF. These bytes hold whatever that memory held before, and mean nothing ([E029](evidence-log.md#e029-test-the-smaller-blocks)). The checksum counts them, except those from 0x1FE4 on.
 
 ## Checksum
 
@@ -69,7 +74,7 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x2AC | 6 | Characters who can't be taken out of the party for now, 0xFF for an empty place | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x2B2 | 1 | 1 on the world map, 0 in an area | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x2B3 | 1 | Unknown | Unknown |
-| 0x2B4 | 2 | Changes whenever text shows | Hypothesized ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x2B4 | 2 | Number of the last sound or music that a script played. No code was found that reads it | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x2B6 | 2 | Unknown | Unknown |
 
 ### Money, items, and the castle
@@ -84,7 +89,7 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x2BA | 1 | 0x2BB as it was when the painting program last started | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) |
 | 0x2BB | 1 | Paints given to the painter: bits 0 to 6 for red, blue, yellow, green, white, black, and pink, and bit 7 for all seven | Verified for bits 1, 6, and 7 ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)); the rest hypothesized |
 | 0x2BC | 0x38 | No code found that uses it ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions)) | Unknown |
-| 0x2F4 | 0x18 | Items that the shops you opened sell: item ID's byte is ID div 8, and its bit ID mod 8. No code was found that reads it | Verified for items 0x19 and 0x1A ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)); the rest hypothesized |
+| 0x2F4 | 0x18 | Items that the shops you opened sell: item ID's byte is ID div 8, and its bit ID mod 8. No code was found that reads it | Verified in 13 shops ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x30C | 9 | No code found that uses it | Unknown |
 | 0x315 | 0xB2 | Castle vault: how many of each item it holds, 1 byte each, at 0x314 plus the item's ID | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
 | 0x3C7 | 0x4D | No code found that uses it | Unknown |
@@ -99,8 +104,18 @@ Each flag is one bit. [Event flags](event-flags.md) lists the 672 that the disc'
 | --- | --- | --- | --- |
 | 0x414 | 0xEC | Event flags: the story, talks, and treasures | Verified for the flags that [Event flags](event-flags.md) lists, except 0x41D bit 6, which never goes on; the other bits are unknown |
 | 0x500 | 4 | No use found | Unknown |
-| 0x504 | 6 | More bits that scripts set. The scripts name four, in 0x504 and 0x509 | Hypothesized ([E011](evidence-log.md#e011-list-every-flag-and-recruitment-from-the-discs-event-scripts)) |
-| 0x50A | 0xE | No use found | Unknown |
+| 0x504 | 0x14 | [Temporary flags](#temporary-flags) | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
+
+#### Temporary flags
+
+The game sets the 20 bytes from 0x504 to 0 each time the hero enters another screen, so they last only while you stay on one. Scripts use four of the bits ([E029](evidence-log.md#e029-test-the-smaller-blocks)):
+
+| Bit | Set by |
+| --- | --- |
+| 0x504 bit 0 | `VC6:4:4` |
+| 0x504 bit 1 | `VC6:4:5` |
+| 0x509 bit 0 | Four talks at the inn: `VA1:3:8`, `VA1:3:10`, `VA1:3:11`, and `VA1:3:14`. `VA1:3:12` asks for it |
+| 0x509 bit 1 | `VA1:7:7`. `VA1:7:6` asks for it |
 
 ### Character records
 
@@ -173,11 +188,29 @@ The game counts a character as present when bit 0 is set and bit 1 is clear ([E0
 | 0x1E14 | 1 | Message speed: 0 fast, 1 normal, 2 slow | Verified for 1 and 2 ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x1E15 | 1 | Window: 0 transparent, 1 opaque | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x1E16 | 1 | Sound: 0 stereo, 1 mono | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
-| 0x1E17 | 1 | Written by the save menu ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Unknown |
+| 0x1E17 | 1 | How many spells of the Soul Eater rune are unlocked, 0 to 4. The game updates it only when it saves | Verified for 0, 1, 2, and 4 ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x1E18 | 8 | Four best times of the card game, for 5, 7, 10, and 15 pairs, in frames at 60 a second, 2 bytes each. The game sets them to 15, 25, 40, and 55 seconds while flag 0x4B7 bit 6 is clear | Verified ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
-| 0x1E20 | 0x1C4 | Pointers and the state of the screen's fade, which the copy of RAM carries along. 0x1E44 is the number of the last army battle or other program | Hypothesized ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end), [E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) |
+| 0x1E20 | 0x1C4 | [State of the program](#state-of-the-program), which the copy of RAM carries along | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 
 When the game shows a text that says the hero's or the castle's name, it first ends both 8-byte names with a 0 in the byte after them. Those bytes hold other fields: the window type at 0x1E00, and the lowest byte of the play time at 0x1E10. So such a text sets the window type to 0, and takes up to 255 frames, about 4 seconds, off the play time ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)). 694 of the texts that the scripts show say the hero's name, so 0 at 0x1E00 doesn't tell you that the player never changed the window.
+
+### State of the program
+
+These bytes aren't progress: they're what the program was doing when you saved ([E029](evidence-log.md#e029-test-the-smaller-blocks)). Loading rebuilds all of them except 0x1E38 and 0x1E44, so edits to the others have no effect.
+
+| Save offset | Size | Field | After loading |
+| --- | --- | --- | --- |
+| 0x1E20 | 0x18 | Six pointers to the party members' working memory, 0x5000 bytes apart | Rebuilt |
+| 0x1E38 | 4 | Pointer that the last fight used. By the code, it leads to the region's enemies (hypothesized) | Kept |
+| 0x1E3C | 4 | Where the party came from, coded as 0x1E40 is | 0 |
+| 0x1E40 | 4 | What runs now: 1 the world map, 2 an area, 3 a fight. By the code, higher values are another program (hypothesized) | 0 |
+| 0x1E44 | 4 | Number of the last group of enemies, army battle, or other program ([E017](evidence-log.md#e017-read-the-visibility-lists-the-army-battles-and-the-other-fields-in-the-code)) | Kept |
+| 0x1E48 | 4 | Pointer to the program's table of routines, which the area files call. It differs between the releases | Rebuilt |
+| 0x1E4C | 4 | Pointer to the list of running tasks. It differs between the releases | Rebuilt |
+| 0x1E50 | 0x190 | Two sets of five squares, 0x28 bytes each, that the game draws over the screen to fade it | Rebuilt, except padding |
+| 0x1FE0 | 2 | Depth at which the squares are drawn | 0 |
+| 0x1FE2 | 1 | 1 while the squares are drawn | 0 |
+| 0x1FE3 | 1 | Brightness of the fade, 0x80 for full | 0 |
 
 ## Codes
 
@@ -356,6 +389,7 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 
 ## Changes
 
+- **Version 5, 2026-12-27.** The title and icons, the last sound at 0x2B4, the shops' bits, the temporary flags, and the state of the program are verified. 0x1E17 counts the Soul Eater's spells, and 0x20B, 0x281, and 0x1FE4 are leftover memory.
 - **Version 4, 2026-12-27.** The rest of the character record is verified: the ID, the conditions, the growth, the items that can't be taken off, the rune pieces, and the locked rune. HP grows by the byte for power.
 - **Version 3, 2026-12-26.** Every event flag of the list was tested, 0x438 is verified in full, and the first North American release has the same layout.
 - **Version 2, 2026-12-26.** The castle's name at 0x1E08, and the text that resets the window type and the play time. The castle's levels, the card game's times, and the battle's number are verified, and the table of places is back.

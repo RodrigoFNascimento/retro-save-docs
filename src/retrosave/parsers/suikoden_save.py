@@ -448,6 +448,43 @@ class SuikodenSave(KaitaiStruct):
             pass
 
 
+    class ProgramState(KaitaiStruct):
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenSave.ProgramState, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.party_pointers = []
+            for i in range(6):
+                self.party_pointers.append(self._io.read_u4le())
+
+            self.enemies_pointer = self._io.read_u4le()
+            self.came_from = self._io.read_u4le()
+            self.running = self._io.read_u4le()
+            self.program_number = self._io.read_u4le()
+            self.routines_pointer = self._io.read_u4le()
+            self.tasks_pointer = self._io.read_u4le()
+            self.fade_squares = []
+            for i in range(10):
+                self.fade_squares.append(self._io.read_bytes(40))
+
+            self.fade_depth = self._io.read_s2le()
+            self.fade_on = self._io.read_u1()
+            self.fade_brightness = self._io.read_u1()
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.party_pointers)):
+                pass
+
+            for i in range(len(self.fade_squares)):
+                pass
+
+
+
     class Recruitment(KaitaiStruct):
         def __init__(self, _io, _parent=None, _root=None):
             super(SuikodenSave.Recruitment, self).__init__(_io)
@@ -513,10 +550,11 @@ class SuikodenSave(KaitaiStruct):
             self.menu_level = self._io.read_u1()
             self.menu_zone = self._io.read_u1()
             self.menu_area = self._io.read_u1()
-            self.unknown_20b = self._io.read_bytes(1)
+            self.leftover_20b = self._io.read_bytes(1)
             self.menu_play_time = self._io.read_u4le()
             self.checksum = self._io.read_u2le()
-            self.unknown_212 = self._io.read_bytes(114)
+            self.zeros_212 = self._io.read_bytes(111)
+            self.leftover_281 = self._io.read_bytes(3)
             self.area = self._io.read_u1()
             self.screen = self._io.read_u1()
             self.zone = self._io.read_u1()
@@ -544,7 +582,7 @@ class SuikodenSave(KaitaiStruct):
 
             self.on_world_map = self._io.read_u1()
             self.unknown_2b3 = self._io.read_bytes(1)
-            self.text_state = self._io.read_u2le()
+            self.last_script_sound = self._io.read_u2le()
             self.unknown_2b6 = self._io.read_bytes(2)
             self.castle_level = self._io.read_u1()
             self.books_given = self._io.read_u1()
@@ -567,10 +605,9 @@ class SuikodenSave(KaitaiStruct):
 
             self.unknown_500 = self._io.read_bytes(4)
             self.temporary_flags = []
-            for i in range(6):
+            for i in range(20):
                 self.temporary_flags.append(self._io.read_u1())
 
-            self.unknown_50a = self._io.read_bytes(14)
             self._raw_characters = []
             self.characters = []
             for i in range(78):
@@ -602,13 +639,15 @@ class SuikodenSave(KaitaiStruct):
             self.message_speed = KaitaiStream.resolve_enum(SuikodenSave.MessageSpeed, self._io.read_u1())
             self.window_opaque = self._io.read_u1()
             self.sound_mono = self._io.read_u1()
-            self.unknown_1e17 = self._io.read_bytes(1)
+            self.soul_eater_spells = self._io.read_u1()
             self.card_game_times = []
             for i in range(4):
                 self.card_game_times.append(self._io.read_u2le())
 
-            self.run_state = self._io.read_bytes(452)
-            self.unknown_1fe4 = self._io.read_bytes(28)
+            self._raw_program_state = self._io.read_bytes(452)
+            _io__raw_program_state = KaitaiStream(BytesIO(self._raw_program_state))
+            self.program_state = SuikodenSave.ProgramState(_io__raw_program_state, self, self._root)
+            self.leftover_1fe4 = self._io.read_bytes(28)
 
 
         def _fetch_instances(self):
@@ -657,6 +696,7 @@ class SuikodenSave(KaitaiStruct):
             for i in range(len(self.card_game_times)):
                 pass
 
+            self.program_state._fetch_instances()
 
 
 

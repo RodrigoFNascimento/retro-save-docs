@@ -139,7 +139,7 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 - [x] Find out what bit 7 of the area byte means, and why 0x1E10 goes to 0 in RAM in some castle talks. The answer to the second gave the castle's name, at 0x1E08 ([E021](../games/suikoden/evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)).
 - [x] Compare the first release. Its save has the same layout, its scripts the same flags, and each release loads the other's saves ([E027](../games/suikoden/evidence-log.md#e027-compare-the-first-release)).
 - [x] Verify the hypothesized fields of the character record. All are verified except byte 0x1E, which has no effect on a level gained, against the published offsets ([E028](../games/suikoden/evidence-log.md#e028-test-the-rest-of-the-character-record)).
-- [ ] Verify the smaller hypothesized blocks: the title frame and icons, the text state at 0x2B4, the shops' bits at 0x2F4, the temporary flags at 0x504, and the RAM state from 0x1E20. Find out what sets byte 0x20B.
+- [x] Verify the smaller hypothesized blocks: the title frame and icons, 0x2B4, which holds the last sound that a script played, the shops' bits at 0x2F4, the temporary flags at 0x504, and the RAM state from 0x1E20. Nothing sets byte 0x20B: it is leftover memory. 0x1E17 counts a rune's spells ([E029](../games/suikoden/evidence-log.md#e029-test-the-smaller-blocks)).
 
 ## Later candidates
 

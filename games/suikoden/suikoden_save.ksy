@@ -1,6 +1,6 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292), version 4
+  title: Suikoden save (SLUS-00292), version 5
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -37,17 +37,18 @@ types:
     seq:
       - id: title_frame
         size: 0x80
-        -status: hypothesized
+        -status: verified
         doc: |
-          The title frame of the memory card format. In the one save seen,
-          "SC", 0x13 for three icon frames, 2 for the block count, and a title
-          that reads SUIKODEN and the hero's level (E002). The checksum covers
+          The title frame of the memory card format: "SC", 0x13 for three icon
+          frames, 2 for the block count, a title that reads SUIKODEN and the
+          hero's level, and the palette at 0x60 (E002, E029). The checksum covers
           it.
       - id: icons
         size: 0x180
-        -status: hypothesized
+        -status: verified
         doc: |
-          Three icon frames. The checksum covers them.
+          Three icon frames, the same in each save (E029). The checksum covers
+          them.
       - id: menu_name
         type: u1
         repeat: expr
@@ -71,12 +72,12 @@ types:
         -status: verified
         doc: |
           A copy of area (E009).
-      - id: unknown_20b
+      - id: leftover_20b
         size: 1
-        -status: unknown
+        -status: verified
         doc: |
-          0 in the saves of Rev 1, and 9 in the one of the first release
-          (E027).
+          Means nothing: the game never writes it, so it holds what the memory
+          held before (E027, E029).
       - id: menu_play_time
         type: u4
         -status: verified
@@ -88,11 +89,16 @@ types:
         -status: verified
         doc: |
           The sum that the spec's head describes (E004, E006).
-      - id: unknown_212
-        size: 0x72
-        -status: unknown
+      - id: zeros_212
+        size: 0x6f
+        -status: verified
         doc: |
-          0 in the one save seen.
+          The game sets it to 0 in each save (E029).
+      - id: leftover_281
+        size: 3
+        -status: verified
+        doc: |
+          Means nothing, as leftover_20b (E029).
       - id: area
         type: u1
         -status: verified
@@ -184,11 +190,12 @@ types:
         -status: unknown
         doc: |
           No code found that uses it.
-      - id: text_state
+      - id: last_script_sound
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Changes whenever text shows (E012, E015).
+          The number of the last sound or music that a script played (E029). No
+          code found that reads it.
       - id: unknown_2b6
         size: 2
         -status: unknown
@@ -229,11 +236,10 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 24
-        -status: hypothesized
+        -status: verified
         doc: |
           One bit for each item that a shop the party opened sells: byte ID
-          div 8, bit ID mod 8. Verified for items 0x19 and 0x1A (E018). No
-          code found that reads it.
+          div 8, bit ID mod 8 (E018, E029). No code found that reads it.
       - id: unknown_30c
         size: 9
         -status: unknown
@@ -270,16 +276,11 @@ types:
       - id: temporary_flags
         type: u1
         repeat: expr
-        repeat-expr: 6
-        -status: hypothesized
+        repeat-expr: 20
+        -status: verified
         doc: |
-          More bits that scripts set. They name four, in 0x504 and 0x509
-          (E011).
-      - id: unknown_50a
-        size: 0xe
-        -status: unknown
-        doc: |
-          No script found that uses it.
+          Bits that the game clears when the hero enters another screen. Scripts
+          use four, in 0x504 and 0x509 (E011, E029).
       - id: characters
         type: character_record
         size: 0x50
@@ -363,11 +364,12 @@ types:
         -status: verified
         doc: |
           1 for mono, 0 for stereo (E015).
-      - id: unknown_1e17
-        size: 1
-        -status: unknown
+      - id: soul_eater_spells
+        type: u1
+        -status: verified
         doc: |
-          The save menu writes it. 0 in the one save seen (E017).
+          How many spells of rune 1, Soul Eater, are unlocked, 0 to 4. RAM keeps
+          the count in the rune's own record, and saving copies it here (E029).
       - id: card_game_times
         type: u2
         repeat: expr
@@ -376,18 +378,83 @@ types:
         doc: |
           The card game's best times, in frames at 60 a second, for 5, 7, 10,
           and 15 pairs (E021).
-      - id: run_state
+      - id: program_state
+        type: program_state
         size: 0x1c4
-        -status: hypothesized
         doc: |
-          Pointers, the number of the program to start next, and the state of
-          the screen's fade, which the copy of RAM carries along (E015, E017).
-          0x1E44 holds the number of the last army battle or other program.
-      - id: unknown_1fe4
+          What the program was doing at the save, which the copy of RAM carries
+          along. Loading rebuilds all but enemies_pointer and program_number
+          (E015, E017, E029).
+      - id: leftover_1fe4
         size: 0x1c
-        -status: unknown
+        -status: verified
         doc: |
-          Outside the checksum. It varies from save to save (E027).
+          Means nothing, as leftover_20b. The checksum leaves it out (E027,
+          E029).
+  program_state:
+    seq:
+      - id: party_pointers
+        type: u4
+        repeat: expr
+        repeat-expr: 6
+        -status: verified
+        doc: |
+          Addresses of the party members' working memory (E029).
+      - id: enemies_pointer
+        type: u4
+        -status: verified
+        doc: |
+          An address that the last fight set (E029). By the code, it leads to the
+          region's enemies, which is hypothesized.
+      - id: came_from
+        type: u4
+        -status: verified
+        doc: |
+          What ran before, coded as running is (E029).
+      - id: running
+        type: u4
+        -status: verified
+        doc: |
+          1 for the world map, 2 for an area, 3 for a fight (E029). Higher values
+          are other programs, by the code. 0 after loading.
+      - id: program_number
+        type: u4
+        -status: verified
+        doc: |
+          The number of the last group of enemies, army battle, or other program
+          (E017, E021, E029).
+      - id: routines_pointer
+        type: u4
+        -status: verified
+        doc: |
+          The address of the program's table of routines (E029).
+      - id: tasks_pointer
+        type: u4
+        -status: verified
+        doc: |
+          The address of the list of running tasks (E029).
+      - id: fade_squares
+        size: 0x28
+        repeat: expr
+        repeat-expr: 10
+        -status: verified
+        doc: |
+          Two sets of five squares, drawn over the screen to fade it (E029).
+      - id: fade_depth
+        type: s2
+        -status: verified
+        doc: |
+          The depth at which the squares are drawn (E029).
+      - id: fade_on
+        type: u1
+        -status: verified
+        doc: |
+          1 while the squares are drawn (E029).
+      - id: fade_brightness
+        type: u1
+        -status: verified
+        doc: |
+          The brightness of the fade, 0x80 for full (E015, E029).
   character_record:
     seq:
       - id: id

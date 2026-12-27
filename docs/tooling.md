@@ -377,6 +377,10 @@ Right after the game loads a save, the character can ignore the first presses, a
 
 To learn a route from a person who walks the character, record it with [`route record`](#record-and-walk-routes).
 
+### Test bytes that loading may rebuild
+
+To learn whether a game uses a block of its save or rebuilds it, put junk in one group of bytes in each save of a card, load each, and compare RAM with the file. One card settled Suikoden's last 452 bytes in 37 seconds at speed 8 ([E029](../games/suikoden/evidence-log.md#e029-test-the-smaller-blocks)). Compare the whole block: `run_events`'s `state` reads RAM only up to save offset 0x1DE3, and E027 missed the pointers after it. To find leftover memory, write a pattern into the save's buffer in RAM while the save menu is open, with `ReduxClient.write_ram`, and look for it in the card.
+
 ### Record and walk routes
 
 `route` reads the current area's trigger zones from RAM, walks the character to a zone, and records and walks routes that it stores by name. It knows Harvest Moon: Back to Nature's addresses and zone layout, which [E043](../games/harvest-moon-back-to-nature/evidence-log.md#e043-read-the-areas-trigger-zones-from-ram-and-walk-recorded-routes) found from the decompilation; another game needs its own. It walks with the control script's walk, as [`steer`](#steer-a-character) does, with `--tolerance 21` by default. Each command takes `--file`, the routes file, `games/harvest-moon-back-to-nature/routes.yaml` by default, and `--port`.

@@ -24,6 +24,25 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E029: Test the smaller blocks
+
+- **Date:** 2026-12-27
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** card copy `004-first-save`, RAM dump `001-first-save`, and the event scripts of E011.
+- **Change:** the code that writes and reads each block was read first, to predict each result. Edited saves were then loaded in PCSX-Redux, and RAM was read after each step. The cards are `e029-*`. Bytes were also written straight into RAM, where a step says so. At last, a card was opened in the memory card screen of BIOS SCPH-101, without a disc.
+- **Bytes changed:** results:
+  - **Loading.** Six saves had junk in one group of bytes each. Loading rebuilt these: the pointers at 0x1E20 to 0x1E37, 0x1E48, and 0x1E4C, 0x1E3C and 0x1E40, which went to 0, and 0x1E50 to 0x1FE3, except padding bytes in the squares. These kept the edited value: 0x2B3 to 0x2B7, 0x500 to 0x517, 0x1E17, 0x1E38, and 0x1E44. So a save from the other release, whose 0x1E48 and 0x1E4C point elsewhere, gets this release's pointers.
+  - **The program's state.** From a save with 9 at 0x1E44 and junk at 0x1E38, the hero walked out to the world map: 0x1E3C and 0x1E40 went from 0 and 0 to 2 and 1. When a fight began, they went to 1 and 3, 0x1E38 to 0x80096650, and 0x1E44 to 6. A second save got the same pointer, and 9.
+  - **The fade.** In a room, 1 was written at 0x1FE2, and 0x80, 0x40, and 0x10 at 0x1FE3. The three color bytes of the first square followed, and the screen's mean brightness went from 91.8 to 88.4, 82.1, and 77.6. With 0 at 0x1FE2, it was 91.7 again. Leaving the room set 0x1FE0 to 0x100 and 0x1FE2 to 1, and took 0x1FE3 from 0x80 down to 0.
+  - **0x2B4.** Script command 0x41 takes a number from the table at RAM 0x80171C2C, plays that sound, and stores the number here. Three events did: `VA1:3:1` stored 0x508, `VA1:0:1` 0x14, and `VA1:0:3` 0x42C, as the table says for their commands. `VA1:3:8` and `VA1:7:7` show text without this command, and an edited 0x1234 stayed. No code was found that reads 0x2B4. The code that stops the sound stores 0xFFFF, which wasn't seen.
+  - **Temporary flags.** `VA1:3:8` took 0x509 from 0 to 1, `VA1:7:7` from 0 to 2, `VC6:4:4` 0x504 from 0 to 1, and `VC6:4:5` from 0 to 2. Saves with 0xFF from 0x500 to 0x517 kept them until the hero left the screen, and then 0x504 to 0x517 were 0, and 0x500 to 0x503 still 0xFF. The code clears these 20 bytes when a new screen starts.
+  - **Shops.** 14 shops were tried, each from a save with no bit set, and 13 opened: in `VA1`, `VA3`, `VA5`, `VB1`, `VB2`, `VB6`, `VC2`, `VC4` (two), `VD2`, `VD3`, `VE1`, and `VG1`. Each time, the bits on were exactly the items in the shop's list in RAM, with IDs from 0x02 to 0xA3. The shop of `VD1:2:2` didn't open in the 40 presses given. Only command 0x43 with 2, the item shops, runs this code.
+  - **0x1E17.** Loading copies it into the record of rune 1, Soul Eater, at RAM 0x8016A180, and saving copies it back. With 0, 1, 2, and 4 here, and rune 1 on the hero, the rune menu listed no spell, one, two, and four. Script command 0x42 with 0x0F adds 1 in the rune's record. Four events have it: `VA3:1:39`, `VB7D:1:3`, `VD5:1:0`, and `VF4:0:0`. The last two ran, and each took the record from 1 to 2, while 0x1E17 in RAM stayed 1 until a save.
+  - **Leftovers.** The code that saves writes 0x200 to 0x20A, 0x20C to 0x280, and 0x284 to 0x1FE3, into memory that it doesn't clear first. With the save menu open, 0x5A was written in RAM at 0x20B, 0x77 from 0x212 to 0x283, and A0 to BB from 0x1FE4. The save on the card then had 0x5A at 0x20B, 0 from 0x212 to 0x280, 77 77 77 at 0x281, and A0 to BB at 0x1FE4, in both copies. The checksum counted 0x20B and 0x281 to 0x283.
+  - **Title and icons.** That save's hero had level 37, and its title came out as SUIKODEN LV37 where the old one had LV1. The code copies the palette and the icons from the program, so they're the same in each save. In the BIOS, a save with an edited title, palette, and icons showed "TEST TITLE", and its icon went through the three edited frames, in red, green, and blue.
+- **Conclusion:** all these blocks are described (status: verified). 0x20B, 0x281 to 0x283, and 0x1FE4 to 0x1FFF mean nothing: they hold whatever the memory held before, which explains the 9 of E027. Also open: what the pointer at 0x1E38 leads to is read from the code, as the enemies of the region, and so are the values of 0x1E40 above 3 (status: hypothesized).
+- **Corrections:** E012 said that 0x2B4 changes whenever text shows, but only the sound command changes it. E027 said that RAM held the same bytes as the first release's file. That comparison ended at 0x1DE3, and the pointers after it do change.
+
 ## E028: Test the rest of the character record
 
 - **Date:** 2026-12-27

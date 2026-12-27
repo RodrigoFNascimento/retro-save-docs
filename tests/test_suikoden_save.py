@@ -42,6 +42,12 @@ def save() -> SuikodenSave:
     put(copy, 0x1E10, "I", 215_999)
     put(copy, 0x1E14, "B", 2)
     put(copy, 0x1E18, "4H", 1, 2, 3, 4)
+    put(copy, 0x2B4, "H", 0x508)
+    put(copy, 0x2F4 + 3, "B", 0x06)
+    put(copy, 0x509, "B", 0x02)
+    put(copy, 0x1E17, "B", 4)
+    put(copy, 0x1E40, "2I", 3, 6)
+    put(copy, 0x1FE0, "h2B", 0x100, 1, 0x80)
     put(copy, 0x1FE4, "B", 0xAA)
     changed = bytearray(copy)
     put(changed, 0x2A0, "I", 99)
@@ -98,4 +104,18 @@ def test_settings_and_end(save: SuikodenSave) -> None:
     assert copy.play_time == 215_999
     assert copy.message_speed == SuikodenSave.MessageSpeed.slow
     assert copy.card_game_times == [1, 2, 3, 4]
-    assert copy.unknown_1fe4[0] == 0xAA
+    assert copy.soul_eater_spells == 4
+    assert copy.leftover_1fe4[0] == 0xAA
+
+
+def test_sound_shops_and_temporary_flags(save: SuikodenSave) -> None:
+    copy = save.copies[0]
+    assert copy.last_script_sound == 0x508
+    assert copy.shop_items[3] == 0x06
+    assert copy.temporary_flags[5] == 0x02
+
+
+def test_program_state(save: SuikodenSave) -> None:
+    state = save.copies[0].program_state
+    assert (state.running, state.program_number) == (3, 6)
+    assert (state.fade_depth, state.fade_on, state.fade_brightness) == (0x100, 1, 0x80)

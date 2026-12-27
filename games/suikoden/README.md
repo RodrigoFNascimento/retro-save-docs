@@ -8,7 +8,7 @@ Record the release each experiment uses. Two North American releases share the s
 
 | Release | Serial | Redump entry | Data track's CRC-32 | Used in experiments |
 | --- | --- | --- | --- | --- |
-| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E028 |
+| North America, Rev 1 | SLUS-00292 | [Disc 7712](https://redump.info/disc/7712) | `e0df06e0` | E001 to E029 |
 | North America, first release | SLUS-00292 | [Disc 1234](https://redump.info/disc/1234) | `5cb74712` | E027 |
 
 The disc image used in every experiment, except where E027 says otherwise, matches the Rev 1 entry exactly ([E001](evidence-log.md#e001-identify-the-disc)). It is one data track of 250,901 raw 2,352-byte sectors, 590,119,152 bytes in all, with these checksums:
