@@ -5,8 +5,8 @@ loops, jump tables, and stack slots. It knows a register's value when the code
 builds it from constants, or loads it from an address that is known to hold a
 pointer. When the code adds something unknown to a known address, such as an
 index, it keeps the known part, as an indexed address. It starts afresh in
-each routine: an address that a routine gets from its caller is unknown, so
-the calls that pass one are reported too.
+each routine, and collects the calls that pass an address in chosen ranges, so
+that the script can trace the called routine with it.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ BACKTRACK = 8  # how many returns to look back over for a routine's start
 # A register's value: (kind, number). "c" is a constant; "i" a constant plus an
 # unknown index; "t" a word loaded from a table in the program at that address.
 Value = tuple[str, int]
+Arguments = tuple[tuple[int, Value], ...]  # an argument's register, and its value
 State = dict  # register number, or ("s", stack offset), to Value
 
 
@@ -99,11 +100,14 @@ def infer_base(data: bytes, limit: int = 4000) -> int | None:
 class Tracer:
     """Traces one program. `cells` maps an address to the pointer it is known to hold."""
 
-    def __init__(self, program: Program, cells: Mapping[int, int] | None = None, gp: int | None = None) -> None:
+    def __init__(self, program: Program, cells: Mapping[int, int] | None = None, gp: int | None = None,
+                 follow: Iterable[tuple[int, int]] = ()) -> None:
         self.program = program
         self.base = program.base
         self.cells = cells or {}
         self.gp = gp
+        self.follow = tuple(follow)  # the ranges whose addresses are worth following into a call
+        self.calls: set[tuple[int, Arguments]] = set()  # each called address, with what it gets
         self.count = len(program.data) // 4
         self.words = memoryview(program.data[: self.count * 4]).cast("I")
         self.states: dict[int, State] = {}
@@ -226,6 +230,14 @@ class Tracer:
         self.states[index] = new
         return new != old
 
+    def _call(self, target: int, state: State) -> None:
+        """Note a call that passes an address in the followed ranges."""
+        passed = tuple((register, state[register]) for register in ARGUMENTS if register in state
+                       and state[register][0] != "t"
+                       and any(low <= state[register][1] < high for low, high in self.follow))
+        if passed:
+            self.calls.add((target, passed))
+
     def _walk(self, start: int, emit: Callable | None = None) -> list[tuple[int, State]]:
         """Run from a path's start until it ends or meets another; return where it leads."""
         state = dict(self.states[start])
@@ -255,6 +267,12 @@ class Tracer:
                     for register in ARGUMENTS:
                         if register in state:
                             emit(index, "pass", state[register], 1, False, None)
+                    if op == 3:
+                        self._call(0x80000000 | (word & 0x3FFFFFF) << 2, state)
+                    elif op == 1 and self.base is not None:
+                        self._call(self.base + branch * 4, state)
+                    elif through and through[0] == "c":
+                        self._call(through[1], state)
                 state = {key: value for key, value in state.items()
                          if isinstance(key, tuple) or key in KEPT_BY_CALLS}
                 index = after
@@ -267,8 +285,11 @@ class Tracer:
                     self.unresolved.append((index, state))
                 return [(target, state) for target in targets]
             if op == 2:
-                target = self._index(0x80000000 | (word & 0x3FFFFFF) << 2)
+                address = 0x80000000 | (word & 0x3FFFFFF) << 2
+                target = self._index(address)
                 if target is None:
+                    if emit:  # a routine that ends by jumping to another one
+                        self._call(address, state)
                     self.unresolved.append((index, state))
                     return []
                 return [(target, state)]
@@ -338,6 +359,12 @@ class Tracer:
             leader = self._orphan(start, spot)
             arriving = [state for at, state in self.unresolved if start <= at < leader]
             self._routine(leader, dict(arriving[-1]) if arriving else self._entry(), emit, covered)
+
+    def trace_call(self, address: int, arguments: Arguments, emit: Callable) -> None:
+        """Trace the routine at this address with the arguments that a call gives it."""
+        start = self._index(address)
+        if start is not None:
+            self._routine(start, self._entry() | dict(arguments), emit, set())
 
     def _has_frame(self, start: int) -> bool:
         return any(word >> 16 == 0x27BD and word & 0x8000 for word in self.words[start : start + 8])

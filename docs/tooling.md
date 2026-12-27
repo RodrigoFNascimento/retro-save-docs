@@ -362,7 +362,15 @@ It traces each register back over the whole routine, through branches, loops, ju
 - `--files` prints one line for each file.
 - In place of the disc image, a RAM dump searches the programs that were loaded when it was made.
 
-It doesn't follow an address into the routine that a call passes it to. Harvest Moon passes its records to most of its routines, so there it finds only part of the uses: it missed the instruction at 0x800C981C, which `watch-code` saw read `player.idle_frames` in every other frame. No result is a prediction, not proof, so [test it in the game](methodology.md#7-write-up).
+When a call passes an address in the save's copy, the script traces the called routine with it, and marks what it finds `from a caller`. It follows the four arguments that calls pass in registers, inside a program file, and from any file into the executables. It doesn't follow a call from an executable or one overlay into another overlay, because several overlays share the same addresses. Nor does it follow an argument on the stack, an address that a routine returns, or a pointer that it reads from a structure. No result is a prediction, not proof, so [test it in the game](methodology.md#7-write-up).
+
+For a record in an array, search the array's first two records too. Code that picks a record by its number shows up as `indexed from` the first one, and a loop can start at the second:
+
+```powershell
+uv run find-code local/games/harvest-moon-back-to-nature/disc/HARVESTMOON.iso --game harvest-moon-back-to-nature "villagers[0].flags" "villagers[1].flags" --near 0
+```
+
+In Harvest Moon, this found all five instructions that `watch-code` saw use `villagers[3].flags`, while a search for `villagers[3]` with `--near 0` found none of them. For `player.idle_frames`, following the calls found the read that `watch-code` saw at 0x800C981C, and the code that raises the count.
 
 On Suikoden Rev 1, it read 346 program files, as [E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed) did, in about 10 seconds. It found the bits from 0x2F4 in the 12 area files that E036 lists, and in the main program. For the bytes that E036 calls unused, it found only two loops that start at 0x314, the byte before the item list. It listed all five instructions that `watch-code` logged for 0x285, 0x287, and 0x2A0 while the hero walked and opened the menu.
 

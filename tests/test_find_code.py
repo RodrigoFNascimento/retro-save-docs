@@ -48,7 +48,7 @@ STATE = [lui(V0, 0x801C), addiu(V0, V0, -0x8000)]  # 0x801B8000
 
 
 def uses(code: Program, *targets: str, cells=None, gp=None, near=0) -> list[tuple]:
-    found = find_uses(code, cells or {}, Labels(find_targets("suikoden", list(targets))), REGIONS, gp, near)
+    [found], _ = find_uses([code], [cells or {}], Labels(find_targets("suikoden", list(targets))), REGIONS, gp, near)
     return [(use.reach.offset // 4, use.reach.name, use.label, use.reach.indexed) for use in found]
 
 
@@ -119,6 +119,39 @@ def test_data_that_jumps_into_a_routine_doesnt_hide_its_uses():
 def test_reports_an_address_passed_to_a_call():
     code = program(*STATE, jal(0x80100000), addiu(A0, V0, 0x14), JR_RA, NOP)
     assert uses(code, "0x298") == [(2, "pass", "0x298", False)]
+
+
+def test_follows_an_address_through_calls_in_a_program():
+    # The first routine passes the state's address on, the second adds to it, and the third uses it.
+    second, third = 8, 14
+    code = program(*STATE, addu(A0, V0, 0), jal(BASE + 4 * second), NOP, JR_RA, NOP, NOP,
+                   jal(BASE + 4 * third), addiu(A0, A0, 0x10), JR_RA, NOP, NOP, NOP,
+                   lbu(V1, 4, A0), JR_RA, sb(0, 5, A0))
+    assert uses(code, "0x298:2") == [(14, "lbu", "0x298", False), (16, "sb", "0x299", False)]
+
+
+def test_follows_calls_into_the_executable_only():
+    def words(*code): return struct.pack(f"<{len(code)}I", *code)
+    routine = words(lbu(V1, 0x14, A1), JR_RA, NOP)
+    exe = Program("MAIN.EXE", routine, 0x800C0800, executable=True)
+    overlay = Program("OTHER.BIN", routine, 0x80150000)
+    call = [lui(A1, 0x801C), NOP, addiu(A1, A1, -0x8000), JR_RA, NOP]
+    callers = [Program(f"{n}.BIN", words(*call[:1], jal(address), *call[2:]), None)
+               for n, address in enumerate((0x800C0800, 0x80150000))]
+    labels = Labels(find_targets("suikoden", ["0x298"]))
+    found, left_out = find_uses([exe, overlay, *callers], [{}] * 4, labels, REGIONS, None, 0)
+    assert [len(uses) for uses in found] == [1, 0, 0, 0] and left_out == 0
+    assert found[0][0].called
+    assert find_code.describe(found[0][0], labels) == "MAIN.EXE+0x0 (0x800c0800): lbu 0x298, from a caller"
+
+
+def test_a_routine_that_calls_itself_ends(monkeypatch):
+    code = program(*STATE, jal(BASE + 24), addu(A0, V0, 0), JR_RA, NOP,
+                   lbu(V1, 0, A0), jal(BASE + 24), addiu(A0, A0, 4), JR_RA, NOP)
+    monkeypatch.setattr(find_code, "CALL_LIMIT", 5)
+    [found], left_out = find_uses([code], [{}], Labels(find_targets("suikoden", ["0x284:0x40"])), REGIONS, None, 0)
+    assert [use.label for use in found if use.reach.name == "lbu"] == ["0x284", "0x288", "0x28c", "0x290", "0x294"]
+    assert left_out == 1
 
 
 def test_finds_the_pointers_that_programs_set():

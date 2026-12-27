@@ -14,14 +14,19 @@ instruction's offset in it and its address in RAM where that is known, the
 instruction, and the save bytes. "indexed from" means that the code adds an
 unknown index to that address, so it may reach the bytes after it; --near sets
 how far before the bytes such an address can be. "pass" means that a call gets
-the address as an argument, and what the routine does with it isn't followed.
+the address as an argument.
+
+When a call passes an address in the save's copy, the script traces the called
+routine with it, and marks what that finds "from a caller". It follows calls
+inside a program file, and from any file into the executables, whose place in
+RAM is certain. It follows the four arguments that calls pass in registers.
 
 --pointers also takes every pointer to the save's copy that a dump of main RAM
 holds. A program can set one in a way that the search on the disc misses, such
 as through a structure.
 
-No result isn't proof that nothing uses the bytes: a routine that gets a
-pointer from its caller, or from a structure, isn't traced past that. Watch
+No result isn't proof that nothing uses the bytes: an address that a routine
+returns, or that comes from a structure or the stack's arguments, isn't traced. Watch
 the bytes while the game runs too, with watch-code.
 """
 
@@ -34,7 +39,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from retrosave.card_fields import RAM_REGIONS, FieldError
+from retrosave.card_fields import (
+    LIVE_VILLAGER_SIZE,
+    LIVE_VILLAGERS,
+    RAM_REGIONS,
+    VILLAGER_COUNT,
+    FieldError,
+)
 from retrosave.emulator_link import RAM_BASE, RAM_SIZE
 from retrosave.identify_disc import (
     DiscError,
@@ -52,6 +63,7 @@ EXE_MAGIC = b"PS-X EXE"
 EXE_HEADER = 0x800
 ARCHIVE = ("A_FILE.BIN", "A_FILE.HDT")  # Harvest Moon's program and data files, and their offsets
 NEAR = 0x40
+CALL_LIMIT = 64  # how many different sets of arguments to trace one routine with
 # Files whose address in RAM is known: Suikoden's area files and army battles
 # (E010 and E017 in its evidence log). The others' is worked out from their calls.
 KNOWN_BASES = {"suikoden": (("V", "WAR_"), 0x80010000)}
@@ -64,6 +76,7 @@ class Use:
     reach: Reach
     label: str
     within: bool = True  # False when an index starts before the bytes
+    called: bool = False  # the address came from a caller
 
 
 def save_regions(game: str) -> list[tuple[int, int]]:
@@ -71,7 +84,8 @@ def save_regions(game: str) -> list[tuple[int, int]]:
     if game in SAVE_COPIES:
         copy = SAVE_COPIES[game]
         return [(copy.address, copy.address + copy.size)]
-    return [(address, address + size) for _, address, size in RAM_REGIONS]
+    villagers = (LIVE_VILLAGERS, LIVE_VILLAGERS + LIVE_VILLAGER_SIZE * VILLAGER_COUNT)
+    return [*((address, address + size) for _, address, size in RAM_REGIONS), villagers]
 
 
 def executable(name: str, data: bytes) -> Program:
@@ -174,17 +188,63 @@ def dump_pointers(ram: bytes, regions: list[tuple[int, int]]) -> dict[int, int]:
     return found
 
 
-def find_uses(program: Program, cells: dict[int, int], labels: Labels, regions: list[tuple[int, int]],
-              gp: int | None, near: int = NEAR) -> list[Use]:
-    """Every instruction of a program that reaches the labelled bytes."""
+def called_program(address: int, caller: int, programs: list[Program]) -> int | None:
+    """Which program a call leads to: the caller's own file, or an executable."""
+    for number in (caller, *(n for n, program in enumerate(programs) if program.executable)):
+        program = programs[number]
+        if program.base is not None and program.base <= address < program.base + len(program.data):
+            return number
+    return None
+
+
+def find_uses(programs: list[Program], cells: list[dict[int, int]], labels: Labels,
+              regions: list[tuple[int, int]], gp: int | None, near: int = NEAR) -> tuple[list[list[Use]], int]:
+    """Every instruction of each program that reaches the labelled bytes, and how many
+    calls were left out because their routine had too many different arguments."""
+    uses: list[dict[Reach, Use]] = [{} for _ in programs]
+    tracers = [Tracer(program, held, gp, regions) for program, held in zip(programs, cells)]
+    for number, tracer in enumerate(tracers):
+        spots = _spots(programs[number], cells[number], regions, gp)
+        if spots:
+            tracer.trace(spots, _collector(programs[number], uses[number], labels, regions, near, False))
+    done: dict[tuple[int, int], set] = {}
+    left_out: set = set()
+    waiting = [number for number, tracer in enumerate(tracers) if tracer.calls]
+    while waiting:
+        caller = waiting.pop()
+        calls, tracers[caller].calls = sorted(tracers[caller].calls), set()
+        for address, arguments in calls:
+            number = called_program(address, caller, programs)
+            if number is None:
+                continue
+            traced = done.setdefault((number, address), set())
+            if arguments in traced:
+                continue
+            if len(traced) >= CALL_LIMIT:
+                left_out.add((number, address, arguments))
+                continue
+            traced.add(arguments)
+            tracers[number].trace_call(
+                address, arguments, _collector(programs[number], uses[number], labels, regions, near, True))
+            if tracers[number].calls and number not in waiting:
+                waiting.append(number)
+    return [[found[reach] for reach in sorted(found, key=lambda reach: (reach.offset, reach.address))]
+            for found in uses], len(left_out)
+
+
+def _spots(program: Program, cells: dict[int, int], regions: list[tuple[int, int]], gp: int | None) -> list[int]:
+    """Where a program loads an address in the save's copy, or a pointer to it."""
     highs = set().union(*(highs_for(start, end) for start, end in regions),
                         *(highs_for(cell, cell + 4) for cell in cells))
     spots = lui_spots(program.data, highs)
     if gp is not None:
         spots += gp_spots(program.data, gp, cells)
-    if not spots:
-        return []
-    uses: dict[Reach, Use] = {}
+    return spots
+
+
+def _collector(program: Program, uses: dict[Reach, Use], labels: Labels, regions: list[tuple[int, int]],
+               near: int, called: bool):
+    """A function that takes what a tracer finds, and keeps the uses of the labelled bytes."""
 
     def emit(index, name, address, width, store, value) -> None:
         kind, at = address
@@ -197,10 +257,9 @@ def find_uses(program: Program, cells: dict[int, int], labels: Labels, regions: 
             label = labels.find(at, near)
         if label is not None:
             reach = Reach(index * 4, name, at, width, indexed, store)
-            uses[reach] = Use(program.name, program.base, reach, label, within)
+            uses.setdefault(reach, Use(program.name, program.base, reach, label, within, called))
 
-    Tracer(program, cells, gp).trace(spots, emit)
-    return [uses[reach] for reach in sorted(uses, key=lambda reach: (reach.offset, reach.address))]
+    return emit
 
 
 def describe(use: Use, copy: Labels) -> str:
@@ -209,10 +268,11 @@ def describe(use: Use, copy: Labels) -> str:
     place = f"{use.program}+{reach.offset:#x}"
     if use.base is not None:
         place += f" ({use.base + reach.offset:#010x})"
+    origin = ", from a caller" if use.called else ""
     if reach.indexed:
         start = copy.find(reach.address) or f"{reach.address:#010x}"
-        return f"{place}: {reach.name} indexed from {start}" + ("" if use.within else f", before {use.label}")
-    return f"{place}: {reach.name} {use.label}"
+        return f"{place}: {reach.name} indexed from {start}" + ("" if use.within else f", before {use.label}") + origin
+    return f"{place}: {reach.name} {use.label}{origin}"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -254,8 +314,9 @@ def main(argv: list[str] | None = None) -> int:
     if copy := SAVE_COPIES.get(args.game):
         whole = Labels([Target(copy.address, copy.size, None, copy.offset)])
     total = files = 0
-    for program in programs:
-        uses = find_uses(program, pointers[program.name], labels, regions, gp, args.near)
+    found, left_out = find_uses(programs, [pointers[program.name] for program in programs], labels, regions,
+                                gp, args.near)
+    for program, uses in zip(programs, found):
         total += len(uses)
         files += bool(uses)
         if uses and args.files:
@@ -265,6 +326,9 @@ def main(argv: list[str] | None = None) -> int:
             for use in uses:
                 print(describe(use, whole))
     print(f"{total} uses in {files} of {len(programs)} program files")
+    if left_out:
+        print(f"warning: {left_out} calls weren't followed, because their routines get more than "
+              f"{CALL_LIMIT} different sets of arguments", file=sys.stderr)
     return 0
 
 
