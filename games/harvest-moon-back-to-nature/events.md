@@ -328,3 +328,111 @@ Nothing in the scripts, the triggers, or the code names 0xD2 to 0xD4, 0xDC, 0xE5
 | 305 | 0x22C | The farm, at any moment; year 2; day 1; 12:00 to 14:59; Spring; sun | Karen teaches you the New Year's dance | Karen's affection +1,000 | Played |
 | 306 | 0x22D | On waking; year 2 or later; `0xE6` clear | The first morning after the year changes, if you never told Cliff about the grape harvest | Event 46's done flag, 0x129, set; item 0xE2 | Played |
 | 307 | 0x22E | On waking; day counter 14 at 4 or more; after event 137; `0xD1` clear | The morning after the days that Rick's chickens would have stayed, if you refused them | Event 139's done flag, 0x186, set; day counter 14 ends; item 0xD1 | Played |
+
+## Events 347 to 450: the ending, talks, and festivals
+
+| Event | Done flag | Starts | What it shows | What it changes | Basis |
+| --- | --- | --- | --- | --- | --- |
+| 347 | 0x256 | On waking; year 4; day 1; Spring | The Mayor comes with the village's verdict after three years: he asks you to come along, or names the condition that you failed, and asks you to leave | The [ending's route](save-layout.md#family-and-ending); queues event 348 | Played |
+| 348 | 0x257 | Queued by event 347 | The gathering in Rose Square, where the villagers speak | Queues event 349 | Played |
+| 349 | 0x258 | Queued by event 348 | The way up the mountain | Queues event 350 | Played |
+| 350 | 0x259 | Queued by event 349 | The last scene, before the staff roll | Flag 0x9D for a moment | Played |
+| 351 | 0x25A, stays clear | Talk | Any talk with Jeff, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 352 | 0x25B, stays clear | Talk | Any talk with Sasha, a present, and the reaction to what you hold | Friendship by the present; `0xE9` set with a recipe | Played |
+| 353 | 0x25C, stays clear | Talk | Any talk with Karen, a present, and the reaction to what you hold | Affection by the present; day counter 35 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
+| 354 | 0x25D, stays clear | Talk | Any talk with Saibara, a present, and the reaction to what you hold; he also takes and hands over the smithy's orders | Friendship by the present; `0xEA` set with a recipe; the finished order | Played |
+| 355 | 0x25E, stays clear | Talk | Any talk with Gray, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 356 | 0x25F, stays clear | Talk | Any talk with Doug, a present, and the reaction to what you hold | Friendship by the present; `0xEB` set with a recipe | Played |
+| 357 | 0x260, stays clear | Talk | Any talk with Ann, a present, and the reaction to what you hold | Affection by the present; day counter 36 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
+| 358 | 0x261, stays clear | Talk | Any talk with the Doctor, a present, and the reaction to what you hold | Friendship by the present; `0xEC` set with a recipe | Read |
+| 359 | 0x262, stays clear | Talk | Any talk with Elli, a present, and the reaction to what you hold | Affection by the present; day counter 37 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
+| 360 | 0x263, stays clear | Talk | Any talk with Carter, a present, and the reaction to what you hold | Friendship by the present; `0xED` set with a recipe | Played |
+| 361 | 0x264, stays clear | Talk | Any talk with Cliff, a present, and the reaction to what you hold; from Fall 14 to 17 of the first year, you can tell him about the grape harvest | Friendship by the present; `0xE6` set if you tell him | Played |
+| 362 | 0x265, stays clear | Talk | Any talk with Basil, a present, and the reaction to what you hold; in winter, he also speaks of the flower of happiness | Friendship by the present; `0xEE` set with a recipe; event 109's done flag, 0x168 | Played |
+| 363 | 0x266, stays clear | Talk | Any talk with Anna, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 364 | 0x267, stays clear | Talk | Any talk with Mary, a present, and the reaction to what you hold | Affection by the present; day counter 38 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
+| 365 | 0x268, stays clear | Talk | Any talk with Barley, a present, and the reaction to what you hold | Friendship by the present; `0xEF` set with a recipe | Read |
+| 366 | 0x269, stays clear | Talk | Any talk with May, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 367 | 0x26A, stays clear | Talk | Any talk with the Mayor, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 368 | 0x26B, stays clear | Talk | Any talk with Lillia, a present, and the reaction to what you hold | Friendship by the present; `0xF0` set with a recipe | Played |
+| 369 | 0x26C, stays clear | Talk | Any talk with Rick, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 370 | 0x26D, stays clear | Talk | Any talk with Popuri, a present, and the reaction to what you hold | Affection by the present; day counter 39 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
+| 371 | 0x26E, stays clear | Talk | Any talk with Duke, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 372 | 0x26F, stays clear | Talk | Any talk with Manna, a present, and the reaction to what you hold | Friendship by the present; `0xF1` set with a recipe | Read |
+| 373 | 0x270, stays clear | Talk | Any talk with Ellen, a present, and the reaction to what you hold; in winter, she also speaks of the flower of happiness, and later asks to hear about it | Friendship by the present; `0xF2` set with a recipe; event 108's done flag, 0x167; `0xCA` set | Played |
+| 374 | 0x271, stays clear | Talk | Any talk with Gotz, a present, and the reaction to what you hold; he can also take Hana's puppy | Friendship by the present; `0xF3` set with a recipe; the puppy's place | Played |
+| 375 | 0x272, stays clear | Talk | Any talk with Kai, a present, and the reaction to what you hold; in the second summer, up to the 23rd, he asks you to the fireworks | Friendship by the present; `0xF4` set with a recipe; `0xE8` set if you accept | Played |
+| 376 | 0x273, stays clear | Talk | Any talk with Zack, a present, and the reaction to what you hold | Friendship by the present; `0xF5` set with a recipe | Played |
+| 378 | 0x275, stays clear | Talk | Any talk with Harris, a present, and the reaction to what you hold; he can also take Hana's puppy | Friendship by the present; `0xF7` set with a recipe; the puppy's place | Played |
+| 379 | 0x276, stays clear | Talk | Any talk with Kano, a present, and the reaction to what you hold | Friendship by the present | Played |
+| 380 | 0x277, stays clear | Talk; after event 164 | Any talk with Karen as your wife | Affection by the present | Played |
+| 381 | 0x278, stays clear | Talk | Any talk with Louis, a present, and the reaction to what you hold | Friendship by the present; `0xF8` set with a recipe | Played |
+| 382 | 0x279, stays clear | Talk | Any talk with Greg, a present, and the reaction to what you hold; he can also offer you a rod | Friendship by the present; `0xF9` set with a recipe; `0xE7` set and the rod | Played |
+| 383 | 0x27A, stays clear | Talk; she has married another | Any talk with Karen once she has married another | Affection by the present | Played |
+| 384 | 0x27B, stays clear | Talk | Any talk with Stu, a present, and the reaction to what you hold; he can also take Hana's puppy | Friendship by the present; the puppy's place | Played |
+| 385 | 0x27C, stays clear | Talk; after event 163 | Any talk with Ann as your wife | Affection by the present | Played |
+| 386 | 0x27D, stays clear | Talk | Any talk with your child, a present, and the reaction to what you hold | Friendship by the present | Read |
+| 387 | 0x27E, stays clear | Talk; she has married another | Any talk with Ann once she has married another | Affection by the present | Played |
+| 388 | 0x27F, stays clear | Talk; after event 165 | Any talk with Elli as your wife | Affection by the present | Played |
+| 389 | 0x280, stays clear | Talk; she has married another | Any talk with Elli once she has married another | Affection by the present | Played |
+| 396 | 0x287, stays clear | Talk; after event 166 | Any talk with Mary as your wife | Affection by the present | Played |
+| 397 | 0x288, stays clear | Talk; she has married another | Any talk with Mary once she has married another | Affection by the present | Played |
+| 398 | 0x289, stays clear | Talk; after event 162 | Any talk with Popuri as your wife | Affection by the present | Played |
+| 399 | 0x28A, stays clear | Talk; she has married another | Any talk with Popuri once she has married another | Affection by the present | Played |
+| 400 | 0x28B, stays clear | Talk | Any talk with Won, a present, and the reaction to what you hold | Friendship by the present | Read |
+| 401 | 0x28C, stays clear | The inn; year 2 or later; day 1; 18:00 to 23:59; Spring | New Year's Festival at the inn: a party with drinks | Everyone there gains friendship 5 | Played |
+| 402 | 0x28D, stays clear | Rose Square; year 2 or later; day 1; 18:00 to 23:59; Spring | New Year's dance in Rose Square: you can ask a girl to dance | Everyone there gains friendship 5 or affection 500 | Played |
+| 403 | 0x28E, stays clear | The farm; day 8; 6:00 to 16:59; Spring; day counter 40 at 1 to 2 | The girl that you're to escort to the Goddess Festival comes for you | Day counter 40, set to 2 and 3; day value 5; queues event 404 | Played |
+| 404 | 0x28F, stays clear | Rose Square; day 8; 10:00 to 17:59; Spring | The Spring Goddess Festival: the girls dance | Everyone there gains friendship 5 or affection 500; one step takes 1,000 from Sasha's affection field, which nothing uses; queues the walk with your partner, 405 to 409 | Played |
+| 405 | 0x290 | Queued by event 404 | After the Goddess Festival, Popuri asks you to the beach | Popuri's affection +3,000 if you go, or +1,000 | Played |
+| 406 | 0x291 | Queued by event 404 | After the Goddess Festival, Ann asks you to the hot spring | Ann's affection +3,000 if you go, or +1,000 | Played |
+| 407 | 0x292 | Queued by event 404 | After the Goddess Festival, Elli asks you to the lake | Elli's affection +3,000 if you go, or +1,000 | Played |
+| 408 | 0x293 | Queued by event 404 | After the Goddess Festival, Karen asks you for a drink | Karen's affection +3,000 if you go, or +1,000 | Played |
+| 409 | 0x294 | Queued by event 404 | After the Goddess Festival, Mary asks you to the flowers on the mountain | Mary's affection +3,000 if you go, or +1,000 | Played |
+| 410 | 0x295, stays clear | Leaving the house; day 17; Spring; day counter 27 not at 0; you have a grown horse | The Mayor asks whether your horse will race tomorrow | Day counter 46 starts if you enter it; day counter 27 starts | Played |
+| 411 | 0x296, stays clear | Rose Square; day 18; 10:00 to 17:59; Spring | The Horse Race of Spring 18, with bets and medals | Everyone there gains friendship 5 or affection 500; day counter 46 tracks the races; queues event 443 | Played |
+| 412 | 0x297, stays clear | Leaving the house; day 21; Spring; day counter 27 not at 0 | The Mayor invites you to the Cooking Festival tomorrow | Day counter 27 starts | Played |
+| 413 | 0x298, stays clear | Rose Square; year 1; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the first year: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
+| 414 | 0x299, stays clear | The beach; day 1; 10:00 to 17:59; Summer | Opening Day at the beach: a swimming race that you can join | Everyone there gains friendship 5 or affection 500; queues event 448 | Played |
+| 415 | 0x29A, stays clear | Leaving the house; day 6; Summer; day counter 27 not at 0 | Rick asks whether a hen of yours will fight tomorrow | Day counter 27 starts | Played |
+| 416 | 0x29B, stays clear | Rose Square; day 7; 10:00 to 17:59; Summer | The Chicken Festival: hens fight until one is left | Everyone there gains friendship 5; queues itself for the result | Played |
+| 417 | 0x29C, stays clear | Rose Square; day 12; 10:00 to 17:59; Summer | The Tomato Festival: you join a team and throw tomatoes | Everyone there gains friendship 5 or affection 500; queues event 449 | Played |
+| 418 | 0x29D, stays clear | Leaving the house; day 19; Summer; day counter 27 not at 0 | Barley asks whether a cow of yours will compete tomorrow | Day counter 27 starts | Played |
+| 419 | 0x29E, stays clear | The Yodel Ranch; day 20; 10:00 to 17:59; Summer | The Cow Festival at the Yodel Ranch: a judge picks the best cow | Everyone there gains friendship 5 or affection 500 | Played |
+| 420 | 0x29F, stays clear | The beach; day 24; 18:00 to 20:59; Summer | The fireworks at the beach: you can watch with a girl | Everyone there gains friendship 5 or affection 500 | Played |
+| 421 | 0x2A0, stays clear | Leaving the house; day 2; Fall; day counter 27 not at 0 | Carter asks you to play the ocarina at the Music Festival tomorrow | Day counter 45 starts if you agree; day counter 27 starts | Played |
+| 422 | 0x2A1, stays clear | The church; day 3; 18:00 to 17:59; Fall | The Music Festival at the church | Everyone there gains friendship 5 or affection 500 | Played |
+| 423 | 0x2A2, stays clear | Leaving the house; day 8; Fall; day counter 27 not at 0 | The Mayor invites you to the Harvest Festival tomorrow | Day counter 27 starts | Played |
+| 424 | 0x2A3, stays clear | Rose Square; day 9; 10:00 to 17:59; Fall | The Harvest Festival: everyone puts something in one pot, and eats together | Everyone there gains friendship 5 or affection 500; the item that you give | Played |
+| 425 | 0x2A4, stays clear | The mountain top; day 13; 18:00 to 23:59; Fall | Moon viewing on the mountain with the girl who comes, or with your wife | Item 0xF6, moon dumplings | Played |
+| 426 | 0x2A5, stays clear | Leaving the house; day 20; Fall; day counter 27 not at 0 | Barley asks whether a sheep of yours will compete tomorrow | Day counter 27 starts | Played |
+| 427 | 0x2A6, stays clear | The Yodel Ranch; day 21; 10:00 to 17:59; Fall | The Sheep Festival at the Yodel Ranch: a judge picks the best sheep | Everyone there gains friendship 5 or affection 500 | Played |
+| 428 | 0x2A7, stays clear | Leaving the house; day 9; Winter; day counter 27 not at 0; a grown dog | Zack asks whether your dog will race tomorrow | Day counter 43 starts if you enter it; day counter 27 starts | Played |
+| 429 | 0x2A8, stays clear | Rose Square; day 10; 10:00 to 17:59; Winter | The Dog Race of Winter 10, with bets | Everyone there gains friendship 5 or affection 500; queues itself for the result | Played |
+| 430 | 0x2A9, stays clear | The farm, at any moment; day 14; at 6:00; Winter; Popuri's affection 10,000 or more | Winter Thanksgiving: Popuri brings you chocolate, or a cake at affection 30,000 | The present; day counter 34 starts | Played |
+| 431 | 0x2AA, stays clear | On waking; day 14; Winter; you're married | Winter Thanksgiving: your wife gives you chocolate | The present | Played |
+| 432 | 0x2AB, stays clear | The Poultry Farm's shop; day 24; 18:00 to 23:59; Winter; Popuri's affection 10,000 or more | The Star Night Festival with Popuri, Lillia, and Rick | — | Played |
+| 433 | 0x2AC, stays clear | Mary's house; day 24; 18:00 to 23:59; Winter; Mary's affection 10,000 or more | The Star Night Festival with Mary, Basil, and Anna | — | Played |
+| 434 | 0x2AD, stays clear | The supermarket; day 24; 18:00 to 23:59; Winter; Karen's affection 10,000 or more | The Star Night Festival with Karen, Jeff, and Sasha | — | Played |
+| 435 | 0x2AE, stays clear | Ellen's house; day 24; 18:00 to 23:59; Winter; Elli's affection 10,000 or more | The Star Night Festival with Elli, Ellen, and Stu | — | Played |
+| 436 | 0x2AF, stays clear | The inn; day 24; 18:00 to 23:59; Winter; Ann's affection 10,000 or more | The Star Night Festival with Ann and Doug | — | Played |
+| 437 | 0x2B0, stays clear | The house; day 24; 18:00 to 23:59; Winter; the wife hasn't left; you're married | The Star Night Festival at home with your wife and child | Day counter 47 starts | Played |
+| 438 | 0x2B1, stays clear | The mountain top; day 30; 24:00 to 5:59; Winter | The first sunrise of the year on the mountain, with those who climbed it | Everyone there gains friendship 5 or affection 500; flag 0x08 cleared | Played |
+| 439 | 0x2B2, stays clear | The farm, at any moment; day 14; at 8:00; Winter; Ann's affection 10,000 or more | Winter Thanksgiving: Ann brings you chocolate, or a cake at affection 30,000 | The present; day counter 31 starts | Played |
+| 440 | 0x2B3, stays clear | The farm, at any moment; day 14; at 10:00; Winter; Elli's affection 10,000 or more | Winter Thanksgiving: Elli brings you chocolate, or a cake at affection 30,000 | The present; day counter 32 starts | Played |
+| 441 | 0x2B4, stays clear | The farm, at any moment; day 14; at 13:00; Winter; Karen's affection 10,000 or more | Winter Thanksgiving: Karen brings you chocolate, or a cake at affection 30,000 | The present; day counter 30 starts | Played |
+| 442 | 0x2B5, stays clear | The farm, at any moment; day 14; at 15:00; Winter; Mary's affection 10,000 or more | Winter Thanksgiving: Mary brings you chocolate, or a cake at affection 30,000 | The present; day counter 33 starts | Played |
+| 443 | 0x2B6 | Queued by event 411 | After the horse race: the prize, a picture, and the medals' exchange | The Mayor's friendship +5; the medals | Played |
+| 444 | 0x2B7, stays clear | Rose Square; year 2; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the second year: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
+| 445 | 0x2B8, stays clear | Rose Square; year 3; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the third year: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
+| 446 | 0x2B9, stays clear | Rose Square; year 4; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the fourth year: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
+| 447 | 0x2BA, stays clear | Rose Square; year 5 or later; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the fifth and later years: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
+| 448 | 0x2BB | Queued by event 414 | After the swimming race: the results | For the winner, a power berry and bit 5 of the event bits the first time, and 100 lumber later; everyone there gains friendship 5 or affection 500 | Played |
+| 449 | 0x2BC | Queued by event 417 | After the tomato fight: the winning team | Everyone there gains friendship 5 or affection 500 | Played |
+| 450 | 0x2BD, stays clear | Leaving the house; day 17; Spring; day counter 27 not at 0 | The Mayor invites you to the Horse Race tomorrow, when you have no horse to enter | Day counter 27 starts | Read |
+
+## Events without a scene
+
+These scripts hold only two steps that end them at once, so nothing can be seen: 14, 36, 91 to 94, 108, 109, 113, 126, 134, 141 to 145, 150, 152, 183, 184, 186, 188, 190, 192, 194 to 196, 260, 262 to 264, 278, 280, 308 to 346, 377, 390 to 395. Their done flags stay clear, except 0x167 and 0x168, of events 108 and 109, which the talks with Ellen and Basil set as marks.
+
+The script table holds no script for these numbers: 0, 52, 122, 147, 173 to 176, 261, 265 to 267, 276.
