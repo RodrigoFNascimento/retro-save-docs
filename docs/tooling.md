@@ -647,6 +647,8 @@ PCSX-Redux and DuckStation don't run a PocketStation's program. A scratch script
 - Don't call `emu_stop` or write memory from an I/O callback, because `unicorn` hangs or crashes. Note what to do, and do it after the slice.
 - Harvest Moon takes bit 4 of `IOP_DATA` (0x0D80000C) as the docked signal, and quits at once when it's 1. Return 0 for a device that isn't docked.
 - Put back the bytes at the two flash unlock addresses after a write, in the reverse order of the writes. Otherwise the card changes in a block that the program never wrote.
+- Give each scenario its own process and its own copy of the card, and start them together. Up to ten ran at once, and a batch took about as long as its slowest scenario.
+- Name a card copy in full. Two copies can share a number, and a pattern such as `075-*` picked the wrong one.
 - Set the clock by writing the emulated clock's registers, which makes an hour or a midnight pass in seconds.
 
 ### What was tested with the emulators
