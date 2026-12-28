@@ -10,7 +10,7 @@ These save layouts are published:
 
 | Game | Platform | Version | Verified |
 | --- | --- | --- | --- |
-| [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | 7 | 99.4% |
+| [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | 8 | 99.4% |
 | [Suikoden](games/suikoden/save-layout.md) | PlayStation | 6 | 100% |
 
 The last column is the share of the save's bytes whose meaning is [verified](#how-fields-are-verified). See [the roadmap](docs/roadmap.md) for the planned work, and [Candidate games](docs/candidate-games.md) for games that could come next.

@@ -24,6 +24,29 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E074: Litter, give a hated gift, hit a chicken, and confess at the church
+
+- **Date:** 2026-12-27
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, at 4 times real speed. The card starts from card `e052-d-gate` of E052: "6 Fri" of Spring at 9:50, sunny, with day counts 1, 0, 2, 0, 0, and 0. The decompilation's `src/overlay/11_GF_FARM/menu/photo_album.c`, `people/player.c`, `people/villager.c`, `event/event_commands.c`, `event/event_rules.c`, `world/clock_events.c`, `farm_main.c`, and `picture_cells.c`, read verbatim in a clone at the commit cited in the README, and the disc's event scripts and areas, read with `disc-data`. In these:
+  - The screen that ranks the six counts, which the decompilation names a result screen in a photo sequence, starts at a door zone with event 0x20. Only the church, sections 196 to 199, has such zones, and the texts of its rows are littered, razzed villager, didn't feed animal, let animal die, was mean to animal, and overslept. It lists the two highest counts and one of 19 other lines, picked at random. A choice takes 1 off its count and, for each row, adds friendship and affection to every villager, 1 and 200, 1 and 100, or 10 and 500 for rows 1, 2, and 4, or 1 affection to every chicken, cow, and sheep for rows 3 and 5. Row 6 adds nothing.
+  - The door opens from 13:00 to 15:59, and not while event flag 0x76 is set, which the end of a confession sets and the morning clears.
+  - A thrown item that lands on neither a field tile nor anything that takes it, while the area's map is 19, adds 1 to the first count and takes 1 friendship and 1 affection from every villager, not below 0.
+  - Event command 22 adds 1 to the second count. 42 scripts run it: 41 of those from 351 to 400, and 424. In the two gift scripts read, 379 and 400, it follows the worst reaction to a gift, which takes 9 friendship.
+  - A tool that hits a chicken, a cow, a sheep, or the horse adds 1 to the fifth count.
+  - The morning's step adds the hours past 8:00 to the sixth. It runs when the clock stands at 6:00.
+- **Change:** `card-fields edit` built card `e074-a-counts`: the six counts 0, 0, 0, 0, 5, and 3; the hammer, 0x10, in the hands; item 0x5B, which the item table marks as hated by 33 villagers, in the hands and in item slots 0 and 1; and Joan, chicken 0, on the farm, place 1, at X -3800, Z 4000. Diary 1 was loaded. The farmer threw an item beside his house, hit Joan with the hammer, walked to the town, area 0x20, and threw an item there, and walked on to the church, area 0xC4, where an event with Ann played. He left the church and came back in at 13:30. A script wrote his position 250 units from Cliff, villager 11, and pressed X to give him the item. For the confessions, a script loaded one save state from before that gift, wrote the farmer's position at the box's door, X -1325, Z 2264, opened it, and made one choice. Two runs used the counts as they stood, and four had other counts written to RAM first. The game wasn't saved.
+- **Bytes changed:** Diary 1 differs from its starting point in the fields above and the checksums.
+- **Results:**
+  - In the house, the counts read 0, 0, 0, 0, 5, and 3, as loaded. The throw on the farm changed none. The hammer's hit on Joan took the fifth from 5 to 6.
+  - The throw in the town took the first from 0 to 1, and every villager with friendship above 0 lost exactly 1. From a save state in the church, a throw there took it from 1 to 2.
+  - Cliff's friendship went from 48 to 39, and the second count from 0 to 1.
+  - At the box: "Tell me what you have done." With counts 1, 0, 0, 0, 6, and 3, the list read "Was mean to animal", "Overslept", "Left diary blank", and "Nothing". The first choice took the fifth from 6 to 5, and the chickens and livestock read gained 1 affection. The second took the sixth from 3 to 2, and nothing else read changed.
+  - With 4, 1, 0, 0, 0, and 0, the list read "Littered" and "Razzed villager". The first took the first count to 3, and every villager gained 1 friendship and 200 affection. The second took the second count to 0, for 1 friendship and 100 affection.
+  - With 0, 0, 4, 1, 0, and 0, it read "Didn't feed animal" and "Let animal die". The first took the third count to 3, and the animals gained 1 affection. The second took the fourth to 0, and every villager gained 10 friendship and 500 affection.
+  - Event flag 0x76 was clear during a confession and set after it, and the door then showed "Confessional box...". From one state there, the box refused again with the flag set, and took another confession with the flag cleared in RAM.
+- **Conclusion:** the six counts are what the farmer can confess at the church, not the ending's scores, as the write-up said before. The game loads them, lists the two highest, and takes 1 off the one confessed, with the effects above (status: verified). Littering in the village's map raises the first, a hated gift the second, and a tool's hit on an animal the fifth (status: verified for a chicken and the hammer). E045's night overslept until 10:00 with the sixth count at 8, and left it at 8, which agrees with the code: oversleeping doesn't raise it (status: verified). Event flag 0x76 means that the farmer has confessed today (status: verified); that the morning clears it is the decompilation's.
+
 ## E073: Sleep eleven nights without talking to the girls
 
 - **Date:** 2026-12-12

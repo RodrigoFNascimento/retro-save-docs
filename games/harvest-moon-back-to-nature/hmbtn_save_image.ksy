@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 7
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 8
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -2049,25 +2049,28 @@ types:
           load, the game cleared bit 18 and kept bits 16, 19, 24, and 31, and
           the night kept them too. Sleeping where he stood set bits 12, 22,
           and 29, and every save holds bits 2 and 26 (E045).
-      - id: day_counts
+      - id: confession_counts
         type: s2
         repeat: expr
         repeat-expr: 6
-        -status: hypothesized
+        -status: verified
         doc: |
-          Six counters, each at most 15, which the ending's result screen
-          ranks, in the decompilation. Each night adds 1 to the third while
-          estate flag bit 27 is set: it went from 5 to 6, and from 1 to 2
-          (E045). The fourth counts the animals that died: a save with
-          Joan the chicken marked dead, actor flag bit 8, started her funeral
-          at the church on load, and the funeral cleared her record and
-          raised the fourth count from 0 to 1 (E067). The night kept the
-          others. They stay hypothesized: in the decompilation, the first
-          counts thrown items that hit a villager in place 0x13, the second
-          an event command, the fifth tool hits on animals, which E067
-          tried and missed, and the sixth the hours past 8:00 at the
-          morning's step, which the night (E045) and a collapse, in the
-          decompilation, both reach at 6:00.
+          What the farmer can confess at the church, each count at most 15,
+          in the decompilation: littered, razzed villager, didn't feed
+          animal, let animal die, was mean to animal, and overslept. The
+          confessional box lists the two highest counts, with a third line
+          that no count backs, and confessing one takes 1 off its count and
+          forgives it: loaded counts of 5 and 3 were listed, and went down
+          when confessed (E074).
+          An item thrown on the ground in the village's map, 19, adds 1 to
+          the first and takes 1 friendship from every villager. A gift that
+          a villager hates adds 1 to the second (E074). Each night adds 1
+          to the third while estate flag bit 27 is set (E045). Each animal
+          that died adds 1 to the fourth, at its funeral (E067). A tool that
+          hits an animal adds 1 to the fifth (E074). Nothing seen raises the
+          sixth: the decompilation adds the hours past 8:00 at the morning's
+          step, which runs at 6:00, before oversleeping moves the clock, and
+          a night that overslept until 10:00 left it at 8 (E045).
       - id: sound_sequence
         size: 2
         -status: hypothesized

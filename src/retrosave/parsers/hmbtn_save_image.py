@@ -1554,9 +1554,9 @@ class HmbtnSaveImage(KaitaiStruct):
             self.script_held = self._io.read_s4le()
             self.script_pressed = self._io.read_s4le()
             self.state_flags = self._io.read_u4le()
-            self.day_counts = []
+            self.confession_counts = []
             for i in range(6):
-                self.day_counts.append(self._io.read_s2le())
+                self.confession_counts.append(self._io.read_s2le())
 
             self.sound_sequence = self._io.read_bytes(2)
             self.birthday = []
@@ -1615,7 +1615,7 @@ class HmbtnSaveImage(KaitaiStruct):
             for i in range(len(self.tool_skill)):
                 pass
 
-            for i in range(len(self.day_counts)):
+            for i in range(len(self.confession_counts)):
                 pass
 
             for i in range(len(self.birthday)):
