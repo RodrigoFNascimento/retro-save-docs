@@ -12,9 +12,9 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E080, E082 |
+| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E080, E082, E083 |
 | Japan, original edition | SLPS-02489 | [Disc 27060](https://redump.info/disc/27060) | E075, E076 |
-| Japan, Rev 1, PlayStation the Best | SLPS-91218 on the disc, SLPS-02489 in its files | [Disc 27755](https://redump.info/disc/27755) | E075 to E078, E081 |
+| Japan, Rev 1, PlayStation the Best | SLPS-91218 on the disc, SLPS-02489 in its files | [Disc 27755](https://redump.info/disc/27755) | E075 to E078, E081, E083 |
 
 The two Japanese revisions save in one layout, which differs from the North American one; see [Japanese release](save-layout.md#japanese-release). Both boot `SLPS_024.89`, so only the checksums tell them apart: CRC-32 `cd28eebb` for the original edition, and `7cc9fb3e` for Rev 1. Both images match their Redump entries' size, sector count, CRC-32, MD5, and SHA-1 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)).
 

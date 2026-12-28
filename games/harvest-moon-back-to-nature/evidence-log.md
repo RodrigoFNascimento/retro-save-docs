@@ -24,6 +24,35 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E083: Play the remaining moments on the Japanese release
+
+- **Date:** 2026-12-28
+- **Release:** Japan, Rev 1, SLPS-02489 (compared with its Redump entry in E075). The smithy, the other brides' weddings, the ending's routes 0 and 2 to 9, and the wife's evening ran on North America, SLUS-01115 (identified in E006), with the same scripts. The other acts are compared with the results of E079, E080, and E082.
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and the edited cards `e079-a-sunny` and `e079-b-kitchen` of E079, `e078-r7` of E078, `e069-e-ending-ann` of E069, and `e057-d-day` of E057, converted to the Japanese layout. The decompilation's `menu/shop_dialogues.c` and `event/milestones.c`, read in the clone that E075 cites.
+- **Change:** as in E079, E080, and E082, conditions were written into RAM, the act was played, and a Lua handler logged each change of the flags once a frame. Each act was repeated with one condition missing. The discs' event scripts, triggers, sections, and exits were also compared.
+- **Bytes changed:** only in RAM.
+- **Results for the discs:** the archive member that holds the event scripts is identical, byte for byte. Both discs have 439 scripts, 313 events with triggers, and 255 sections, and no trigger, flag, section, or exit differs.
+- **Results for the brides:** the night before a wedding set 0x1D for Ann, 0x1E for Elli, 0x1F for Mary, and 0x20 for Popuri, with 0x41 and the wife's index, 1 to 4. A wedding dated a day later set none. Each bride asked what to call the player, and her three answers stored 0, 1, and 2, which stayed after the scene.
+- **Results for the ending:** routes 0 and 2 to 9 each went as set up on both releases: from the gathering in the square up the mountain, to the house, where 0x9D was set and cleared 260 to 280 frames later, and then the staff roll.
+- **Results for orders at the smithy,** the same on both releases. Each order set 0x37:
+
+  | Order | Needs | Price | Order's value | Timer |
+  | --- | --- | --- | --- | --- |
+  | A better hoe, sickle, or ax, with the tool equipped and the ore in the hands | Copper, silver, or gold ore | 1,000 G, 2,000 G, or 3,000 G | 0x07, 0x03, or 0x0E | 2 |
+  | "Girl's present" | Orichalcum | 1,000 G | 0xF8 or 0xF9: the accessory differed between runs | 2 |
+  | Mayonnaise, Cheese, or Yarn Maker | Adamantite | 20,000 G | 0x13F, 0x140, or 0x141 | 4 |
+
+  - With the hoe's skill at 5,999 instead of 6,000, with 999 G, or with the ore given as a present, no order was placed. Without the orichalcum or adamantite, or with 500 G for a maker, none either.
+  - The menu offered the Mayonnaise Maker with coop level 1 and estate flag bit 20 clear, the Cheese Maker with bit 20 set and barn level 1, and the Yarn Maker with bit 8 set too. A change of these fields showed only after the farmer entered the smithy again, or bought something.
+- **Results for the acts of E079, E080, and E082:** each flag and each control came out as on the North American release:
+  - All 85 nights compared set the same flags and changed the same fields. Only in fall and summer did the season's flag also clear and set again within the night.
+  - The catches, dishes, deliveries, digs, mine floors, stairs, treasures, and fireplace.
+  - The events and story flags, the recipes of 16 villagers, both cats' messages, the wife's scenes, and the visits of Winter 14 and Winter 24. On the morning of Winter 14, the wife's present was item 0xF3, chocolate.
+  - The strikes on big stones, rocks, and stumps, the crops, the grass, the loose lumber's weather, the dog's kinds, the ranch, and the greenhouse's tiles.
+  - The item IDs 1 to 0x13F, whose texts name the same items. One name differs: 0x12A is 秋の種, "Fall seeds", where the North American text says "Spring seeds". From 0x140, the same IDs have a text.
+- **Tries that failed first:** the farmer stood too far from villager 2, the cat at the inn, and Harris in event 179, and beside a gravestone with Carter, so X did something else. Standing beside them, each act went as expected. At the same distance from villager 2, the North American release failed too.
+- **Conclusion:** the moments that E077 and E078 left out act on the Japanese release as on the North American one, so its fields and event flags have the same meanings (status: verified). The North American name of item 0x12A is a mistake of the translation: its description lists fall crops on both.
+
 ## E082: Play the scenes that set the other event flags
 
 - **Date:** 2026-12-28

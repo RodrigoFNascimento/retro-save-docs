@@ -393,6 +393,8 @@ To verify the other release's fields, replay the edited saves that you already h
 
 The Japanese release confirms with Circle and cancels with X, the reverse of the North American one, and boots in PCSX-Redux with the BIOS SCPH101.
 
+When a scripted talk or gift does nothing, check that the game took it as a talk before you call it a difference: read who the farmer talks to from RAM, and try again from the four sides of the person's current position. Every apparent difference between the two releases in E083 was a farmer who stood too far away, or beside something else that answers to the button.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
