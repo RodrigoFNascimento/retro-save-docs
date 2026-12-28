@@ -376,6 +376,17 @@ In Harvest Moon, this found all five instructions that `watch-code` saw use `vil
 
 On Suikoden Rev 1, it read 346 program files, as [E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed) did, in about 10 seconds. It found the bits from 0x2F4 in the 12 area files that E036 lists, and in the main program. For the bytes that E036 calls unused, it found only two loops that start at 0x314, the byte before the item list. It listed all five instructions that `watch-code` logged for 0x285, 0x287, and 0x2A0 while the hero walked and opened the menu.
 
+### Compare two releases' save code
+
+To find how another release's save differs, run the save routines of both releases in a CPU emulator before you play either. For Harvest Moon, a script of about 100 lines, run with `uv run --with unicorn --with capstone`, gave the full region table, the slot record, and the checksum's place for three discs in seconds, and a save made in the game then matched it ([E075](../games/harvest-moon-back-to-nature/evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)):
+
+1. Take the program files from the disc with `disc_programs` in `find_code.py`, and an overlay's address from `infer_base` in `mips_trace.py`.
+1. Fill RAM with words that are all different and that are all valid RAM addresses, so that a pointer the routine follows leads somewhere. Then load the executable and the overlay.
+1. Replace the calls into the BIOS, such as `memset`, with your own code, because the BIOS isn't there.
+1. Call the routine that packs the save, and look up each word of its output to find the RAM it came from. Do the known release first: its result must match the layout you have.
+
+The Japanese release confirms with Circle and cancels with X, the reverse of the North American one, and boots in PCSX-Redux with the BIOS SCPH101.
+
 ### Snapshot RAM
 
 `snapshot-ram` saves the 2 MiB of main RAM from a running emulator as `DEST/NNN-LABEL.bin`, with the next free number, as `watch-cards` numbers its copies. Offset 0 in the file is address 0x80000000. Use `--from duckstation` to read through DuckStation's GDB server, which pauses the game for the read, or `--from pcsx-redux` to read through the web server. DuckStation is the default. `--port` picks another port.
