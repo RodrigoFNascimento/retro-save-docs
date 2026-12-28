@@ -637,6 +637,18 @@ To survey the sections in a script of your own, print one section of each group 
 
 On the Harvest Moon disc image, in December 2026, `uses event_cmd_is_birthday` found 71 steps in 43 scripts, `uses event_cmd_dispatch --command 6` found 6 steps in 5 scripts, and `zones treasure` found the two treasures of sections 56 and 71. `path 80 168` led from the house at level 0 in spring out to the farm, section 0, through the town's sections 32 and 36, and through section 164 to section 168. `path 168 92 --house 1` led back out to the farm of section 8, which the house at level 1 chooses, and in through its exit to section 92. These were read from the disc only, and weren't walked in the emulator.
 
+### Run a PocketStation program
+
+PCSX-Redux and DuckStation don't run a PocketStation's program. A scratch script of about 200 lines does, with `uv run --with unicorn --with capstone`, the PocketStation's BIOS from `local/bios/`, and a raw memory card image as its flash memory. The [psx-spx PocketStation chapter](https://github.com/psx-spx/psx-spx.github.io/blob/0d531d3248b4aa85cbc990ee8a3e3a5331df6c81/docs/pocketstation.md) gives the memory map, the interrupts, the timers, and the flash bank registers. It ran two to six times as fast as the device, and several copies ran side by side ([E087](../games/harvest-moon-back-to-nature/evidence-log.md#e087-play-the-pocketstation-program-with-the-harvest-sprite)). These points took the most time:
+
+- Read the program's code before you play it. Harvest Moon's is plain ARM code, copies its record to RAM at 0x480, and has a table of handlers for each screen, so one listing gave a prediction for every value.
+- To start a file without setting the clock in the BIOS's menus, put a stub in RAM that calls `PrepareExecute` (SWI 8) and `DoExecute` (SWI 9), and run it in user mode.
+- Run at most 40 instructions between interrupts. With 400, the interrupts left no time for the program.
+- Don't call `emu_stop` or write memory from an I/O callback, because `unicorn` hangs or crashes. Note what to do, and do it after the slice.
+- Harvest Moon takes bit 4 of `IOP_DATA` (0x0D80000C) as the docked signal, and quits at once when it's 1. Return 0 for a device that isn't docked.
+- Put back the bytes at the two flash unlock addresses after a write, in the reverse order of the writes. Otherwise the card changes in a block that the program never wrote.
+- Set the clock by writing the emulated clock's registers, which makes an hour or a midnight pass in seconds.
+
 ### What was tested with the emulators
 
 On Harvest Moon, in December 2026, with PCSX-Redux 33635.20261208.1.x64 and DuckStation 0.1-13119:

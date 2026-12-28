@@ -858,39 +858,66 @@ The Japanese release can put one harvest sprite in a PocketStation, from the fif
 
 | Record offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x00 | 4 | 0 | Unknown |
-| 0x04 | 4 | 7, whichever sprite is in the file | Unknown |
+| 0x00 | 4 | Harvest practice, 0 to 15. The game writes 0 | Verified ([E087](evidence-log.md#e087-play-the-pocketstation-program-with-the-harvest-sprite)) |
+| 0x04 | 4 | Energy, 0 to 15. The game writes 7 | Verified |
 | 0x08 | 4 | Harvest skill | Verified |
-| 0x0C | 4 | 0, not read back | Unknown |
+| 0x0C | 4 | Water practice, 0 to 15. The game writes 0 | Verified |
 | 0x10 | 4 | Water skill | Verified |
-| 0x14 | 4 | 0, not read back | Unknown |
+| 0x14 | 4 | Animal practice, 0 to 15. The game writes 0 | Verified |
 | 0x18 | 4 | Animal skill | Verified |
-| 0x1C | 4 | 0, not read back | Unknown |
+| 0x1C | 4 | Unused: 0, which the program keeps | Verified |
 | 0x20 | 4 | The sprite's number in the save's order, 0 to 6 | Verified for 0, 3, and 6 ([E081](evidence-log.md#e081-put-harvest-sprites-3-and-6-in-the-pocketstation-file)) |
 | 0x24 | 0x20 | Farm name: up to 7 values, ending with 0xFFFF, 4 bytes each instead of 2 | Verified |
 | 0x44 | 0x20 | Player's name, in the same form | Verified |
 | 0x64 | 4 | Hearts value | Verified |
-| 0x68 | 0xC | 0, not read back | Unknown |
+| 0x68 | 4 | State flags. The game writes 0 | Verified |
+| 0x6C | 4 | Days without play, which never go back to 0 in the program. The game writes 0 | Verified |
+| 0x70 | 4 | The number of the picture shown last. The game writes 0 | Verified |
 | 0x74 | 8 | The save ID, from image offset 0x21B8 | Verified |
-| 0x7C | 4 | 0 | Unknown |
+| 0x7C | 4 | The sum of the 31 values before it, which nothing checks. The game writes 0 | Verified |
+
+On the PocketStation, the program shows the sprite and has three games: digging potatoes, watering, and milking. They raise the harvest, water, and animal skills:
+
+- A win adds 1 to that game's practice, and a loss takes 1. A win that brings the practice to 15, or keeps it there, adds 10 to the skill, without a limit. The practice also sets how hard the game is.
+- Each game costs 1 energy, except a won watering game whose practice stays below 15. A sprite without energy refuses to play. Each hour gives back 3 energy, or 2 after one day without play, 1 after two, and none after three.
+- At midnight, the harvest and water practices fall by 2, and a day without play is counted. The animal practice falls only if the water practice was below 2. Watering doesn't count as play.
+- In the hours from 7:00, 12:00, and 18:00, the first press of the button makes the sprite eat instead of opening the menu. The sprite sleeps from 21:00 or 22:00 until 6:00 or 7:00. A press at night makes it turn over, or sometimes wakes it, and then the menu opens.
+
+The program writes the record when you choose EXIT or dock the PocketStation. It never changes the hearts, the names, the sprite's number, or the save ID.
+
+These are the state flags at byte 0x68:
+
+| Bit | Meaning |
+| --- | --- |
+| 20 | A press made the sleeping sprite turn over |
+| 21, 22 | The sprite is getting up: 22 after a press in the hour from 6:00, and both by itself from 7:00 |
+| 23 | The sprite is going to bed |
+| 24 | A press woke the sprite at night |
+| 25 | The sprite is asleep |
+| 26 | This hour's energy was given |
+| 27 | This midnight was counted |
+| 28 | A potato or milking game was played today |
+| 29, 30, 31 | The meals at 18:00, 12:00, and 7:00 were eaten |
+
+Bits 0 to 19 are unused, and the program clears them.
 
 While a sprite is away, bit 5 of its flags is set, at byte 0xB4 of its Japanese record. The game refuses to put in a sprite that has a job. To bring the sprite back, the game checks that the sprite's number, both names, and the save ID match, copies the three skills and the hearts into the save, without a limit on them, and deletes the file. You can also cancel, which clears bit 5 and leaves the sprite as it was before.
 
 The file has no checksum that the game checks: an edited record came back as it was. The bytes after the program, from file offset 0xCA2C on the original edition and 0xCA30 on Rev 1, are leftover variables of the save program.
 
-Status: verified on an ordinary card, with the game's check for a PocketStation bypassed ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)). What the program itself does with the sprite is unknown.
+Status: verified on an ordinary card, with the game's check for a PocketStation bypassed ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)). What the program does was played in an emulator with the PocketStation's own BIOS, on both revisions, and a skill earned there came back into the game ([E087](evidence-log.md#e087-play-the-pocketstation-program-with-the-harvest-sprite)). It wasn't tried on a real PocketStation.
 
 ## Not documented yet
 
 Every byte of the save image has a field in the spec, and 31,691 of its 31,877 bytes, 99.4 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
-- What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds.
 - What the [event flags](#event-flags) 0x04, 0x2C, 0x4A, 0x65, 0x9B, and 0x9C mean. Nothing that normal play reaches was found to set them, so no experiment can show it.
 - What some of the [item IDs](#item-ids) from 0x142 are for: no store, and no save seen, holds one.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-28, still version 9:** describes the Japanese release's [PocketStation program](#pocketstation-file) and every value of its record: the practice in each game, the energy, the state flags, the days without play, the picture, and a sum ([E087](evidence-log.md#e087-play-the-pocketstation-program-with-the-harvest-sprite)).
 - **2026-12-28, still version 9:** every event in [Events](events.md) has now played. A childbirth event's done flag without a named child stops the game on a family date, and the wife who left comes home on a festival morning, which sets her requests to 0 ([E086](evidence-log.md#e086-play-the-events-that-e084-only-read)).
 - **2026-12-28, still version 9:** the story flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare. The kinds 0x163 and 0x166 are never written in a record. Lists the item IDs from 0x140, among them 0x177, the gift wrapping ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)).
 - **2026-12-28, still version 9:** describes every event and story flag in [Events](events.md), so the done flags 0xFB to 0x2BD have meanings. The rival courtships are verified, and the event bits record the power berries that events give ([E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows)).

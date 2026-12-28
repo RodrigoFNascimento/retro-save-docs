@@ -24,6 +24,39 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E087: Play the PocketStation program with the harvest sprite
+
+- **Date:** 2026-12-28
+- **Release:** Japan, SLPS-02489, Rev 1 (CRC-32 `7cc9fb3e`) and the original edition (Rev 0 below, CRC-32 `cd28eebb`), both identified in E075
+- **Starting point:** card copy `075-e076-jp-rev1-sprite-in-pocketstation-file`, with Rev 1's program and the record as the game wrote it: 7 at byte 0x04 and 0 in the other unknown values. A second card has Rev 0's program, from member 19 of its `A_FILE.BIN`, with the same record.
+- **Method:** the program ran in a scratch PocketStation emulator, built on the CPU emulator `unicorn` from the [psx-spx PocketStation chapter](https://github.com/psx-spx/psx-spx.github.io/blob/0d531d3248b4aa85cbc990ee8a3e3a5331df6c81/docs/pocketstation.md), read verbatim on 2026-12-28. It ran the PocketStation's own BIOS, version 061 (CRC-32 `5fb47dd8`, the checksum in MAME's PocketStation driver), and one run used version 110 (CRC-32 `09881f33`). The BIOS's own calls started the file, and only button presses played it. Reading the program's code came first, and gave a prediction for each value.
+- **Change:** each run started from its own card, with some values of the record edited and the clock set, and ended with the program's EXIT, which writes the record to the flash memory. The runs won and lost each of the three games, passed the hour and midnight, left the device alone, and pressed the button at each hour of the day.
+- **Results:**
+  - The program shows the sprite, and the button opens a menu: a status page, and three games, digging potatoes (イモほり), watering (水まき), and milking (ちちしぼり). The status page has one bar for each skill, with a step at 50, 100, 150, 200, and 250.
+  - The program copies the record to its RAM when it starts, and writes it back only when you exit, or when the device is docked. Each exit changed the 0x80 bytes of the record and nothing else on the card.
+
+  | Act | Practice in that game (0x00, 0x0C, or 0x14) | Energy (0x04) | Skill (0x08, 0x10, or 0x18) |
+  | --- | --- | --- | --- |
+  | Win a potato or milking game | +1, up to 15 | −1 | None |
+  | Win a watering game | +1, up to 15 | None | None |
+  | Win any game that brings the practice to 15, or keeps it there | 15 | −1 | +10 |
+  | Lose any game | −1 | −1 | None |
+
+  - The skills have no limit in the program: a water skill of 255 went to 265, and an animal skill of 250 to 260.
+  - With 0 energy, the sprite refuses to play. The energy picks the sprite's picture: 0 and 1, 2 to 4, 5 to 10, 11 to 13, and 14 and 15 each show another.
+  - On the hour, the energy grew by 3, 2, or 1 with 0, 1, or 2 at byte 0x6C, up to 15, and stayed the same with 3 or 4 there.
+  - Left alone for two minutes, the program turns the screen off, and the energy went from 1 to 15 within seconds. The program adds energy each time that the clock's interrupt wakes it. A device may take longer than the emulator, and midnight changed nothing while the screen was off.
+  - At midnight, 1 was added to byte 0x6C, unless a potato or milking game had been played since the last midnight. A won watering game didn't count. The harvest practice and the water practice fell by 2, down to 0. The animal practice fell only when the water practice was below 2: it stayed 9 beside a water practice of 9, and fell to 7 beside 1. Nothing in the program sets byte 0x6C back to 0.
+  - Each bit of byte 0x68 in the write-up's table was seen set by the act that the table gives. A 0xFFFF in its low bytes was cleared.
+  - In hours 7, 12, and 18, the first press made the sprite eat, and a press after the meal opened the menu. In hour 21, a press sent it to bed, and from hour 22 it went by itself. In hour 6, a press woke it, and in hour 7 it woke by itself.
+  - Of 13 presses while it slept, at 1:20 with the clock's seconds from 0 to 36, 10 made it turn over and sleep on (bit 20, picture 0x15), and 3 woke it for the night (bit 24, picture 9). A second press then opened the menu only where it was awake.
+  - Byte 0x70 held the number of the picture shown, and byte 0x7C the sum of the 31 values before it, in every record written. The program never reads the sum.
+  - A 0x55 in byte 0x1C stayed, and the program's code never uses that byte except in the sum.
+  - Rev 0's program gave the same values in the seven scenarios run on it, and a won potato game gave the same record with either BIOS.
+  - Sprite 3's file from E081, `e081-3-jp`, was played once with the harvest practice set to 14. Its harvest skill went from 23 to 33. The resulting card, `e087-3-played-jp`, went into the game on Rev 1, in PCSX-Redux as in E081, and sprite 3 came back with 33, 43, 63, and hearts 103.
+- **Bytes changed:** in the record, a won potato game from the game's own values: 0x00: 0 → 1. 0x04: 7 → 6. 0x68: 0 → 0x10000000. 0x70: 0 → 2. 0x7C: 0 → 0xEF6DB71A.
+- **Conclusion:** the three values before the skills are the practice in each game, byte 0x04 is the sprite's energy, 0x68 the state flags, 0x6C the days without play, 0x70 the picture, and 0x7C a sum (status: verified on both revisions). Byte 0x1C is unused (status: verified). The program changes no name, sprite number, hearts, or save ID, so only the three skills come back changed. The rate at which energy returns with the screen off isn't measured on a device.
+
 ## E086: Play the events that E084 only read
 
 - **Date:** 2026-12-28
