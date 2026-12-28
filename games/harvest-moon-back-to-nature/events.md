@@ -148,3 +148,91 @@ Nothing in the scripts, the triggers, or the code names 0xD2 to 0xD4, 0xDC, 0xE5
 | 97 | 0x15C, stays clear | The clinic; day counter 7 running | You visit Cliff at the clinic. You can give him back a photograph of his family | Cliff's friendship +20 | Played |
 | 98 | 0x15D | On waking; day counter 7 running | The morning that ends Cliff's stay at the clinic | Day counter 7 ends, at 255; item 0x87 | Played |
 | 99 | 0x15E, stays clear | On waking; the wife's requests at 1 | You wake up, and your wife is gone | — | Played |
+
+## Events 100 to 209: the villagers' stories, the opening, and married life
+
+| Event | Done flag | Starts | What it shows | What it changes | Basis |
+| --- | --- | --- | --- | --- | --- |
+| 100 | 0x15F | Leaving the house; years 1 and 2; days 2 to 27; 6:00 to 12:59; not in Spring; sun; May's friendship 100 or more; no rival wedding today | Barley tells you that May is missing | Day counter 8 starts | Played |
+| 101 | 0x160 | The farm, at any moment; 13:00 to 15:59; day counter 8 at 0; not after event 103 | The Mayor asks whether you've heard about May | The Mayor's friendship −30 if you knew and weren't looking | Played |
+| 102 | 0x161, stays clear | The Yodel Ranch; day counter 8 running; not after events 104 or 105 | Barley, waiting for May, tells you about her mother, Joanna | — | Played |
+| 103 | 0x162 | Gotz's yard; day counter 8 running; not after events 104 or 105 | Gotz and the Mayor are searching for May | — | Played |
+| 104 | 0x163 | The beach; 18:00 to 21:59; day counter 8 at 0 | You find May on the beach, where she misses her mother, and take her home | May's and Barley's friendship +30 | Played |
+| 105 | 0x164 | The farm, at any moment; 6:00 to 11:59; day counter 8 at 1 or more; not after event 104 | Barley tells you that May has come home by herself | — | Played |
+| 106 | 0x165, stays clear | Leaving the house; 12:00 to 14:59; sun; day counter 21 at 30 or more; 500 G; `0xE7` set; you have no fishing rod | Won offers you a fishing rod, and you can bargain | The rod and its price; day counter 21 starts again | Played |
+| 107 | 0x166 | The mountain top; 18:00 to 4:59; Winter; `0xCA` set | The white flower of happiness, which blooms only on snowy days, stands on the mountain | Day counter 17 starts | Played |
+| 110 | 0x169 | The inn; 17:00 to 23:59; Duke's friendship 130 or more | Duke, drunk at the inn, falls over, and you help him home to Manna | — | Played |
+| 111 | 0x16A | The inn; year 1; 17:00 to 23:59; Summer; Kai's friendship 80 or less | Duke quarrels with Kai at the inn, and you can take a side or keep out | — | Played |
+| 112 | 0x16B | The farm, at any moment; 6:00 to 12:59; Spring or Summer; the dog's hearts value 200 or more; day counter 8 not from 0 to 3; a grown dog | Barley asks to bring your dog together with his dog, Hana | The dog's hearts value +70, or −20 if you refuse; day counter 9 starts | Played |
+| 114 | 0x16D | Leaving the house; 6:00 to 11:59; day counter 9 at 14 or more; May isn't missing | May tells you that Hana has had puppies, and your dog comes home | Day counter 10 starts | Played |
+| 115 | 0x16E | The Yodel Ranch; day counter 10 at 7 or more; May isn't missing | Barley shows you the puppies, and asks you to find a home for one | Day counter 11 starts; the puppy's place is Barley's house | Played |
+| 116 | 0x16F | A new game, from the code | The opening: the Mayor shows you your grandfather's old farm, and you remember the summer when your family's trip was called off and you were sent there | Queues event 117 | Played |
+| 117 | 0x170 | Queued by event 116 | The opening: your grandfather welcomes you, and tells you to play with the village's children | Queues event 118 | Played |
+| 118 | 0x171 | Queued by event 117 | The opening: you wander about the mountain; no text | Queues event 119 | Played |
+| 119 | 0x172 | Queued by event 118 | The opening: you meet a girl who plays alone, like you, and tell her stories | Queues event 120 | Played |
+| 120 | 0x173 | Queued by event 119 | The opening: at the end of the summer, you promise the girl that you'll come back | Queues event 121 | Played |
+| 121 | 0x174 | Queued by event 120 | The opening: the Mayor gives you three years to restore the farm | — | Played |
+| 123 | 0x176, stays clear | The harvest sprites' hut; 15:00 to 15:59; Spring; day counter 12 at 31 or more; all seven sprites are at home, and one has 80 hearts value | The harvest sprites have a tea party, and you can bring something to it | The item 0xFC, relaxation tea, or 0xE1, cake; day counter 12 starts, at 0, or at 30 if you leave | Read |
+| 124 | 0x177, stays clear | The harvest sprites' hut; Spring; day counter 12 at 30 | You come to the harvest sprites after the tea party has ended | — | Read |
+| 125 | 0x178, stays clear | The mountain top; day 5; Fall; day counter 44 at 1 or more; Ann isn't your wife | Doug remembers Ann's mother: it's the anniversary of her death | — | Played |
+| 127 | 0x17A | Leaving the house; 12:00 to 14:59; 90 flowers in bloom | Anna admires your 90 flowers. You can let her take all that she wants, or one | A power berry, bit 7 of the event bits, and 50 of the flowers gone; or one flower gone, and Anna's friendship +10 | Played |
+| 128 | 0x17B | The farm, at any moment; up to year 3; days 6 to 27; 6:00 to 17:59; not in Spring; Sun; the Mayor's friendship 100 or more; day counter 8 not from 0 to 3 | The Mayor asks you to take an apple pie from the inn to Ellen | `0xCB` set, the Mayor's friendship +20, and day counter 13 starts; −20 if you refuse | Played |
+| 129 | 0x17C | The inn; at the counter; Sun; day counter 13 at 0; `0xCB` set | Doug gives you the pie to deliver | Doug's friendship +20; the pie | Played |
+| 130 | 0x17D | Ellen's house; talk; Sun; day counter 13 at 0; after event 129; you have the pie | You bring Ellen the pie | The pie; Ellen's friendship +20; 300 G | Played |
+| 131 | 0x17E | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; after event 130 | The Mayor thanks you for delivering the pie | Item 0xE1, cake | Played |
+| 132 | 0x17F | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; after event 129; not after event 130 | The Mayor scolds you: you took the pie, but didn't deliver it | Friendship of Doug and the Mayor −30, and of Ellen −20 | Played |
+| 133 | 0x180 | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; not after event 129; `0xCB` set | The Mayor scolds you: you never fetched the pie | Friendship of the Mayor −30, and of Ellen −20 | Played |
+| 135 | 0x182 | Nothing found starts it | An earlier form of event 304 | Kai's friendship +30 | Played |
+| 136 | 0x183 | The farm, at any moment; year 2; days 25 to 30; 6:00 to 12:59; Summer; not after event 304; `0xE8` set | Kai is angry that you didn't come to the fireworks | Kai's friendship −20 | Played |
+| 137 | 0x184 | The farm, at any moment; days 14 to 17; 6:00 to 11:59; Fall; Rick's friendship 80 or more; room for five chickens | Rick asks you to keep five chickens, because Lillia is ill | If you agree, `0xD1` set, the chickens, and chicken feed +50; if not, Rick's friendship −20. Day counter 14 starts | Played |
+| 138 | 0x185 | Leaving the house; 6:00 to 11:59; day counter 14 at 4 or more; after event 137; `0xD1` set; each of the chickens has a hearts value of 50 or more | Rick takes the chickens back, and is glad that they're well | Day counter 14 ends, at 255 | Played |
+| 139 | 0x186 | Leaving the house; 6:00 to 11:59; day counter 14 at 4 or more; after event 137 | Rick takes the chickens back, and is upset that they were neglected | Rick's friendship −30; day counter 14 ends | Read |
+| 140 | 0x187 | The farm; year 1; day 14; 6:00 to 11:59; Fall | Duke invites you to pick grapes, starting tomorrow | `0xCD` set; Duke's friendship −20 if you refuse | Played |
+| 146 | 0x18D | Nothing found starts it | An earlier form of event 148 | `0xCE` set | Played |
+| 148 | 0x18F, stays clear | The vineyard; year 1; days 15 to 20; 10:00 to 16:59; Fall; day counter 28 not at 0; after event 140; not after event 152; `0xCD` set | You pick grapes at the vineyard until 17:00 and are paid by how many you pick. Cliff joins, if you told him about the work. On the 20th, Manna gives you wine | The pay; Duke's and Manna's friendship by the day; Cliff's +30; items 0xA9 and 0x8F; flag 0x193 and Duke's friendship −20 if you're caught hiding grapes; on the last day, event 151's done flag, 0x192, if Cliff worked too | Played |
+| 149 | 0x190, stays clear | The street by the farm and the vineyard; day counter 28 at 0 | Duke, on the street after 17:00, talks about the harvest, by the day | — | Played |
+| 151 | 0x192 | On waking; year 1; days 20 to 30; Fall; `0xE6` set | The morning after the grape harvest, if you told Cliff about the work | Item 0x98 | Played |
+| 153 | 0x194 | Leaving the house; days 6 to 25; 6:00 to 11:59; not in Fall; Ann's affection 50,000 or less; three grown chickens | Ann asks you to bring the inn three eggs a day | Ann's affection −1,000, whether you agree or not; if you agree, day counter 15 and second-set counter 1 start | Played |
+| 154 | 0x195, stays clear | The inn; 11:00 to 16:59; second-set day counter 1 at 1 to 7; three eggs; day counter 1 isn't 0 | You bring the eggs to the inn, or tell Ann that you haven't any | 450 G; day value 0 counts the deliveries, and the seventh sets `0xCF`; Ann's affection +1,000 or −1,000 | Played |
+| 155 | 0x196 | The farm, at any moment; 6:00 to 11:59; second-set day counter 1 at 8 or more; `0xCF` set | Ann thanks you for the eggs with a dish | Ann's affection +1,000; item 0xC5, omelet | Played |
+| 156 | 0x197 | The street by the farm and the vineyard; coming from the farm; year 5; days 6 to 9; Fall | The villagers offer their food to a man whom they take for the Gourmet, a famous critic, and he enjoys being taken for him | Second-set day counter 2 starts | Played |
+| 157 | 0x198 | The street by the farm and the vineyard; leaving; 6:00 to 23:59; second-set day counter 2 at 0 | Duke gives the false Gourmet a taste of his wine | — | Played |
+| 158 | 0x199 | The street by the farm and the vineyard; leaving; second-set day counter 2 at 1 | Wine has been stolen from the vineyard's cellar, and Harris looks into it | — | Played |
+| 159 | 0x19A | The wine cellar; 21:00 to 5:59; Fall; second-set day counter 2 at 1; after event 158 | At night in the cellar, you catch the false Gourmet, whom Harris unmasks | — | Played |
+| 160 | 0x19B | The farm, at any moment; 6:00 to 11:59; sun; May's friendship 100 or more; day counter 8 not from 0 to 3 | May is bored. Whichever way you take her, she ends up at the church, where she and Stu play house | — | Played |
+| 161 | 0x19C | The church's yard; talk; 14:00 to 14:59; not on Mon; sun; May's friendship 200 or more; day counter 8 not from 0 to 3; after event 160 | May says that she'll marry you one day, and Stu is jealous | May's friendship +30 and Stu's −30, or the reverse, by your answer | Played |
+| 162 | 0x19D | On waking; the day of your wedding | Your wedding with Popuri | The marriage; queues event 84 | Played |
+| 163 | 0x19E | On waking; the day of your wedding | Your wedding with Ann | The marriage; queues event 81 | Played |
+| 164 | 0x19F | On waking; the day of your wedding | Your wedding with Karen | The marriage; queues event 80 | Played |
+| 165 | 0x1A0 | On waking; the day of your wedding | Your wedding with Elli | The marriage; queues event 82 | Played |
+| 166 | 0x1A1 | On waking; the day of your wedding | Your wedding with Mary | The marriage; queues event 83 | Played |
+| 167 | 0x1A2 | Gotz's yard; coming from the street; 10:00 to 15:59; snow | Gotz warns you that a blizzard is coming | Day counter 18 starts | Read |
+| 168 | 0x1A3 | The lake; 10:00 to 17:59; day counter 18 at 0 | The blizzard catches you at the lake, and Gotz brings you to safety | Gotz's friendship +20 | Played |
+| 169 | 0x1A4 | The farm, at any moment; year 2 or later; day 30; 6:00 to 11:59; Spring; day counter 2 isn't 89 | Kai is back for the summer and says hello | — | Played |
+| 170 | 0x1A5 | The farm, at any moment; day 1; 6:00 to 11:59; Fall; day counter 48 isn't 0 | Kai says goodbye at the end of the summer. If his courtship of Popuri has gone far enough, she's gone too | Queues event 37 in that case; day counters 2 and 48 start | Played |
+| 171 | 0x1A6 | Leaving the house; 6:00 to 11:59; day counter 19 at 1 or more | Louis finds that the bees on your farm are a rare species | Estate flag bit 22, honey's bonus | Played |
+| 172 | 0x1A7, stays clear | On waking; no storm; day counter 8 not from 0 to 3; an animal died in the night | Carter holds a funeral for an animal of yours that died | After an illness, friendship −20 and affection −1,000 for everyone; clears the death | Read |
+| 177 | 0x1AC | Leaving the house; 6:00 to 11:59; 50 fish in the pond | Greg sees your 50 fish and gives you a better rod | Greg's friendship +20; the fishing pole; flag 0x66 | Played |
+| 178 | 0x1AD | The farm; all six fish marks; you come from the hot spring or the street | Greg congratulates you on catching all six kings of fish | Greg's friendship +30 | Played |
+| 179 | 0x1AE | Leaving the house; 18:00 to 19:59; Harris's friendship 120 or more | Harris comes at night to tell you that he loves Aja, Duke and Manna's daughter, who lives in the city | `0xD0` set if you listen; Harris's friendship −20 if you don't | Played |
+| 180 | 0x1AF, stays clear | The vineyard; not on Sat; after event 179; `0xD0` set; `0xD5` clear | You tell Manna about Harris and Aja | `0xD5` set; Manna's friendship +20; day counter 20 starts | Played |
+| 181 | 0x1B0 | Leaving the house; day counter 20 at 1 or more | Harris takes back what he told you, and then Zack brings him a letter from Aja | Harris's friendship +30 | Played |
+| 182 | 0x1B1, stays clear | The hot spring; an offering; 6:00 to 20:59; sun | The Harvest Goddess thanks you for an offering. On later visits, she gives you a power berry, or offers to help you with your sweetheart. On the way back, Gotz may ask for your lumber | Day value 1 counts the offerings; the power berry, and bit 8 of the event bits; 1,000 G for the lumber; can queue events 185 to 193 | Played |
+| 185 | 0x1B4 | Queued by event 182 | On the way from the Harvest Goddess, you meet Popuri, who wants to bathe in the hot spring | Popuri's affection +2,000 in one of the two forms of the scene | Played |
+| 187 | 0x1B6 | Queued by event 182 | On the way from the Harvest Goddess, you meet Ann, who wants to bathe in the hot spring | Ann's affection +2,000 in one of the two forms of the scene | Played |
+| 189 | 0x1B8 | Queued by event 182 | On the way from the Harvest Goddess, you meet Elli, who wants to bathe in the hot spring | Elli's affection +2,000 in one of the two forms of the scene | Played |
+| 191 | 0x1BA | Queued by event 182 | On the way from the Harvest Goddess, you meet Karen, who wants to bathe in the hot spring | Karen's affection +2,000 in one of the two forms of the scene | Played |
+| 193 | 0x1BC | Queued by event 182 | On the way from the Harvest Goddess, you meet Mary, who wants to bathe in the hot spring | Mary's affection +2,000 in one of the two forms of the scene | Played |
+| 197 | 0x1C0, stays clear | The lake; a cucumber thrown in; 11:00 to 4:59; `0xCC` clear | The Kappa comes out of the lake for your cucumbers, and at the end gives you a mystic berry to be left alone | `0xCC` set; the berry | Played |
+| 198 | 0x1C1 | Leaving the house; year 1; day 3; 6:00 to 11:59; Spring | Harris warns you of a stranger, and Won, a traveling peddler, asks to rest at your farm | `0xCE` set when you talk to him as he rests | Played |
+| 199 | 0x1C2 | The inn; year 2; 10:00 to 15:59; not in Fall; Doug's friendship 201 or more; day counter 8 not from 0 to 3 | Food disappears at the inn, and Harris questions everyone. The thief is a cat | Harris's friendship +10 | Played |
+| 200 | 0x1C3 | Gotz's yard; year 3; 13:00 to 15:59; sun | Villagers have been attacked at night near Gotz's house, and Harris questions them. It was a monkey | Harris's friendship +10 | Played |
+| 201 | 0x1C4 | The church's yard; year 4; 17:00 to 23:59; Winter; sun | Harris looks into a strange light at the church at night. It's the lantern of a harvest sprite who fears the dark | Harris's friendship +10 | Played |
+| 202 | 0x1C5 | Nothing found starts it | Karen teaches you the New Year's dance, as in event 305 | Karen's affection +1,000 | Played |
+| 203 | 0x1C6 | The supermarket; year 2 or later; 8:00 to 17:59; not on Sun or Tue | One of Jeff's pictures has been chosen, and he and Sasha hold a sale to celebrate | — | Played |
+| 204 | 0x1C7 | The supermarket; year 2 or later; 8:00 to 17:59; not on Sun or Tue; after event 203 | Everyone takes the sale for the end of the store, and comes to pay their debts | — | Played |
+| 205 | 0x1C8 | The inn; 19:00 to 21:59; after event 164; she isn't pregnant, and has no request | Your wife Karen has drunk too much at the inn, and Ann has you take her home | Karen's affection +3,000 | Played |
+| 206 | 0x1C9 | The old cedar; 7:00 to 9:59; Spring; sun; after event 163; she has no request | Your wife Ann has fallen asleep on the mountain. You can wake her, or sleep too | Ann's friendship field +3,000, where the other wives' scenes add affection | Played |
+| 207 | 0x1CA | On waking; 6:00 to 7:59; sun; after event 162; she has no request | Your wife Popuri has found a hurt bird, and you heal it | Popuri's affection +3,000; item 0x99, rice ball | Played |
+| 208 | 0x1CB | Leaving the house; at 6:00; Fall; sun; after event 165; she has no request | Stu brings crickets for you to give to your wife Elli, who hates insects | The crickets; Elli's affection −2,000 if you give them as yours, or +3,000 if you say that they're Stu's | Played |
+| 209 | 0x1CC | The library; 9:00 to 18:59; Sun; after event 166; she has no request | Your wife Mary's novel has you as its hero | Mary's affection +3,000 | Played |
