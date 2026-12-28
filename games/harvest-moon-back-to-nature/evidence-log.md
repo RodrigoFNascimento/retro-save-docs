@@ -24,6 +24,57 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E082: Play the scenes that set the other event flags
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** as in E079: PCSX-Redux 33635.20261208.1.x64, in copies at 16 times real speed, and the edited card `e079-a-sunny`. For the staff roll, the edited cards `e078-r10` of E078 and `e069-e-ending-ann` of E069. The disc's event scripts and triggers, the decompilation in the clone that E075 cites, and the machine code in RAM.
+- **Change:** as in E079, conditions were written into RAM, the act was played, and a Lua handler logged each change of the flags once a frame. Most scenes started from their own triggers, by walking into the area. To talk with someone in a scene, the farmer was put beside them. The done flags of all other events were set first, so that no other scene got in the way. Each act was repeated with one condition missing.
+- **Bytes changed:** only in RAM.
+- **Results for the wife:**
+  - The night before a wedding set 0x1D for Ann, 0x1E for Elli, 0x1F for Mary, and 0x20 for Popuri, cleared 0x1B, and set 0x41 and the wife's index, 1 to 4. A wedding dated a day later set none. The bride's question about the player's name followed.
+  - The morning that brought the ignored days to 30 played events 250 to 254, one for each wife. Each set 0x4B and 0x4C and put the days back to 0. With the days brought to 29, nothing.
+  - Entering the house at level 2 at 22:00 set 0x72. At 21:30, no.
+  - X at the counter of the house's kitchen, with the wife behind it, set 0x46. With her elsewhere, no. She was put there in RAM.
+  - On the morning of Winter 14, event 431 played: the wife put a present in the sleeping farmer's rucksack. It didn't play on the 15th, or for a single farmer. On Winter 24 at 18:00, event 437 started in the house, with a cake and drinks laid out. With a request of the wife's pending, it didn't. Both triggers are repeatable, and their done flags stayed clear.
+- **Results for the day and the farm:**
+  - 0x49 is set and cleared in one frame, so the log missed it in E079. With the function that consumes it, at 0x800DE46C, made to return at once, a farmer with fatigue 100 came to the clinic, and 0x49 stayed set. So did scripts 281 and 301. With fatigue 0 and no script, it stayed clear. Setting 0x49 by hand made the farmer sleep until 12:00 the next day.
+  - 0x74 was set at the end of event 112, in which Barley's dog and the farmer's meet, after the first answer. The event needs Spring or Summer, a grown dog, and the dog's hearts at 200 or more. With a young dog, it didn't start. The decompilation calls it the dog placed.
+  - Event 438 started by itself after midnight on Winter 30, on arriving at section 60. Talking round the group there set 0x08, which cleared 2,402 frames later, and the next morning came. On Winter 29, it didn't start.
+  - 0x66 was set after the talk with Greg, villager 32, in event 177, which starts with 50 fish in the pond. With 49, it didn't start.
+  - X at the cat in the inn, section 204, set 0x9E, and X at the cat in section 184 set 0x9F, each with a message. A second X showed nothing. In section 184, Karen stands in front of the cat, and she was moved in RAM.
+  - 0x9D was set in the ending's script, as the farmer went to sleep, and cleared 190 to 260 frames later, before the staff roll. Ordinary nights didn't set it.
+- **Results for the story flags:**
+
+  | Flag | What set it | What didn't |
+  | --- | --- | --- |
+  | 0xCA | A talk with Ellen, villager 23, in Winter, with 0x167 clear and day counter 17 at 40 | The same in Spring, or with 0x167 set. With the counter at 5, the talk set 0x167 instead |
+  | 0xCC | The third cucumber, item 0x43, thrown into the lake of section 68, event 197 | The first two, or three turnips |
+  | 0xCE | Event 198, on Spring 3 of the first year, after the talk with Won, villager 35 | |
+  | 0xCF | The seventh delivery of 3 eggs at the inn, event 154 | The sixth. With 2 eggs, the event didn't start |
+  | 0xD1 | Event 137, on Fall 14 to 17, after the talk with Rick. It needs his friendship at 80 and 5 free places for chickens | It didn't start at 79, or with 2 chickens |
+  | 0xD5 | Event 180, after the talk with Manna, villager 22 | It didn't start with 0xD0 clear |
+  | 0xD8 | Event 282, after the talks with Harris and Won, villagers 28 and 35 | It didn't start with 0xCE clear |
+  | 0xD9 | Event 288, on Spring 15: the first answer to the mayor, that you deliver the notices | |
+  | 0xDA | Event 9, with either answer | It didn't start with 0xDA set |
+  | 0xE6 | A talk with Cliff on Fall 15 of the first year, with 0x187 set: the first answer | The second answer, Fall 13, or 0x187 clear |
+  | 0xE7 | The first talk with Greg while a tool place is free: he offers the fishing rod, and either answer sets the flag. A rod already in the toolbox places didn't matter | All 8 tool places full |
+  | 0xE8 | A talk with Kai at the inn in the second Summer, on the 5th and the 23rd: the first answer | The second answer, or the first Summer |
+
+- **Results for the recipes:** a gift at friendship 100 and house level 1 set 0xEA with Saibara, 0xED with Carter, 0xEF with Barley, 0xF1 with Manna, 0xF4 with Kai, 0xF5 with villager 26, and 0xF9 with Greg. The gift was item 0xA1, and 0x87 for Barley. At house level 0, and without a gift, none was set. At friendship 99, none was set for Barley, Kai, villager 26, and Greg; the others were tried only at 100 and 101.
+- **Results for the done flags:**
+  - 0x10E: event 19, with a grown moondrop flower in the field. Without one, no. 0x184: event 137, as above.
+  - 0x119: event 30, with Mary's affection at 5,000, on coming to section 160 from place 0x14. At 4,999, no.
+  - 0x122: event 39, on the day of Popuri's wedding with Kai, with 0x11E set and 0xC9 clear. With 0x11E clear, no.
+  - 0x13D: event 66, on the day of Mary's wedding with Gray, with his friendship at 200. At 199, no.
+  - Events 430, 439, 440, 441, and 442, on Winter 14, and events 432 to 436, on Winter 24, started with the girl's affection at 10,000, and didn't at 9,999. All these done flags stayed clear, because the triggers are repeatable.
+- **Results for the flags that nothing sets:** the setter, `event_flag_set`, is at 0x8001AF70, and the farm's machine code in RAM calls it from 181 places. The scripts of all 450 events were read too.
+  - 0x04 is set only in one mode of the script step that the decompilation calls presentation cues, and no script uses that mode.
+  - 0x2C is set only in the function at 0x800C12DC. No call and no pointer in RAM reaches it.
+  - 0x4A is only cleared, and 0x65 only read. 0xF6 has no setter.
+  - 0x9B and 0x9C are set only in the overlay that the decompilation calls swind, a debug screen that only the debug menu opens.
+- **Conclusion:** the acts above set their flags (status: verified on the North American release). Flags 0x04, 0x2C, 0x4A, 0x65, 0x9B, 0x9C, and 0xF6 stay hypothesized: no code that normal play reaches was found to set them, so no act can show what they mean. The search covers the farm's code and scripts, and the overlays only as the decompilation gives them.
+
 ## E081: Put harvest sprites 3 and 6 in the PocketStation file
 
 - **Date:** 2026-12-28

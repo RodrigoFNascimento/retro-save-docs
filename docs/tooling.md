@@ -565,6 +565,15 @@ A high `Speed` doesn't help while the emulator interprets the game's code. PCSX-
 
 To learn what sets a flag, log every change of the flag block on the frame that it happens, from a Lua handler that runs on each frame, and then play the act. One log shows flags that a comparison before and after misses, because the game clears them again within a second. For an act that depends on chance, such as a catch, write the weights of the game's table in RAM so that the entry you want comes up, instead of trying until it does. Before you test on a farm full of events, set the done flags of all events in RAM, or an event starts in the middle of the test ([E079](../games/harvest-moon-back-to-nature/evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them)).
 
+When an event of Harvest Moon doesn't start, check these before you doubt its trigger ([E082](../games/harvest-moon-back-to-nature/evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags)):
+
+- A repeatable event still checks its done flag. Clear the flags of the event under test and, for talks, of scripts 351 to 428.
+- Triggers of mode 2 are skipped when you walk from one indoor area to another. Arrive from outdoors.
+- The villagers' timetables are chosen each morning from the season, the weekday, and the day's events. Set those, then sleep a night, instead of writing them on the day itself.
+- An item written into the farmer's hands can be given, but not thrown. Put it in the rucksack and press R2 to take it out. A throw lands about 1,100 units ahead.
+- A flag that is set and cleared within one frame never shows in a log that runs once a frame. Make the function that clears it return at once, by writing `jr ra` at its start in RAM, then save and load a state: with the dynamic recompiler, the emulator keeps running the old code until then.
+- Run one script at a time on each copy of the emulator, and make the script lock its copy. Two scripts on one copy gave wrong results with no error.
+
 To read the names of many items, open a store screen once, save a state there, and write each ID into the slot under the cursor: Harvest Moon redraws the slot at once, and Triangle explains the item. One contact sheet of cropped text boxes shows 80 items, so all 382 IDs took five images. Before you count a missing effect as a result, vary how long the button is held: a charged hammer broke a rock after 200 to 300 frames of Square, and holding it for 330 cancelled the swing ([E080](../games/harvest-moon-back-to-nature/evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)).
 
 A person who walks about moves on before the script reads the position at speed 16. Use speed 1 or 2 for those.
