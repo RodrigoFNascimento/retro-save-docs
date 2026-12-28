@@ -358,11 +358,13 @@ class HmbtnSaveJpImage(KaitaiStruct):
         winter_lumber = 317
         water_13e = 318
         mayonnaise_maker = 319
+        cheese_maker = 320
+        yarn_maker = 321
         item_153 = 339
-        visitor = 340
+        sparrow = 340
         item_155 = 341
-        item_156 = 342
-        item_157 = 343
+        frog = 342
+        mole = 343
         item_159 = 345
         stray_dog = 347
         pony = 350
@@ -390,10 +392,11 @@ class HmbtnSaveJpImage(KaitaiStruct):
         stump_bottom_left = 372
         field_lumber = 373
         harvest_sprite = 374
+        gift_wrapping = 375
         blue_magic_red_plant = 376
         red_magic_red_plant = 377
-        item_17a = 378
-        item_17b = 379
+        puppy_of_barleys_dog = 378
+        barleys_dog = 379
 
     class RequestState(IntEnum):
         start = 0

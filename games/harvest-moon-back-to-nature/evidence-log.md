@@ -24,6 +24,27 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E085: Find what the unnamed story flags, animal kinds, and item IDs are for
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the emulator, card, and decompilation of E084. In the decompilation, the calls that read or write an event flag whose number is computed, the farm action code, the item table in `farm_tables.c`, and the shop code in `shop_dialogues.c`.
+- **Change:** all in RAM:
+  - Item 0x17B, the first record of the table that places an area's visitors, moved to a spot beside Barley's door, and its item changed to 0x17A, with the spawn gate at 9, 0x153, 0x155, 0x159, 0x162, 0x163, and 0x166. As controls, 0x108 and the butterfly 0x112. The farmer entered Barley's house, place 9.
+  - The same record, moved to the farm, place 1, near where the farmer enters, with 0x147, 0x153 to 0x159, 0x15B, 0x15D, 0x176, and the butterfly. Then on the mountain, place 14, with 0x153, 0x155, 0x159, 0x15B, and as controls the butterfly and the insect 0x114, which the table places there.
+  - Kind 0x163, then 0x166, and as a control 0x162, in the first cow and sheep record, then the status pages and a night. Then the same with 0x163 and 0x162, and into the barn, place 5.
+  - At the supermarket's counter, in front of the object 0x177, X with a turnip, 0x46, carried overhead (player state flag bit 28), with a wrapped gift, 0xA4, with a tool, 0x26, and with empty hands.
+- **Bytes changed:** only in RAM.
+- **Results:**
+  - Story flags: the computed flag numbers cover the couples, the weekdays, the dates, the weather, the utensils, the treasures, the coop, and the done flags. None of them reaches 0xD2 to 0xD4, 0xDC, 0xE5, or 0xF6, no other code names one, and E050 found none in the disc's scripts and triggers.
+  - Kinds: in the decompilation, 0x163 and 0x166 stand only in the table that places the ranch's animals, and the farm action that it makes gets 0x162 or 0x165 in their place. In the game, a visitor 0x163 became an action of kind 0x162, drawn as a cow, and 0x166 one of kind 0x165.
+  - In a record, the status page counted 0x163 as one cow, and 0x166 as a second sheep. Both kinds were still there after a night. Entering the barn turned 0x163 into 0x160, a calf, as it did the control 0x162.
+  - 0x177 is a sheet of paper with a pink ribbon on the counter. With the turnip, the clerk's offer took 100 G, and the farmer held a wrapped box: item 0xA4 with the modifier 0x46. With the gift, the tool, or empty hands, each got its own refusal and nothing changed.
+  - 0x17B drew a grown brown dog, and 0x17A a smaller, lighter one. 0x153, 0x155, and 0x159 left the screen black there, on the farm, and on the mountain. So did the butterfly and 0x114, which the game shows in normal play, so for them the test shows nothing.
+  - On the farm, 0x154 drew a small brown bird, 0x156 a green frog, and 0x157 a mole in its hole. For 0x147, 0x158, 0x15D, and 0x176, the game made no farm action.
+  - Of the others, the item table gives 0x147 to 0x152, 0x158, 0x159, and 0x15D the pictures of the wild animals and the dog that lower IDs name. The code makes a farm action of 0x154 on the farm in the early morning, and of 0x156 or 0x157 on a 1-in-50 roll as the farmer works a tile. Its lists name 0x153, 0x155, and 0x159, but nothing creates them, and nothing uses 0x142 to 0x146, 0x15A, or 0x15C.
+- **Conclusion:** the six story flags are spare: nothing sets or tests them (status: verified, as far as the code and the disc's data go). 0x163 and 0x166 are how the visitor table names a cow and a sheep at the ranch, and the game never writes them in a record, though it takes them there (status: verified). 0x177 is the supermarket's gift wrapping, 0x17B Barley's dog, 0x17A her puppies, 0x154 a sparrow, 0x156 a frog, and 0x157 a mole (status: verified). The other IDs are a second set of the wild animals (status: hypothesized, from their pictures).
+
 ## E084: Play every event and read what it shows
 
 - **Date:** 2026-12-28

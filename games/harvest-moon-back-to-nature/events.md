@@ -50,7 +50,7 @@ Scripts set the story flags 0xC9 to 0xFA to remember a choice or a stage. An eve
 | 0xF7, 0xF8, 0xF9 | A recipe from Harris, Louis, and Greg | The talk with each | The same talk |
 | 0xFA | Ann and Cliff's party has begun | Event 69 | The same event |
 
-Nothing in the scripts, the triggers, or the code names 0xD2 to 0xD4, 0xDC, 0xE5, or 0xF6.
+The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, the triggers, or the code sets or tests them ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)).
 
 ## Events 0 to 99: courtship, rival couples, and weddings
 

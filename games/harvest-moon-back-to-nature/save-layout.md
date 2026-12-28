@@ -289,7 +289,7 @@ The flags fall into four ranges: the state of the day and the farm, from 0x00 to
 | 0xA1, 0xA2 | The treasures picked up: the power berry of section 71, map 11, which only Winter's areas hold, and the coin of section 56, map 43. X at the treasure's zone sets the flag and gives the item once: you eat the berry as you pick it up, for 10 more stamina and maximum stamina, and the coin adds 10 G | Verified | [E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures) |
 | 0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8 | Spare, as 0x00 above | Verified | [E049](evidence-log.md#e049-load-saves-with-the-state-head-the-table-addresses-and-the-unnamed-flags-edited), [E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures) |
 | 0xAD, 0xAF, 0xB0 | The farmer woke late, until the morning's message shows (0xAD), the wife has a request, with 0x4D (0xAF), and an event is running outside the house (0xB0) | Verified | [E034](evidence-log.md#e034-clear-and-set-the-done-flags-of-events), [E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes), [E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them) |
-| 0xC9 to 0xFA | Story flags: the event scripts set them, and an event's trigger can require one set and one clear. [Events](events.md#story-flags) says what each one records. Nothing on the disc or in the code names 0xD2 to 0xD4, 0xDC, 0xE5, or 0xF6 | Verified for each one that the disc's data names. Nothing was found that sets 0xF6, and what the other five unnamed ones, 0xD2 to 0xD4, 0xDC, and 0xE5, are for is unknown | [E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures), [E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them), [E082](evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags), [E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows) |
+| 0xC9 to 0xFA | Story flags: the event scripts set them, and an event's trigger can require one set and one clear. [Events](events.md#story-flags) says what each one records. 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing on the disc or in the code sets or tests them | Verified | [E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures), [E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them), [E082](evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags), [E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows) |
 | 0xE0 to 0xE4 | Karen's, Ann's, Elli's, Mary's, or Popuri's affection has passed 1,500. Each night the game sets the flag of each girl whose affection is more than 1,500: 1,501 sets it, and 1,500 doesn't | Verified for all five; the threshold was tested on Karen and Ann | [E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far), [E022](evidence-log.md#e022-sleep-into-a-new-year-with-affection-near-1500) |
 | 0xE6 to 0xE8 | Set by talks: with Cliff on Fall 14 to 17 of the first year (0xE6), with Greg, who offers a fishing rod (0xE7), and with Kai at the inn in the second Summer, up to the 23rd (0xE8). For 0xE6 and 0xE8, only the first answer sets the flag | Verified | [E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures), [E082](evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags) |
 | 0xE9 to 0xF5, 0xF7 to 0xF9 | A villager gave you a recipe: a gift at friendship 100 or more, with house level 1 or more, sets the flag | Verified | [E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them), [E082](evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags) |
@@ -642,12 +642,12 @@ The pond is 99 fish of 4 bytes from image offset 0x1568, then a 2-byte fed value
 | 0x160 | Calf | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x161 | Young cow | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x162 | Cow | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x163 | A visiting cow | Hypothesized, from the decompilation: no act put it in a record |
+| 0x163 | A cow, in the table that places the ranch's animals. The game never writes it in a record. In one, the status page counts it as a cow | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
 | 0x164 | Lamb | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x165 | Sheep | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x166 | A visiting sheep | Hypothesized, from the decompilation: no act put it in a record |
+| 0x166 | A sheep, as 0x163 is a cow | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
 
-The farm status screen counts the calf, the young cow, and the cow as cows, and the lamb and the sheep as sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The decompilation counts kinds 0x160 to 0x163 and 0x164 to 0x166, and names 0x163 and 0x166 a visiting cow and sheep. The two cows and two sheep that graze at the Yodel Ranch on a sunny day are farm actions with the ordinary kinds, 0x162 and 0x165 ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)).
+The farm status screen counts the calf, the young cow, and the cow as cows, and the lamb and the sheep as sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). It counts 0x163 and 0x166 with them. The two cows and two sheep that graze at the Yodel Ranch on a sunny day are farm actions with the ordinary kinds, 0x162 and 0x165, which the game gives them in place of 0x163 and 0x166 ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values), [E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)).
 
 ### Names
 
@@ -714,7 +714,24 @@ The spec's `item` enum names the 346 item IDs that the decompilation's `src/incl
 | 0x37 | Ocarina | 0xE1 | Cake |
 | 0x38 | Fishing rod | | |
 
-Status: verified for every ID from 1 to 0x13F, which the game explained with a text that fits the enum's name, except 0x109 and 0x10A, whose texts are empty ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)). From 0x140, an ID has no icon and most have no text. The same ID space names what lies on a field tile and the kinds of animals, and the values used there are verified in their own tables. The rest, such as `item_153` and `harvest_sprite`, are hypothesized: a store can't show them.
+Status: verified for every ID from 1 to 0x13F, which the game explained with a text that fits the enum's name, except 0x109 and 0x10A, whose texts are empty ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)). From 0x140, an ID has no icon and most have no text. The same ID space names what lies on a field tile and the kinds of animals, and the values used there are verified in their own tables. The rest are for things that you can't put in a store:
+
+| ID | What it is | Status |
+| --- | --- | --- |
+| 0x140, 0x141 | The Cheese Maker and the Yarn Maker, as orders at the smithy | Verified ([E078](evidence-log.md#e078-play-the-bookshelves-the-blacksmiths-order-the-wifes-question-and-the-ending-on-the-japanese-release)) |
+| 0x142 to 0x146 | Unused. The game's text calls 0x146 a cat | Hypothesized |
+| 0x147 to 0x152 | A second set of the wild animals, with the same pictures: a rabbit, a squirrel, a fox, a monkey, a butterfly, a beetle, a stag beetle, a cicada, a dragonfly, a cricket, a grasshopper, and a ladybug | Hypothesized |
+| 0x153, 0x155 | Unused: the code lists them among the insects, but nothing creates them | Hypothesized |
+| 0x154 | A sparrow, which visits the farm in the early morning | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
+| 0x156, 0x157 | A frog and a mole, which can turn up as you work a tile | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
+| 0x158, 0x159 | A snake and a crab, by their pictures | Hypothesized |
+| 0x15A, 0x15C | Unused | Hypothesized |
+| 0x15B | The stray dog | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
+| 0x15D | A grown dog, by its picture | Hypothesized |
+| 0x176 | A harvest sprite | Hypothesized |
+| 0x177 | The supermarket's gift wrapping: it turns the item you carry into a gift, 0xA4, for 100 G | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
+| 0x178, 0x179 | The magic red flower's plants, blue and red | Hypothesized |
+| 0x17A, 0x17B | The puppies of Barley's dog, and the dog herself | Verified ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)) |
 
 Each farm tool has the item ID `1 + 5 × kind + tier`, so IDs 1 to 25 are the farm tools ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)). Status: verified for the toolbox.
 
@@ -868,12 +885,13 @@ Status: verified on an ordinary card, with the game's check for a PocketStation 
 Every byte of the save image has a field in the spec, and 31,691 of its 31,877 bytes, 99.4 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds.
-- What the [event flags](#event-flags) 0x04, 0x2C, 0x4A, 0x65, 0x9B, 0x9C, and 0xF6 mean. Nothing that normal play reaches was found to set them, so no experiment can show it.
-- Whether a record ever holds the kinds 0x163 and 0x166, and what the item IDs from 0x140 that no table above lists are for.
+- What the [event flags](#event-flags) 0x04, 0x2C, 0x4A, 0x65, 0x9B, and 0x9C mean. Nothing that normal play reaches was found to set them, so no experiment can show it.
+- What some of the [item IDs](#item-ids) from 0x142 are for: no store, and no save seen, holds one.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-28, still version 9:** the story flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare. The kinds 0x163 and 0x166 are never written in a record. Lists the item IDs from 0x140, among them 0x177, the gift wrapping ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)).
 - **2026-12-28, still version 9:** describes every event and story flag in [Events](events.md), so the done flags 0xFB to 0x2BD have meanings. The rival courtships are verified, and the event bits record the power berries that events give ([E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows)).
 - **2026-12-28, still version 9:** confirms the remaining moments on the [Japanese release](#japanese-release), and adds the price and the time of the blacksmith's orders. Item 0x12A is fall seeds, which the North American text calls spring seeds ([E083](evidence-log.md#e083-play-the-remaining-moments-on-the-japanese-release)).
 - **2026-12-28, still version 9:** verifies the [event flags](#event-flags) that were left, by the scenes that set them. Corrects 0x46, X at the kitchen counter, and 0x74, the visit of Barley's dog. Seven flags have nothing that sets them ([E082](evidence-log.md#e082-play-the-scenes-that-set-the-other-event-flags)).

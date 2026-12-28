@@ -1580,11 +1580,13 @@ enums:
     317: winter_lumber
     318: water_13e
     319: mayonnaise_maker
+    320: cheese_maker
+    321: yarn_maker
     339: item_153
-    340: visitor
+    340: sparrow
     341: item_155
-    342: item_156
-    343: item_157
+    342: frog
+    343: mole
     345: item_159
     347: stray_dog
     350: pony
@@ -1612,10 +1614,11 @@ enums:
     372: stump_bottom_left
     373: field_lumber
     374: harvest_sprite
+    375: gift_wrapping
     376: blue_magic_red_plant
     377: red_magic_red_plant
-    378: item_17a
-    379: item_17b
+    378: puppy_of_barleys_dog
+    379: barleys_dog
   tool_kind:
     0: sickle
     1: hoe

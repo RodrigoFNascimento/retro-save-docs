@@ -371,11 +371,13 @@ class HmbtnSaveImage(KaitaiStruct):
         winter_lumber = 317
         water_13e = 318
         mayonnaise_maker = 319
+        cheese_maker = 320
+        yarn_maker = 321
         item_153 = 339
-        visitor = 340
+        sparrow = 340
         item_155 = 341
-        item_156 = 342
-        item_157 = 343
+        frog = 342
+        mole = 343
         item_159 = 345
         stray_dog = 347
         pony = 350
@@ -403,10 +405,11 @@ class HmbtnSaveImage(KaitaiStruct):
         stump_bottom_left = 372
         field_lumber = 373
         harvest_sprite = 374
+        gift_wrapping = 375
         blue_magic_red_plant = 376
         red_magic_red_plant = 377
-        item_17a = 378
-        item_17b = 379
+        puppy_of_barleys_dog = 378
+        barleys_dog = 379
 
     class RequestState(IntEnum):
         start = 0
@@ -1136,8 +1139,9 @@ class HmbtnSaveImage(KaitaiStruct):
         and 0xA2 record the two treasures picked up, a power berry and a coin
         (E050). The game loads every flag and saves it (E049). No code and no
         data on the disc names flags 0x00, 0x01, 0x06, 0x2D to 0x36, 0x77,
-        0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8, or 0x2BE to 0x49F, so they're spare
-        (E050). The save layout's event flag table lists every flag that has
+        0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8, 0xD2 to 0xD4, 0xDC, 0xE5, 0xF6, or
+        0x2BE to 0x49F, so they're spare (E050, E085). What each event shows
+        is on the page events.md (E084). The save layout's event flag table lists every flag that has
         a meaning.
         """
         def __init__(self, _io, _parent=None, _root=None):

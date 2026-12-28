@@ -268,8 +268,8 @@ types:
         -status: verified
         doc: |
           Image offset 0x1F24. A place, which an event sets: entering place
-          9, the game adds two items 0x17A while the gate is 9, beside the
-          0x17B it always places there. The game loads the gate and keeps it
+          9, the game adds two items 0x17A, puppies, while the gate is 9,
+          beside their mother, the 0x17B it always places there (E085). The game loads the gate and keeps it
           (E052).
       - id: move_speeds
         type: s2
@@ -996,8 +996,9 @@ types:
       and 0xA2 record the two treasures picked up, a power berry and a coin
       (E050). The game loads every flag and saves it (E049). No code and no
       data on the disc names flags 0x00, 0x01, 0x06, 0x2D to 0x36, 0x77,
-      0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8, or 0x2BE to 0x49F, so they're spare
-      (E050). The save layout's event flag table lists every flag that has
+      0xA3 to 0xAC, 0xAE, 0xB1 to 0xC8, 0xD2 to 0xD4, 0xDC, 0xE5, 0xF6, or
+      0x2BE to 0x49F, so they're spare (E050, E085). What each event shows
+      is on the page events.md (E084). The save layout's event flag table lists every flag that has
       a meaning.
     seq:
       - id: words
@@ -2806,7 +2807,9 @@ enums:
       doc: Verified (E019).
     0x163:
       id: visiting_cow
-      doc: From the decompilation. No act put it in a record. Hypothesized.
+      doc: |
+        A cow in the table that places the ranch's animals. The game never
+        writes it in a record, but counts it as a cow in one. Verified (E085).
     0x164:
       id: lamb
       doc: Verified (E028).
@@ -2815,7 +2818,7 @@ enums:
       doc: Verified (E019).
     0x166:
       id: visiting_sheep
-      doc: From the decompilation. No act put it in a record. Hypothesized.
+      doc: A sheep, as 0x163 is a cow. Verified (E085).
   villager_index:
     0: unnamed_0
     1: jeff
@@ -3253,11 +3256,19 @@ enums:
     0x13d: winter_lumber
     0x13e: water_13e
     0x13f: mayonnaise_maker
+    0x140: cheese_maker
+    0x141: yarn_maker
     0x153: item_153
-    0x154: visitor
+    0x154:
+      id: sparrow
+      doc: Verified (E085).
     0x155: item_155
-    0x156: item_156
-    0x157: item_157
+    0x156:
+      id: frog
+      doc: Verified (E085).
+    0x157:
+      id: mole
+      doc: Verified (E085).
     0x159: item_159
     0x15b: stray_dog
     0x15e: pony
@@ -3298,10 +3309,19 @@ enums:
         A field tile value: lumber splintered by a night into rain, snow,
         a storm, or a blizzard. Verified (E080).
     0x176: harvest_sprite
+    0x177:
+      id: gift_wrapping
+      doc: |
+        The paper on the supermarket's counter, which turns the carried item
+        into a gift, 0xA4. Verified (E085).
     0x178: blue_magic_red_plant
     0x179: red_magic_red_plant
-    0x17a: item_17a
-    0x17b: item_17b
+    0x17a:
+      id: puppy_of_barleys_dog
+      doc: Verified (E085).
+    0x17b:
+      id: barleys_dog
+      doc: Verified (E085).
   tool_kind:
     0: sickle
     1: hoe
