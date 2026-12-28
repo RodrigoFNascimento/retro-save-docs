@@ -283,7 +283,7 @@ It prints one line for each night, with each field's value in RAM before and aft
 
 ### Edit and show save fields by name
 
-`card-fields` edits a Harvest Moon: Back to Nature save on a card copy by the field names of [`hmbtn_save_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_image.ksy), and shows fields from a card or from the running game. Use it instead of a scratch script that writes bytes at offsets.
+`card-fields` edits a Harvest Moon: Back to Nature save on a card copy by the field names of [`hmbtn_save_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_image.ksy), or of [`hmbtn_save_jp_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_jp_image.ksy) for a Japanese save, and shows fields from a card or from the running game. Use it instead of a scratch script that writes bytes at offsets.
 
 ```powershell
 uv run card-fields edit 031-e040-a-animals-overnight e071-b-night --from-diary 2 --diary 1 --set "animals.chickens[1].actor.hearts=220" --or "animals.chickens[1].actor.flags=0x50" --clear animals.dog.actor.flags=0x22
@@ -300,6 +300,8 @@ uv run card-fields show ram "villagers[3].affection" "villagers[3].flags"
 ```
 
 In the RAM dumps of E001, E004, and E005, all 37 villagers' six fields held what the save made at the same time holds, and in the running game, Karen's matched E073's card, with 0x200 in her flags. A field in a region that the game doesn't copy from RAM, such as the bytes at 0x213A, stops the script with an error.
+
+On a card, the script tells the Japanese release from the North American one by the save's filename, so `edit` and `show` take the same arguments for both. The fields have the same names, at other offsets, and a name takes 14 bytes instead of 18. RAM doesn't tell them apart: for `show ram`, give `--release japan` for the original edition or `--release japan-rev1`. The other Harvest Moon scripts, such as `save-diary`, `route`, and `find-code`, know only the North American release's addresses. `card-fields` made the same image as E075's scratch script for its edited Japanese save.
 
 `card-fields` rebuilt E071's cards A and B, from card copy 031, byte for byte as E071's scratch script had built them, and `show ram` read card B's chickens, dog, and hands in the running game as the scratch script had.
 
@@ -646,6 +648,16 @@ Test each spec in `tests/` by parsing synthetic bytes through its parser. A fiel
 `specs/psx_memcard.ksy` describes the raw PlayStation card image, from the [psx-spx memory card data format](https://psx-spx.consoledev.net/controllersandmemorycards/). It reads the layout only; `psx_memcard.py` still checks the checksums, follows the block chains, and replaces broken sectors. On the Harvest Moon card copies of E001 to E005, its parser followed the same block chain as `extract-save`, blocks 1 to 4. The title frame showed three icon frames, and its byte 0x03 was 4, the save's block count, where psx-spx gives 1 or 2 as the usual values.
 
 `games/harvest-moon-back-to-nature/` holds two specs of one game's save, because Kaitai Struct can't join the data bytes that the save's checksum bytes interleave. `hmbtn_save.ksy` reads the save's chunks and checksums but doesn't compute them, and `hmbtn_save_image.ksy` reads the fields from the joined data bytes. On every Harvest Moon card copy and edited card of E001 to E020, the two parsers read the values that the evidence log records.
+
+### Derive the Japanese spec
+
+`japanese-spec` writes [`hmbtn_save_jp_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_jp_image.ksy) from `hmbtn_save_image.ksy`: it shortens each name from 9 values to 7, and takes the difference off every size that holds a name. The Japanese save differs in nothing else ([E075](../games/harvest-moon-back-to-nature/evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). It leaves out the docs and statuses, which describe the North American release, so `spec-coverage` reports no statuses for it. Run it after you change the North American spec, and then `compile-specs`:
+
+```powershell
+uv run japanese-spec
+```
+
+With `--check`, it changes nothing, and exits with 1 when the Japanese spec is out of date. A test makes the same check. It stops with an error on a field at a fixed position inside a type, which it can't move.
 
 ### Report a spec's coverage
 

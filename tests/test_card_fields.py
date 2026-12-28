@@ -7,9 +7,11 @@ from test_psx_memcard import add_save, blank_card
 
 from retrosave.card_fields import (
     BLOCK_SIZE,
+    RELEASES,
     Edit,
     FieldError,
     Spec,
+    card_release,
     checksums_ok,
     diary_save,
     edit_card,
@@ -53,11 +55,11 @@ types:
 """
 
 
-def card_with_diaries(*diaries: int) -> bytearray:
+def card_with_diaries(*diaries: int, file: str = "BASLUS-01115-FARM") -> bytearray:
     card = blank_card()
     for diary in diaries:
         first = 4 * diary - 3
-        add_save(card, f"BASLUS-01115-FARM{diary - 1}", list(range(first, first + 4)))
+        add_save(card, f"{file}{diary - 1}", list(range(first, first + 4)))
     return card
 
 
@@ -169,3 +171,48 @@ def test_harvest_moons_villagers_come_from_their_live_records():
         ram_address(field.offset, field.size)
     with pytest.raises(FieldError, match="two fields of a villager"):
         ram_address(0x1F34 + 2, 4)
+
+
+def test_edits_a_japanese_save_with_its_own_offsets_and_checksums():
+    japan = RELEASES["japan"]
+    card = bytes(card_with_diaries(1, 2, file="BISLPS-02489-FARM"))
+    assert card_release(card, 2).file == japan.file
+    spec = load_spec(japan.spec)
+    edits = [Edit("set", "player.money", "123456"), Edit("set", "animals.chickens[1].actor.hearts", "7")]
+    edited = edit_card(spec, card, diary=1, source=2, edits=edits, out=lambda line: None, release=japan)
+    save = diary_save(edited, 1, japan)
+    assert get_image(save, 0x3010, 4) == (123456).to_bytes(4, "little")
+    assert get_image(save, 0xB0 + 0x12, 2) == b"\x07\x00"
+    assert checksums_ok(save, japan)
+    assert not checksums_ok(save)  # the North American combined checksum is elsewhere
+
+
+def test_tells_the_releases_apart_by_filename():
+    assert card_release(bytes(card_with_diaries(1)), 1) is RELEASES["north-america"]
+    both = card_with_diaries(1)
+    add_save(both, "BISLPS-02489-FARM0", [5, 6, 7, 8])
+    with pytest.raises(FieldError, match="more than one release"):
+        card_release(bytes(both), 1)
+
+
+@pytest.mark.parametrize("name", RELEASES)
+def test_each_releases_ram_regions_cover_its_specs_fields(name):
+    release = RELEASES[name]
+    spec = load_spec(release.spec)
+    unsaved = ("pad_213a", "pad_60d4", "padding", "last_byte")
+    ids = [attr["id"] for attr in spec.root["seq"]]
+    for part in ids:
+        field = spec.find(part)
+        if part in unsaved:
+            with pytest.raises(FieldError, match="isn't in a region"):
+                ram_address(field.offset, field.size, release)
+        else:
+            for leaf in spec.leaves(field):
+                ram_address(leaf.offset, leaf.size, release)
+
+
+def test_japanese_revisions_keep_the_state_at_a_fixed_distance():
+    first, rev1 = RELEASES["japan"], RELEASES["japan-rev1"]
+    money = load_spec(first.spec).find("player.money")
+    assert ram_address(money.offset, 4, rev1) == 0x80072B94
+    assert ram_address(money.offset, 4, first) == 0x80071DE4

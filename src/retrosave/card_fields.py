@@ -3,7 +3,7 @@
 Usage:
     card-fields edit BASE OUT [--diary N] [--from-diary N] [--force]
                     [--set FIELD=VALUE] [--or FIELD=MASK] [--clear FIELD=MASK]
-    card-fields show (CARD [--diary N] | ram [--port PORT]) FIELD...
+    card-fields show (CARD [--diary N] | ram [--port PORT] [--release R]) FIELD...
 
 A FIELD is a path in the game's save image spec, such as
 animals.chickens[1].actor.flags, or @OFFSET:SIZE for raw bytes of the save
@@ -21,7 +21,10 @@ the live records that the save code builds them from.
 
 BASE and CARD are .mcd files, or the names of cards in the game's local
 edited or cards folder; OUT is a .mcd file, or a name for the edited folder.
-Only Harvest Moon: Back to Nature (SLUS-01115) is supported for now.
+Only Harvest Moon: Back to Nature is supported for now: the North American
+release, SLUS-01115, and the Japanese one, SLPS-02489. On a card, the save's
+filename tells them apart. RAM doesn't, so give --release for a Japanese
+game: japan for its original edition, or japan-rev1.
 """
 
 from __future__ import annotations
@@ -41,11 +44,12 @@ from retrosave.spec_coverage import PRIMITIVE, Layout, SpecError
 
 GAME = "harvest-moon-back-to-nature"
 SPEC = ROOT / "games" / GAME / "hmbtn_save_image.ksy"
+JAPANESE_SPEC = SPEC.with_name("hmbtn_save_jp_image.ksy")
 SAVE_SIZE = 0x8000
 CHUNK = 128
 FIRST_DATA_CHUNK = 5
 IMAGE_START = FIRST_DATA_CHUNK * CHUNK  # save offset 0x280
-COMBINED_CHECKSUM = 0x238
+COMBINED_CHECKSUM = 0x238  # in the North American release
 RECORD = (0x200, 0x27F)  # the slot record and its checksum byte
 # Each region of the save image that the game copies from RAM: image offset,
 # RAM address, size. From save-layout.md's region table (E023).
@@ -73,7 +77,6 @@ RAM_REGIONS = (
 # villager's live record: offset in the save's record, size, offset in the live
 # record. From the decompilation's villager.h; E073 used the friendship, the
 # affection, and the flags in the running game.
-VILLAGERS = 0x1F34
 VILLAGER_COUNT = 37
 VILLAGER_SIZE = 14
 LIVE_VILLAGERS = 0x80076220
@@ -89,14 +92,79 @@ VILLAGER_FIELDS = (
 RAM_BASE = 0x80000000
 
 
+@dataclass(frozen=True)
+class Release:
+    """What differs between the releases' saves, and where each keeps them in RAM."""
+
+    file: str  # the save's filename, without the diary's number
+    spec: Path
+    combined_checksum: int  # save offset
+    villagers: int  # image offset
+    live_villagers: int
+    ram_regions: tuple[tuple[int, int, int], ...]
+
+
+# The Japanese Rev 1's regions, from E075. The records of runs 16 and 18 are
+# at the addresses that the runs table held in RAM.
+JAPAN_REV1_REGIONS = (
+    (0x0000, 0x80075424, 0x1E90),
+    (0x2098, 0x80051C9C, 0xF0),
+    (0x2188, 0x80051E7C, 0x30),
+    (0x21B8, 0x8006D978, 0x18),
+    (0x21D0, 0x8006D998, 0x18),
+    (0x21E8, 0x8006D9B0, 0x94),
+    (0x227C, 0x80071E00, 0xD3C),
+    (0x2FB8, 0x80072B3C, 0x3F8),
+    (0x33B0, 0x80072F34, 0x2328),
+    (0x56D8, 0x8007525C, 0x188),
+    (0x5860, 0x800753E4, 0x40),
+    (0x58A0, 0x8007B658, 0x74),
+    (0x5914, 0x8007B6CC, 0x6AC),
+    (0x5FC0, 0x8007BD78, 0x4C),
+    (0x6138, 0x8007BEF0, 0x108),
+    (0x6240, 0x8007BFF8, 0x24),
+    (0x6264, 0x8007C01C, 0x30),
+    (0x6294, 0x8007C04C, 0x18),
+)
+JAPAN_SHIFT = 0xDB0  # how much lower the original edition keeps the game's state
+JAPAN_RUNS = {0x2098: 0x80052204, 0x2188: 0x800523E4}  # its runs aren't part of the state
+RELEASES = {
+    "north-america": Release("BASLUS-01115-FARM", SPEC, COMBINED_CHECKSUM, 0x1F34, LIVE_VILLAGERS, RAM_REGIONS),
+    "japan": Release(
+        "BISLPS-02489-FARM", JAPANESE_SPEC, 0x230, 0x1E90, 0x800772B4 - JAPAN_SHIFT,
+        tuple((start, JAPAN_RUNS.get(start, address - JAPAN_SHIFT), size)
+              for start, address, size in JAPAN_REV1_REGIONS)),
+    "japan-rev1": Release(
+        "BISLPS-02489-FARM", JAPANESE_SPEC, 0x230, 0x1E90, 0x800772B4, JAPAN_REV1_REGIONS),
+}
+NORTH_AMERICA = RELEASES["north-america"]
+
+
 class FieldError(Exception):
     """A field path, value, or card that the script can't use."""
 
 
-def diary_file(diary: int) -> str:
+def diary_file(diary: int, release: Release = NORTH_AMERICA) -> str:
     if not 1 <= diary <= 3:
         raise FieldError(f"no diary {diary}: give 1 to 3")
-    return f"BASLUS-01115-FARM{diary - 1}"
+    return f"{release.file}{diary - 1}"
+
+
+def card_release(card_bytes: bytes, diary: int) -> Release:
+    """The release that made a card's diary, by its filename.
+
+    Both Japanese revisions use one filename and one layout, so either stands
+    for both on a card.
+    """
+    try:
+        names = {save.filename for save in read_card(card_bytes).saves}
+    except CardError as error:
+        raise FieldError(str(error)) from error
+    found = {release.file: release for release in RELEASES.values()
+             if diary_file(diary, release) in names}
+    if len(found) > 1:
+        raise FieldError(f"the card holds diary {diary} of more than one release")
+    return next(iter(found.values()), NORTH_AMERICA)
 
 
 def save_offset(image_offset: int) -> int:
@@ -108,7 +176,7 @@ def image_size() -> int:
     return (SAVE_SIZE - IMAGE_START) // CHUNK * (CHUNK - 1)
 
 
-def fix_checksums(save: bytearray) -> None:
+def fix_checksums(save: bytearray, release: Release = NORTH_AMERICA) -> None:
     """Recompute the chunk checksums, the combined checksum, then the slot record's checksum."""
     combined = 0
     for chunk in range(FIRST_DATA_CHUNK, SAVE_SIZE // CHUNK):
@@ -118,28 +186,28 @@ def fix_checksums(save: bytearray) -> None:
             value ^= byte
         save[start + CHUNK - 1] = value
         combined ^= value
-    save[COMBINED_CHECKSUM] = combined
+    save[release.combined_checksum] = combined
     value = 0
     for byte in save[RECORD[0]:RECORD[1]]:
         value ^= byte
     save[RECORD[1]] = value
 
 
-def checksums_ok(save: bytes) -> bool:
+def checksums_ok(save: bytes, release: Release = NORTH_AMERICA) -> bool:
     copy = bytearray(save)
-    fix_checksums(copy)
+    fix_checksums(copy, release)
     return copy == save
 
 
-def ram_address(image_offset: int, size: int) -> int:
-    for start, address, length in RAM_REGIONS:
+def ram_address(image_offset: int, size: int, release: Release = NORTH_AMERICA) -> int:
+    for start, address, length in release.ram_regions:
         if start <= image_offset and image_offset + size <= start + length:
             return address + image_offset - start
-    index, inside = divmod(image_offset - VILLAGERS, VILLAGER_SIZE)
+    index, inside = divmod(image_offset - release.villagers, VILLAGER_SIZE)
     if 0 <= index < VILLAGER_COUNT:
         for start, length, live in VILLAGER_FIELDS:
             if start <= inside and inside + size <= start + length:
-                return LIVE_VILLAGERS + LIVE_VILLAGER_SIZE * index + live + inside - start
+                return release.live_villagers + LIVE_VILLAGER_SIZE * index + live + inside - start
     raise FieldError(f"image offset {image_offset:#x} isn't in a region that the game copies "
                      "from RAM, or the bytes span two regions or two fields of a villager")
 
@@ -286,10 +354,10 @@ def put_image(save: bytearray, offset: int, data: bytes) -> None:
         save[save_offset(offset + k)] = byte
 
 
-def diary_blocks(card_bytes: bytes, diary: int) -> list[int]:
+def diary_blocks(card_bytes: bytes, diary: int, release: Release = NORTH_AMERICA) -> list[int]:
     try:
         card = read_card(card_bytes)
-        save = card.find_save(diary_file(diary))
+        save = card.find_save(diary_file(diary, release))
     except CardError as error:
         raise FieldError(f"diary {diary}: {error}") from error
     if len(save.blocks) * BLOCK_SIZE != SAVE_SIZE:
@@ -297,9 +365,9 @@ def diary_blocks(card_bytes: bytes, diary: int) -> list[int]:
     return save.blocks
 
 
-def diary_save(card_bytes: bytes, diary: int) -> bytearray:
+def diary_save(card_bytes: bytes, diary: int, release: Release = NORTH_AMERICA) -> bytearray:
     return bytearray(b"".join(card_bytes[b * BLOCK_SIZE:(b + 1) * BLOCK_SIZE]
-                              for b in diary_blocks(card_bytes, diary)))
+                              for b in diary_blocks(card_bytes, diary, release)))
 
 
 def parse_number(text: str, what: str) -> int:
@@ -353,17 +421,17 @@ def apply(spec: Spec, save: bytearray, edit: Edit) -> tuple[Field, bytes, bytes]
 
 
 def edit_card(spec: Spec, base: bytes, diary: int, source: int, edits: list[Edit],
-              out=print) -> bytes:
+              out=print, release: Release = NORTH_AMERICA) -> bytes:
     card = bytearray(base)
-    save = diary_save(base, source)
-    if not checksums_ok(save):
+    save = diary_save(base, source, release)
+    if not checksums_ok(save, release):
         out(f"warning: diary {source}'s checksums don't match its bytes; the edit recomputes them")
     for edit in edits:
         field, old, new = apply(spec, save, edit)
         out(f"{field.path}: image {field.offset:#06x}, save {save_offset(field.offset):#06x}, "
             f"{old.hex()} -> {new.hex()}")
-    fix_checksums(save)
-    for i, block in enumerate(diary_blocks(base, diary)):
+    fix_checksums(save, release)
+    for i, block in enumerate(diary_blocks(base, diary, release)):
         card[block * BLOCK_SIZE:(block + 1) * BLOCK_SIZE] = save[i * BLOCK_SIZE:(i + 1) * BLOCK_SIZE]
     return bytes(card)
 
@@ -375,11 +443,11 @@ def show(spec: Spec, paths: list[str], read, out=print) -> None:
             out(f"{field.path} @{field.offset:#06x}: {format_value(field, read(field.offset, field.size))}")
 
 
-def ram_reader(client: ReduxClient):
+def ram_reader(client: ReduxClient, release: Release = NORTH_AMERICA):
     ram = client.read_ram()
 
     def read(offset: int, size: int) -> bytes:
-        address = ram_address(offset, size) - RAM_BASE
+        address = ram_address(offset, size, release) - RAM_BASE
         return ram[address:address + size]
     return read
 
@@ -421,27 +489,33 @@ def _parser() -> argparse.ArgumentParser:
     view.add_argument("fields", nargs="+", metavar="FIELD")
     view.add_argument("--diary", type=int, default=1)
     view.add_argument("--port", type=int, default=8080)
+    view.add_argument("--release", choices=RELEASES, default="north-america",
+                      help="the running game, for ram; north-america by default")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        spec = load_spec()
         if args.action == "edit":
             if not args.edits:
                 raise FieldError("give at least one --set, --or, or --clear")
             base = find_card(args.base, GAME).read_bytes()
+            source = args.from_diary or args.diary
+            release = card_release(base, source)
             target = out_path(args.out, args.force)
-            card = edit_card(spec, base, args.diary, args.from_diary or args.diary, args.edits)
+            card = edit_card(load_spec(release.spec), base, args.diary, source, args.edits, release=release)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(card)
             print(f"wrote {target}")
         elif args.source == "ram":
-            show(spec, args.fields, ram_reader(ReduxClient(port=args.port)))
+            release = RELEASES[args.release]
+            show(load_spec(release.spec), args.fields, ram_reader(ReduxClient(port=args.port), release))
         else:
-            save = diary_save(find_card(args.source, GAME).read_bytes(), args.diary)
-            show(spec, args.fields, lambda offset, size: get_image(save, offset, size))
+            card = find_card(args.source, GAME).read_bytes()
+            release = card_release(card, args.diary)
+            save = diary_save(card, args.diary, release)
+            show(load_spec(release.spec), args.fields, lambda offset, size: get_image(save, offset, size))
     except (FieldError, LoadError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

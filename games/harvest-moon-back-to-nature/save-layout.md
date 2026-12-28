@@ -2,7 +2,7 @@
 
 Version 8, 2026-12-27. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. The Japanese release, SLPS-02489, has the same fields at other offsets; see [Japanese release](#japanese-release). Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
-Two Kaitai Struct specs in this folder describe the same layout for tools:
+Two Kaitai Struct specs in this folder describe the same layout for tools, and two more describe the [Japanese release's](#japanese-release):
 
 - [`hmbtn_save.ksy`](hmbtn_save.ksy): the 32,768-byte save, its chunks, and its checksums.
 - [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy): the save image, the game data left when you remove the checksums, with every field on this page.
@@ -716,7 +716,7 @@ To cook a dish anew from a record, choose the record, then "Try a slight variati
 
 ## Japanese release
 
-The Japanese release, SLPS-02489, saves the same fields in the same order, but its names are shorter, so most fields are at other offsets ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Its two revisions, listed in [Versions](README.md#versions), share one layout, and the original edition loads a save that Rev 1 made. The two specs in this folder describe the North American layout only, and don't read a Japanese save correctly.
+The Japanese release, SLPS-02489, saves the same fields in the same order, but its names are shorter, so most fields are at other offsets ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Its two revisions, listed in [Versions](README.md#versions), share one layout, and the original edition loads a save that Rev 1 made. [`hmbtn_save_jp.ksy`](hmbtn_save_jp.ksy) describes its save and slot record, and [`hmbtn_save_jp_image.ksy`](hmbtn_save_jp_image.ksy) its save image. The North American specs don't read a Japanese save correctly.
 
 These parts differ:
 
@@ -746,8 +746,8 @@ The save image is split into chunks in the same way, and its regions are:
 | Animals | 0x0000 | 0x0000 | 0x0280 | 0x80075424 | 0x1E90 |
 | Villager records | 0x1F34 | 0x1E90 | 0x214D | None | 0x206 |
 | Padding | 0x213A | 0x2096 | 0x2357 | None | 0x2 |
-| Run 16, the eggs | 0x213C | 0x2098 | 0x2359 | Through the runs table | 0xF0 |
-| Run 18, the stamps | 0x222C | 0x2188 | 0x244B | Through the runs table | 0x30 |
+| Run 16, the eggs | 0x213C | 0x2098 | 0x2359 | 0x80051C9C | 0xF0 |
+| Run 18, the stamps | 0x222C | 0x2188 | 0x244B | 0x80051E7C | 0x30 |
 | State head | 0x225C | 0x21B8 | 0x247B | 0x8006D978 | 0x18 |
 | Table addresses | 0x2274 | 0x21D0 | 0x2494 | 0x8006D998 | 0x18 |
 | Event flags | 0x228C | 0x21E8 | 0x24AC | 0x8006D9B0 | 0x94 |
@@ -767,7 +767,7 @@ The save image is split into chunks in the same way, and its regions are:
 | Not written | 0x6378 | 0x62AC | 0x65F2 | None | 0x19D8 |
 | A random byte | 0x7C84 | 0x7C84 | 0x7FFE | None | 0x1 |
 
-On the original edition, each RAM address is 0xDB0 lower.
+On the original edition, each RAM address is 0xDB0 lower, except for the runs: run 16 is at 0x80052204, and run 18 at 0x800523E4. The villagers' live records start at 0x800772B4 on Rev 1, 0x1D4 bytes each as in the North American release.
 
 To find a field in a Japanese save, take its North American image offset and subtract 4 for each name that ends before it. For example, money is at 0x30BC in the North American image, after 43 of the names, so it's at 0x3010. Inside a record, a field after the name is 4 bytes closer to the record's start: a chicken's hearts are at byte 0x12 instead of 0x16.
 
@@ -783,7 +783,7 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 
 ## Changes
 
-- **2026-12-27, still version 8:** adds the layout of the [Japanese release](#japanese-release), whose names are 4 bytes shorter and whose combined checksum is at 0x230 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). The North American layout and the specs are unchanged.
+- **2026-12-27, still version 8:** adds the layout of the [Japanese release](#japanese-release), whose names are 4 bytes shorter and whose combined checksum is at 0x230 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Two specs describe it. The North American layout and its specs are unchanged.
 - **Version 8, 2026-12-27:** corrects the player's six day counts: they are what the farmer can confess at the church, not scores that the ending ranks. The spec renames `day_counts` to `confession_counts`, and all six are verified, as is event flag 0x76, a confession made today ([E074](evidence-log.md#e074-litter-give-a-hated-gift-hit-a-chicken-and-confess-at-the-church)).
 - **2026-12-12, still version 7:** confirms that a girl you didn't talk to can lose 200 affection overnight, and other villagers 1 friendship, on a roll ([E073](evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).
 - **2026-12-12, still version 7:** adds two facts that only the game README gave before: the game writes the save from one RAM buffer that it reuses after saving ([E001](evidence-log.md#e001-match-ram-to-the-first-save), [E003](evidence-log.md#e003-spend-200g-without-saving)), and a girl's affection can fall by 200 overnight, which is hypothesized.
