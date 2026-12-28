@@ -24,6 +24,41 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E080: Strike, pick, and explain the tile and item values
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and the cards `e079-a-sunny` and `e079-b-kitchen` of E079. The decompilation's `field/field.c`, read in the clone that E075 cites, clears a big stone, a rock, or a stump from any of its four tiles, and clears a different square of neighbors for each value.
+- **Change:** all in RAM, on a loaded card, with the done flags of all events set:
+  - A part of the field was cleared to 0x167, and test values were written there. For each of 0x3B to 0x3D and 0x16C to 0x174, the value was put alone in the middle of a ring of 8 weeds, and then struck with a mystrile tool charged to the full, so that the weeds that disappear show which neighbors belong to it. The controls were the wrong tool, the weakest tool, a stone, and weeds in the middle.
+  - Loose lumber, a stone, and a branch were picked up by hand and struck with the ax. Each crop value, 0x22 to 0x35, was picked at each stage from 0 up. Grass was cut with the basic sickle at stages 0 to 3, and with a hoe.
+  - 320 tiles of 0x3F and 20 of 0x175 lay on the field for two nights, once for each weather of the first morning. The game chose the second morning's weather, which wasn't recorded.
+  - The dog's kind was set to 0x107 before five nights, and the farmer went to the Yodel Ranch, place 8, with weather 0 and with weather 1.
+  - The greenhouse's 49 tiles were filled with grown turnips, except four with other crops and one unripe, and seven were picked from the tile's expected centre.
+  - Each item ID from 0 to 0x17E was put in the cabinet's first slot, and explained with Triangle.
+- **Bytes changed:** none in the cards. The values above, in RAM.
+- **Results:**
+  - Big stones, rocks, and stumps were drawn whole where the four values lay as the saves place them. The right tool cleared four tiles, and the wrong or the weak tool none:
+
+    | Value struck | Its place in the square | Tool |
+    | --- | --- | --- |
+    | 0x3B, 0x3C, 0x3D | Top left: the tiles to the right, below, and between them went too | Hammer for the first two, ax for the third |
+    | 0x16C, 0x16F, 0x172 | Top right | The same, in the same order |
+    | 0x16D, 0x170, 0x173 | Bottom right | The same |
+    | 0x16E, 0x171, 0x174 | Bottom left | The same |
+
+    Each stump gave 6 lumber, from any of its four tiles. A stone cleared its own tile only, and weeds none.
+  - Lumber, 0x3F, came up in the farmer's hands as item 0x3F. It lay as a whole log, and 0x175 as a splintered one, which couldn't be picked up. The ax cut neither. A branch gave 1 lumber.
+  - After a night into weather 0, all 320 logs were whole. A night into rain, weather 1, splintered 12, into a storm 14, into snow 22, and into a blizzard 17. The second nights splintered between 0 and 24 more. None turned back.
+  - All 20 crops came up at the grown stage and at none before it, each as the item its seed names, 0x41 to 0x4F, 0x51 to 0x53, 0x55, and 0x85. The grown stage is 2 for 0x22, 0x23, and 0x2D to 0x2F, 3 for 0x24 to 0x26, 0x29, 0x2A, 0x2C, 0x31, and 0x32, and 4 for the others. The crops that stayed went back to stage 1 (0x24, 0x25, and 0x2E), 2 (0x2C), or 3 (0x27, 0x28, 0x2B, and 0x30).
+  - Grass was drawn light green when young and dark green from stage 2. The sickle took grass at stage 3 back to stage 1, and added 1 fodder. At stages 0 to 2 it did nothing, and it cleared weeds without fodder. The hoe turned grass at stages 0 and 1 into tilled soil, and did nothing at 2 and 3. No stage could be picked by hand.
+  - A dog of kind 0x107 became 0x106 overnight into Fall 1 and into Fall 12 of the first year. It stayed 0x107 into Summer 1, into Summer 30, and into Fall 1 of the second year. The game drew the first as a puppy and the second as a grown dog.
+  - At the ranch in weather 0, two cows and two sheep stood by the river, and the four farm actions that hold them had the kinds 0x162 and 0x165, those of the player's own animals. In rain, there were none.
+  - In the greenhouse, tiles (0, 0), (0, 6), (6, 0), (6, 6), (3, 3), and (2, 5) each gave the crop written to it from X −1420 + 400 × column, Z 1020 − 400 × row, and only that tile changed. The unripe tile (1, 2) gave nothing.
+  - The game explained every ID from 1 to 0x13F with a text that fits the enum's name, except 0x109 and 0x10A, whose texts are empty, as they hold the animal's name. For 0x106 and 0x107, it showed the dog's name. Some texts say more than the enum: 0xEC is a fish bone, 0xE9 an empty can, 0x63 and 0xEA recipes for ketchup and fries, 0x127 a bottle with a message, and 0x12D a text about the gods and a map. 0xA4, `gift`, says that the function can't be used yet. 0x12A says "Spring seeds", as 0x128 does, but lists eggplant, a fall crop.
+  - From 0x140, an ID has no icon, the slot looks empty, and Triangle explains almost none of them. 0x146 is a cat, 0x14D a stag beetle, 0x154 a sparrow, 0x15B the stray dog, 0x162 an adult cow, 0x169 watered cultivated land, and 0x170 a rock.
+- **Conclusion:** the values of every field tile, the crops' grown and regrow stages, the greenhouse tiles' positions, both kinds of the dog, and the item IDs 1 to 0x13F are as the write-up lists them (status: verified). No act put 0x163 or 0x166 in a record: the animals at the ranch are ordinary cows and sheep (those two kinds stay hypothesized).
+
 ## E079: Set the event flags by the acts that set them
 
 - **Date:** 2026-12-28

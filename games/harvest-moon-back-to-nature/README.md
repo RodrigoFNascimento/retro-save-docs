@@ -12,7 +12,7 @@ Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E079 |
+| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E080 |
 | Japan, original edition | SLPS-02489 | [Disc 27060](https://redump.info/disc/27060) | E075, E076 |
 | Japan, Rev 1, PlayStation the Best | SLPS-91218 on the disc, SLPS-02489 in its files | [Disc 27755](https://redump.info/disc/27755) | E075 to E078 |
 

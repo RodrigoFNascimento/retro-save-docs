@@ -112,11 +112,11 @@ seq:
     repeat-expr: 49
     doc: |
       Image offset 0x5784, 0x188 bytes, from RAM 0x80074124. The
-      greenhouse, 7 rows of 7 tiles, row by row, in the decompilation,
+      greenhouse, 7 rows of 7 tiles, row by row,
       with the centre of tile (0, 0) at X -1420, Z 1020. Tiles 0, 8, and
       48 grew overnight as field tiles do, with the greenhouse at level 1,
-      and rain didn't water them (E029). Where each tile is in the
-      greenhouse is hypothesized.
+      and rain didn't water them (E029). Crops picked from six tiles
+      confirmed the positions (E080).
   - id: requests
     type: requests
     doc: Image offset 0x590C, 0x40 bytes, from RAM 0x800742AC.
@@ -2776,12 +2776,12 @@ enums:
       id: adult_dog
       doc: |
         The game draws the dog as an adult and sets flag bits 15 and 23 on
-        load (E040).
+        load (E040). A night into Fall of the first year makes it from 0x107
+        (E080).
     0x107:
       id: dog
       doc: |
-        Seen in the dog's record (E019); the decompilation names it the
-        young dog. Verified: every save so far holds it, and 0x106 gives the
+        The young dog, seen in the dog's record (E019). Verified: every save so far holds it, and 0x106 gives the
         adult (E040).
     0x109:
       id: chicken
@@ -2806,7 +2806,7 @@ enums:
       doc: Verified (E019).
     0x163:
       id: visiting_cow
-      doc: From the decompilation. Hypothesized.
+      doc: From the decompilation. No act put it in a record. Hypothesized.
     0x164:
       id: lamb
       doc: Verified (E028).
@@ -2815,7 +2815,7 @@ enums:
       doc: Verified (E019).
     0x166:
       id: visiting_sheep
-      doc: From the decompilation. Hypothesized.
+      doc: From the decompilation. No act put it in a record. Hypothesized.
   villager_index:
     0: unnamed_0
     1: jeff
@@ -2903,9 +2903,9 @@ enums:
     1: run
     2: finish
     3: load_wait
-  # Item IDs, from the decompilation's src/include/items.h. The farm tools,
-  # 1 to 25, are verified (E016), and so are the IDs marked E026; the rest
-  # are hypothesized.
+  # Item IDs, from the decompilation's src/include/items.h. The game
+  # explained 1 to 0x13F with texts that fit (E080), so they are verified.
+  # From 0x140, those without a status are hypothesized.
   item:
     0x0: nothing
     0x1: sickle
@@ -3278,25 +3278,25 @@ enums:
       id: big_stone_right
       doc: |
         A field tile value, not an item: the top-right tile of a big stone.
-        0x16D is its bottom-right tile and 0x16E its bottom-left, as the
-        saves place them. Hypothesized.
+        0x16D is its bottom-right tile and 0x16E its bottom-left.
+        Verified (E080).
     0x16d: big_stone_bottom_right
     0x16e: big_stone_bottom_left
     0x16f:
       id: rock_right
-      doc: A field tile value, placed as the big stone's. Hypothesized.
+      doc: A field tile value, placed as the big stone's. Verified (E080).
     0x170: rock_bottom_right
     0x171: rock_bottom_left
     0x172:
       id: stump_right
-      doc: A field tile value, placed as the big stone's. Hypothesized.
+      doc: A field tile value, placed as the big stone's. Verified (E080).
     0x173: stump_bottom_right
     0x174: stump_bottom_left
     0x175:
       id: field_lumber
       doc: |
-        A field tile value: lumber that rain or a storm turned, in the
-        decompilation. Hypothesized.
+        A field tile value: lumber splintered by a night into rain, snow,
+        a storm, or a blizzard. Verified (E080).
     0x176: harvest_sprite
     0x178: blue_magic_red_plant
     0x179: red_magic_red_plant

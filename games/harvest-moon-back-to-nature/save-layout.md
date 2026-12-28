@@ -410,12 +410,12 @@ The values a tile can hold, from the saves and the decompilation:
 | Value | What the tile holds | Status |
 | --- | --- | --- |
 | 0x167, 0x168, 0x169 | Untilled, tilled, or watered soil; the ground holds the same | Verified for 0x168 and 0x169 |
-| 0x22 to 0x35 | A crop, by its seed's item ID, such as 0x22 for turnips | Verified for turnips, potatoes, cucumbers, strawberries, cabbages, and tomatoes |
-| 0x36 | Grass, by the grass seeds' ID | Hypothesized |
+| 0x22 to 0x35 | A crop, by its seed's item ID, such as 0x22 for turnips | Verified for all 20 ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
+| 0x36 | Grass, by the grass seeds' ID. At stage 3, a sickle gives 1 fodder and takes it back to stage 1 | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
 | 0x3A, 0x3E, 0x40 | A stone, a branch, or weeds | Verified: the screen shows them where the save puts them |
-| 0x3B, 0x3C, 0x3D | The top-left tile of a big stone, a rock, or a stump, each 2 tiles by 2 | Hypothesized |
-| 0x16C to 0x174 | The other three tiles of those, in threes: right, bottom-right, bottom-left. 0x16C to 0x16E belong to the big stone, 0x16F to 0x171 to the rock, and 0x172 to 0x174 to the stump | Hypothesized; every 2-by-2 object in the saves is laid out this way |
-| 0x3F, 0x175 | Lumber, and lumber that rain or a storm turned | Hypothesized |
+| 0x3B, 0x3C, 0x3D | The top-left tile of a big stone, a rock, or a stump, each 2 tiles by 2. A strong enough hammer, or ax for the stump, clears all four tiles from any of them, and a stump gives 6 lumber | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
+| 0x16C to 0x174 | The other three tiles of those, in threes: right, bottom-right, bottom-left. 0x16C to 0x16E belong to the big stone, 0x16F to 0x171 to the rock, and 0x172 to 0x174 to the stump | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
+| 0x3F, 0x175 | Lumber you can pick up, and lumber splintered by a night into rain, snow, a storm, or a blizzard, which you can't | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
 
 The screen draws a crop by its value and stage: a sown crop at stage 0 shows only seeds in the soil, a turnip at stage 1 a sprout, and a crop at its grown stage the ripe plant. A summer crop in spring shows no plant ([E029](evidence-log.md#e029-sleep-one-night-on-a-field-of-test-tiles)).
 
@@ -630,8 +630,8 @@ The pond is 99 fish of 4 bytes from image offset 0x1568, then a 2-byte fed value
 
 | Kind | Animal | Status |
 | --- | --- | --- |
-| 0x106 | Adult dog | Hypothesized, from the decompilation: the dog grows up in the Fall of the first year |
-| 0x107 | Young dog | Hypothesized: the dog's record holds it ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)), and the decompilation names it |
+| 0x106 | Adult dog: a night into Fall of the first year makes it from 0x107 | Verified ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
+| 0x107 | Young dog | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse), [E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)) |
 | 0x109 | Chicken | Verified ([E018](evidence-log.md#e018-load-an-edited-save-with-a-second-chicken)) |
 | 0x10A | Chick | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x15E | Pony | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
@@ -639,12 +639,12 @@ The pond is 99 fish of 4 bytes from image offset 0x1568, then a 2-byte fed value
 | 0x160 | Calf | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x161 | Young cow | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x162 | Cow | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x163 | A visiting cow | Hypothesized, from the decompilation |
+| 0x163 | A visiting cow | Hypothesized, from the decompilation: no act put it in a record |
 | 0x164 | Lamb | Verified ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)) |
 | 0x165 | Sheep | Verified ([E019](evidence-log.md#e019-load-an-edited-save-with-a-cow-a-sheep-and-a-horse)) |
-| 0x166 | A visiting sheep | Hypothesized, from the decompilation |
+| 0x166 | A visiting sheep | Hypothesized, from the decompilation: no act put it in a record |
 
-The farm status screen counts the calf, the young cow, and the cow as cows, and the lamb and the sheep as sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The decompilation counts kinds 0x160 to 0x163 and 0x164 to 0x166, and names 0x163 and 0x166 the cow and sheep that visit the farm each day; those two weren't tested.
+The farm status screen counts the calf, the young cow, and the cow as cows, and the lamb and the sheep as sheep ([E028](evidence-log.md#e028-sleep-one-night-with-animals-whose-every-counter-is-set)). The decompilation counts kinds 0x160 to 0x163 and 0x164 to 0x166, and names 0x163 and 0x166 a visiting cow and sheep. The two cows and two sheep that graze at the Yodel Ranch on a sunny day are farm actions with the ordinary kinds, 0x162 and 0x165 ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)).
 
 ### Names
 
@@ -695,7 +695,7 @@ The game keeps each item as a 6-byte record, in the toolbox, the refrigerator, t
 
 The toolbox, the refrigerator, and the cabinet each hold 64 records. Their screens show 8 pages of 8 slots, in two rows of four, so slot `n` is on page `n div 8 + 1`. Next to each store, the screen shows the rucksack's slots: the tool slots next to the toolbox, and the item slots next to the refrigerator and the cabinet. The rucksack holds `2 << level` tools and items, from its level at image offset 0x307E. R1 swaps the held tool with the rucksack's tool slots, and R2 the held item with its item slots. Status: verified for the slots tested and rucksack level 0 ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)).
 
-The house has a refrigerator and a cabinet from level 1, the first extension. The game loaded that house when both the house level at image offset 0x2366 and event flag 0x3B were set to 1; which one it reads is hypothesized ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store)).
+The house has a refrigerator and a cabinet from level 1, the first extension. The game loaded that house when both the house level at image offset 0x2366 and event flag 0x3B were set to 1; it reads the level, because it loaded the house without the flag too ([E026](evidence-log.md#e026-load-saves-with-items-in-every-store), [E031](evidence-log.md#e031-load-a-larger-house-without-its-flag-and-fill-a-coop-feed-bin)).
 
 #### Item IDs
 
@@ -711,7 +711,7 @@ The spec's `item` enum names the 346 item IDs that the decompilation's `src/incl
 | 0x37 | Ocarina | 0xE1 | Cake |
 | 0x38 | Fishing rod | | |
 
-Status: verified for these IDs and the farm tools; hypothesized for the others. The same ID space names what lies on a field tile, and the kinds of animals, in the decompilation.
+Status: verified for every ID from 1 to 0x13F, which the game explained with a text that fits the enum's name, except 0x109 and 0x10A, whose texts are empty ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)). From 0x140, an ID has no icon and most have no text. The same ID space names what lies on a field tile and the kinds of animals, and the values used there are verified in their own tables. The rest, such as `item_153` and `harvest_sprite`, are hypothesized: a store can't show them.
 
 Each farm tool has the item ID `1 + 5 × kind + tier`, so IDs 1 to 25 are the farm tools ([E016](evidence-log.md#e016-load-an-edited-save-to-test-tool-upgrades)). Status: verified for the toolbox.
 
@@ -865,11 +865,12 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
 - What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds.
 - What sets some of the [event flags](#event-flags), those that the table marks hypothesized. An experiment can still test most of them.
-- Some of the tile and item values. An experiment can still test them.
+- Whether a record ever holds the kinds 0x163 and 0x166, and what the item IDs from 0x140 that no table above lists are for.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-28, still version 9:** verifies the values of the [field tiles](#field-and-greenhouse-tiles), the greenhouse tiles' positions, the dog's two [kinds](#animal-kinds), and the [item IDs](#item-ids) up to 0x13F ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)).
 - **2026-12-28, still version 9:** verifies most [event flags](#event-flags) by the acts that set them. Corrects three: 0x5E is a small fish thrown into the sea, not the pond, 0x70 and 0x71 are the opened refrigerator and toolbox, and 0x6F is the delivery of a power berry ([E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them)).
 - **Version 9, 2026-12-28:** corrects two fields on both releases. The order at 0x305E and its timer are the blacksmith's, not the carpenter's, and the count at 0x2365 is the animals that died, not discards. The spec renames `carpenter_order` to `blacksmith_order` and `discard_count` to `animals_died`. Estate flag bits 8, 9, and 20 are the makers that the blacksmith delivers, and event flag 0x37 is the closed smithy. Adds the rules of the ending's route, and confirms the bookshelves, the order, the wife's name for the player, and the ending on the [Japanese release](#japanese-release) ([E078](evidence-log.md#e078-play-the-bookshelves-the-blacksmiths-order-the-wifes-question-and-the-ending-on-the-japanese-release)).
 - **2026-12-28, still version 8:** verifies the fields of the [Japanese release](#japanese-release), and adds its [name codes](#japanese-name-codes) and three things that it does differently. Corrects the medals: a race writes them back as a signed 2-byte value on both releases ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)).
