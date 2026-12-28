@@ -8,13 +8,18 @@ import pytest
 
 from retrosave.area_zones import AREA_SIZE, HEAD_SIZE, ZONE_COUNT, ZONE_SIZE
 from retrosave.disc_data import (
+    MESSAGE_MEMBERS,
+    MESSAGE_SIZE,
+    MESSAGE_TEXT_AT,
     DiscData,
     Levels,
     c_enum,
     c_names,
+    decode_text,
     describe_step,
     find_path,
     find_uses,
+    format_scripts,
     format_zones,
     zone_kind,
 )
@@ -91,6 +96,28 @@ def test_describe_step_names_the_handler_branch_command_and_flag():
     assert "stop" in text and "[EVENT_CMD_ESTATE_BITS]" in text
     flag = describe_step(data, Step(0, 66, 0, 1, 0xA5, 0))
     assert "h66" in flag and "sets flag 0xa5" in flag and "done->" not in flag
+
+
+def _text(*codes):
+    return struct.pack(f"<{len(codes)}H", *codes)
+
+
+def test_decode_text_reads_glyphs_and_codes():
+    line = _text(0x07, 0x28, 0x8C, 0xFFD, 0x400A, 0x63, 0xFFFE, 0x41, 0xFFB, 0xFFA, 0x18, 0xE00, 0x7E, 0xFFFF, 0x00)
+    assert decode_text(line) == "Hi, <0xa>!\n1\n\n[choice of 2]Y{7e}"
+    assert decode_text(b"") == ""
+
+
+def test_format_scripts_adds_the_text_of_each_message():
+    data = _data(scripts=[_block(_step(2, 1, 1) + _step(2, 1, 9) + _step(2, 1, 0, y=1) + _step(3))])
+    start = len(data.archive)
+    message = bytes(MESSAGE_TEXT_AT) + _text(0x00, 0xFFFE, 0x01, 0xFFFF)
+    data.archive += bytes(MESSAGE_SIZE) + message.ljust(MESSAGE_SIZE, b"\0")
+    data.members[MESSAGE_MEMBERS[1]: MESSAGE_MEMBERS[1] + 2] = [start, len(data.archive)]
+    lines = format_scripts(data, [0], text=True)
+    shown = [line.strip() for line in lines if line.lstrip().startswith("|")]
+    assert shown == ["| A", "| B", "| (no message 9 on channel 1)"]
+    assert not any("|" in line for line in format_scripts(data, [0]))
 
 
 def test_script_steps_keep_their_branches():

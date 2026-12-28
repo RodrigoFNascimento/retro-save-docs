@@ -1,7 +1,7 @@
 """Read Harvest Moon: Back to Nature's event scripts and areas from the disc.
 
 Usage:
-    disc-data DISC [--decomp DECOMP] script N [N ...] [--steps FROM:TO]
+    disc-data DISC [--decomp DECOMP] script N [N ...] [--steps FROM:TO] [--text]
     disc-data DISC [--decomp DECOMP] uses HANDLER [--command N] [--operand N]
     disc-data DISC [--decomp DECOMP] zones KIND [--section N ...]
     disc-data DISC [--decomp DECOMP] path FROM TO [--season S] [--house N] [--coop N] [--barn N] [--greenhouse N]
@@ -14,7 +14,9 @@ North American release, SLUS-01115, only:
 - script prints each step of event scripts N, with its handler's name from the
   decompilation's event_script_handlers table, where the step goes next, and
   the flags it names. A step of type 81, event_cmd_dispatch, also names its
-  command from the EventCommand list in event_commands.h.
+  command from the EventCommand list in event_commands.h. With --text, each step
+  that shows a message is followed by the message's text, which is the game's
+  own: use it to work out what a scene shows, and never commit it.
 - uses lists the steps of every script whose handler is HANDLER, given by
   index or by name, such as 94 or event_cmd_is_birthday.
 - zones lists the zones of a kind in every section's area data, given by the
@@ -60,6 +62,25 @@ COMMANDS = "src/overlay/11_GF_FARM/event/event_commands.h", "EventCommand"
 STEP_DISPATCH = 81
 STEP_NEXT = 0xFF
 STEP_STOP = 0x01
+
+# A message step's command is its channel, and its operand the message's number,
+# unless its y says that the number is in a script variable. Each channel has an
+# archive member, whose records hold a picture and, at its end, the text
+# (menu_window_values and menu_load_result in main/ui/menu_window.c).
+STEP_MESSAGE = 2
+MESSAGE_MEMBERS = (2, 3, 4, 5, 6)
+MESSAGE_SIZE = 0x2000
+MESSAGE_TEXT_AT = 0x1800
+TEXT_END = 0xFFFF
+TEXT_LINE = 0xFFFE
+TEXT_CHOICES = {0xFFA: 2, 0xFF9: 3, 0xFF8: 4}
+TEXT_PAGE = 0xFFB
+TEXT_INSERT = 0x4000
+TEXT_SYMBOLS = {
+    0x50: "'t", 0x51: "'s", 0x52: "'l", 0x53: "'d", 0x54: "'m", 0x55: "'r", 0x56: "'v",
+    0x62: "?", 0x63: "!", 0x65: "*", 0x66: ":", 0x69: "-", 0x6A: "(", 0x6B: ")", 0x6C: ".",
+    0x71: "/", 0x7F: "...", 0x8C: ",", 0x8D: "'", 0x8E: '"', 0xFFD: " ",
+}
 
 # scene_resolve_selection and farm_layout_index in the decompilation's
 # world/scene.c: the sections an exit's kind leaves to the game to pick.
@@ -135,6 +156,15 @@ class DiscData:
         base = self.members[SCRIPT_MEMBER]
         return script_steps(self.archive[base + start: base + end])
 
+    def message(self, channel: int, number: int) -> str:
+        """The text of a channel's message, or a note when the disc has none."""
+        member = MESSAGE_MEMBERS[channel] if 0 <= channel < len(MESSAGE_MEMBERS) else MESSAGE_MEMBERS[0]
+        start, end = self.members[member], self.members[member + 1]
+        at = start + number * MESSAGE_SIZE
+        if number < 0 or at + MESSAGE_SIZE > end:
+            return f"(no message {number} on channel {channel})"
+        return decode_text(self.archive[at + MESSAGE_TEXT_AT: at + MESSAGE_SIZE])
+
     @property
     def section_count(self) -> int:
         return (len(self.sections) - 1) // 4
@@ -161,6 +191,45 @@ class DiscData:
         return self.handlers[kind] if kind < len(self.handlers) else f"handler_{kind}"
 
 
+def decode_text(raw: bytes) -> str:
+    """A message's text: 16-bit glyphs and control codes, up to its end code.
+
+    Pages are separated by a blank line, a choice is marked with the count of
+    its rows, a name or number that the game fills in is written <0xNNN>, and
+    the codes for portraits, waits, and sound are left out.
+    """
+    out = []
+    for (code,) in struct.iter_unpack("<H", raw[: len(raw) // 2 * 2]):
+        if code == TEXT_END:
+            break
+        if code < 26:
+            out.append(chr(ord("A") + code))
+        elif 0x20 <= code < 0x20 + 26:
+            out.append(chr(ord("a") + code - 0x20))
+        elif 0x40 <= code < 0x4A:
+            out.append(chr(ord("0") + code - 0x40))
+        elif code in TEXT_SYMBOLS:
+            out.append(TEXT_SYMBOLS[code])
+        elif code == TEXT_LINE:
+            out.append("\n")
+        elif code == TEXT_PAGE:
+            out.append("\n\n")
+        elif code in TEXT_CHOICES:
+            out.append(f"[choice of {TEXT_CHOICES[code]}]")
+        elif code & 0xF000 == TEXT_INSERT:
+            out.append(f"<{code & 0xFFF:#x}>")
+        elif code < 0xE00:
+            out.append(f"{{{code:x}}}")
+    return re.sub(r"\n{3,}", "\n\n", "".join(out)).strip()
+
+
+def step_message(step: Step) -> tuple[int, int] | None:
+    """The channel and number of the message that a step shows, when the step itself gives them."""
+    if step.type != STEP_MESSAGE or step.y != 0:
+        return None
+    return step.command, step.operand
+
+
 def _target(value: int) -> str:
     return "next" if value == STEP_NEXT else str(value)
 
@@ -180,12 +249,17 @@ def describe_step(data: DiscData, step: Step) -> str:
     return text
 
 
-def format_scripts(data: DiscData, numbers: list[int], first: int = 0, last: int | None = None) -> list[str]:
+def format_scripts(data: DiscData, numbers: list[int], first: int = 0, last: int | None = None,
+                   text: bool = False) -> list[str]:
     lines = []
     for number in numbers:
         steps = data.script(number)
         lines.append(f"script {number}: {len(steps)} steps")
-        lines += ["  " + describe_step(data, step) for step in steps[first:last]]
+        for step in steps[first:last]:
+            lines.append("  " + describe_step(data, step))
+            message = step_message(step) if text else None
+            if message is not None:
+                lines += ["        | " + line for line in data.message(*message).splitlines()]
     return lines
 
 
@@ -362,6 +436,8 @@ def _parser() -> argparse.ArgumentParser:
     script.add_argument("numbers", type=_number, nargs="+", metavar="N")
     script.add_argument("--steps", type=_span, default=(0, None), metavar="FROM:TO",
                         help="print only steps FROM to TO - 1, such as 10:20")
+    script.add_argument("--text", action="store_true",
+                        help="print the text of each message that a step shows; never commit it")
 
     uses = commands.add_parser("uses", help="list the steps that use a handler")
     uses.add_argument("handler", help="the handler's index or name, such as 94 or event_cmd_is_birthday")
@@ -389,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         data = DiscData.load(args.disc, check_decomp(args.decomp))
         if args.action == "script":
-            lines = format_scripts(data, args.numbers, *args.steps)
+            lines = format_scripts(data, args.numbers, *args.steps, text=args.text)
         elif args.action == "uses":
             lines = format_uses(data, find_uses(data, data.handler_index(args.handler),
                                                 args.command, args.operand))
