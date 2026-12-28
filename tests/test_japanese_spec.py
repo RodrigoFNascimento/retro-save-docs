@@ -36,7 +36,8 @@ enums:
 def test_shortens_names_and_every_size_that_holds_them():
     spec = yaml.safe_load(derive(SPEC))
     pets, padding = spec["seq"]
-    assert pets == {"id": "pets", "type": "pet", "size": 0x1C, "repeat": "expr", "repeat-expr": 2}
+    assert pets == {"id": "pets", "type": "pet", "size": 0x1C, "repeat": "expr", "repeat-expr": 2,
+                    "-status": "verified"}  # the status stays, and the doc goes
     assert padding["size"] == 16  # the image keeps its size
     assert spec["types"]["pet"]["seq"][0]["size"] == 0x14
     assert spec["types"]["head"]["seq"][1]["repeat-expr"] == 7

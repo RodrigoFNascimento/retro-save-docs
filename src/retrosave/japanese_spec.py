@@ -6,8 +6,10 @@ Usage:
 The Japanese release, SLPS-02489, saves the same fields in the same order,
 but each name holds 7 values instead of 9 (E075). This script shortens the
 names in hmbtn_save_image.ksy, takes 4 bytes for each name off the sizes that
-hold it, and writes hmbtn_save_jp_image.ksy beside it. It leaves out the docs
-and statuses, which describe the North American release.
+hold it, and writes hmbtn_save_jp_image.ksy beside it. It keeps each field's
+status and reason, which the same saves replayed on both releases confirmed for
+the Japanese one (E077), and leaves out the docs, whose offsets and values
+describe the North American release.
 
 With --check, it changes nothing, and exits with 1 when the Japanese spec
 isn't what the North American one gives. Run compile-specs after a change.
@@ -32,7 +34,8 @@ LONG, SHORT = 9, 7  # the 2-byte values of a name, with its end mark
 # Fields that hold names but give only a size: the names in one element.
 OPAQUE = {"extra_chickens": 1}
 TAIL = "padding"  # the unused bytes at the end, which take up what the names give back
-KEYS = ("id", "type", "enum", "size", "size-eos", "repeat", "repeat-expr", "value", "pos")
+KEYS = ("id", "type", "enum", "size", "size-eos", "repeat", "repeat-expr", "value", "pos",
+        "-status", "-why")
 HEADER = """\
 # Written by japanese-spec from hmbtn_save_image.ksy. Don't edit it.
 """
@@ -42,9 +45,9 @@ data bytes of each chunk from 5 to 255 of the save, joined in order. Parse
 the save with hmbtn_save_jp first.
 
 The fields are the North American release's, in the same order, with names
-of 7 values instead of 9. The regions, the names, money, and the fields that
-a converted save showed are verified (E075). That every other field keeps
-its meaning is hypothesized, so this spec gives no status of its own. Read
+of 7 values instead of 9 (E075). Each -status is the Japanese release's: the
+same edited saves, loaded and slept with on both releases, left every field
+in the same state, but for random values and RAM addresses (E077). Read
 what each field does in hmbtn_save_image, whose offsets don't apply here.
 """
 

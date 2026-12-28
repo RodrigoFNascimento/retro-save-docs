@@ -11,9 +11,9 @@ doc: |
   the save with hmbtn_save_jp first.
 
   The fields are the North American release's, in the same order, with names
-  of 7 values instead of 9. The regions, the names, money, and the fields that
-  a converted save showed are verified (E075). That every other field keeps
-  its meaning is hypothesized, so this spec gives no status of its own. Read
+  of 7 values instead of 9 (E075). Each -status is the Japanese release's: the
+  same edited saves, loaded and slept with on both releases, left every field
+  in the same state, but for random values and RAM addresses (E077). Read
   what each field does in hmbtn_save_image, whose offsets don't apply here.
 seq:
   - id: animals
@@ -26,6 +26,7 @@ seq:
     repeat-expr: 37
   - id: pad_213a
     size: 2
+    -status: verified
   - id: estate_run_16
     type: estate_record
     repeat: expr
@@ -68,6 +69,7 @@ seq:
     type: world
   - id: pad_60d4
     size: 300
+    -status: verified
   - id: days
     type: day_counts
   - id: sky_tint
@@ -78,8 +80,10 @@ seq:
     type: ending
   - id: padding
     size: 6616
+    -status: verified
   - id: last_byte
     type: u1
+    -status: verified
 types:
   animals:
     seq:
@@ -95,6 +99,7 @@ types:
         type: pond
       - id: pad_16f6
         size: 2
+        -status: verified
       - id: dog
         type: pet
       - id: horse
@@ -103,59 +108,79 @@ types:
         type: field_action
         repeat: expr
         repeat-expr: 6
+        -status: verified
       - id: extra_chickens
         size: 176
         repeat: expr
         repeat-expr: 3
+        -status: verified
       - id: mode_slots
         type: mode_slot
         repeat: expr
         repeat-expr: 4
       - id: spawn_gate
         type: u2
+        -status: verified
       - id: move_speeds
         type: s2
         repeat: expr
         repeat-expr: 5
+        -status: verified
       - id: fish_count
         type: s2
+        -status: verified
       - id: pending_track
         type: s2
+        -status: verified
   actor:
     seq:
       - id: kind
         type: u2
         enum: animal_kind
+        -status: verified
       - id: target_index
         type: u2
+        -status: verified
       - id: name
         type: u2
         repeat: expr
         repeat-expr: 7
+        -status: verified
       - id: hearts
         type: u2
+        -status: verified
       - id: wait_timer
         type: s2
+        -status: verified
       - id: birthday
         type: birthday
       - id: facing
         type: u2
+        -status: verified
       - id: action
         type: u2
+        -status: verified
       - id: task_no
         type: s2
+        -status: verified
       - id: task_id
         type: s2
+        -status: verified
       - id: task_time
         type: s2
+        -status: verified
       - id: interrupt_time
         type: s2
+        -status: verified
       - id: place
         type: place
       - id: unused_32
         type: u2
+        -status: verified
       - id: flags
         type: u4
+        -status: hypothesized
+        -why: The untested bits serve moments that a save made at the diary doesn't hold (E071).
       - id: position
         type: vector
       - id: speed
@@ -166,6 +191,7 @@ types:
         type: vector
       - id: sprite
         size: 48
+        -status: verified
       - id: cue
         type: cue
   chicken:
@@ -175,12 +201,16 @@ types:
         size: 168
       - id: grazing_time
         type: u2
+        -status: verified
       - id: days_sick
         type: u2
+        -status: verified
       - id: age_days
         type: u2
+        -status: verified
       - id: unused_b2
         type: s2
+        -status: verified
   livestock:
     seq:
       - id: actor
@@ -188,16 +218,22 @@ types:
         size: 168
       - id: graze_count
         type: u2
+        -status: verified
       - id: days_sick
         type: u2
+        -status: verified
       - id: growth_days
         type: u2
+        -status: verified
       - id: pregnancy
         type: u2
+        -status: verified
       - id: days_since_shearing
         type: u2
+        -status: verified
       - id: helper_number
         type: s2
+        -status: verified
   pet:
     seq:
       - id: actor
@@ -205,10 +241,13 @@ types:
         size: 168
       - id: training
         type: s2
+        -status: verified
       - id: pad_ae
         size: 50
+        -status: verified
       - id: sprite_places
         size: 16
+        -status: verified
   field_action:
     seq:
       - id: actor
@@ -216,8 +255,10 @@ types:
         size: 168
       - id: countdown
         type: s2
+        -status: verified
       - id: pad_ae
         size: 2
+        -status: verified
   helper:
     seq:
       - id: actor
@@ -225,31 +266,43 @@ types:
         size: 168
       - id: number
         type: u2
+        -status: verified
       - id: harvest_skill
         type: u2
+        -status: verified
       - id: water_skill
         type: u2
+        -status: verified
       - id: animal_skill
         type: u2
+        -status: verified
       - id: job_days
         type: u2
+        -status: verified
       - id: item
         type: u2
         enum: item
+        -status: verified
       - id: flags
         type: u2
+        -status: verified
       - id: target_animal
         type: s2
+        -status: verified
       - id: idle_count
         type: s2
+        -status: verified
       - id: saved_task
         type: u2
         repeat: expr
         repeat-expr: 3
+        -status: verified
       - id: pair_c4
         size: 4
+        -status: verified
       - id: item_sprite
         size: 48
+        -status: verified
   pond:
     seq:
       - id: fish
@@ -258,78 +311,106 @@ types:
         repeat-expr: 99
       - id: fed
         type: u2
+        -status: verified
   fish:
     seq:
       - id: item
         type: u2
+        -status: verified
       - id: days
         type: u2
+        -status: verified
   mode_slot:
     seq:
       - id: value
         type: s2
+        -status: verified
       - id: animal
         type: s2
+        -status: verified
   villager:
     seq:
       - id: birthday
         type: s2
         repeat: expr
         repeat-expr: 2
+        -status: verified
       - id: friendship
         type: u2
+        -status: verified
       - id: affection
         type: u2
+        -status: verified
       - id: flags
         type: u2
+        -status: verified
       - id: place_flags
         type: u2
+        -status: verified
       - id: step
         type: u2
+        -status: verified
   estate_record:
     seq:
       - id: location
         type: s2
+        -status: verified
       - id: item_id
         type: u2
+        -status: verified
       - id: record_flags
         type: u2
+        -status: verified
       - id: unused_6
         type: u2
+        -status: verified
       - id: position
         type: vector
+        -status: verified
   state_head:
     seq:
       - id: save_id
         size: 8
+        -status: verified
       - id: frame_count
         type: u4
+        -status: verified
       - id: global_flags
         type: u4
+        -status: verified
       - id: debug_flags
         type: u4
+        -status: verified
       - id: last_caller
         type: u4
+        -status: verified
   table_pointers:
     seq:
       - id: item_info
         type: u4
+        -status: verified
       - id: picture_grids
         type: u4
+        -status: verified
       - id: tile_rules
         type: u4
+        -status: verified
       - id: crop_table
         type: u4
+        -status: verified
       - id: request
         type: u4
+        -status: verified
       - id: picture_codes
         type: u4
+        -status: verified
   event_flags:
     seq:
       - id: words
         type: u4
         repeat: expr
         repeat-expr: 37
+        -status: verified
     instances:
       weekday_mask:
         value: (words[0] >> 11) & 0x7f
@@ -351,16 +432,20 @@ types:
     seq:
       - id: entry_step
         type: u4
+        -status: verified
       - id: entry_sub_step
         type: u4
+        -status: verified
       - id: entry_args
         type: s4
         repeat: expr
         repeat-expr: 5
+        -status: verified
       - id: entry_args_2
         type: s4
         repeat: expr
         repeat-expr: 5
+        -status: verified
       - id: clock
         type: clock
       - id: estate
@@ -369,103 +454,145 @@ types:
     seq:
       - id: year
         type: u2
+        -status: verified
       - id: season
         type: u2
         enum: season
+        -status: verified
       - id: day
         type: u2
+        -status: verified
       - id: weekday
         type: u2
         enum: weekday
+        -status: verified
       - id: hour
         type: s2
+        -status: verified
       - id: minute
         type: s2
+        -status: verified
       - id: elapsed_hours
         type: s2
+        -status: verified
       - id: elapsed_minutes
         type: u2
+        -status: verified
       - id: unused_10
         type: s2
+        -status: verified
       - id: minute_of_day
         type: s2
+        -status: verified
   birthday:
     seq:
       - id: year
         type: s2
+        -status: verified
       - id: season
         type: s2
+        -status: verified
       - id: day
         type: s2
+        -status: verified
       - id: weekday
         type: s2
+        -status: verified
   date:
     seq:
       - id: year
         type: s2
+        -status: verified
       - id: season
         type: s2
+        -status: verified
       - id: day
         type: s2
+        -status: verified
       - id: weekday
         type: s2
         enum: weekday
+        -status: verified
   selection_date:
     seq:
       - id: year
         type: s2
+        -status: verified
       - id: season
         type: s2
+        -status: verified
       - id: day
         type: s2
+        -status: verified
       - id: weekday
         type: s2
         enum: weekday
+        -status: verified
   estate:
     seq:
       - id: utensils
         type: u1
+        -status: verified
       - id: discard_count
         type: u1
+        -status: verified
       - id: house_level
         type: u2
+        -status: verified
       - id: barn_level
         type: u2
+        -status: verified
       - id: coop_level
         type: u2
+        -status: verified
       - id: greenhouse_level
         type: u2
+        -status: verified
       - id: pending_request
         type: u2
         enum: item
+        -status: verified
       - id: stamp_timer
         type: s2
+        -status: verified
       - id: order_timer
         type: s2
+        -status: verified
       - id: shipment_total
         type: s2
+        -status: verified
       - id: lumber_deliveries
         type: s2
+        -status: verified
       - id: farm_name
         type: u2
         repeat: expr
         repeat-expr: 7
+        -status: verified
       - id: pad_26
         size: 6
+        -status: verified
       - id: estate_flags
         type: u4
+        -status: verified
       - id: notices_seen
         type: s4
+        -status: verified
       - id: lumber
         type: u2
+        -status: verified
       - id: fodder
         type: u2
+        -status: verified
       - id: pond_fish
         type: s2
+        -status: verified
       - id: fish_food
         type: u2
+        -status: verified
       - id: chicken_feed
         type: u2
+        -status: verified
       - id: icebox
         type: stored_item
         repeat: expr
@@ -480,26 +607,36 @@ types:
         repeat-expr: 64
       - id: pad_4be
         size: 2
+        -status: verified
       - id: shipped
         type: u2
         repeat: expr
         repeat-expr: 21
+        -status: verified
       - id: shipped_fish
         type: u2
+        -status: verified
       - id: shipped_blue_grass
         type: u2
+        -status: verified
       - id: shipped_red_grass
         type: u2
+        -status: verified
       - id: shipped_green_grass
         type: u2
+        -status: verified
       - id: pad_4f2
         size: 2
+        -status: verified
       - id: shipped_value
         type: s4
+        -status: verified
       - id: earnings
         type: u4
+        -status: verified
       - id: expenses
         type: u4
+        -status: verified
       - id: past_ledgers
         type: ledger
         repeat: expr
@@ -510,36 +647,46 @@ types:
         repeat-expr: 40
       - id: power_berries
         type: s2
+        -status: verified
       - id: event_bits
         type: u2
+        -status: verified
       - id: basket
         type: basket
       - id: barn_feed_bins
         type: u1
         repeat: expr
         repeat-expr: 22
+        -status: verified
       - id: coop_feed_bins
         type: u1
         repeat: expr
         repeat-expr: 10
+        -status: verified
       - id: recipes
         type: recipe
         repeat: expr
         repeat-expr: 80
       - id: status_flags
         type: u4
+        -status: verified
       - id: rucksack_timer
         type: s2
+        -status: verified
       - id: carpenter_order
         type: s2
+        -status: verified
   stored_item:
     seq:
       - id: item_id
         type: u2
+        -status: verified
       - id: modifier
         type: s2
+        -status: verified
       - id: count
         type: s2
+        -status: verified
     instances:
       item:
         enum: item
@@ -556,127 +703,180 @@ types:
     seq:
       - id: earnings
         type: s4
+        -status: verified
       - id: expenses
         type: s4
+        -status: verified
   message:
     seq:
       - id: message
         type: s2
+        -status: verified
       - id: kind
         type: s1
+        -status: verified
       - id: timer
         type: s1
+        -status: verified
   basket:
     seq:
       - id: count
         type: u2
+        -status: verified
       - id: items
         type: u2
         repeat: expr
         repeat-expr: 25
+        -status: verified
       - id: contents_value
         type: s4
+        -status: verified
   recipe:
     seq:
       - id: id
         type: u2
         enum: item
+        -status: verified
       - id: value
         type: s2
+        -status: verified
       - id: options
         type: u2
+        -status: verified
       - id: values
         type: u2
         repeat: expr
         repeat-expr: 8
+        -status: verified
   player:
     seq:
       - id: name
         type: u2
         repeat: expr
         repeat-expr: 7
+        -status: verified
       - id: stamina
         type: s2
+        -status: verified
       - id: max_stamina
         type: s2
+        -status: verified
       - id: fatigue
         type: s2
+        -status: verified
       - id: tool_charge
         type: s2
+        -status: verified
       - id: idle_frames
         type: s2
+        -status: verified
       - id: mode_state
         type: s2
+        -status: verified
       - id: rucksack_level
         type: s2
+        -status: verified
       - id: item_slots
         type: s2
+        -status: verified
       - id: talk_villager
         type: s2
+        -status: verified
       - id: talk_animal
         type: s2
+        -status: verified
       - id: script_running
         type: s2
+        -status: verified
       - id: current_action
         type: s2
+        -status: verified
       - id: woke_at
         type: u2
+        -status: verified
       - id: slept_at
         type: u2
+        -status: verified
       - id: countdown
         type: s2
+        -status: verified
       - id: facing_index
         type: s2
+        -status: verified
       - id: chick_toy
         type: s2
+        -status: verified
       - id: cow_reins
         type: s2
+        -status: verified
       - id: latches
         type: u2
+        -status: verified
       - id: facing
         type: u2
+        -status: verified
       - id: previous_facing
         type: u2
+        -status: verified
       - id: mode
         type: u2
+        -status: verified
       - id: previous_mode
         type: s2
+        -status: verified
       - id: tool_skill
         type: u2
         repeat: expr
         repeat-expr: 5
+        -status: verified
       - id: pad_4a
         size: 2
+        -status: verified
       - id: script_steps
         type: u4
+        -status: verified
       - id: target
         type: u4
+        -status: verified
       - id: target_flags
         type: s4
+        -status: verified
       - id: happiness
         type: s4
+        -status: hypothesized
+        -why: Nothing in the game changes it (E067).
       - id: money
         type: u4
+        -status: verified
       - id: medals
         type: u4
+        -status: verified
       - id: script_held
         type: s4
+        -status: verified
       - id: script_pressed
         type: s4
+        -status: verified
       - id: state_flags
         type: u4
+        -status: verified
       - id: confession_counts
         type: s2
         repeat: expr
         repeat-expr: 6
+        -status: verified
       - id: sound_sequence
         size: 2
+        -status: hypothesized
+        -why: Only a new game reads it, so a loaded save never uses it (E045).
       - id: birthday
         type: s2
         repeat: expr
         repeat-expr: 2
+        -status: verified
       - id: pad_82
         size: 2
+        -status: verified
       - id: held
         type: stored_item
         repeat: expr
@@ -691,61 +891,80 @@ types:
         repeat-expr: 8
       - id: shown
         type: stored_item
+        -status: verified
       - id: pad_f6
         size: 6
+        -status: verified
       - id: place
         type: place
+        -status: verified
       - id: position
         type: saved_position
       - id: velocity
         type: s4
         repeat: expr
         repeat-expr: 3
+        -status: verified
       - id: pad_11c
         size: 4
+        -status: verified
       - id: trail
         type: vector
         repeat: expr
         repeat-expr: 10
+        -status: verified
       - id: slow_trail
         type: vector
         repeat: expr
         repeat-expr: 10
+        -status: verified
       - id: second_sprite
         size: 48
+        -status: verified
       - id: sprite
         size: 48
+        -status: verified
       - id: wedding
         type: wedding
+        -status: verified
       - id: cue
         type: cue
+        -status: verified
       - id: toys
         size: 52
         repeat: expr
         repeat-expr: 5
+        -status: verified
       - id: trail_poses
         type: u2
         repeat: expr
         repeat-expr: 20
+        -status: verified
   field_tile:
     seq:
       - id: value
         type: u2
         enum: item
+        -status: verified
       - id: ground
         type: u2
         enum: item
+        -status: verified
       - id: stage
         type: u1
+        -status: verified
       - id: days_watered
         type: u1
+        -status: verified
       - id: growth_flags
         type: u2
+        -status: verified
   requests:
     seq:
       - id: state
         type: u4
         enum: request_state
+        -status: verified
       - id: items
         type: request
         repeat: expr
@@ -754,28 +973,35 @@ types:
     seq:
       - id: value
         type: s2
+        -status: verified
       - id: args
         type: s2
         repeat: expr
         repeat-expr: 5
+        -status: verified
   runs:
     seq:
       - id: records
         type: u4
         repeat: expr
         repeat-expr: 19
+        -status: verified
       - id: counts
         type: s2
         repeat: expr
         repeat-expr: 19
+        -status: verified
       - id: pad_72
         size: 2
+        -status: verified
   world:
     seq:
       - id: weather
         type: s2
+        -status: verified
       - id: weather_tomorrow
         type: s2
+        -status: verified
       - id: options
         type: settings
       - id: rival_weddings
@@ -786,136 +1012,181 @@ types:
     seq:
       - id: message_type
         type: s2
+        -status: verified
       - id: vibration
         type: s2
+        -status: verified
       - id: stereo
         type: s2
+        -status: verified
       - id: status_latch
         type: s2
+        -status: verified
       - id: unused
         type: s2
         repeat: expr
         repeat-expr: 2
+        -status: verified
   wedding:
     seq:
       - id: date
         type: date
       - id: groom
         type: s2
+        -status: verified
       - id: bride
         type: s2
+        -status: verified
   day_counts:
     seq:
       - id: counters
         type: u1
         repeat: expr
         repeat-expr: 128
+        -status: verified
       - id: counters_2
         type: u1
         repeat: expr
         repeat-expr: 8
+        -status: verified
       - id: values
         type: u1
         repeat: expr
         repeat-expr: 128
+        -status: verified
   sky_tint:
     seq:
       - id: color
         type: s4
         repeat: expr
         repeat-expr: 3
+        -status: verified
       - id: step
         type: s4
         repeat: expr
         repeat-expr: 3
+        -status: verified
       - id: steps_taken
         type: s4
+        -status: verified
       - id: steps_to_take
         type: s4
+        -status: verified
       - id: index
         type: s4
+        -status: verified
   family:
     seq:
       - id: address_mode
         type: u2
+        -status: verified
       - id: child_growth_days
         type: u2
+        -status: verified
       - id: pregnancy_days
         type: u2
+        -status: verified
       - id: wife_requests
         type: u2
+        -status: verified
       - id: pregnancy_ticks
         type: s2
+        -status: verified
       - id: wife_index
         type: s2
+        -status: verified
       - id: wife_villager
         type: s2
+        -status: verified
       - id: wife_ignored_days
         type: s2
+        -status: verified
       - id: child_level
         type: s2
+        -status: verified
       - id: pad_12
         size: 2
+        -status: verified
       - id: child_named
         type: s4
+        -status: verified
       - id: child_name
         type: u2
         repeat: expr
         repeat-expr: 7
+        -status: verified
       - id: selection
         type: selection_date
       - id: pad_32
         size: 2
+        -status: verified
   ending:
     seq:
       - id: route
         type: u2
+        -status: verified
       - id: offers
         type: u1
         repeat: expr
         repeat-expr: 9
+        -status: verified
       - id: pad_b
         size: 1
+        -status: verified
       - id: book_stages
         type: u1
         repeat: expr
         repeat-expr: 10
+        -status: verified
       - id: book_9_visits
         type: u1
         repeat: expr
         repeat-expr: 2
+        -status: verified
   saved_position:
     seq:
       - id: x
         type: s4
+        -status: verified
       - id: y
         type: s4
+        -status: verified
       - id: z
         type: s4
+        -status: verified
       - id: pad
         type: s4
+        -status: verified
   vector:
     seq:
       - id: x
         type: s4
+        -status: verified
       - id: y
         type: s4
+        -status: verified
       - id: z
         type: s4
+        -status: verified
       - id: pad
         type: s4
+        -status: verified
   place:
     seq:
       - id: map
         type: s2
+        -status: verified
       - id: area
         type: s2
+        -status: verified
   cue:
     seq:
       - id: id
         type: s2
+        -status: verified
       - id: phase
         type: s2
+        -status: verified
 enums:
   animal_kind:
     0: none

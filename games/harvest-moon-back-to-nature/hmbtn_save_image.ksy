@@ -2023,7 +2023,9 @@ types:
           Image offset 0x30C0. The horse race shows the value. Verified
           (E020). The game reads all 4 bytes: the race's bets board showed
           65,536 and 70,000 as they are, and 100,000 and 0x01000000 as
-          99,999, its cap (E036).
+          99,999, its cap (E036). After a race the game writes the capped
+          total back through a signed 2-byte value: 100,000 became -31,073
+          (E077).
       - id: script_held
         type: s4
         -status: verified

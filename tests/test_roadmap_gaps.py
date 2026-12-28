@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Its sizes are expressions, which spec-coverage can't lay out. The fields it
 # joins are in hmbtn_save_image.ksy. The Japanese image's spec is derived from
 # that one and gives no statuses, which its doc explains.
-NOT_MEASURED = {"hmbtn_save.ksy", "hmbtn_save_jp.ksy", "hmbtn_save_jp_image.ksy"}
+NOT_MEASURED = {"hmbtn_save.ksy", "hmbtn_save_jp.ksy"}
 SPECS = [p for p in sorted((ROOT / "games").glob("*/*.ksy")) if p.name not in NOT_MEASURED]
 
 

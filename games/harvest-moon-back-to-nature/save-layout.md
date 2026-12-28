@@ -119,7 +119,7 @@ When the game saves with "Make diary entry and then sleep", it sleeps first, so 
 | Field | Image offset | Save offset | Size | RAM address | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | Money | 0x30BC | 0x339E | 4 | 0x80071A5C | Verified; the farm status screen shows at most 9,999,999 | [E009](evidence-log.md#e009-load-edited-saves-to-test-the-checksum), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
-| Medals | 0x30C0 | 0x33A2 | 4 | 0x80071A60 | Verified: the horse race's bets board shows the value, at most 99,999, and reads all 4 bytes | [E036](evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves) |
+| Medals | 0x30C0 | 0x33A2 | 4 | 0x80071A60 | Verified: the horse race's bets board shows the value, at most 99,999, and reads all 4 bytes. After a race, the game writes the total back as a signed 2-byte value, so 100,000 became −31,073 ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)) | [E036](evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes), [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E020](evidence-log.md#e020-talk-to-the-girls-and-read-the-medals-on-edited-saves) |
 | This month's earnings | 0x285C | 0x2B2D | 4 | 0x800711FC | Verified, with all 4 bytes: the shipper raised it past 9,999,999, the most the earnings page shows | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields), [E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes), [E036](evidence-log.md#e036-read-the-medals-the-shipped-value-and-the-past-ledgers-past-3-bytes) |
 | This month's expenses | 0x2860 | 0x2B31 | 4 | 0x80071200 | Verified: rose by a chicken's price, and the earnings page shows it, 70,000 in full, and reads the top byte: 0x01000000 showed the page's cap | [E057](evidence-log.md#e057-sleep-with-a-build-due-a-notice-due-the-greenhouse-at-0-and-the-barns-bins-and-load-a-carpenter-order-and-the-estate-flags), [E035](evidence-log.md#e035-test-the-sizes-the-affection-thresholds-and-the-name-codes), [E017](evidence-log.md#e017-buy-a-chicken), [E030](evidence-log.md#e030-load-a-save-with-the-status-pages-fields-the-clock-and-the-position-edited) |
 | Lumber | 0x2398 | 0x265F | 2 | 0x80070D38 | Verified | [E014](evidence-log.md#e014-save-test-values-written-to-ram), [E015](evidence-log.md#e015-load-edited-saves-to-confirm-the-basic-fields) |
@@ -721,10 +721,13 @@ The Japanese release, SLPS-02489, saves the same fields in the same order, but i
 These parts differ:
 
 - **Names.** Each name is 7 values of 2 bytes, up to 6 characters and the 0xFFFF end mark, instead of 9. The image holds 51 names: one in each of the 13 chicken records, the 20 cow and sheep records, the dog, the horse, the 6 farm actions, and the 7 harvest sprites, and the farm's, the player's, and the child's. Each one moves everything after it up by 4 bytes, 0xCC bytes in all. A chicken's record takes 0xB0 bytes, a cow's or sheep's 0xB4, the dog's and the horse's 0xEC, a farm action 0xAC, and a harvest sprite's 0xF4.
-- **Name codes.** The codes follow the kana table of the name entry screen, from 0 for あ, 1 for い, and 5 for か. The same codes are letters in the North American release.
+- **Name codes.** The codes follow the kana table of the name entry screen; see [Japanese name codes](#japanese-name-codes). The same codes are letters in the North American release.
 - **Filename.** `BISLPS-02489-FARM0` for the first diary.
 - **Title.** "牧場物語　日記", the diary's number, the year, the season, and the day. The North American title leaves out the day.
 - **Slot record.** It takes 0x34 bytes instead of 0x3C.
+- **Birthdays on the status pages.** The lists show the birthday's day value plus 1 for every animal. The North American lists add the 1 only for sheep, so a chicken or cow with day 5 shows 6 in Japan and 5 in North America ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)).
+- **Fish marks on the status pages.** Each mark has its own place, so bits 2 and 7 of the estate flags drew the first and the last of the six places. The North American page draws the marks that are set side by side ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)).
+- **The shipping basket at night.** If the farmer owns the basket, estate flag bit 11, and it isn't set down anywhere, the night sets it down on the farm at X −5000, Z 2300. The North American night does so only if the basket is in the farmer's arms ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)).
 
 | Save offset | Size | Field of the Japanese slot record |
 | --- | --- | --- |
@@ -769,9 +772,37 @@ The save image is split into chunks in the same way, and its regions are:
 
 On the original edition, each RAM address is 0xDB0 lower, except for the runs: run 16 is at 0x80052204, and run 18 at 0x800523E4. The villagers' live records start at 0x800772B4 on Rev 1, 0x1D4 bytes each as in the North American release.
 
+The bytes from image offset 0x62AC to 0x7C83 aren't used: the game loaded a save with junk in all of them, and the next save held zeros.
+
 To find a field in a Japanese save, take its North American image offset and subtract 4 for each name that ends before it. For example, money is at 0x30BC in the North American image, after 43 of the names, so it's at 0x3010. Inside a record, a field after the name is 4 bytes closer to the record's start: a chicken's hearts are at byte 0x12 instead of 0x16.
 
-Status: verified for the regions, the slot record's fields, the checksums, money, the names, and the fields that a converted save showed on the status pages. A North American save converted this way loaded in the Japanese game with its date, money, chicken, harvest sprites' hearts, and expenses. That each other field keeps its values and meaning is hypothesized, from the code that the two releases share.
+Status: verified for the same fields as in the North American release. The edited saves of its experiments, converted to this layout, were loaded on Rev 1 and slept with. Every field was loaded, changed, and saved as on the North American release, but for random values and RAM addresses. The status pages, stores, kitchen, options, farm buildings, and horse race also showed and changed the same values ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)). Some fields act in moments that weren't played on the Japanese release, such as the library's bookshelves, a carpenter's order, and the ending. For those, the load and the save were tested, and the meaning comes from the North American experiments. The same three kinds of field stay hypothesized: the untested bits of the animals' and sprites' flags, the player's happiness value, and the sound sequence. [`hmbtn_save_jp_image.ksy`](hmbtn_save_jp_image.ksy) gives each field's status.
+
+### Japanese name codes
+
+The farm status pages draw the codes as follows ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)):
+
+| Codes | Characters |
+| --- | --- |
+| 0 to 45 | The hiragana from あ to ん, in the usual order, with を at 44 |
+| 46 to 70 | が to ど in the order of their rows, then ば to ぼ from 61 and ぱ to ぽ from 66 |
+| 71 to 79 | ぁ, ぃ, ぅ, ぇ, ぉ, ゃ, ゅ, ょ, and っ |
+| 80 to 125 | The katakana from ア to ン, in the same order |
+| 126 to 150 | ガ to ド, バ to ボ, and パ to ポ, in the same order |
+| 151 | ヴ |
+| 152 to 160 | ァ, ィ, ゥ, ェ, ォ, ャ, ュ, ョ, and ッ |
+| 161 to 186 | The capital letters A to Z |
+| 187 to 196 | The digits 0 to 9 |
+| 197 to 203 | 。, 、, ー, 「, 」, ?, and ! |
+| 204 to 210 | …, ・, :, +, −, (, and ) |
+| 211 to 215 | ○, ×, △, □, and / |
+| 216 to 221 | ▼, ▲, a filled heart, an outlined heart, ~, and _ |
+| 222 to 235 | More symbols, among them a paw print, a horseshoe, a fish, &, ★, ☆, arrows, and a crown |
+| 236 to 241 | The digits 1 to 6 in boxes |
+| 242 to 275, and probably on | Kanji, from 愛 and 悪: the game's text font goes on |
+| 0xFFD | A space |
+
+Status: verified for 0 to 275 and 0xFFD. A sprite's name with the code 0x7FFF hung the game.
 
 ### PocketStation file
 
@@ -806,11 +837,13 @@ Status: verified on an ordinary card, with the game's check for a PocketStation 
 Every byte of the save image has a field in the spec, and 31,691 of its 31,877 bytes, 99.4 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
-- What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds, and whether each field of the Japanese save that E075 didn't test keeps its values there.
+- What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds.
+- Whether the library's bookshelves, a carpenter's order, the wife's form of address, and the ending act on a [Japanese save](#japanese-release) as they do on a North American one.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-28, still version 8:** verifies the fields of the [Japanese release](#japanese-release), and adds its [name codes](#japanese-name-codes) and three things that it does differently. Corrects the medals: a race writes them back as a signed 2-byte value on both releases ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)).
 - **2026-12-27, still version 8:** adds the Japanese release's [PocketStation file](#pocketstation-file), and what sets bit 5 of a harvest sprite's flags ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)).
 - **2026-12-27, still version 8:** adds the layout of the [Japanese release](#japanese-release), whose names are 4 bytes shorter and whose combined checksum is at 0x230 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Two specs describe it. The North American layout and its specs are unchanged.
 - **Version 8, 2026-12-27:** corrects the player's six day counts: they are what the farmer can confess at the church, not scores that the ending ranks. The spec renames `day_counts` to `confession_counts`, and all six are verified, as is event flag 0x76, a confession made today ([E074](evidence-log.md#e074-litter-give-a-hated-gift-hit-a-chicken-and-confess-at-the-church)).

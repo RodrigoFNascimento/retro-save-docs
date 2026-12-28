@@ -15,9 +15,9 @@ class HmbtnSaveJpImage(KaitaiStruct):
     the save with hmbtn_save_jp first.
     
     The fields are the North American release's, in the same order, with names
-    of 7 values instead of 9. The regions, the names, money, and the fields that
-    a converted save showed are verified (E075). That every other field keeps
-    its meaning is hypothesized, so this spec gives no status of its own. Read
+    of 7 values instead of 9 (E075). Each -status is the Japanese release's: the
+    same edited saves, loaded and slept with on both releases, left every field
+    in the same state, but for random values and RAM addresses (E077). Read
     what each field does in hmbtn_save_image, whose offsets don't apply here.
     """
 

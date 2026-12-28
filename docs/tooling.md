@@ -387,6 +387,8 @@ To find how another release's save differs, run the save routines of both releas
 1. Replace the calls into the BIOS, such as `memset`, with your own code, because the BIOS isn't there.
 1. Call the routine that packs the save, and look up each word of its output to find the RAM it came from. Do the known release first: its result must match the layout you have.
 
+To verify the other release's fields, replay the edited saves that you already have instead of planning new ones. Convert each to the other layout, load it on both releases, do the same thing on both, such as sleeping with a diary entry, and compare every field of the RAM and of the new save by name. Write the same value in the BIOS's random seed before the step. Then run a few saves on each release with a second seed: a field that differs between the seeds on one release is random or live, and one that differs only between the releases is a real difference. For Harvest Moon, a load and a night took about 18 seconds a save with four copies of PCSX-Redux running, each with its own folder and web port. The 151 saves found one difference in how the night works ([E077](../games/harvest-moon-back-to-nature/evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)). Give each run a timeout on the frame counter, because a save can hang the game: without one, half of a batch stood still until someone looked.
+
 The Japanese release confirms with Circle and cancels with X, the reverse of the North American one, and boots in PCSX-Redux with the BIOS SCPH101.
 
 ### Snapshot RAM
@@ -651,7 +653,7 @@ Test each spec in `tests/` by parsing synthetic bytes through its parser. A fiel
 
 ### Derive the Japanese spec
 
-`japanese-spec` writes [`hmbtn_save_jp_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_jp_image.ksy) from `hmbtn_save_image.ksy`: it shortens each name from 9 values to 7, and takes the difference off every size that holds a name. The Japanese save differs in nothing else ([E075](../games/harvest-moon-back-to-nature/evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). It leaves out the docs and statuses, which describe the North American release, so `spec-coverage` reports no statuses for it. Run it after you change the North American spec, and then `compile-specs`:
+`japanese-spec` writes [`hmbtn_save_jp_image.ksy`](../games/harvest-moon-back-to-nature/hmbtn_save_jp_image.ksy) from `hmbtn_save_image.ksy`: it shortens each name from 9 values to 7, and takes the difference off every size that holds a name. The Japanese save differs in nothing else ([E075](../games/harvest-moon-back-to-nature/evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). It keeps the statuses, which [E077](../games/harvest-moon-back-to-nature/evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release) confirmed for the Japanese release, and leaves out the docs, whose offsets and values describe the North American one. Run it after you change the North American spec, and then `compile-specs`:
 
 ```powershell
 uv run japanese-spec
