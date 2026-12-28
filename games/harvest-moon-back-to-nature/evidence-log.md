@@ -24,6 +24,57 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E079: Set the event flags by the acts that set them
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and card copy `e057-d-day`. Two cards were made from it: `e079-a-sunny`, on "5 Thu" of Spring with today's and tomorrow's weather 0, and flag 0x12 set instead of 0x13, and `e079-b-kitchen`, the same with house level 1 and every kitchen utensil. The disc's event scripts and triggers, as [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists them, and the decompilation's names for the flags, read in the clone that E075 cites.
+- **Change:** each test started from the loaded card. A Lua handler logged each change of the 1,184 flags on the frame that it happened. The test then wrote its conditions into RAM, such as the date, a friendship value, or a tool in the farmer's hands, and played the act: a night, a catch, a dish, a delivery, or a visit. Each act that set a flag was repeated with one condition missing, or with the flag already set. In particular:
+  - 40 nights or more, for the date, the weather, the weddings, the buildings, and the family.
+  - For a catch or a find in the mine, the weights of the place's table in RAM were set so that the entry under test came up. The char's own spot wasn't reached, so its entry was put in the lake cave's table.
+  - Events were started by meeting their triggers, or, where that failed, by writing a request for the event. The second way shows what the event sets, not what starts it.
+- **Bytes changed:** in the cards, the fields above and the checksums. Everything else was written to RAM.
+- **Results for the night:**
+  - The night set 0x03 at the bed, 0x0A while the farmer slept, 0x47 during the night's update, and 0xA0 when it settled the shipment. The morning cleared 0x0A and 0xA0. Flag 0x09 was set and cleared within the scene at the bed. "Make diary entry and then sleep" also set 0x48, which was clear again when the save screen showed. Sleeping without an entry didn't set it.
+  - All 7 weekdays, 4 seasons, and 30 days set their own flag. Tomorrow's weather 2, 3, and 4 gave 0x14, 0x15, and 0x16 in the morning. Weather 2 drew snow. With 3 and 4, the farmer couldn't leave the house.
+  - 0x73 was set by a night after a day of weather 3, and by no other.
+  - 0x2B was set on 14 mornings, and today's weather was then 0: Spring 1, 8, 18, and 22, Summer 1, 7, 12, 20, and 24, Fall 3, 9, and 21, and Winter 10 and 24. The same days of other seasons left it clear, and so did Winter 30.
+  - Each of the five rival couples, alone and up to four at once, set its flags at 0x21 and 0x26 on its wedding's date. A date one day later set none. No wedding set 0x2C.
+  - A finished build set the next flag and its level: with 0x3A set, 0x3B and house level 1; with 0x3B, 0x3C and barn level 1; with 0x3C, 0x3D and house level 2; with 0x3D, 0x39, 0x3E, and greenhouse level 1. With the build's timer at 1, nothing.
+  - Affection of exactly 10,000 or 15,000 with the wife set 0x4D and 0xAF, and added 1 to her requests; 15,001 and 20,000 didn't, nor did the threshold on a morning with a dated event. The morning cleared 0x4B and 0x4C, but not 0x4A. 0x98 was set on the wife's birthday, and not when it was a day later. A child's growth from 119 to 120 days cleared 0x51 and set 0x52; from 118, it didn't.
+  - After fatigue 100, the farmer collapsed and woke at 12:00. That morning set 0xAD, and cleared it as its message showed. Nights that ended at 6:00 didn't. Flag 0x49 wasn't set.
+- **Results for the day:**
+  - 0x07 was set as a turnip or a fish landed in the shipping bin, and cleared 48 frames later. One thrown elsewhere didn't set it. At 17:00 on the farm, 0xA0 was set as the shipment was collected, and at 18:00, 0x40. 0x3F was set at noon at the beach, and not on the farm.
+  - 0x71 was set by opening the toolbox, and 0x70 by opening the refrigerator. The cabinet set neither.
+  - 0x45 was set by putting lumber, item 0x3F or 0x13D, in the fireplace of the house at level 2 in winter, which also raised the count of lumber deliveries from 0 to 1. A turnip didn't, nor did lumber in spring.
+  - Entering the mine on the lake's island set 0x63. Reaching the fifth floor of the mine behind the waterfall, place 0x48, set 0x64; the floors before and after it didn't. A hole in the floor set 0x44, which cleared on arrival. The ladder out set 0x43 in the lake's mine and 0x42 in the waterfall's, and both cleared on arrival outside.
+  - Digging set 0x60 with a recipe, item 0x63, and 0x62 with a power berry in the lake's mine, and 0x61 with a power berry in the waterfall's. With its flag set, each gave nothing. A coin set no flag.
+  - Fishing set the flags in this table. With its flag set, each entry gave nothing. The six fish also set the bit of the estate flags that their mark on the status page reads:
+
+    | Flag | Catch | Condition seen |
+    | --- | --- | --- |
+    | 0x53 | Power berry | The sea, in winter |
+    | 0x54 | Carp, estate bit 2 | The mountain lake, with 0x55 to 0x59 all set. With any one clear, no |
+    | 0x55 | Char, estate bit 3 | 0x5B to 0x5D all set. With any one clear, no |
+    | 0x56 | Catfish, estate bit 4 | The lake cave |
+    | 0x57 | Squid, estate bit 5 | The sea in summer, with 0x5E set. With it clear, no |
+    | 0x58 | Angler, estate bit 6 | The sea at 7:00. At 8:00, no |
+    | 0x59 | Sea bream, estate bit 7 | The sea, with 0x5F set. With it clear, no |
+    | 0x5A | A recipe for fries | The sea, in spring |
+
+  - 0x5E was set by throwing a small fish into the sea at the beach, place 0x2C. A medium fish, a large fish, and a turnip didn't set it, and neither did a small fish in the mountain lake. The decompilation's name, which speaks of the pond, misled the earlier table.
+  - Cooking a dish through "Try a slight variation" and rewriting its recipe set 0x5B for sashimi, 0x5C for grilled fish, and 0x5D for sushi. A salad set none, and cooking the same sashimi again from the recipe set none.
+  - The inn's phone, on a Saturday, with one of the ending's offers 0 to 8 accepted, state 2, sold that offer's item, set its flag from 0x67 to 0x6F, and made the state 3. The prices were 3,000 G, 2,500, 2,000, 2,500, 1,000, 1,500, 5,000, 5,000, and 5,000, and 10 for the call. With 0 G, with state 1, and on a Thursday, nothing was sold.
+  - Leaving the house at 8:00 with one of 0x67 to 0x6E set started events 290 to 297, which added that utensil's bit, 0x1 to 0x80, and cleared the flag. With 0x6F set, event 298 gave a power berry. With none set, no delivery came.
+- **Results for the events:**
+  - Every event that ran set 0x02 and 0x03, and events outside the house 0x05 and 0xB0, and cleared them at its end.
+  - These events started from their triggers and set their done flags: 8, 12, 15, 18, 20, 23, 26 to 29, 35, 46, 100, 104, 105, 128, 138 to 140, 160, 164, 170, 179, 198, 282, and 306. Event 46 came on Winter 30, and 306 on the morning that the year changed. Events 9, 19, 288, 430, and 442 ran from their triggers and left their done flags clear. The trigger of event 137 was met, but event 140 played in its place.
+  - These were started by request, and set their done flags too: 11, 30, 67 to 72, 148, 151, 154, 180, 197, 279, 289, and 438. Event 146 couldn't be started.
+  - These story flags were set: 0xC9 by event 35, 0xCB by 128, 0xCD by 140, 0xD0 by 179, 0xD6 by 268, 0xD7 by 279, 0xDB by 67 and 68, 0xDD by 70, 0xDE by 71, 0xDF by 72, and 0xFA by 69. Event 289 cleared 0xD9. All of them agree with the scripts.
+  - A gift to a villager at home, with friendship 100 and house level 1, gave a recipe and set its flag: 0xE9 for villager 2, 0xEB for 6, 0xEC for 8, 0xEE for 12, 0xF0 for 18, 0xF2 for 23, 0xF3 for 24, 0xF7 for 28, and 0xF8 for 31. For villagers 6 and 23, Sasha's friendship counted instead of their own. With friendship 99, with house level 0, with the flag set, or without a gift, no recipe came.
+- **Not reached:** ordinary talk didn't set 0x46, and no villager stood at a counter in the tries. The recipes of villagers 4, 10, 15, 22, 25, 26, and 32 weren't given in the tries. No code was found that sets 0x65, and no caller of the code that sets 0x2C.
+- **Conclusion:** the flags named under "Results" mean what the act that sets them shows (status: verified, on the North American release). Flag 0x5E records a small fish thrown into the sea, not the pond, 0x70 and 0x71 the opened refrigerator and toolbox, and 0x45 lumber put in the fireplace. The flags that no act set stay hypothesized, each with its reason in the write-up.
+
 ## E078: Play the bookshelves, the blacksmith's order, the wife's question, and the ending on the Japanese release
 
 - **Date:** 2026-12-28

@@ -561,6 +561,10 @@ The address at RAM 0x8017AF84 is the script's next command. It can go to 0 when 
 
 The `Speed` of the sound unit in `pcsx.json` sets how fast the game runs. Change it with the emulator stopped, and put it back to 1 when you finish. Speed 16 gave the same results as speed 4, and a card of 7 chests took 30 to 40 seconds instead of 55. At that speed, the list of saves can lose a press of DOWN, which loads another save: that is why the money is checked.
 
+A high `Speed` doesn't help while the emulator interprets the game's code. PCSX-Redux saves the choice that `-interpreter` makes, as `"Dynarec": false` in `pcsx.json`, and keeps it for later runs without the option. Setting it back to `true`, with the emulator stopped, raised Harvest Moon from about 110 to about 632 frames a second ([E079](../games/harvest-moon-back-to-nature/evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them)).
+
+To learn what sets a flag, log every change of the flag block on the frame that it happens, from a Lua handler that runs on each frame, and then play the act. One log shows flags that a comparison before and after misses, because the game clears them again within a second. For an act that depends on chance, such as a catch, write the weights of the game's table in RAM so that the entry you want comes up, instead of trying until it does. Before you test on a farm full of events, set the done flags of all events in RAM, or an event starts in the middle of the test ([E079](../games/harvest-moon-back-to-nature/evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them)).
+
 A person who walks about moves on before the script reads the position at speed 16. Use speed 1 or 2 for those.
 
 Before you guess at the party for an event that freezes, list the people who act in it, and give the party those characters. An event can also wait for the animation of a person who is off the screen: start the hero near the people who act.

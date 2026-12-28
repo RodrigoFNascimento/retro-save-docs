@@ -1161,8 +1161,8 @@ class HmbtnSaveImage(KaitaiStruct):
 
         @property
         def dated_event_today(self):
-            """Flag 0x2B, set on a day with a dated event, in the decompilation.
-            It was set on the 1st of Spring (E022). Hypothesized.
+            """Flag 0x2B, set on the 14 days of the year with a dated event.
+            Verified (E022, E079).
             """
             if hasattr(self, '_m_dated_event_today'):
                 return self._m_dated_event_today
@@ -1173,8 +1173,7 @@ class HmbtnSaveImage(KaitaiStruct):
         @property
         def day_mask(self):
             """Flags 0x78 to 0x95, one for each day of the season from the 1st.
-            The game sets only today's. Verified for the 1st, 3rd to 5th, 11th,
-            and 21st (E021, E022).
+            The game sets only today's. Verified for all 30 (E021, E022, E079).
             """
             if hasattr(self, '_m_day_mask'):
                 return self._m_day_mask
@@ -1208,8 +1207,8 @@ class HmbtnSaveImage(KaitaiStruct):
         @property
         def season_mask(self):
             """Flags 0x17 to 0x1A, one for each season from Spring. The game sets
-            only this season's. Verified for Spring, Fall, and Winter (E021,
-            E022).
+            only this season's. Verified for all four (E021, E022,
+            E079).
             """
             if hasattr(self, '_m_season_mask'):
                 return self._m_season_mask
@@ -1219,8 +1218,8 @@ class HmbtnSaveImage(KaitaiStruct):
 
         @property
         def single(self):
-            """Flag 0x1B, set while the player isn't married, in the
-            decompilation. Set in every save seen. Hypothesized.
+            """Flag 0x1B, set while the player isn't married. The player's wedding
+            clears it. Verified (E048, E072).
             """
             if hasattr(self, '_m_single'):
                 return self._m_single
@@ -1233,7 +1232,8 @@ class HmbtnSaveImage(KaitaiStruct):
             """Flags 0x12 to 0x16, one for each kind of weather: sunny, rain, and,
             in the decompilation, snow, storm, and blizzard. The game sets only
             the flag of today's weather value, at image offset 0x6088. Verified
-            for values 0 and 1 (E021); their names are hypothesized.
+            for all five (E021, E079). Storm and blizzard are the
+            decompilation's names.
             """
             if hasattr(self, '_m_weather_mask'):
                 return self._m_weather_mask
@@ -1244,8 +1244,7 @@ class HmbtnSaveImage(KaitaiStruct):
         @property
         def weekday_mask(self):
             """Flags 0x0B to 0x11, one for each weekday from Sunday. The game sets
-            only today's. Verified for Sunday, Tuesday, Wednesday, Thursday, and
-            Saturday (E021, E022).
+            only today's. Verified for all seven (E021, E022, E079).
             """
             if hasattr(self, '_m_weekday_mask'):
                 return self._m_weekday_mask
