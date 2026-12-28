@@ -307,6 +307,8 @@ Take a long `x:` value from a card, with `card-fields show` or a short script, i
 
 To bring the farmer to an animal, edit the card to put the animal on the farm near the house's door, with its place area 1 and a position, as E052 did with a chicken, and run [`route animal`](#record-and-walk-routes). In the barn, the troughs blocked a walk by hand through ten screenshots without reaching the cow, and on the farm a script reached it at once ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
 
+To give a villager something, write the farmer's position 250 units from the villager, facing it, and press X. A villager's live record holds its position at byte 0x30, but while flag bit 11 is set, an event has placed it, and it stands at the position at byte 0x60 and answers from the event. In the church, four tries beside byte 0x30's position only threw the item on the floor. Leaving the area and coming back ended the event, and the next press reached him ([E074](../games/harvest-moon-back-to-nature/evidence-log.md#e074-litter-give-a-hated-gift-hit-a-chicken-and-confess-at-the-church)).
+
 On a sunny morning on the farm, a villager can bring a gift: the event stops the farmer's walk, and the gift ends up in his hands, where it keeps X from acting on anything else. Page through the event, and put the gift away with R2, before you test what X does ([E072](../games/harvest-moon-back-to-nature/evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)).
 
 ### Build a card of edited saves

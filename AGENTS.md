@@ -27,6 +27,7 @@ The goal for each game is to understand its save completely. The roadmap is a pl
 
 - Every documented field needs an evidence log entry from this project's own experiments, or a cited source.
 - Never state an offset, size, or value from memory. Your training data may hold offsets that are wrong or belong to another release. Propose them only as hypotheses to test.
+- A decompilation's names are its authors' guesses. Before you describe a field by one, read the text that its code shows and find where in the game it starts. Six counters that a "result screen" ranks were documented as the ending's scores, and they are what the farmer confesses at the church: the names of the screen's texts said so.
 - Mark each field verified, hypothesized, or unknown, as [the methodology](docs/methodology.md) defines them.
 - Record which release of the game each experiment used.
 - When a source can't be opened, say so, and don't present its contents as confirmed.
