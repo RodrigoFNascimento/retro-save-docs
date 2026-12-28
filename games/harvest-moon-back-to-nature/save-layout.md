@@ -913,7 +913,7 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 
 - What the [event flags](#event-flags) 0x04, 0x2C, 0x4A, 0x65, 0x9B, and 0x9C mean. Nothing that normal play reaches was found to set them, so no experiment can show it.
 - What some of the [item IDs](#item-ids) from 0x142 are for: no store, and no save seen, holds one.
-- Releases other than the North American and Japanese ones.
+- The European releases, SLES-02781 and its Rev 1, and the North American trade demo, SLUS-81115, which no experiment used. [Versions](README.md#versions) lists them.
 
 ## Changes
 

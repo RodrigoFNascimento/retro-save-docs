@@ -20,6 +20,16 @@ Record the release each experiment uses. Regional releases may differ.
 | Japan, original edition | SLPS-02489 | [Disc 27060](https://redump.info/disc/27060) | E075, E076, E087 |
 | Japan, Rev 1, PlayStation the Best | SLPS-91218 on the disc, SLPS-02489 in its files | [Disc 27755](https://redump.info/disc/27755) | E075 to E078, E081, E083, E087 |
 
+Redump lists three more discs of this game, read on 2026-12-28. No experiment used them, so whether their saves have the same layout is unknown:
+
+| Release | Serial | Redump entry | CRC-32 |
+| --- | --- | --- | --- |
+| Europe, original edition, in English and German | SLES-02781 | [Disc 6090](https://redump.info/disc/6090) | `72be1889` |
+| Europe, Rev 1, in English and German | SLES-02781 | [Disc 6198](https://redump.info/disc/6198) | `1f5a3a82` |
+| North America, trade demo | SLUS-81115 | [Disc 47887](https://redump.info/disc/47887) | `ca3e522d` |
+
+The Japanese *Harvest Moon for Girl*, SLPS-03087, has its own title and serial, and this folder doesn't cover it.
+
 The two Japanese revisions save in one layout, which differs from the North American one; see [Japanese release](save-layout.md#japanese-release). Both boot `SLPS_024.89`, so only the checksums tell them apart: CRC-32 `cd28eebb` for the original edition, and `7cc9fb3e` for Rev 1. Both images match their Redump entries' size, sector count, CRC-32, MD5, and SHA-1 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)).
 
 The North American disc image used in every experiment matches its Redump entry exactly ([E006](evidence-log.md#e006-identify-the-disc)):
