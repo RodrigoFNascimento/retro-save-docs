@@ -363,7 +363,7 @@ def test_reads_the_estate_and_player_fields_shown_on_screen(image):
     parsed = Image.from_bytes(bytes(image))
     clock, estate, player = parsed.clock_and_farm.clock, parsed.clock_and_farm.estate, parsed.player
     assert (clock.hour, clock.minute) == (16, 30)
-    assert (estate.discard_count, estate.barn_level, estate.coop_level) == (7, 1, 1)
+    assert (estate.animals_died, estate.barn_level, estate.coop_level) == (7, 1, 1)
     assert estate.shipped_value == 1234 and estate.power_berries == 3
     assert (estate.past_ledgers[0].earnings, estate.past_ledgers[0].expenses) == (6000, 1000)
     assert estate.coop_feed_bins[9] == 1 and estate.recipes[79].id == 3

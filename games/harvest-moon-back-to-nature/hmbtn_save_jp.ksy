@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_jp
-  title: Harvest Moon - Back to Nature save (SLPS-02489), version 8
+  title: Harvest Moon - Back to Nature save (SLPS-02489), version 9
   license: CC0-1.0
   ks-version: '0.11'
   endian: le

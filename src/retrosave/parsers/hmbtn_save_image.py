@@ -978,7 +978,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
         def _read(self):
             self.utensils = self._io.read_u1()
-            self.discard_count = self._io.read_u1()
+            self.animals_died = self._io.read_u1()
             self.house_level = self._io.read_u2le()
             self.barn_level = self._io.read_u2le()
             self.coop_level = self._io.read_u2le()
@@ -1050,7 +1050,7 @@ class HmbtnSaveImage(KaitaiStruct):
 
             self.status_flags = self._io.read_u4le()
             self.rucksack_timer = self._io.read_s2le()
-            self.carpenter_order = self._io.read_s2le()
+            self.blacksmith_order = self._io.read_s2le()
 
 
         def _fetch_instances(self):

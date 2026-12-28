@@ -24,6 +24,43 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E078: Play the bookshelves, the blacksmith's order, the wife's question, and the ending on the Japanese release
+
+- **Date:** 2026-12-28
+- **Release:** Japan, SLPS-02489, Rev 1 (CRC-32 `7cc9fb3e`, identified in E075), and North America, SLUS-01115 (identified in E006), for comparison
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and the edited cards of E057, E069, and E071, each converted to the Japanese layout as in E077. The decompilation's `event/event_commands.c`, `event/milestones.c`, `event/cue_history.c`, `menu/photo_album.c`, `menu/shop_dialogues.c`, and `animals/animals.c`, read in the clone that E075 cites. In these:
+  - The ending's route is the married bride's slot, or else the first of these that holds: 10 for a "discard count" of 10 or more, 12 when no villager but the girls reaches friendship 50, 13 for 10 shipped items or fewer, 14 for less than 6% of the field without weeds, stones, wood, or bare soil, 15 when no girl reaches affection 500, and 16 for a dog's affection under 6. Otherwise, it's 5 plus the slot of the girl with the most affection.
+  - The "discard count" goes up by 1 for each animal record with the flag for a dead animal, when the game clears it.
+  - The shelves' rules also read event flags 0x63 to 0x66, 0x13D, and 0x143, and whether the pond holds 10 fish.
+  - Event flag 0x37 is set with the order's timer, and only the schedule of villager 4, Saibara, reads it. The event data on the disc doesn't name it.
+- **Change:** on both releases, the same steps, with the same values written:
+  - The wife's name for the player: `e069-a-address`, with each of the three answers to Karen's question. After an answer, a script also wrote another value to the address mode in RAM before her next line.
+  - The library: `e069-c-library`, with one read at each of the ten shelves. Then a script wrote each stage in turn to each shelf's byte in RAM and read the shelf, 63 reads, with shelf 6 in all four seasons. Then 26 more reads with event flag 0x63, 0x64, 0x65, 0x66, 0x13D, or 0x143 set, 9 or 10 fish in the pond, and Mary's affection at 0, 54,999, 55,000, or 60,000.
+  - The order: `e057-d-day`, whose order at image offset 0x305E is 0x07, the copper hoe. The "Level" page was read with that order and with ten others in RAM. The day was set to Friday, and the farmer talked to Saibara in the smithy with the orders 0, 0x02, 0x07, 0x0D, 0x13, 0x19, 0xF7, 0xF8, 0xF9, 0x13F, 0x140, and 0x141, and with event flag 0x37 and the order timer both set and clear.
+  - Four cards from `e057-d-day` on "6 Fri": `e078-a-order-waiting`, flag 0x37 set and the order timer 2, and `e078-b-order-ready`, both clear, to walk to the smithy at 12:30. `e078-e-order-2`, `e078-c-order-1`, and `e078-d-order-0`, flag 0x37 set and the timer 2, 1, and 0, to sleep one night.
+  - The ending: `e069-d-ending` and `e069-e-ending-ann`, then six cards from the first: `e078-r10`, discard count 10; `e078-r12`, every villager's friendship below 50; `e078-r14`, one villager's friendship 100 and 40 items shipped; `e078-r15`, also 131 tilled tiles; `e078-r16`, also Elli's affection 900 and the dog's 2; and `e078-r7`, the same with the dog's 100. On each, the farmer slept without a diary entry on the last night of year 2.
+  - The dead chicken: `e071-c-died`, and X through the event that follows the load.
+- **Bytes changed:** in each card, the fields above and the checksums.
+- **Results:** every stored value was the same on both releases in every step below.
+  - The three answers set the address mode to 0, 1, and 2, and the mode was the same the next morning. The North American answers are "Dear", "Honey", and "Darling". The Japanese ones are 呼びすて, his name without a title, あなた, and ダーリン. Karen's next line used the name of the stored mode, also when the script had changed it after the answer: the player's name for 0, "Honey" or あなた for 1, and "Darling" or ダーリン for 2.
+  - The first ten reads moved the stages from 0, 2, 1, 2, 1, 3, 3, 4, 2, and 1 to 1, 1, 1, 1, 2, 4, 3, 5, 3, and 5, as in E069. In all 89 later reads, both releases showed the same book and stored the same stage:
+
+    | Shelf | New stage |
+    | --- | --- |
+    | 0, 1, 2 | 1. With flag 0x64, 0x63, or 0x65 set, in that order of shelves, 1 became 2, and 2 became 1 |
+    | 3 | 1. With 10 fish in the pond, 1 became 2, and 2 became 1; with 9 fish, it stayed 1. With flag 0x66 set, 1 became 2, then 3, 4, 5, and 3 again |
+    | 4, 5, 7, 8 | The next one, up to 2, 5, 7, and 3, and then 1 |
+    | 6 | In Spring and Fall, unchanged, but 0 became 1. In Summer and Winter, 1 became 3, 3 became 4, and 2 and 4 became 1 |
+    | 9 | With neither flag and Mary's affection at 0 or 54,999, 1 became 2, and 2 became 1. With flag 0x13D set and the first visit count 0, 3 and a count of 1; with a count of 2 and flag 0x13D or 0x143 set, 3 became 4, and 4 became 3. With Mary's affection at 55,000 and the second visit count below 2, 5; with a count of 2, 5 became 6, and 6 became 5 |
+
+  - The "Level" page showed "Rebuilding", かいぞう中, in the row of the ordered tool: the sickle for 0x02, the hoe for 0x07 and 0x08, the ax for 0x0D, the hammer for 0x13, and the watering can for 0x19. The orders 0, 0x1A, and 0x13F showed it nowhere.
+  - Saibara, the blacksmith, handed the order over, and the order became 0. A tool's order put that tool in the farmer's hands. For 0xF7, 0xF8, and 0xF9, he said that the accessory was finished, and the farmer held it up. For 0x13F, he named the Mayonnaise Maker, マヨネーズメーカー: the coop level became 2, and estate flag bit 20 was set. For 0x140, the Cheese Maker, the barn level became 2, and bit 8 was set. For 0x141, the Yarn Maker, the barn level became 3, and bit 9 was set. With the order 0, he opened his shop's menu.
+  - Flag 0x37 and the timer made no difference to that talk. But with the flag set in the save, the smithy's door was locked, "It is locked....", カギがかかっている…, on a Friday at 12:30, and Saibara's record held no position. With it clear, the door opened, and he walked about in the smithy.
+  - After the night, the timers 2, 1, and 0 read 1, 0, and 0. The flag stayed set for the first two, and was clear for the third. The order stayed 0x07.
+  - The endings wrote the expected routes. In the routes that ask the farmer to leave, the mayor gives the reason: animals that weren't cared for in route 10, bad terms with the villagers in 12, too few goods to sell in 13, fields that weren't tended in 14, girls who don't like the farmer in 15, and a pet that wasn't cared for in 16. In routes 7 and 1, he takes the farmer to a gathering in the square. Married to Ann, route 1, she then takes the farmer up the mountain. Route 7 was followed to the square only.
+  - After the dead chicken's event, its record was empty, and the "discard count" and the fourth confession count, "let animal die", had both gone from 0 to 1.
+- **Conclusion:** the address mode, the bookshelves' stages and visits, the order, its timer, and the ending's route act on the Japanese release as on the North American one (status: verified on Rev 1, for Karen's question, the shelves' rules in the table, the orders tried, and routes 1, 7, 10, and 12 to 16). The order at 0x305E is the blacksmith's, not the carpenter's, on both releases, and event flag 0x37 says that he is working on it: while it's set, his shop stays closed. Estate flag bits 20, 8, and 9 record that the Mayonnaise Maker, the Cheese Maker, and the Yarn Maker were delivered, not the builds that the decompilation names, which corrects the conclusion of E060 (status: verified). The "discard count" counts the animals that died, and 10 of them bring the ending's route 10 (status: verified). The other brides' questions, routes 0, 2 to 6, 8, 9, and the rest of route 7, and placing an order at the smithy weren't played on the Japanese release (status: not tested).
+
 ## E077: Replay the edited saves on the Japanese release
 
 - **Date:** 2026-12-27 and 2026-12-28

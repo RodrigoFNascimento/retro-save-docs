@@ -1,7 +1,7 @@
 # Written by japanese-spec from hmbtn_save_image.ksy. Don't edit it.
 meta:
   id: hmbtn_save_jp_image
-  title: Harvest Moon - Back to Nature save image (SLPS-02489), version 8
+  title: Harvest Moon - Back to Nature save image (SLPS-02489), version 9
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -533,7 +533,7 @@ types:
       - id: utensils
         type: u1
         -status: verified
-      - id: discard_count
+      - id: animals_died
         type: u1
         -status: verified
       - id: house_level
@@ -673,7 +673,7 @@ types:
       - id: rucksack_timer
         type: s2
         -status: verified
-      - id: carpenter_order
+      - id: blacksmith_order
         type: s2
         -status: verified
   stored_item:

@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 8
+  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 9
   license: CC0-1.0
   ks-version: '0.11'
   endian: le
@@ -1263,13 +1263,15 @@ types:
           need the mixer or the oven could be cooked, and ones that need
           the whisk, the rolling pin, or a seasoning couldn't; with 0x81,
           every seasoning could, and the mixer couldn't (E056).
-      - id: discard_count
+      - id: animals_died
         type: u1
         -status: verified
         doc: |
-          The count on the fifth row of the list on the first farm status
-          page, at most 99 there (E030). The decompilation names it the
-          discard count.
+          The animals that died, on the fifth row of the list on the first
+          farm status page, at most 99 (E030). A dead chicken's event added
+          1. From 10, the ending asks the farmer to leave for not caring
+          for the animals. The decompilation names it the discard count
+          (E078).
       - id: house_level
         type: u2
         -status: verified
@@ -1283,12 +1285,16 @@ types:
         doc: |
           0 to 3. The first farm status page shows 20% for each level of
           the house up to 2 and of the barn, the coop, and the greenhouse up
-          to 1: with the barn and the coop at 1 it showed 40% (E030). What
-          else the level changes is untested.
+          to 1: with the barn and the coop at 1 it showed 40% (E030). 1 is
+          the larger barn. The blacksmith's delivery of the Cheese Maker
+          sets 2, and that of the Yarn Maker 3 (E078).
       - id: coop_level
         type: u2
         -status: verified
-        doc: 0 to 2. Verified with the barn's level (E030).
+        doc: |
+          0 to 2. Verified with the barn's level (E030). 1 is the larger
+          coop, which a finished build sets (E057). The blacksmith's
+          delivery of the Mayonnaise Maker sets 2 (E078).
       - id: greenhouse_level
         type: u2
         -status: verified
@@ -1320,8 +1326,10 @@ types:
         type: s2
         -status: verified
         doc: |
-          The nights left on the carpenter's order: each night takes 1 from
-          it, down to 0. 3 became 2 (E044).
+          The nights left on the blacksmith's order: each night takes 1
+          from it, down to 0. 3 became 2 (E044). While event flag 0x37 is
+          set, the smithy is locked. The night that finds the timer at 0
+          clears the flag (E078).
       - id: shipment_total
         type: s2
         -status: verified
@@ -1364,8 +1372,9 @@ types:
           and 12:00 on the farm sets bit 18, the noon chime (E057). Bit 23
           brings a stray dog in the evening, and bit 24 is the dog walk
           (E052); the night counts days with bit 27 (E045). At load, bit
-          20, the coop built, bit 8, the barn upgraded, and bit 9, the barn
-          full, open the carpenter's orders in the status flags, and bit 21
+          20, the Mayonnaise Maker delivered, bit 8, the Cheese Maker, and
+          bit 9, the Yarn Maker, change which of the blacksmith's orders the
+          status flags open (E060, E078), and bit 21
           stops the affection status bit. Bit 10 puts the beehive on the
           farm, bit 22 adds 10 G to honey, and the greenhouse's build sets
           bit 13. The night keeps bits 0, 12, 25, and 28 to 31, which
@@ -1606,13 +1615,17 @@ types:
         doc: |
           The nights before the rucksack can be upgraded again: each night
           takes 1 from it, down to 0. 5 became 4 (E044).
-      - id: carpenter_order
+      - id: blacksmith_order
         type: s2
         -status: verified
         doc: |
-          The item or building ordered from the carpenter. The game kept
-          0x123 through a night (E044). With 0x07, the copper hoe, the
-          "Level" page showed "Rebuilding" in the hoe's row (E057).
+          The item ordered from Saibara, the blacksmith, and 0 for none.
+          The game kept 0x123 through a night (E044). With 0x07, the copper
+          hoe, the "Level" page showed "Rebuilding" in the hoe's row (E057).
+          When the farmer talks to him in the smithy, he hands it over and
+          the order becomes 0: a tool, an accessory, 0xF7 to 0xF9, or a
+          maker, 0x13F for mayonnaise, 0x140 for cheese, and 0x141 for yarn
+          (E078). The decompilation takes the order for the carpenter's.
   stored_item:
     doc: |
       One stored item, 6 bytes. The game uses this record for the toolbox,
@@ -2523,7 +2536,8 @@ types:
           a load and a night (E048). When Karen asks what to call you, the
           answers "Dear", "Honey", and "Darling" set 0, 1, and 2, and her
           next line began with the player's name, "Honey", and "Darling"
-          (E069).
+          (E069). A value written after the answer changed the name in that
+          line (E078).
       - id: child_growth_days
         type: u2
         -status: verified
@@ -2624,7 +2638,13 @@ types:
           read 1, the slot of the wife, and the mayor took the farmer to a
           gathering in the square; single, with two villagers' friendship
           at 50 and few shipments, it read 13, and the mayor asked the
-          farmer to leave the village for the few crops he sold (E069).
+          farmer to leave the village for the few crops he sold (E069). The
+          route is the wife's slot, 0 to 4, or the first that holds: 10 for
+          10 animals that died, 12 for no villager's friendship at 50, 13
+          for 10 shipped items or fewer, 14 for a field less than 6%
+          planted, 15 for no girl's affection at 500, and 16 for a dog's
+          under 6. Otherwise, it's 5 plus the slot of the girl with the most
+          affection: with Elli's at 900, 7 (E078).
       - id: offers
         type: u1
         repeat: expr
@@ -2654,9 +2674,9 @@ types:
           stored stage and moves the stage on by the shelf's rule, in the
           decompilation. 0 sets 1. Shelves 4, 5, 7, and 8 count up to 2, 5,
           7, and 3 and go back to 1. Shelves 0 to 2 stay at 1 until a flag
-          is set, then alternate 1 and 2; shelf 3 does the same with 10
-          fish in the pond, and moves through texts 3 to 5 once its event's
-          flag is set. Shelf 6 shows text 5 in Spring and 2 in Fall
+          is set, 0x64, 0x63, and 0x65 in that order, then alternate 1 and
+          2; shelf 3 does the same with 10 fish in the pond, and moves
+          through texts 3 to 5 once flag 0x66 is set (E078). Shelf 6 shows text 5 in Spring and 2 in Fall
           without moving, and otherwise goes 1, 3, 4. Loaded 0, 2, 1, 2, 1, 3,
           3, 4, 2, and 1, the ten shelves read 1, 1, 1, 1, 2, 4, 3, 5, 3,
           and 5 after one read each, on Spring 5, with Mary at 55,000
@@ -2672,7 +2692,8 @@ types:
           Shelf 9's two counts, up to 2: the first while flag 0x13D or
           0x143 is set, the second while Mary's affection is at least
           55,000. Under 2, a read adds 1 and shows book 3 or 5; at 2, the
-          shelf alternates books 3 and 4, or 5 and 6. With Mary at 55,000,
+          shelf alternates books 3 and 4, or 5 and 6. With neither, it
+          alternates books 1 and 2 (E078). With Mary at 55,000,
           0 and 1 read 0 and 2, and the stage 5 (E069). 2 and 1 were kept
           through a load and a night (E048).
   saved_position:
