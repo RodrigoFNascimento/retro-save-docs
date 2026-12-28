@@ -24,6 +24,29 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E075: Compare the Japanese release's save with the North American one
+
+- **Date:** 2026-12-27
+- **Release:** Japan, SLPS-02489, the original edition (Rev 0 below, CRC-32 `cd28eebb`, [Redump disc 27060](https://redump.info/disc/27060)) and Rev 1 (CRC-32 `7cc9fb3e`, [Redump disc 27755](https://redump.info/disc/27755)), compared with North America, SLUS-01115 (identified in E006). The size, sector count, CRC-32, MD5, and SHA-1 of both Japanese images match their Redump entries.
+- **Starting point:** the three disc images, and the decompilation's `src/overlay/15_saveload/saveload.c` and `src/include/actor.h`, read verbatim in a clone at the commit cited in the README. Then PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with the BIOS SCPH101 and an empty card.
+- **Change:**
+  - From the discs: the save program is member 19 of the Japanese `A_FILE.BIN`, and member 15 of the North American one. A script ran each release's own routines that fill the slot record, pack the save, insert and write the checksums, check them, and unpack the save, in the CPU emulator Unicorn, on RAM where every word was different, and matched the output with the RAM it came from. Another script aligned the routines of the farm, title, and save programs of SLUS-01115 and Rev 1 that have the same instructions, and compared the addresses they use in the saved regions.
+  - In the game: a new game on Rev 1, with names of 6 characters for the player and the farm, saved to Diary 1 as card copy `073-e075-jp-rev1-first-save`. Card `e075-a-jp` holds that save with money 123,456 and new names in Diary 1, the North American save of card copy `010-bought-chicken-saved` converted to the Japanese layout in Diary 2, and Diary 1 with the tag 0x15 in Diary 3. It was loaded on Rev 1. Card `e075-b-jp` has a wrong combined checksum in Diary 1, with the slot record's checksum recomputed, and the edited save in Diary 3. It was loaded on Rev 0, which then saved over Diary 1, as card copy `074-e075-jp-rev0-saved`.
+  - The conversion drops the last two values of each of the 51 names in the image, moves up what follows, and keeps the Japanese save's own tables of RAM addresses, `table_pointers` and `runs`.
+- **Bytes changed:** none in a pair. The converted save differs from the North American one as the conversion says, and in its checksums.
+- **Results:**
+  - Predicted from the code, the same for both Japanese revisions: names of 7 values instead of 9, a used image of 0x62AC bytes instead of 0x6378, a slot record of 0x34 bytes instead of 0x3C with the combined checksum at 0x230, and the same chunks and XOR checksums. The regions of Rev 0 are at RAM addresses 0xDB0 below Rev 1's.
+  - For SLUS-01115, the same run gave the region table that the write-up already had.
+  - Of 492 pairs of an address and its shift from the aligned routines, 486 fit the 51 shorter names. The other 6 use the start of the game's state plus 0x8000 as a base, which falls inside the animals by chance.
+  - The name entry stopped at 6 characters. The save on the card is `BISLPS-02489-FARM0`, 32,768 bytes, and passes the checksums with the combined one at 0x230. Every region was at the predicted offset, equal to RAM read after the save, except for the live values in the animals, the state head, the clock, and the player that go on changing. The padding was zero.
+  - The title frame of the first save reads "牧場物語　日記１　　１年目春の月　３日": the diary's number, the year, the season, and the day.
+  - Rev 1 listed all three diaries of `e075-a-jp`. Diary 1 showed 123,456G and the names written, and RAM held them. Diary 2 showed the 5th of Spring, 3,500G, one chicken with its name and birthday, two hearts for each harvest sprite, and expenses of 1,700G, as the North American save holds. Diary 3 was refused, with a message that the diary is broken.
+  - Rev 0 refused Diary 1 of `e075-b-jp` with the same message, and loaded Diary 3, a save that Rev 1 had made, with the same money and names. The save it then made passes the checksums, and its regions match Rev 0's RAM addresses in the same way.
+  - The name codes follow the kana table on the entry screen: 0 to 4 are あ to お, 5 to 8 か to け, 10 to 15 さ to た, and 20 to 22 な to ぬ. The letters of the North American save's names showed as kana.
+  - Archive member 12, which holds the event scripts, is the same file on Rev 1 and SLUS-01115. On Rev 0, 7,873 of its bytes differ.
+  - The Japanese save program also names a file `BISLPSP02489-FARMP`, and its diary menu has a fifth row, to play with the harvest sprites, which weren't tried.
+- **Conclusion:** the Japanese release's save has the same fields in the same order as the North American one, and differs in the length of its names, which moves every field after the first name. Its checksums work the same way, with the combined checksum at 0x230. Both revisions use one layout, and Rev 0 loads a save of Rev 1 (status: verified for the regions, the slot record's fields, the checksums, and the fields the screens showed). That every other field keeps its meaning is hypothesized, from the code that the releases share. Inside the event flag block, the flags mean the same on Rev 1 as far as the event scripts set them, since the scripts are the same file (status: hypothesized).
+
 ## E074: Litter, give a hated gift, hit a chicken, and confess at the church
 
 - **Date:** 2026-12-27

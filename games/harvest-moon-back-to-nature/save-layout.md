@@ -1,6 +1,6 @@
 # Save layout: Harvest Moon: Back to Nature
 
-Version 8, 2026-12-27. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. Other releases may differ, and none has been tested; see [Versions](README.md#versions).
+Version 8, 2026-12-27. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. The Japanese release, SLPS-02489, has the same fields at other offsets; see [Japanese release](#japanese-release). Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
 Two Kaitai Struct specs in this folder describe the same layout for tools:
 
@@ -714,15 +714,76 @@ Cooking a record whose dish was salad, value 77, put a salad with modifier 77 an
 
 To cook a dish anew from a record, choose the record, then "Try a slight variation", press Start to go to the ingredients, Start again, and "Try cooking with this". A salad of the knife and a cucumber has value 20. Against a record of 5, the game said "Looks better than the one before, but…" and offered "Rewrite the recipe", which stored 20; against 999, "Looks worse than the one before, but…" with the same choice; and against 20, "It's done!", with the record kept ([E056](evidence-log.md#e056-cook-from-records-that-name-each-utensil-bit-cook-a-dish-anew-against-its-record-and-give-wrapped-gifts)).
 
+## Japanese release
+
+The Japanese release, SLPS-02489, saves the same fields in the same order, but its names are shorter, so most fields are at other offsets ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Its two revisions, listed in [Versions](README.md#versions), share one layout, and the original edition loads a save that Rev 1 made. The two specs in this folder describe the North American layout only, and don't read a Japanese save correctly.
+
+These parts differ:
+
+- **Names.** Each name is 7 values of 2 bytes, up to 6 characters and the 0xFFFF end mark, instead of 9. The image holds 51 names: one in each of the 13 chicken records, the 20 cow and sheep records, the dog, the horse, the 6 farm actions, and the 7 harvest sprites, and the farm's, the player's, and the child's. Each one moves everything after it up by 4 bytes, 0xCC bytes in all. A chicken's record takes 0xB0 bytes, a cow's or sheep's 0xB4, the dog's and the horse's 0xEC, a farm action 0xAC, and a harvest sprite's 0xF4.
+- **Name codes.** The codes follow the kana table of the name entry screen, from 0 for あ, 1 for い, and 5 for か. The same codes are letters in the North American release.
+- **Filename.** `BISLPS-02489-FARM0` for the first diary.
+- **Title.** "牧場物語　日記", the diary's number, the year, the season, and the day. The North American title leaves out the day.
+- **Slot record.** It takes 0x34 bytes instead of 0x3C.
+
+| Save offset | Size | Field of the Japanese slot record |
+| --- | --- | --- |
+| 0x200 | 8 | The date |
+| 0x208 | 14 | The farm's name |
+| 0x216 | 14 | The player's name |
+| 0x224 | 8 | The save ID |
+| 0x22C | 4 | 0x14. The game refused 0x15 as damaged |
+| 0x230 | 1 | The combined checksum |
+| 0x231 | 0x4E | Zero in both saves made |
+| 0x27F | 1 | The record's checksum |
+
+The checksums work as [Checksum](#checksum) describes, except that the combined checksum is at 0x230. The game refused a save whose combined checksum was wrong.
+
+The save image is split into chunks in the same way, and its regions are:
+
+| Region | North American image offset | Japanese image offset | Japanese save offset | RAM address, Rev 1 | Japanese size |
+| --- | --- | --- | --- | --- | --- |
+| Animals | 0x0000 | 0x0000 | 0x0280 | 0x80075424 | 0x1E90 |
+| Villager records | 0x1F34 | 0x1E90 | 0x214D | None | 0x206 |
+| Padding | 0x213A | 0x2096 | 0x2357 | None | 0x2 |
+| Run 16, the eggs | 0x213C | 0x2098 | 0x2359 | Through the runs table | 0xF0 |
+| Run 18, the stamps | 0x222C | 0x2188 | 0x244B | Through the runs table | 0x30 |
+| State head | 0x225C | 0x21B8 | 0x247B | 0x8006D978 | 0x18 |
+| Table addresses | 0x2274 | 0x21D0 | 0x2494 | 0x8006D998 | 0x18 |
+| Event flags | 0x228C | 0x21E8 | 0x24AC | 0x8006D9B0 | 0x94 |
+| Clock and farm | 0x2320 | 0x227C | 0x2541 | 0x80071E00 | 0xD3C |
+| Player | 0x3060 | 0x2FB8 | 0x3298 | 0x80072B3C | 0x3F8 |
+| Field tiles | 0x345C | 0x33B0 | 0x3698 | 0x80072F34 | 0x2328 |
+| Greenhouse tiles | 0x5784 | 0x56D8 | 0x5A07 | 0x8007525C | 0x188 |
+| Requests | 0x590C | 0x5860 | 0x5B92 | 0x800753E4 | 0x40 |
+| Runs table | 0x594C | 0x58A0 | 0x5BD2 | 0x8007B658 | 0x74 |
+| Harvest sprites | 0x59C0 | 0x5914 | 0x5C47 | 0x8007B6CC | 0x6AC |
+| Weather, options, and rival weddings | 0x6088 | 0x5FC0 | 0x6301 | 0x8007BD78 | 0x4C |
+| Padding | 0x60D4 | 0x600C | 0x634D | None | 0x12C |
+| Day counters | 0x6200 | 0x6138 | 0x647B | 0x8007BEF0 | 0x108 |
+| The sky's tint | 0x6308 | 0x6240 | 0x6586 | 0x8007BFF8 | 0x24 |
+| Family | 0x632C | 0x6264 | 0x65AA | 0x8007C01C | 0x30 |
+| Ending | 0x6360 | 0x6294 | 0x65DA | 0x8007C04C | 0x18 |
+| Not written | 0x6378 | 0x62AC | 0x65F2 | None | 0x19D8 |
+| A random byte | 0x7C84 | 0x7C84 | 0x7FFE | None | 0x1 |
+
+On the original edition, each RAM address is 0xDB0 lower.
+
+To find a field in a Japanese save, take its North American image offset and subtract 4 for each name that ends before it. For example, money is at 0x30BC in the North American image, after 43 of the names, so it's at 0x3010. Inside a record, a field after the name is 4 bytes closer to the record's start: a chicken's hearts are at byte 0x12 instead of 0x16.
+
+Status: verified for the regions, the slot record's fields, the checksums, money, the names, and the fields that a converted save showed on the status pages. A North American save converted this way loaded in the Japanese game with its date, money, chicken, harvest sprites' hearts, and expenses. That each other field keeps its values and meaning is hypothesized, from the code that the two releases share.
+
 ## Not documented yet
 
 Every byte of the save image has a field in the spec, and 31,691 of its 31,877 bytes, 99.4 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
-- Other releases of the game.
+- What the Japanese release keeps in a file it names `BISLPSP02489-FARMP`, and whether each field that E075 didn't test keeps its values there.
+- Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-27, still version 8:** adds the layout of the [Japanese release](#japanese-release), whose names are 4 bytes shorter and whose combined checksum is at 0x230 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). The North American layout and the specs are unchanged.
 - **Version 8, 2026-12-27:** corrects the player's six day counts: they are what the farmer can confess at the church, not scores that the ending ranks. The spec renames `day_counts` to `confession_counts`, and all six are verified, as is event flag 0x76, a confession made today ([E074](evidence-log.md#e074-litter-give-a-hated-gift-hit-a-chicken-and-confess-at-the-church)).
 - **2026-12-12, still version 7:** confirms that a girl you didn't talk to can lose 200 affection overnight, and other villagers 1 friendship, on a roll ([E073](evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).
 - **2026-12-12, still version 7:** adds two facts that only the game README gave before: the game writes the save from one RAM buffer that it reuses after saving ([E001](evidence-log.md#e001-match-ram-to-the-first-save), [E003](evidence-log.md#e003-spend-200g-without-saving)), and a girl's affection can fall by 200 overnight, which is hypothesized.
