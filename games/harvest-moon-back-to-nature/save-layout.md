@@ -215,7 +215,7 @@ After the 0xAC-byte head that every animal record starts with, a sprite's record
 | 0xB2 | 2 | Animal skill: each night with job bit 2 adds 1, up to 255 | Verified |
 | 0xB4 | 2 | Job days | Verified ([E037](evidence-log.md#e037-load-saves-with-junk-padding-edited-harvest-sprites-and-grass-shapes)) |
 | 0xB6 | 2 | Carried item: an item ID, drawn over the sprite's head on the farm. The game clears an item with no farm picture, such as a sickle, and the night clears any item. | Verified |
-| 0xB8 | 2 | Flags: bits 0 to 2 the job. Bit 5 makes the game skip the sprite, and the "Help" page draws a white figure on its job icon. The game clears bit 11 on load, and the night clears bits 3, 4, 6, 8, and 9 and keeps 7 and 10. Bit 3 toggles with each talk. A gift that gets a line sets bit 4, which makes later gifts move the hearts by a smaller table, and bit 11 while the line shows. Bit 6 is set when the sprite starts a task, and bits 9 and 8 mark the animal job's trip to the barn. | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) but for bit 10, in the decompilation Chef's one-time reward, which a liked gift above 100 hearts didn't set, ; bit 7 is unused, and the game keeps it ([E072](evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)) |
+| 0xB8 | 2 | Flags: bits 0 to 2 the job. Bit 5 makes the game skip the sprite, and the "Help" page draws a white figure on its job icon. The Japanese release sets it while the sprite is in a [PocketStation](#pocketstation-file) ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)). The game clears bit 11 on load, and the night clears bits 3, 4, 6, 8, and 9 and keeps 7 and 10. Bit 3 toggles with each talk. A gift that gets a line sets bit 4, which makes later gifts move the hearts by a smaller table, and bit 11 while the line shows. Bit 6 is set when the sprite starts a task, and bits 9 and 8 mark the animal job's trip to the barn. | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) but for bit 10, in the decompilation Chef's one-time reward, which a liked gift above 100 hearts didn't set, ; bit 7 is unused, and the game keeps it ([E072](evidence-log.md#e072-hold-the-players-wedding-ride-a-cow-and-load-junk-in-the-position-and-the-runs-table)) |
 | 0xBA | 2 | Target animal: the livestock record that the animal job works on, or -1: Timid's was the cow's record while it milked her. Loaded and kept. | Verified ([E054](evidence-log.md#e054-give-harvest-sprites-gifts-on-and-off-their-date-and-follow-a-sprite-on-the-animal-job)) |
 | 0xBC | 2 | Idle count: the game sets it to 1 while the farmer is away from the sprites' home | Verified |
 | 0xBE | 6 | Saved task: a task number, step, and time, which the game copies into the head when the interrupt time reaches 300. The night sets the number to 0 when the job ends or there is none. | Verified |
@@ -773,16 +773,45 @@ To find a field in a Japanese save, take its North American image offset and sub
 
 Status: verified for the regions, the slot record's fields, the checksums, money, the names, and the fields that a converted save showed on the status pages. A North American save converted this way loaded in the Japanese game with its date, money, chicken, harvest sprites' hearts, and expenses. That each other field keeps its values and meaning is hypothesized, from the code that the two releases share.
 
+### PocketStation file
+
+The Japanese release can put one harvest sprite in a PocketStation, from the fifth row of the diary menu, コロボックルと遊ぶ, "play with the harvest sprites". It writes a second file, `BISLPSP02489-FARMP`, of 81,920 bytes in 10 blocks. The file is a PocketStation program that the disc holds whole, and the game fills in only the 0x80-byte record at file offset 0x580. Its values are 4 bytes each:
+
+| Record offset | Size | Field | Status |
+| --- | --- | --- | --- |
+| 0x00 | 4 | 0 | Unknown |
+| 0x04 | 4 | 7, whichever sprite is in the file | Unknown |
+| 0x08 | 4 | Harvest skill | Verified |
+| 0x0C | 4 | 0, not read back | Unknown |
+| 0x10 | 4 | Water skill | Verified |
+| 0x14 | 4 | 0, not read back | Unknown |
+| 0x18 | 4 | Animal skill | Verified |
+| 0x1C | 4 | 0, not read back | Unknown |
+| 0x20 | 4 | The sprite's number in the save's order, 0 to 6 | Hypothesized: read from the code, and only number 0 was tried |
+| 0x24 | 0x20 | Farm name: up to 7 values, ending with 0xFFFF, 4 bytes each instead of 2 | Verified |
+| 0x44 | 0x20 | Player's name, in the same form | Verified |
+| 0x64 | 4 | Hearts value | Verified |
+| 0x68 | 0xC | 0, not read back | Unknown |
+| 0x74 | 8 | The save ID, from image offset 0x21B8 | Verified |
+| 0x7C | 4 | 0 | Unknown |
+
+While a sprite is away, bit 5 of its flags is set, at byte 0xB4 of its Japanese record. The game refuses to put in a sprite that has a job. To bring the sprite back, the game checks that the sprite's number, both names, and the save ID match, copies the three skills and the hearts into the save, without a limit on them, and deletes the file. You can also cancel, which clears bit 5 and leaves the sprite as it was before.
+
+The file has no checksum that the game checks: an edited record came back as it was. The bytes after the program, from file offset 0xCA2C on the original edition and 0xCA30 on Rev 1, are leftover variables of the save program.
+
+Status: verified on an ordinary card, with the game's check for a PocketStation bypassed ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)). What the program itself does with the sprite is unknown.
+
 ## Not documented yet
 
 Every byte of the save image has a field in the spec, and 31,691 of its 31,877 bytes, 99.4 percent, are verified, and none is unknown. Each field still hypothesized gives in the spec the reason it wasn't settled, such as a state that takes too long to reach or a rule that only the disc's event scripts apply. These are still unknown:
 
 - What each story flag and most events' done flags mean in the story: [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists their scripts and triggers, but not what the events show.
-- What the Japanese release keeps in a file it names `BISLPSP02489-FARMP`, and whether each field that E075 didn't test keeps its values there.
+- What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds, and whether each field of the Japanese save that E075 didn't test keeps its values there.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-27, still version 8:** adds the Japanese release's [PocketStation file](#pocketstation-file), and what sets bit 5 of a harvest sprite's flags ([E076](evidence-log.md#e076-put-a-harvest-sprite-in-the-japanese-releases-pocketstation-file)).
 - **2026-12-27, still version 8:** adds the layout of the [Japanese release](#japanese-release), whose names are 4 bytes shorter and whose combined checksum is at 0x230 ([E075](evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)). Two specs describe it. The North American layout and its specs are unchanged.
 - **Version 8, 2026-12-27:** corrects the player's six day counts: they are what the farmer can confess at the church, not scores that the ending ranks. The spec renames `day_counts` to `confession_counts`, and all six are verified, as is event flag 0x76, a confession made today ([E074](evidence-log.md#e074-litter-give-a-hated-gift-hit-a-chicken-and-confess-at-the-church)).
 - **2026-12-12, still version 7:** confirms that a girl you didn't talk to can lose 200 affection overnight, and other villagers 1 friendship, on a roll ([E073](evidence-log.md#e073-sleep-eleven-nights-without-talking-to-the-girls)).

@@ -24,6 +24,31 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E076: Put a harvest sprite in the Japanese release's PocketStation file
+
+- **Date:** 2026-12-27
+- **Release:** Japan, SLPS-02489, Rev 1 (CRC-32 `7cc9fb3e`) and the original edition (Rev 0 below, CRC-32 `cd28eebb`), both identified in E075.
+- **Starting point:** member 19 of each revision's `A_FILE.BIN`, the save program, and card copy `073-e075-jp-rev1-first-save` in PCSX-Redux 33635.20261208.1.x64, at 4 times real speed, with the BIOS SCPH101 and no PocketStation BIOS. The [psx-spx PocketStation chapter](https://github.com/psx-spx/psx-spx.github.io/blob/0d531d3248b4aa85cbc990ee8a3e3a5331df6c81/docs/pocketstation.md) describes the header of a PocketStation program, read verbatim on 2026-12-27.
+- **Change:**
+  - In the diary menu, the fifth row, コロボックルと遊ぶ, was chosen with an ordinary card in slot 1, and then the first sprite, Chef.
+  - The same was then done with the game's PocketStation check bypassed: its first two instructions in RAM, at 0x801408C0 on Rev 1 and 0x80142B54 on Rev 0, were replaced by a return of 1, the value for a PocketStation. The game then wrote its file to the ordinary card. Rev 1's card is card copy `075-e076-jp-rev1-sprite-in-pocketstation-file`.
+  - Two cards were made from that copy, with bit 5 set in Chef's flags in Diary 1, and loaded on Rev 1 with the same bypass. In the file of `e076-a-jp`, the record at 0x580 holds 300, 22, and 33 at bytes 0x08, 0x10, and 0x18, 200 at byte 0x64, and 5 in each of the zero values at 0x0C, 0x14, 0x1C, 0x68, 0x6C, and 0x70. `e076-b-jp` has the first four edits, and 0x11111111 at byte 0x74.
+  - In a save state at the sprite list, Chef's job bit 0 was set in RAM, with 5 job days.
+- **Bytes changed:** in Rev 1's RAM, putting Chef in changed the flags at 0x8007B780 from 0 to 0x20. In the file, the values under "Change".
+- **Results:**
+  - The save program contains the file whole: 81,920 bytes from member offset 0xEB34 on Rev 1 and 0xEDE8 on Rev 0. It starts with a title frame, "SC", 3 icon frames, 10 blocks, and the title 牧場物語　コロボックルと遊ぶ. Bytes 0x50 to 0x5F are a PocketStation header by psx-spx: 3 file viewer icon frames, the identifier `MCX0`, 1 entry in the program's icon list, and the entry point 0x02000600, which is file offset 0x600.
+  - Before byte 0xCA2C, the two revisions' files differ in 6,257 bytes, the first of them between 0x8180 and 0x81FF.
+  - The row opened a list of the seven sprites with their hearts and jobs, and asked for one to put in the PocketStation or bring back, saying that a sprite can only return to the same farm. With the ordinary card, choosing Chef gave a message that neither slot has a PocketStation, and the list came back.
+  - With the bypass, both revisions wrote `BISLPSP02489-FARMP`, 81,920 bytes in 10 blocks. Up to 0xCA2C, it differs from the disc's program only in the 0x80-byte record at 0x580, all zero on the disc. The record was the same on both revisions: 7 at byte 0x04, the farm's and the player's names at 0x24 and 0x44, the hearts 50 at 0x64, and at 0x74 the 8 bytes of the save ID. From 0xCA2C on Rev 0 and 0xCA30 on Rev 1, the file holds the save program's own variables, which follow its copy of the PocketStation program in RAM.
+  - Chef's row then showed the white figure that bit 5 draws, and choosing Chef offered to bring the sprite back or to cancel.
+  - Bringing Chef back from `e076-a-jp` warned that the file is deleted, and asked. After that, RAM held harvest skill 300, water skill 22, animal skill 33, hearts 200, which the list showed as 8 hearts, and flags 0, and the card's directory marked the file's 10 blocks as deleted. The 5s went nowhere: the routine reads only the four values.
+  - `e076-b-jp` was refused, with a message that the data in slot 1 isn't the chosen sprite's. Nothing changed. The routine compares the sprite's number, both names, and the 8 bytes of the save ID.
+  - Cancelling cleared bit 5 without reading the card, and left the hearts and skills as they were, after a warning that the sprite in the PocketStation can't come back.
+  - With a job, Chef was refused: a sprite that has a job can't go in.
+  - In Rev 1's code, putting a sprite in also sets its job days to 0 and clears its job bits.
+  - The North American save program, member 15, also names the file, and its texts hold the PocketStation messages in English, but it has no routine that clears bit 5 as the Japanese one does, and no `MCX0` mark was found in its archive members below 700,000 bytes. In the decompilation's `src/overlay/11_GF_FARM/menu/house.c`, read in the clone that E075 cites, the menu to sleep and to read the diary has four options.
+- **Conclusion:** `BISLPSP02489-FARMP` is a PocketStation program that plays with one harvest sprite, and the diary menu's fifth row copies it from the disc with the sprite's skills, hearts, and farm in the record at 0x580 (status: verified on both revisions). The sprite's flag bit 5 marks it as away in the PocketStation, and bringing it back loads the three skills and the hearts, and deletes the file (status: verified on Rev 1). What the program changes on a PocketStation, what the 7 at byte 0x04 means, and whether the program uses the record's zero values is unknown: running it needs a PocketStation BIOS. The bypass replaces only the game's check for the device, so what a real PocketStation adds to the exchange wasn't seen either.
+
 ## E075: Compare the Japanese release's save with the North American one
 
 - **Date:** 2026-12-27
