@@ -802,7 +802,14 @@ The bytes from image offset 0x62AC to 0x7C83 aren't used: the game loaded a save
 
 To find a field in a Japanese save, take its North American image offset and subtract 4 for each name that ends before it. For example, money is at 0x30BC in the North American image, after 43 of the names, so it's at 0x3010. Inside a record, a field after the name is 4 bytes closer to the record's start: a chicken's hearts are at byte 0x12 instead of 0x16.
 
-Status: verified for the same fields as in the North American release. The edited saves of its experiments, converted to this layout, were loaded on Rev 1 and slept with. Every field was loaded, changed, and saved as on the North American release, but for random values and RAM addresses. The status pages, stores, kitchen, options, farm buildings, and horse race also showed and changed the same values ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)). The library's bookshelves, the blacksmith's order, Karen's question about what to call the player, and eight of the ending's 16 routes also acted the same ([E078](evidence-log.md#e078-play-the-bookshelves-the-blacksmiths-order-the-wifes-question-and-the-ending-on-the-japanese-release)). For other moments that weren't played on the Japanese release, such as the other brides' questions, the load and the save were tested, and the meaning comes from the North American experiments. The same three kinds of field stay hypothesized: the untested bits of the animals' and sprites' flags, the player's happiness value, and the sound sequence. [`hmbtn_save_jp_image.ksy`](hmbtn_save_jp_image.ksy) gives each field's status.
+Status: verified for the same fields as in the North American release. The edited saves of its experiments, converted to this layout, were loaded on Rev 1 and slept with. Every field was loaded, changed, and saved as on the North American release, but for random values and RAM addresses. The status pages, stores, kitchen, options, farm buildings, and horse race also showed and changed the same values ([E077](evidence-log.md#e077-replay-the-edited-saves-on-the-japanese-release)). The library's bookshelves, the blacksmith's order, Karen's question about what to call the player, and eight of the ending's 16 routes also acted the same ([E078](evidence-log.md#e078-play-the-bookshelves-the-blacksmiths-order-the-wifes-question-and-the-ending-on-the-japanese-release)). These moments weren't played on the Japanese release:
+
+- The questions of the four brides other than Karen about what to call the player.
+- The ending's routes 0, 2 to 6, 8, and 9, and route 7 after the gathering in the square.
+- Placing an order at the smithy. The order in progress, its delivery, and the closed smithy were played.
+- The acts that set the event flags, and the strikes, crops, and item texts, of [E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them) and [E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values).
+
+For their fields, the load and the save were tested, and the meaning comes from the North American experiments. The same three kinds of field stay hypothesized: the untested bits of the animals' and sprites' flags, the player's happiness value, and the sound sequence. [`hmbtn_save_jp_image.ksy`](hmbtn_save_jp_image.ksy) gives each field's status.
 
 ### Japanese name codes
 
@@ -844,7 +851,7 @@ The Japanese release can put one harvest sprite in a PocketStation, from the fif
 | 0x14 | 4 | 0, not read back | Unknown |
 | 0x18 | 4 | Animal skill | Verified |
 | 0x1C | 4 | 0, not read back | Unknown |
-| 0x20 | 4 | The sprite's number in the save's order, 0 to 6 | Hypothesized: read from the code, and only number 0 was tried |
+| 0x20 | 4 | The sprite's number in the save's order, 0 to 6 | Verified for 0, 3, and 6 ([E081](evidence-log.md#e081-put-harvest-sprites-3-and-6-in-the-pocketstation-file)) |
 | 0x24 | 0x20 | Farm name: up to 7 values, ending with 0xFFFF, 4 bytes each instead of 2 | Verified |
 | 0x44 | 0x20 | Player's name, in the same form | Verified |
 | 0x64 | 4 | Hearts value | Verified |
@@ -866,10 +873,12 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 - What the Japanese release's [PocketStation program](#pocketstation-file) changes in the sprite it holds.
 - What sets some of the [event flags](#event-flags), those that the table marks hypothesized. An experiment can still test most of them.
 - Whether a record ever holds the kinds 0x163 and 0x166, and what the item IDs from 0x140 that no table above lists are for.
+- Whether the moments that [weren't played on the Japanese release](#japanese-release) act there as on the North American one. An experiment can still test them.
 - Releases other than the North American and Japanese ones.
 
 ## Changes
 
+- **2026-12-28, still version 9:** verifies the sprite's number in the Japanese release's [PocketStation file](#pocketstation-file) ([E081](evidence-log.md#e081-put-harvest-sprites-3-and-6-in-the-pocketstation-file)), and names the moments that weren't played on that release.
 - **2026-12-28, still version 9:** verifies the values of the [field tiles](#field-and-greenhouse-tiles), the greenhouse tiles' positions, the dog's two [kinds](#animal-kinds), and the [item IDs](#item-ids) up to 0x13F ([E080](evidence-log.md#e080-strike-pick-and-explain-the-tile-and-item-values)).
 - **2026-12-28, still version 9:** verifies most [event flags](#event-flags) by the acts that set them. Corrects three: 0x5E is a small fish thrown into the sea, not the pond, 0x70 and 0x71 are the opened refrigerator and toolbox, and 0x6F is the delivery of a power berry ([E079](evidence-log.md#e079-set-the-event-flags-by-the-acts-that-set-them)).
 - **Version 9, 2026-12-28:** corrects two fields on both releases. The order at 0x305E and its timer are the blacksmith's, not the carpenter's, and the count at 0x2365 is the animals that died, not discards. The spec renames `carpenter_order` to `blacksmith_order` and `discard_count` to `animals_died`. Estate flag bits 8, 9, and 20 are the makers that the blacksmith delivers, and event flag 0x37 is the closed smithy. Adds the rules of the ending's route, and confirms the bookshelves, the order, the wife's name for the player, and the ending on the [Japanese release](#japanese-release) ([E078](evidence-log.md#e078-play-the-bookshelves-the-blacksmiths-order-the-wifes-question-and-the-ending-on-the-japanese-release)).

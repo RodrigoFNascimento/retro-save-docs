@@ -24,6 +24,26 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E081: Put harvest sprites 3 and 6 in the PocketStation file
+
+- **Date:** 2026-12-28
+- **Release:** Japan, SLPS-02489, Rev 1 (CRC-32 `7cc9fb3e`, identified in E075)
+- **Starting point:** the edited card `e057-d-day` of E057, converted to the Japanese layout as in E077, in PCSX-Redux 33635.20261208.1.x64 at 16 times real speed, with the BIOS SCPH101, no PocketStation BIOS, and the game's PocketStation check bypassed as in E076.
+- **Change:** in RAM, each of the seven sprites got its own values: harvest skill 20, water skill 40, animal skill 60, and hearts 100, each plus the sprite's number. Then sprite 0, 3, or 6 was put in, each on its own card. The card with sprite 3 is `e081-3-jp`. In `e081-3-as-6-jp`, byte 0x20 of the record in its file was changed from 3 to 6. To bring a sprite back, every sprite's skills were first set to 1 and its hearts to 50, and bit 5 was set in the flags of the sprite to choose.
+- **Bytes changed:** in the file, at record offset 0x20: 3 → 6 on the second card.
+- **Results:**
+
+  | Sprite put in | Byte 0x20 | Skills at 0x08, 0x10, and 0x18 | Hearts at 0x64 |
+  | --- | --- | --- | --- |
+  | 0, the control | 0 | 20, 40, 60 | 100 |
+  | 3 | 3 | 23, 43, 63 | 103 |
+  | 6 | 6 | 26, 46, 66 | 106 |
+
+  - In all three, byte 0x04 was 7 and the other unknown values were 0. Bit 5 was set only in the chosen sprite's flags.
+  - From `e081-3-jp`, sprite 3 came back with 23, 43, 63, and 103. The other six kept 1, 1, 1, and 50.
+  - From `e081-3-as-6-jp`, sprite 3 was refused, with the message that the data in slot 1 isn't the chosen sprite's. Sprite 6 came back from the same file, with 23, 43, 63, and 103.
+- **Conclusion:** byte 0x20 of the record is the sprite's number in the save's order, and it alone tells the game which sprite the file holds (status: verified on Rev 1). The 7 at byte 0x04 doesn't depend on the sprite, and stays unknown.
+
 ## E080: Strike, pick, and explain the tile and item values
 
 - **Date:** 2026-12-28
@@ -63,7 +83,7 @@ Replace the following placeholders:
 
 - **Date:** 2026-12-28
 - **Release:** North America, SLUS-01115 (identified in E006)
-- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and card copy `e057-d-day`. Two cards were made from it: `e079-a-sunny`, on "5 Thu" of Spring with today's and tomorrow's weather 0, and flag 0x12 set instead of 0x13, and `e079-b-kitchen`, the same with house level 1 and every kitchen utensil. The disc's event scripts and triggers, as [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists them, and the decompilation's names for the flags, read in the clone that E075 cites.
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and the edited card `e057-d-day` of E057. Two cards were made from it: `e079-a-sunny`, on "5 Thu" of Spring with today's and tomorrow's weather 0, and flag 0x12 set instead of 0x13, and `e079-b-kitchen`, the same with house level 1 and every kitchen utensil. The disc's event scripts and triggers, as [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) lists them, and the decompilation's names for the flags, read in the clone that E075 cites.
 - **Change:** each test started from the loaded card. A Lua handler logged each change of the 1,184 flags on the frame that it happened. The test then wrote its conditions into RAM, such as the date, a friendship value, or a tool in the farmer's hands, and played the act: a night, a catch, a dish, a delivery, or a visit. Each act that set a flag was repeated with one condition missing, or with the flag already set. In particular:
   - 40 nights or more, for the date, the weather, the weddings, the buildings, and the family.
   - For a catch or a find in the mine, the weights of the place's table in RAM were set so that the entry under test came up. The char's own spot wasn't reached, so its entry was put in the lake cave's table.
