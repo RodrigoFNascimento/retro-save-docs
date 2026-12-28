@@ -24,6 +24,23 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E084: Play every event and read what it shows
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006). The Japanese release holds the same scripts (E083).
+- **Starting point:** PCSX-Redux 33635.20261208.1.x64, in copies that ran at 16 times real speed with the BIOS SCPH101, and the edited card `e057-d-day` of E057. The disc's event scripts, triggers, and messages, read with `disc-data` and `event-flags`, and the decompilation's `farm_init.c`, which holds the triggers' extra conditions, read in the clone that E075 cites.
+- **Change:** each event was started once, all in RAM. Where its trigger could be met, the date, the weather, the affection, the counters, and the flags that it asks for were written, the done flags of all other events were set, and the farmer walked into its area. Where that didn't start it, or it has no trigger, an event request for it was written into the first slot. X and Up then paged through the scene, for up to 60 seconds, so that each question got its first answer. The scenes that stood waiting were started again, and the farmer was put beside each person in them and pressed X, or walked out by an exit. For events 210 to 229, the bride's flag, 0x41, the wedding fields, and house level 2 were written first, and the farmer slept a night. A Lua handler logged each message that the game showed, by channel and number, and each change of the event flags.
+- **Bytes changed:** only in RAM.
+- **Results:**
+  - Of the 451 numbers, 13 have no script, and 79 have a script of two steps that ends at once. The 79 showed nothing.
+  - Of the 359 others, 324 ran: 315 showed their messages, and 274 set their done flag. The events whose triggers are repeatable left it clear.
+  - Not seen, and so read from the script only: 38, 123, 124, 139, 167, 172, 210 to 229, 303, 358, 365, 372, 386, 400, 450. Scripts 273 to 275 aren't events: their bytes repeat a part of another script.
+  - Events 210 to 229 are the wives' meals on a family date. Requested with the wife at home, four of them, 211, 212, 213, and 214, showed her first line, and then the game stopped, so they count as read from the script. The cause wasn't found.
+  - The story flags changed as the scripts say, such as 0xC9 in event 35 and 0xDB in event 67, on the answers given.
+  - Five couples' chains, events 31 to 35, 40 to 44, 47 to 51, 55 to 59, and 61 to 65, show the rival's courtship: Kai's of Popuri, Cliff's of Ann, Rick's of Karen, the Doctor's of Elli, and Gray's of Mary. The last events of four of the chains store the wedding's date, in the scripts.
+  - Script 301 is the collapse at fatigue 100, which the code starts, and an ax stroke at the cedar after its talk. Nothing was found that starts scripts 13, 135, 146, 202, 269 to 275, or 281, which repeat other events in an earlier form.
+- **Conclusion:** [Events](events.md) describes each event, and with it what each done flag and story flag records (status: verified for the events marked played, for the answers given; the other branches and the events marked read come from the scripts). An event's text was read to describe it, and none of it is copied.
+
 ## E083: Play the remaining moments on the Japanese release
 
 - **Date:** 2026-12-28

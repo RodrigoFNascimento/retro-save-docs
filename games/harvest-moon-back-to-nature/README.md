@@ -6,13 +6,17 @@ This folder documents the save layout of Harvest Moon: Back to Nature for the Pl
 
 [Save layout](save-layout.md) is the write-up of the save's layout, version 9: the save file, its checksum, the save image, and every documented field with its offsets, size, status, and evidence. Two Kaitai Struct specs describe the same layout for tools: [`hmbtn_save.ksy`](hmbtn_save.ksy) reads the save's chunks and checksums, and [`hmbtn_save_image.ksy`](hmbtn_save_image.ksy) reads the fields from the save image. Two more, [`hmbtn_save_jp.ksy`](hmbtn_save_jp.ksy) and [`hmbtn_save_jp_image.ksy`](hmbtn_save_jp_image.ksy), do the same for the Japanese release. `compile-specs` compiles them to parsers in `src/retrosave/parsers/`; see [Tooling](../../docs/tooling.md#compile-the-specs).
 
+## Events
+
+[Events](events.md) lists the game's 451 events by number: the done flag that each sets in the save, when it starts, what it shows, and what it changes, and what each story flag records. It gives away the whole story.
+
 ## Versions
 
 Record the release each experiment uses. Regional releases may differ.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E080, E082, E083 |
+| North America, original edition | SLUS-01115 | [Disc 86](https://redump.info/disc/86) | E001 to E075, E077 to E080, E082 to E084 |
 | Japan, original edition | SLPS-02489 | [Disc 27060](https://redump.info/disc/27060) | E075, E076 |
 | Japan, Rev 1, PlayStation the Best | SLPS-91218 on the disc, SLPS-02489 in its files | [Disc 27755](https://redump.info/disc/27755) | E075 to E078, E081, E083 |
 
