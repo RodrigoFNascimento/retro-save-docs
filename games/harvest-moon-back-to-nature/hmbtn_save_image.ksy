@@ -2559,6 +2559,8 @@ types:
           Each night adds 1, up to 3 in the decompilation, while the wife's
           affection is at most 15,000, and sets event flags 0x4D and 0xAF:
           1 read 2 at 10,000 affection, and stayed 1 at 20,000 (E048).
+          Event 303 brings the wife home on a festival morning and sets it to
+          0 (E086).
       - id: pregnancy_ticks
         type: s2
         -status: verified

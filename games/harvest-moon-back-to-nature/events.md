@@ -2,7 +2,7 @@
 
 This page lists the game's 451 events, numbered 0 to 450, and says when each starts, what it shows, and what it changes. Event `n` has the done flag 0xFB + `n` among the save's [event flags](save-layout.md#event-flags), so the page gives the flags 0xFB to 0x2BD their meanings. The [story flags](#story-flags) come first. The page gives away the whole story.
 
-The North American and Japanese releases hold the same event scripts ([E083](evidence-log.md#e083-play-the-remaining-moments-on-the-japanese-release)), so the page serves both. [E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows) says how it was made, and [`disc-data`](../../docs/tooling.md) prints any event's script from your disc.
+The North American and Japanese releases hold the same event scripts ([E083](evidence-log.md#e083-play-the-remaining-moments-on-the-japanese-release)), so the page serves both. [E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows) and [E086](evidence-log.md#e086-play-the-events-that-e084-only-read) say how it was made, and [`disc-data`](../../docs/tooling.md) prints any event's script from your disc.
 
 Read the tables this way:
 
@@ -10,7 +10,7 @@ Read the tables this way:
 - **Starts:** what the disc's trigger tables ask for. Separate conditions are joined by semicolons, and all must hold. A place on its own means that you enter it. "Leaving the house" means from the house onto the farm. "On waking" is the morning, in the house. An event without a trigger is queued by another event, or started by the game's code. Year 1 is stored as 0.
 - **What it shows:** the scene, in this project's words.
 - **What it changes:** the parts of the save that the script writes, by the names that [the write-up](save-layout.md) uses. Affection is a girl's or your wife's, and friendship everyone else's. "Day counter `n`" is a byte of the first bank of [day counters](save-layout.md#day-counters), "second-set day counter `n`" of the second, and "day value `n`" one of the values that follow them. A counter that starts goes to 0, and grows by 1 a night.
-- **Basis:** *Played* means that the event ran in the game and showed its script's messages, or set its flag. *Read* means that the row comes only from the script. In a played event, only the branch that the farmer's answers led to was seen. The other branches come from the script.
+- **Basis:** *Played* means that the event ran in the game and showed its script's messages, or set its flag. Only the branch that the farmer's answers led to was seen, and the other branches come from the script. *Not an event* marks two entries of the script table that repeat other bytes. Asking the game for one stops it.
 
 Some conditions need more words than the tables have room for:
 
@@ -18,6 +18,10 @@ Some conditions need more words than the tables have room for:
 - **"Below its limit" with "sun", "rain", or "snow":** today's weather.
 - **"The planned day":** the day of a rival wedding. The event that says "plans their wedding" stores its date, in the [weddings' records](save-layout.md#weather-options-and-weddings).
 - **"The day after a storm":** event flag 0x73.
+
+- **"The wife's requests":** the [family's counter](save-layout.md#family-and-ending) of the nights on which her affection was at most 15,000. At 1, you wake up and she's gone, event 99.
+
+On a family date, your wife asks what day it is. The done flag of her childbirth event, 235 to 239, adds the child's birthday to the answers. If you edit a save, don't set that flag without a named child, because the question then stops the game ([E086](evidence-log.md#e086-play-the-events-that-e084-only-read)).
 
 ## Story flags
 
@@ -77,9 +81,9 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 20 | 0x10F | Leaving the house; 14:00 to 16:59; Mary's affection 15,000 or more | Mary lends you a book, one of two that you choose from | The book | Played |
 | 21 | 0x110 | The library; 10:00 to 17:59; not on Mon; you have Mary's book | You give Mary's book back and tell her what you thought of it | Mary's affection +2,000 for one of the two books | Played |
 | 22 | 0x111 | The inn; 11:00 to 17:59; Ann's birthday; you have this year's invitation | Ann's birthday party at the inn, to which you have an invitation. She opens your present | Ann's affection +2,000, and then from −4,800 to +3,000 by the present, and by whether you gave it before | Played |
-| 23 | 0x112 | The farm, at any moment; 12:00 to 12:59; Elli's affection 15,000 or more | Elli brings you a lunch that she cooked, which isn't good yet | The dish; second-set day counter 0 starts | Played |
-| 24 | 0x113 | The farm, at any moment; 12:00 to 12:59; second-set day counter 0 at 1 | Elli brings a second lunch, a little better | The dish | Played |
-| 25 | 0x114 | The farm, at any moment; 12:00 to 12:59; second-set day counter 0 at 2; after event 24 | Elli brings a third lunch, and this one is good | The dish; Elli's affection +2,000 | Played |
+| 23 | 0x112 | The farm, at any moment; 12:00 to 12:59; Elli's affection 15,000 or more | Elli brings you a lunch that she cooked, which isn't good yet | You eat the dish; second-set day counter 0 starts | Played |
+| 24 | 0x113 | The farm, at any moment; 12:00 to 12:59; second-set day counter 0 at 1 | Elli brings a second lunch, a little better | You eat the dish | Played |
+| 25 | 0x114 | The farm, at any moment; 12:00 to 12:59; second-set day counter 0 at 2; after event 24 | Elli brings a third lunch, and this one is good | You eat the dish; Elli's affection +2,000 | Played |
 | 26 | 0x115 | The hot spring; 6:00 to 12:59; not on Tue; sun; Karen's affection 5,000 or more | Karen, near the hot spring, asks what troubles you | Karen's affection +2,000 if it's the farm. If it's love, 2,000 goes to Barley's affection field, which nothing uses | Played |
 | 27 | 0x116 | The street by the inn; coming from the inn; 11:00 to 23:59; Ann's affection 5,000 or more | Ann has run out of the inn after a quarrel with Doug, who wants her to marry | Ann's affection +2,000 by your answer | Played |
 | 28 | 0x117 | The street by the supermarket; coming from the clinic; 9:00 to 18:59; not on Wed; Elli's affection 5,000 or more | Elli asks how the farm is | Elli's affection −2,000 if it's hard, or +2,000 if it's fun | Played |
@@ -91,7 +95,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 34 | 0x11D | The beach; year 2 or later; days 5 to 25; 9:00 to 18:59; Summer; Tue, Thu, Sat; sun; after event 33; Popuri's affection below its limit | Kai apologizes to Popuri, and they make up | — | Played |
 | 35 | 0x11E | Leaving the house; year 2 or later; day 1; 6:00 to 12:59; Fall; Kai's friendship 200 or more; after event 34; not after event 37; Popuri's affection below 50,000 | Popuri has left with Kai, and Rick asks whether you know where she went | If you tell him, `0xC9` set, Rick's friendship +40, and Kai's −100; day counters 2 and 48 start | Played |
 | 37 | 0x120 | Queued by event 170 | Rick is looking for Popuri | — | Played |
-| 38 | 0x121 | Leaving the house; day 2; 6:00 to 11:59; Fall; day counter 2 at 1; after event 35; `0xC9` set | Rick thanks you for telling him about Popuri | — | Read |
+| 38 | 0x121 | Leaving the house; day 2; 6:00 to 11:59; Fall; day counter 2 at 1; after event 35; `0xC9` set | Rick thanks you for telling him about Popuri | — | Played |
 | 39 | 0x122 | On waking; the planned day of Popuri and Kai's wedding | Kai comes to invite you to his wedding with Popuri, today | Queues event 85 | Played |
 | 40 | 0x123 | The church; days 6 to 30; 9:00 to 15:59; not in Summer; not on Sat; day counter 7 not running; not after event 46; Ann's affection below its limit; with Cliff there, unless event 151 is done | Ann finds Cliff at the church, where he spends his days, and asks him to come back to the inn | — | Played |
 | 41 | 0x124 | The inn; leaving; days 6 to 30; 16:00 to 18:59; not in Summer; not on Sat; day counter 7 not running; after event 40; not after events 46 or 151; Ann's affection below its limit; with Cliff there, unless event 151 is done. Or: The inn; leaving; days 6 to 30; 11:00 to 12:59; not in Summer; Tue, Thu, Sat; day counter 7 not running; after events 40 and 151; not after event 46; Ann's affection below its limit; with Cliff there, unless event 151 is done | Ann gives Cliff a free lunch at the inn | — | Played |
@@ -146,7 +150,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 95 | 0x15A, stays clear | The farm, at any moment; days 15 to 29; 6:00 to 12:59; Summer; day counter 6 at 30 or more; you have corn, in store or grown, or a grown dog | Kai asks to buy corn, and you name the price | 50 G or 100 G; at 200 G, he doesn't buy. Day counter 6 starts again | Played |
 | 96 | 0x15B | Rose Square; year 1; days 1 to 26; 10:00 to 14:59; Winter; snow | Cliff, new in the village, collapses in the snow in Rose Square, and the villagers get him to the clinic | Friendship of Cliff +30, and of Doug, Carter, and the Doctor +20; Ann's affection +1,000; day counter 7 starts | Played |
 | 97 | 0x15C, stays clear | The clinic; day counter 7 running | You visit Cliff at the clinic. You can give him back a photograph of his family | Cliff's friendship +20 | Played |
-| 98 | 0x15D | On waking; day counter 7 running | The morning that ends Cliff's stay at the clinic | Day counter 7 ends, at 255; item 0x87 | Played |
+| 98 | 0x15D | On waking; day counter 7 running | The morning that ends Cliff's stay at the clinic | Day counter 7 ends, at 255; item 0x87 in your hand | Played |
 | 99 | 0x15E, stays clear | On waking; the wife's requests at 1 | You wake up, and your wife is gone | — | Played |
 
 ## Events 100 to 209: the villagers' stories, the opening, and married life
@@ -172,29 +176,29 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 119 | 0x172 | Queued by event 118 | The opening: you meet a girl who plays alone, like you, and tell her stories | Queues event 120 | Played |
 | 120 | 0x173 | Queued by event 119 | The opening: at the end of the summer, you promise the girl that you'll come back | Queues event 121 | Played |
 | 121 | 0x174 | Queued by event 120 | The opening: the Mayor gives you three years to restore the farm | — | Played |
-| 123 | 0x176, stays clear | The harvest sprites' hut; 15:00 to 15:59; Spring; day counter 12 at 31 or more; all seven sprites are at home, and one has 80 hearts value | The harvest sprites have a tea party, and you can bring something to it | The item 0xFC, relaxation tea, or 0xE1, cake; day counter 12 starts, at 0, or at 30 if you leave | Read |
-| 124 | 0x177, stays clear | The harvest sprites' hut; Spring; day counter 12 at 30 | You come to the harvest sprites after the tea party has ended | — | Read |
+| 123 | 0x176, stays clear | The harvest sprites' hut; 15:00 to 15:59; Spring; day counter 12 at 31 or more; all seven sprites are at home, and one has 80 hearts value | The harvest sprites have a tea party, and you can bring something to it | You drink item 0xFC, relaxation tea, or eat 0xE1, cake; day counter 12 starts, at 0, or at 30 if you leave | Played |
+| 124 | 0x177, stays clear | The harvest sprites' hut; Spring; day counter 12 at 30 | You come to the harvest sprites after the tea party has ended | — | Played |
 | 125 | 0x178, stays clear | The mountain top; day 5; Fall; day counter 44 at 1 or more; Ann isn't your wife | Doug remembers Ann's mother: it's the anniversary of her death | — | Played |
 | 127 | 0x17A | Leaving the house; 12:00 to 14:59; 90 flowers in bloom | Anna admires your 90 flowers. You can let her take all that she wants, or one | A power berry, bit 7 of the event bits, and 50 of the flowers gone; or one flower gone, and Anna's friendship +10 | Played |
 | 128 | 0x17B | The farm, at any moment; up to year 3; days 6 to 27; 6:00 to 17:59; not in Spring; Sun; the Mayor's friendship 100 or more; day counter 8 not from 0 to 3 | The Mayor asks you to take an apple pie from the inn to Ellen | `0xCB` set, the Mayor's friendship +20, and day counter 13 starts; −20 if you refuse | Played |
 | 129 | 0x17C | The inn; at the counter; Sun; day counter 13 at 0; `0xCB` set | Doug gives you the pie to deliver | Doug's friendship +20; the pie | Played |
 | 130 | 0x17D | Ellen's house; talk; Sun; day counter 13 at 0; after event 129; you have the pie | You bring Ellen the pie | The pie; Ellen's friendship +20; 300 G | Played |
-| 131 | 0x17E | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; after event 130 | The Mayor thanks you for delivering the pie | Item 0xE1, cake | Played |
+| 131 | 0x17E | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; after event 130 | The Mayor thanks you for delivering the pie | You eat item 0xE1, cake | Played |
 | 132 | 0x17F | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; after event 129; not after event 130 | The Mayor scolds you: you took the pie, but didn't deliver it | Friendship of Doug and the Mayor −30, and of Ellen −20 | Played |
 | 133 | 0x180 | The farm, at any moment; 6:00 to 11:59; day counter 13 at 1 or more; not after event 129; `0xCB` set | The Mayor scolds you: you never fetched the pie | Friendship of the Mayor −30, and of Ellen −20 | Played |
 | 135 | 0x182 | Nothing found starts it | An earlier form of event 304 | Kai's friendship +30 | Played |
 | 136 | 0x183 | The farm, at any moment; year 2; days 25 to 30; 6:00 to 12:59; Summer; not after event 304; `0xE8` set | Kai is angry that you didn't come to the fireworks | Kai's friendship −20 | Played |
 | 137 | 0x184 | The farm, at any moment; days 14 to 17; 6:00 to 11:59; Fall; Rick's friendship 80 or more; room for five chickens | Rick asks you to keep five chickens, because Lillia is ill | If you agree, `0xD1` set, the chickens, and chicken feed +50; if not, Rick's friendship −20. Day counter 14 starts | Played |
 | 138 | 0x185 | Leaving the house; 6:00 to 11:59; day counter 14 at 4 or more; after event 137; `0xD1` set; each of the chickens has a hearts value of 50 or more | Rick takes the chickens back, and is glad that they're well | Day counter 14 ends, at 255 | Played |
-| 139 | 0x186 | Leaving the house; 6:00 to 11:59; day counter 14 at 4 or more; after event 137 | Rick takes the chickens back, and is upset that they were neglected | Rick's friendship −30; day counter 14 ends | Read |
+| 139 | 0x186 | Leaving the house; 6:00 to 11:59; day counter 14 at 4 or more; after event 137 | Rick takes the chickens back, and is upset that they were neglected | Rick's friendship −30; day counter 14 ends | Played |
 | 140 | 0x187 | The farm; year 1; day 14; 6:00 to 11:59; Fall | Duke invites you to pick grapes, starting tomorrow | `0xCD` set; Duke's friendship −20 if you refuse | Played |
 | 146 | 0x18D | Nothing found starts it | An earlier form of event 148 | `0xCE` set | Played |
-| 148 | 0x18F, stays clear | The vineyard; year 1; days 15 to 20; 10:00 to 16:59; Fall; day counter 28 not at 0; after event 140; not after event 152; `0xCD` set | You pick grapes at the vineyard until 17:00 and are paid by how many you pick. Cliff joins, if you told him about the work. On the 20th, Manna gives you wine | The pay; Duke's and Manna's friendship by the day; Cliff's +30; items 0xA9 and 0x8F; flag 0x193 and Duke's friendship −20 if you're caught hiding grapes; on the last day, event 151's done flag, 0x192, if Cliff worked too | Played |
+| 148 | 0x18F, stays clear | The vineyard; year 1; days 15 to 20; 10:00 to 16:59; Fall; day counter 28 not at 0; after event 140; not after event 152; `0xCD` set | You pick grapes at the vineyard until 17:00 and are paid by how many you pick. Cliff joins, if you told him about the work. On the 20th, Manna gives you wine | The pay; Duke's and Manna's friendship by the day; Cliff's +30; you drink item 0xA9 and eat 0x8F; flag 0x193 and Duke's friendship −20 if you're caught hiding grapes; on the last day, event 151's done flag, 0x192, if Cliff worked too | Played |
 | 149 | 0x190, stays clear | The street by the farm and the vineyard; day counter 28 at 0 | Duke, on the street after 17:00, talks about the harvest, by the day | — | Played |
-| 151 | 0x192 | On waking; year 1; days 20 to 30; Fall; `0xE6` set | The morning after the grape harvest, if you told Cliff about the work | Item 0x98 | Played |
+| 151 | 0x192 | On waking; year 1; days 20 to 30; Fall; `0xE6` set | The morning after the grape harvest, if you told Cliff about the work | Item 0x98 in your hand | Played |
 | 153 | 0x194 | Leaving the house; days 6 to 25; 6:00 to 11:59; not in Fall; Ann's affection 50,000 or less; three grown chickens | Ann asks you to bring the inn three eggs a day | Ann's affection −1,000, whether you agree or not; if you agree, day counter 15 and second-set counter 1 start | Played |
 | 154 | 0x195, stays clear | The inn; 11:00 to 16:59; second-set day counter 1 at 1 to 7; three eggs; day counter 1 isn't 0 | You bring the eggs to the inn, or tell Ann that you haven't any | 450 G; day value 0 counts the deliveries, and the seventh sets `0xCF`; Ann's affection +1,000 or −1,000 | Played |
-| 155 | 0x196 | The farm, at any moment; 6:00 to 11:59; second-set day counter 1 at 8 or more; `0xCF` set | Ann thanks you for the eggs with a dish | Ann's affection +1,000; item 0xC5, omelet | Played |
+| 155 | 0x196 | The farm, at any moment; 6:00 to 11:59; second-set day counter 1 at 8 or more; `0xCF` set | Ann thanks you for the eggs with a dish | Ann's affection +1,000; you eat item 0xC5, omelet | Played |
 | 156 | 0x197 | The street by the farm and the vineyard; coming from the farm; year 5; days 6 to 9; Fall | The villagers offer their food to a man whom they take for the Gourmet, a famous critic, and he enjoys being taken for him | Second-set day counter 2 starts | Played |
 | 157 | 0x198 | The street by the farm and the vineyard; leaving; 6:00 to 23:59; second-set day counter 2 at 0 | Duke gives the false Gourmet a taste of his wine | — | Played |
 | 158 | 0x199 | The street by the farm and the vineyard; leaving; second-set day counter 2 at 1 | Wine has been stolen from the vineyard's cellar, and Harris looks into it | — | Played |
@@ -206,12 +210,12 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 164 | 0x19F | On waking; the day of your wedding | Your wedding with Karen | The marriage; queues event 80 | Played |
 | 165 | 0x1A0 | On waking; the day of your wedding | Your wedding with Elli | The marriage; queues event 82 | Played |
 | 166 | 0x1A1 | On waking; the day of your wedding | Your wedding with Mary | The marriage; queues event 83 | Played |
-| 167 | 0x1A2 | Gotz's yard; coming from the street; 10:00 to 15:59; snow | Gotz warns you that a blizzard is coming | Day counter 18 starts | Read |
+| 167 | 0x1A2 | Gotz's yard; coming from the street; 10:00 to 15:59; snow | Gotz warns you that a blizzard is coming | Day counter 18 starts | Played |
 | 168 | 0x1A3 | The lake; 10:00 to 17:59; day counter 18 at 0 | The blizzard catches you at the lake, and Gotz brings you to safety | Gotz's friendship +20 | Played |
 | 169 | 0x1A4 | The farm, at any moment; year 2 or later; day 30; 6:00 to 11:59; Spring; day counter 2 isn't 89 | Kai is back for the summer and says hello | — | Played |
-| 170 | 0x1A5 | The farm, at any moment; day 1; 6:00 to 11:59; Fall; day counter 48 isn't 0 | Kai says goodbye at the end of the summer. If his courtship of Popuri has gone far enough, she's gone too | Queues event 37 in that case; day counters 2 and 48 start | Played |
+| 170 | 0x1A5 | The farm, at any moment; day 1; 6:00 to 11:59; Fall; day counter 48 isn't 0 | Kai says goodbye at the end of the summer. If his courtship of Popuri has reached event 34 and his friendship with you is below 200, she's gone too | Queues event 37 in that case; day counters 2 and 48 start | Played |
 | 171 | 0x1A6 | Leaving the house; 6:00 to 11:59; day counter 19 at 1 or more | Louis finds that the bees on your farm are a rare species | Estate flag bit 22, honey's bonus | Played |
-| 172 | 0x1A7, stays clear | On waking; no storm; day counter 8 not from 0 to 3; an animal died in the night | Carter holds a funeral for an animal of yours that died | After an illness, friendship −20 and affection −1,000 for everyone; clears the death | Read |
+| 172 | 0x1A7, stays clear | On waking; no storm; day counter 8 not from 0 to 3; an animal died in the night | Carter holds a funeral for an animal of yours that died | After an illness, friendship −20 and affection −1,000 for everyone; clears the death | Played |
 | 177 | 0x1AC | Leaving the house; 6:00 to 11:59; 50 fish in the pond | Greg sees your 50 fish and gives you a better rod | Greg's friendship +20; the fishing pole; flag 0x66 | Played |
 | 178 | 0x1AD | The farm; all six fish marks; you come from the hot spring or the street | Greg congratulates you on catching all six kings of fish | Greg's friendship +30 | Played |
 | 179 | 0x1AE | Leaving the house; 18:00 to 19:59; Harris's friendship 120 or more | Harris comes at night to tell you that he loves Aja, Duke and Manna's daughter, who lives in the city | `0xD0` set if you listen; Harris's friendship −20 if you don't | Played |
@@ -233,7 +237,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 204 | 0x1C7 | The supermarket; year 2 or later; 8:00 to 17:59; not on Sun or Tue; after event 203 | Everyone takes the sale for the end of the store, and comes to pay their debts | — | Played |
 | 205 | 0x1C8 | The inn; 19:00 to 21:59; after event 164; she isn't pregnant, and has no request | Your wife Karen has drunk too much at the inn, and Ann has you take her home | Karen's affection +3,000 | Played |
 | 206 | 0x1C9 | The old cedar; 7:00 to 9:59; Spring; sun; after event 163; she has no request | Your wife Ann has fallen asleep on the mountain. You can wake her, or sleep too | Ann's friendship field +3,000, where the other wives' scenes add affection | Played |
-| 207 | 0x1CA | On waking; 6:00 to 7:59; sun; after event 162; she has no request | Your wife Popuri has found a hurt bird, and you heal it | Popuri's affection +3,000; item 0x99, rice ball | Played |
+| 207 | 0x1CA | On waking; 6:00 to 7:59; sun; after event 162; she has no request | Your wife Popuri has found a hurt bird, and you heal it | Popuri's affection +3,000; you eat item 0x99, rice ball | Played |
 | 208 | 0x1CB | Leaving the house; at 6:00; Fall; sun; after event 165; she has no request | Stu brings crickets for you to give to your wife Elli, who hates insects | The crickets; Elli's affection −2,000 if you give them as yours, or +3,000 if you say that they're Stu's | Played |
 | 209 | 0x1CC | The library; 9:00 to 18:59; Sun; after event 166; she has no request | Your wife Mary's novel has you as its hero | Mary's affection +3,000 | Played |
 
@@ -241,26 +245,26 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 
 | Event | Done flag | Starts | What it shows | What it changes | Basis |
 | --- | --- | --- | --- | --- | --- |
-| 210 | 0x1CD, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the day of the year that you married | Your wife Popuri cooks and asks what day it is: your wedding day | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 211 | 0x1CE, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the day of the year that you married | Your wife Ann cooks and asks what day it is: your wedding day | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 212 | 0x1CF, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the day of the year that you married | Your wife Elli cooks and asks what day it is: your wedding day | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 213 | 0x1D0, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the day of the year that you married | Your wife Karen cooks and asks what day it is: your wedding day | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 214 | 0x1D1, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the day of the year that you married | Your wife Mary cooks and asks what day it is: your wedding day | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 215 | 0x1D2, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the wife's birthday | Your wife Popuri cooks and asks what day it is: her birthday | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 216 | 0x1D3, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the wife's birthday | Your wife Ann cooks and asks what day it is: her birthday | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 217 | 0x1D4, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the wife's birthday | Your wife Elli cooks and asks what day it is: her birthday | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 218 | 0x1D5, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the wife's birthday | Your wife Karen cooks and asks what day it is: her birthday | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 219 | 0x1D6, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the wife's birthday | Your wife Mary cooks and asks what day it is: her birthday | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 220 | 0x1D7, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the child's birthday | Your wife Popuri cooks and asks what day it is: your child's birthday | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 221 | 0x1D8, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the child's birthday | Your wife Ann cooks and asks what day it is: your child's birthday | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 222 | 0x1D9, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the child's birthday | Your wife Elli cooks and asks what day it is: your child's birthday | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 223 | 0x1DA, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the child's birthday | Your wife Karen cooks and asks what day it is: your child's birthday | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 224 | 0x1DB, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the child's birthday | Your wife Mary cooks and asks what day it is: your child's birthday | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 225 | 0x1DC, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; your birthday | Your wife Popuri cooks for your birthday, and asks what day it is | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 226 | 0x1DD, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; your birthday | Your wife Ann cooks for your birthday, and asks what day it is | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 227 | 0x1DE, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; your birthday | Your wife Elli cooks for your birthday, and asks what day it is | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 228 | 0x1DF, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; your birthday | Your wife Karen cooks for your birthday, and asks what day it is | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
-| 229 | 0x1E0, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; your birthday | Your wife Mary cooks for your birthday, and asks what day it is | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Read |
+| 210 | 0x1CD, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the day of the year that you married | Your wife Popuri cooks and asks what day it is: your wedding day | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 211 | 0x1CE, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the day of the year that you married | Your wife Ann cooks and asks what day it is: your wedding day | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 212 | 0x1CF, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the day of the year that you married | Your wife Elli cooks and asks what day it is: your wedding day | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 213 | 0x1D0, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the day of the year that you married | Your wife Karen cooks and asks what day it is: your wedding day | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 214 | 0x1D1, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the day of the year that you married | Your wife Mary cooks and asks what day it is: your wedding day | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 215 | 0x1D2, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the wife's birthday | Your wife Popuri cooks and asks what day it is: her birthday | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 216 | 0x1D3, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the wife's birthday | Your wife Ann cooks and asks what day it is: her birthday | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 217 | 0x1D4, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the wife's birthday | Your wife Elli cooks and asks what day it is: her birthday | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 218 | 0x1D5, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the wife's birthday | Your wife Karen cooks and asks what day it is: her birthday | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 219 | 0x1D6, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the wife's birthday | Your wife Mary cooks and asks what day it is: her birthday | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 220 | 0x1D7, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; the child's birthday | Your wife Popuri cooks and asks what day it is: your child's birthday | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 221 | 0x1D8, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; the child's birthday | Your wife Ann cooks and asks what day it is: your child's birthday | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 222 | 0x1D9, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; the child's birthday | Your wife Elli cooks and asks what day it is: your child's birthday | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 223 | 0x1DA, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; the child's birthday | Your wife Karen cooks and asks what day it is: your child's birthday | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 224 | 0x1DB, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; the child's birthday | Your wife Mary cooks and asks what day it is: your child's birthday | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 225 | 0x1DC, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 162; your birthday | Your wife Popuri cooks for your birthday, and asks what day it is | Popuri's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 226 | 0x1DD, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 163; your birthday | Your wife Ann cooks for your birthday, and asks what day it is | Ann's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 227 | 0x1DE, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 165; your birthday | Your wife Elli cooks for your birthday, and asks what day it is | Elli's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 228 | 0x1DF, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 164; your birthday | Your wife Karen cooks for your birthday, and asks what day it is | Karen's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
+| 229 | 0x1E0, stays clear | The house; 11:00 to 17:59; day counter 22 at 1 or more; after event 166; your birthday | Your wife Mary cooks for your birthday, and asks what day it is | Mary's affection +3,000 for the right answer, or −3,000; day counter 22 starts again | Played |
 | 230 | 0x1E1 | The clinic; after event 162; pregnancy days 1 to 7 | At the clinic, you learn that Popuri is pregnant | — | Played |
 | 231 | 0x1E2 | The clinic; after event 163; pregnancy days 1 to 7 | At the clinic, you learn that Ann is pregnant | — | Played |
 | 232 | 0x1E3 | The clinic; after event 165; pregnancy days 1 to 7 | At the clinic, you learn that Elli is pregnant | — | Played |
@@ -296,8 +300,8 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 270 | 0x209 | Queued by event 269 | An earlier form of event 348 | Queues event 271 | Played |
 | 271 | 0x20A | Queued by event 270 | An earlier form of event 349 | Queues event 272 | Played |
 | 272 | 0x20B | Queued by event 271 | An earlier form of event 350 | — | Played |
-| 273 | 0x20C | Nothing found starts it | Not an event: the data repeats another script's bytes | — | Read |
-| 274 | 0x20D | Nothing found starts it | As event 273 | — | Read |
+| 273 | 0x20C | Nothing found starts it | Not an event: the data repeats another script's bytes | — | Not an event |
+| 274 | 0x20D | Nothing found starts it | As event 273 | — | Not an event |
 | 275 | 0x20E | Nothing found starts it | As event 273 | — | Played |
 | 277 | 0x210 | Leaving the house; 6:00 to 11:59; a flower in bloom | Bees, drawn by your flowers, settle in the farm's tree | Estate flag bit 10, the beehive | Played |
 | 279 | 0x212, stays clear | The old cedar; the ax strikes; 11:00 to 4:59 | The old cedar speaks when you strike it with the ax, the first time. If you go on, Gotz chases you off. If you spare it, it thanks you with a power berry | `0xD7` set; the berry, and bit 9 of the event bits, if you spare it; after that, a strike queues event 301 | Played |
@@ -323,11 +327,11 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 300 | 0x227, stays clear | You hold the Blue Feather out to someone | You show someone a Blue Feather. A girl whose heart is full accepts, and the others answer in their own way | Plans your wedding | Played |
 | 301 | 0x228 | The collapse at fatigue 100, from the code. Or: queued by event 279 | You wake up at the clinic after you collapsed, and the Doctor makes you rest for the day | −10 G; fatigue 100; flag 0x49 | Played |
 | 302 | 0x229, stays clear | The Yodel Ranch or Rose Square or the beach; 6:00 to 9:59; the day of that place's festival | The Mayor tells you that a festival is being set up, and to come back at 10:00 | — | Played |
-| 303 | 0x22A, stays clear | On waking; the wife's requests aren't 0; no festival | The morning after your wife left, with a dish that failed | Sets the wife's affection to 16,000; item 0xE2, food fiasco | Read |
+| 303 | 0x22A, stays clear | On waking; the wife's requests aren't 0; a festival day, but not Spring 8 | Your wife, who had left you, comes home for the festival | Sets the wife's affection to 16,000 and her requests to 0; you eat item 0xE2, food fiasco | Played |
 | 304 | 0x22B | Rose Square; year 2; day 24; 18:00 to 20:59; Summer; `0xE8` set | Kai meets you in Rose Square before the fireworks. Rick wants him away from Popuri, and you and Kai watch from the mountain | Kai's friendship +30 | Played |
 | 305 | 0x22C | The farm, at any moment; year 2; day 1; 12:00 to 14:59; Spring; sun | Karen teaches you the New Year's dance | Karen's affection +1,000 | Played |
-| 306 | 0x22D | On waking; year 2 or later; `0xE6` clear | The first morning after the year changes, if you never told Cliff about the grape harvest | Event 46's done flag, 0x129, set; item 0xE2 | Played |
-| 307 | 0x22E | On waking; day counter 14 at 4 or more; after event 137; `0xD1` clear | The morning after the days that Rick's chickens would have stayed, if you refused them | Event 139's done flag, 0x186, set; day counter 14 ends; item 0xD1 | Played |
+| 306 | 0x22D | On waking; year 2 or later; `0xE6` clear | The first morning after the year changes, if you never told Cliff about the grape harvest | Event 46's done flag, 0x129, set; item 0xE2 in your hand | Played |
+| 307 | 0x22E | On waking; day counter 14 at 4 or more; after event 137; `0xD1` clear | The morning after the days that Rick's chickens would have stayed, if you refused them | Event 139's done flag, 0x186, set; day counter 14 ends; item 0xD1 in your hand | Played |
 
 ## Events 347 to 450: the ending, talks, and festivals
 
@@ -344,21 +348,21 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 355 | 0x25E, stays clear | Talk | Any talk with Gray, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 356 | 0x25F, stays clear | Talk | Any talk with Doug, a present, and the reaction to what you hold | Friendship by the present; `0xEB` set with a recipe | Played |
 | 357 | 0x260, stays clear | Talk | Any talk with Ann, a present, and the reaction to what you hold | Affection by the present; day counter 36 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
-| 358 | 0x261, stays clear | Talk | Any talk with the Doctor, a present, and the reaction to what you hold | Friendship by the present; `0xEC` set with a recipe | Read |
+| 358 | 0x261, stays clear | Talk | Any talk with the Doctor, a present, and the reaction to what you hold | Friendship by the present; `0xEC` set with a recipe | Played |
 | 359 | 0x262, stays clear | Talk | Any talk with Elli, a present, and the reaction to what you hold | Affection by the present; day counter 37 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
 | 360 | 0x263, stays clear | Talk | Any talk with Carter, a present, and the reaction to what you hold | Friendship by the present; `0xED` set with a recipe | Played |
 | 361 | 0x264, stays clear | Talk | Any talk with Cliff, a present, and the reaction to what you hold; from Fall 14 to 17 of the first year, you can tell him about the grape harvest | Friendship by the present; `0xE6` set if you tell him | Played |
 | 362 | 0x265, stays clear | Talk | Any talk with Basil, a present, and the reaction to what you hold; in winter, he also speaks of the flower of happiness | Friendship by the present; `0xEE` set with a recipe; event 109's done flag, 0x168 | Played |
 | 363 | 0x266, stays clear | Talk | Any talk with Anna, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 364 | 0x267, stays clear | Talk | Any talk with Mary, a present, and the reaction to what you hold | Affection by the present; day counter 38 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
-| 365 | 0x268, stays clear | Talk | Any talk with Barley, a present, and the reaction to what you hold | Friendship by the present; `0xEF` set with a recipe | Read |
+| 365 | 0x268, stays clear | Talk | Any talk with Barley, a present, and the reaction to what you hold | Friendship by the present; `0xEF` set with a recipe | Played |
 | 366 | 0x269, stays clear | Talk | Any talk with May, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 367 | 0x26A, stays clear | Talk | Any talk with the Mayor, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 368 | 0x26B, stays clear | Talk | Any talk with Lillia, a present, and the reaction to what you hold | Friendship by the present; `0xF0` set with a recipe | Played |
 | 369 | 0x26C, stays clear | Talk | Any talk with Rick, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 370 | 0x26D, stays clear | Talk | Any talk with Popuri, a present, and the reaction to what you hold | Affection by the present; day counter 39 starts with a present on Spring 14; day counter 40 and day value 5, for the partner at the Goddess Festival | Played |
 | 371 | 0x26E, stays clear | Talk | Any talk with Duke, a present, and the reaction to what you hold | Friendship by the present | Played |
-| 372 | 0x26F, stays clear | Talk | Any talk with Manna, a present, and the reaction to what you hold | Friendship by the present; `0xF1` set with a recipe | Read |
+| 372 | 0x26F, stays clear | Talk | Any talk with Manna, a present, and the reaction to what you hold | Friendship by the present; `0xF1` set with a recipe | Played |
 | 373 | 0x270, stays clear | Talk | Any talk with Ellen, a present, and the reaction to what you hold; in winter, she also speaks of the flower of happiness, and later asks to hear about it | Friendship by the present; `0xF2` set with a recipe; event 108's done flag, 0x167; `0xCA` set | Played |
 | 374 | 0x271, stays clear | Talk | Any talk with Gotz, a present, and the reaction to what you hold; he can also take Hana's puppy | Friendship by the present; `0xF3` set with a recipe; the puppy's place | Played |
 | 375 | 0x272, stays clear | Talk | Any talk with Kai, a present, and the reaction to what you hold; in the second summer, up to the 23rd, he asks you to the fireworks | Friendship by the present; `0xF4` set with a recipe; `0xE8` set if you accept | Played |
@@ -371,7 +375,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 383 | 0x27A, stays clear | Talk; she has married another | Any talk with Karen once she has married another | Affection by the present | Played |
 | 384 | 0x27B, stays clear | Talk | Any talk with Stu, a present, and the reaction to what you hold; he can also take Hana's puppy | Friendship by the present; the puppy's place | Played |
 | 385 | 0x27C, stays clear | Talk; after event 163 | Any talk with Ann as your wife | Affection by the present | Played |
-| 386 | 0x27D, stays clear | Talk | Any talk with your child, a present, and the reaction to what you hold | Friendship by the present | Read |
+| 386 | 0x27D, stays clear | Talk | Any talk with your child, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 387 | 0x27E, stays clear | Talk; she has married another | Any talk with Ann once she has married another | Affection by the present | Played |
 | 388 | 0x27F, stays clear | Talk; after event 165 | Any talk with Elli as your wife | Affection by the present | Played |
 | 389 | 0x280, stays clear | Talk; she has married another | Any talk with Elli once she has married another | Affection by the present | Played |
@@ -379,7 +383,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 397 | 0x288, stays clear | Talk; she has married another | Any talk with Mary once she has married another | Affection by the present | Played |
 | 398 | 0x289, stays clear | Talk; after event 162 | Any talk with Popuri as your wife | Affection by the present | Played |
 | 399 | 0x28A, stays clear | Talk; she has married another | Any talk with Popuri once she has married another | Affection by the present | Played |
-| 400 | 0x28B, stays clear | Talk | Any talk with Won, a present, and the reaction to what you hold | Friendship by the present | Read |
+| 400 | 0x28B, stays clear | Talk | Any talk with Won, a present, and the reaction to what you hold | Friendship by the present | Played |
 | 401 | 0x28C, stays clear | The inn; year 2 or later; day 1; 18:00 to 23:59; Spring | New Year's Festival at the inn: a party with drinks | Everyone there gains friendship 5 | Played |
 | 402 | 0x28D, stays clear | Rose Square; year 2 or later; day 1; 18:00 to 23:59; Spring | New Year's dance in Rose Square: you can ask a girl to dance | Everyone there gains friendship 5 or affection 500 | Played |
 | 403 | 0x28E, stays clear | The farm; day 8; 6:00 to 16:59; Spring; day counter 40 at 1 to 2 | The girl that you're to escort to the Goddess Festival comes for you | Day counter 40, set to 2 and 3; day value 5; queues event 404 | Played |
@@ -404,7 +408,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 422 | 0x2A1, stays clear | The church; day 3; 18:00 to 17:59; Fall | The Music Festival at the church | Everyone there gains friendship 5 or affection 500 | Played |
 | 423 | 0x2A2, stays clear | Leaving the house; day 8; Fall; day counter 27 not at 0 | The Mayor invites you to the Harvest Festival tomorrow | Day counter 27 starts | Played |
 | 424 | 0x2A3, stays clear | Rose Square; day 9; 10:00 to 17:59; Fall | The Harvest Festival: everyone puts something in one pot, and eats together | Everyone there gains friendship 5 or affection 500; the item that you give | Played |
-| 425 | 0x2A4, stays clear | The mountain top; day 13; 18:00 to 23:59; Fall | Moon viewing on the mountain with the girl who comes, or with your wife | Item 0xF6, moon dumplings | Played |
+| 425 | 0x2A4, stays clear | The mountain top; day 13; 18:00 to 23:59; Fall | Moon viewing on the mountain with the girl who comes, or with your wife | You eat item 0xF6, moon dumplings | Played |
 | 426 | 0x2A5, stays clear | Leaving the house; day 20; Fall; day counter 27 not at 0 | Barley asks whether a sheep of yours will compete tomorrow | Day counter 27 starts | Played |
 | 427 | 0x2A6, stays clear | The Yodel Ranch; day 21; 10:00 to 17:59; Fall | The Sheep Festival at the Yodel Ranch: a judge picks the best sheep | Everyone there gains friendship 5 or affection 500 | Played |
 | 428 | 0x2A7, stays clear | Leaving the house; day 9; Winter; day counter 27 not at 0; a grown dog | Zack asks whether your dog will race tomorrow | Day counter 43 starts if you enter it; day counter 27 starts | Played |
@@ -429,7 +433,7 @@ The flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare: nothing in the scripts, 
 | 447 | 0x2BA, stays clear | Rose Square; year 5 or later; day 22; 10:00 to 17:59; Spring | The Cooking Festival of the fifth and later years: the Gourmet tastes the dishes and picks one | Everyone there gains friendship 5 or affection 500 | Played |
 | 448 | 0x2BB | Queued by event 414 | After the swimming race: the results | For the winner, a power berry and bit 5 of the event bits the first time, and 100 lumber later; everyone there gains friendship 5 or affection 500 | Played |
 | 449 | 0x2BC | Queued by event 417 | After the tomato fight: the winning team | Everyone there gains friendship 5 or affection 500 | Played |
-| 450 | 0x2BD, stays clear | Leaving the house; day 17; Spring; day counter 27 not at 0 | The Mayor invites you to the Horse Race tomorrow, when you have no horse to enter | Day counter 27 starts | Read |
+| 450 | 0x2BD, stays clear | Leaving the house; day 17; Spring; day counter 27 not at 0 | The Mayor invites you to the Horse Race tomorrow, when you have no horse to enter | Day counter 27 starts | Played |
 
 ## Events without a scene
 

@@ -24,6 +24,27 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E086: Play the events that E084 only read
+
+- **Date:** 2026-12-28
+- **Release:** North America, SLUS-01115 (identified in E006)
+- **Starting point:** the emulator, card, scripts, and message log of E084. In the decompilation, `event_var_compare`, `clock_date_index`, and `player_receive_item`.
+- **Change:** all in RAM. Each event was started by its own trigger, and only counted when the running request was the event's own:
+  - 210 to 229: the marriage was set as in E084, and the farmer slept a night in the house of level 2. The date of the bride's choice, her birthday, the child's, or the farmer's was set to today, and the three others to another day, with day counter 22 at 5 and the hour at 12. The farmer left the house, came back through the front door, talked to the wife at the table, and gave the right answer.
+  - For the child's birthday, the child had a name, level 1, and 70 days, and the done flag of that wife's childbirth event, 235 to 239, was set. For the others, those five flags were clear. As a control, the flags were left set without a child.
+  - 38 and 450: day counter 27 at 0 for 38, so that the festival's invitation, event 421, stayed away, and no horse for 450, as with one it's event 410. 139: story flag 0xD1 set. 123 and 124: day counter 12 at 31 and 30, and each sprite at 200 hearts, before entering the hut. 167: the farmer walked from the street into Gotz's yard in snow, and toward him.
+  - 172: the flag bit 8, died, in a chicken's record, and a night. 303: the wife's requests at 3, her affection at 9,000, and a night into Spring 18, a festival. As a control, the same values and a night into Spring 11, which isn't a festival.
+  - 358, 365, 372, 386, and 400: X beside the Doctor, Barley, Manna, the child, and Won, with empty hands.
+  - Then events 98, 151, 306, and 307, requested with a turnip in hand, and 207, requested with Popuri as the wife.
+- **Bytes changed:** only in RAM.
+- **Results:**
+  - All 35 played and showed their own messages. With them, every event that has a scene has played, except scripts 273 and 274, which hold the same 47 steps, whose request stops the game, and which nothing starts.
+  - Each wife asked what day it is. With her childbirth event's flag clear, the question had three answers, and with it set, a fourth, the child's birthday. With the flag set and no child, the game stopped as it wrote the child's name into the answer, at 0x8001953C, in every run that recorded the address, with Karen, Ann, and Popuri as the wife. That was the stop of E084, whose set-up had set the done flag of every event.
+  - 303: the wife came home on the festival morning. Her affection became 16,000, and her requests went from 3 to 0. The farmer held item 0xE2 for a moment, and then nothing. On Spring 11 it didn't start: in the code, its condition is a day in the list of 14 festival days, other than Spring 8.
+  - After 98, 151, 306, and 307, the farmer kept item 0x87, 0x98, 0xE2, or 0xD1 in his hand, in the turnip's place. In 207, he ate item 0x99: it left his hand, and his stamina went from 50 to 52. In the code, the same step with pose 2 or 3 makes him eat or drink the item.
+  - In the code, the comparison returns 1 when its rule fails, so rule 0 passes to the first branch at "at least" and rule 4 at "equal". Reading each script's comparisons again that way changed one row, 170: it also needs Kai's friendship below 200.
+- **Conclusion:** the rows of [Events](events.md) for these events are right for the answers given, with the correction above for 303 (status: verified). The correction for 170 and, outside 207 and 303, the items eaten come from the code (status: hypothesized). A game that holds a childbirth event's done flag needs a named child, or the wife's question on a family date stops the game (status: verified).
+
 ## E085: Find what the unnamed story flags, animal kinds, and item IDs are for
 
 - **Date:** 2026-12-28

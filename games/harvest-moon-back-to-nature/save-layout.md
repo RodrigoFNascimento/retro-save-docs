@@ -473,7 +473,7 @@ Each night while the player is married, which event flag 0x41 marks, the game up
 | Name the wife calls the player, which her lines insert: 0 his name, 1 "Honey", and 2 "Darling". Her line reads the stored value. Asked what she should call you, the answers "Dear", "Honey", and "Darling" set 0, 1, and 2 | 0x632C | 0x6673 | 2 | Verified ([E048](evidence-log.md#e048-sleep-one-night-as-a-married-farmer-and-watch-tv-on-saturday), [E069](evidence-log.md#e069-choose-the-wifes-name-for-the-player-read-the-librarys-shelves-load-toy-markers-and-reach-the-ending)) |
 | Child's growth days: +1 a night while the couple has a child, and level 1 at 60 | 0x632E | 0x6675 | 2 | Verified |
 | Pregnancy days: +1 a night while event flag 0x4E is set | 0x6330 | 0x6677 | 2 | Verified |
-| Wife's requests: +1 a night while her affection is at most 15,000, which sets event flags 0x4D and 0xAF | 0x6332 | 0x6679 | 2 | Verified |
+| Wife's requests: +1 a night while her affection is at most 15,000, which sets event flags 0x4D and 0xAF. At 1, the farmer wakes up without her, and on the morning of the next festival but Spring 8's she comes home, with affection 16,000 and requests 0 | 0x6332 | 0x6679 | 2 | Verified |
 | Pregnancy ticks: +1 a night up to 30 while there's no child. The pregnancy can start only at 30 | 0x6334 | 0x667B | 2 | Verified |
 | Wife's villager index, whose affection the night reads | 0x6338 | 0x6680 | 2 | Verified |
 | Days the wife wasn't talked to: +1 a night, reset by event flag 0x4B | 0x633A | 0x6682 | 2 | Verified |
@@ -891,6 +891,7 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 
 ## Changes
 
+- **2026-12-28, still version 9:** every event in [Events](events.md) has now played. A childbirth event's done flag without a named child stops the game on a family date, and the wife who left comes home on a festival morning, which sets her requests to 0 ([E086](evidence-log.md#e086-play-the-events-that-e084-only-read)).
 - **2026-12-28, still version 9:** the story flags 0xD2 to 0xD4, 0xDC, 0xE5, and 0xF6 are spare. The kinds 0x163 and 0x166 are never written in a record. Lists the item IDs from 0x140, among them 0x177, the gift wrapping ([E085](evidence-log.md#e085-find-what-the-unnamed-story-flags-animal-kinds-and-item-ids-are-for)).
 - **2026-12-28, still version 9:** describes every event and story flag in [Events](events.md), so the done flags 0xFB to 0x2BD have meanings. The rival courtships are verified, and the event bits record the power berries that events give ([E084](evidence-log.md#e084-play-every-event-and-read-what-it-shows)).
 - **2026-12-28, still version 9:** confirms the remaining moments on the [Japanese release](#japanese-release), and adds the price and the time of the blacksmith's orders. Item 0x12A is fall seeds, which the North American text calls spring seeds ([E083](evidence-log.md#e083-play-the-remaining-moments-on-the-japanese-release)).
