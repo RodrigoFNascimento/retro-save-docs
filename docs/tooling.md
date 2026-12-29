@@ -270,12 +270,14 @@ Run several copies of PCSX-Redux to test a card of seven saves in the time of tw
 - Stop only the copies that you started, by process ID. `load-card` stops every PCSX-Redux.
 - Call a save stopped when the frame count stands still for 6 seconds. PCSX-Redux pauses on a CPU exception, such as a jump to a wrong address, so a stopped count means that the game crashed.
 - After each step, compare the whole state in RAM with the state before it. One pass through Suikoden II's Settings page found five fields this way.
+- Start the copies with `-no-ui` for speed. With seven copies at work, one with a window ran at 72 frames a second, and one without at 350. Without a window, the web server's `/state/save` and `/state/load` return error 500. Keep states in Lua instead: add a second `-dofile` with a handler that calls `PCSX.createSaveState()` and `PCSX.loadSaveState()`.
+- Let only one run use the copies at a time, and make the script enforce it: bind a local port at the start, so that a second run fails. A run that was told to stop but didn't kept writing its saves into another run's games, and flags that it wrote counted as set by events. All results of that hour had to be thrown away. Stopping `uv` or a `timeout` doesn't stop the Python process under it, so check that no runner and no copy is left.
 
 ### Open a program of a game's castle
 
 To test a field that only a late screen shows, start an edited save next to someone who opens that kind of screen, and swap the program in RAM. In Suikoden II, the table at 0x800EB590 points to the file entries of the shops and castle programs. Write another program's pointer over the storehouse's, and talk to Barbara for programs that load at 0x8010DC50, or over the teleport's, and talk to Viki for those at 0x8015DC50 ([E013](../games/suikoden-ii/evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). A program at the wrong address stops the game. Swapping the inn's programs didn't work.
 
-To find someone in an area, read the people's positions from RAM. In Suikoden II, their records start at 0x80024C3C, 0x50 bytes apart, with x and y as 16.16 pixels: the party first, then the area's people. Write the hero's position 18 pixels below one of them, press UP and X, and the message names the person.
+To find someone in an area, read the people's positions from RAM. In Suikoden II, the word at 0x80025924 points to their records, which are 0x50 bytes apart, with x and y as 16.16 pixels: the party first, then the area's people. Write the hero's position 18 pixels below one of them, press UP and X, and the message names the person.
 
 ### Save to a diary
 
@@ -617,6 +619,38 @@ Before you guess at the party for an event that freezes, list the people who act
 When the frame count stops, the emulator may have paused on a bad address, not frozen. Its log says where. In E025, that showed that the area had no map on the disc for its screens, and that another area held a copy of them that works. Look for such a copy before you trace a freeze.
 
 A person with several events has one record for each: the first has the person, the rest have 0 in the word at 0x0C and share that person, and the game runs the first whose trigger holds. A position of 0xFE means that a script places the person, with command 0x07, most often in an event with bit 0x10 of its record's flags, which prepares the screen.
+
+### List what Suikoden II's event scripts do
+
+`suikoden-ii-events` does the same for Suikoden II, North American release. It reads the 233 area files of the disc, and lists each event flag with the events that set, clear, test, or wait for it. An event is written as area file, screen, and event number, such as `VC12:2:11`.
+
+```powershell
+uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin"
+uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --flag 0x20A9:0x02
+uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --area VC12 --scripts --text
+```
+
+The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue. In the output of `--scripts`, these conditions of a trigger aren't about flags:
+
+| Condition | Meaning |
+| --- | --- |
+| `01[A B]`, `02[A B]` | The hero's x or y, divided by 8, is from A to B |
+| `05[N]` | The player talks to person N, who is the screen's record N - 8 |
+| `06[MASK]`, `07[MASK]` | A temporary flag of the area is set, or clear. Only RAM holds these, at 0x80025664 |
+| `09[N]` | The hero faces down (0), up (1), left (2), or right (3) |
+| `10[0 ID]`, `10[1 ID]` | The character is in the party, or isn't |
+| `17[ID N]`, `18[ID N]` | Bit N of the character's `recruitment` byte is set, or clear. N is a bit number, not a mask, and `17[ID 01]` also asks that the character isn't in the party |
+| `21[N L]` | The castle's level is L (N is 0), at least L (1), or at most L (2) |
+
+### Run Suikoden II's events
+
+A scratch script, `local/scratch/suikoden-ii/runall.py`, runs events of Suikoden II without a card for each. Use its method for another game with scripts on the disc:
+
+- Take one save state in the frames after the game has read a save into RAM and before it uses it. For each event, load that state, write the whole edited save over the state block, and let the game go on. An event then takes seconds instead of a boot.
+- Find the word that holds the area's data, and read from it which events run. A miss with that list, and with the conditions that fail in RAM at that moment, explains itself. Before the script logged them, half of the events missed, and guessing at the reasons from screenshots took longer than reading the code of the trigger's conditions.
+- Set each flag that the event needs, clear those that it sets, and then switch off the events of the same screen that could run in its place, by changing a flag that they need and the wanted event doesn't.
+- Write the hero's position, facing, and tile to RAM instead of walking. Read the code for the area in which talking works: it depends on the kind of person or object.
+- Put everyone that the script uses in the party. Suikoden II's scripts name their cast at the start, and the game crashes when a member of it isn't there.
 
 ### List what the disc does with each event flag
 

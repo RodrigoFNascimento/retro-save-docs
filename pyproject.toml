@@ -35,6 +35,7 @@ snapshot-ram = "retrosave.snapshot_ram:main"
 spec-coverage = "retrosave.spec_coverage:main"
 steer = "retrosave.steer:main"
 suikoden-events = "retrosave.suikoden_events:main"
+suikoden-ii-events = "retrosave.suikoden_ii_events:main"
 watch-cards = "retrosave.watch_cards:main"
 watch-code = "retrosave.watch_code:main"
 
