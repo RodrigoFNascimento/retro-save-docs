@@ -15,6 +15,38 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E015: Take baths, build the statue, and load the unused items
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves with `06` for all characters. Four of them start below Tetsu, in area 5 at 464, 664, with 4 at 0x1ACA and with 5, 20, 21, or 255 at 0x1BEA. Talking to Tetsu and taking the bath was compared in RAM. One save with `ff ff` at 0x1C0C starts below Viki, as in E013, and her program was replaced with the one that builds the Guardian Deity, `SHUGO.BIN`. The head's third plan was chosen, the body's second, the legs' fourth, and the tail's first. Two more saves hold the eight items `0501 0711 092B 0B31 0D41 0F51 1161 1352` at 0x1BC7 or at 0x1BD7, and were only loaded.
+- **Bytes changed:** the edits above. Results:
+  - Bath: 0x1BEA went from 5 to 6, from 20 to 21, and from 21 to 22, and stayed at 255. 0x1BE8 went from 0 to 8 for 21 and 255, and stayed 0 for 5 and 20. With 0 at 0x1ACA, "Remodel Bath" was dark. With 4, it listed four baths. The code counts a bath only when the list has four or more: it takes the number from 0x1ACA, or 5 when bit 0x08 is set.
+  - Guardian Deity: the predicted `9C 01` appeared at 0x1C0E. 0x213D went from 0 to 0x10, too.
+  - The unused items: when an area starts, its program fills a table in RAM with the data of every item that the save holds. The table has 176 records of 78 bytes from 0x800622F0, each with the item's kind and ID first. With the eight items at 0x1BC7 or at 0x1BD7, the same eight records appeared: kind 0, ID 0x05, to kind 5, ID 0x13. So this reading isn't a count, as E013 calls it.
+  - The main program's routines for adding, removing, and describing items take a number for the place: 13 is the bath's, and none is for 0x1BD7. No code was found that writes there.
+- **Conclusion:** `bath_count`, `bath_style`, `statue_parts`, and `statue_built` work as described (status: verified). `other_items` has the bag's format, with the ID in the first byte and the kind in the high half of the second (status: verified), and nothing in the game fills it (status: hypothesized).
+
+## E014: Test the recruitment bits, and let characters join the party
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** the main program's recruitment routine, at 0x80072844, was read, and all event scripts were searched for its use. `build-card` then made saves that start in the headquarters:
+  - One starts below Leona, in area 7, screen 1, at 1016, 300, with 0x40 at 0x2119, which her script asks for. The bytes from 0x1FE3 on were: 07 for the hero, 04 for ID 2, 06 for 3, 0E for 4, 05 for 5, 14 for 6, 24 for 7, 02 for 8, 44 for 9, 84 for 10, 01 for 11, 07 for 12 and 18, and 0 for the rest. The routine's code predicts a list with 2, 3, 4, 5, 9, 10, 12, and 18.
+  - A copy has 0x02 at 0x1636.
+  - Some start below the detective, in area 3 at 544, 246, with 0x01 at 0x212F and 2 at 0x1ACA, and with 0 or 1 for some IDs.
+  - Three start below the stone tablet, as in E013, with `00 00`, `48 31`, or `32 48` at 0x1F9A.
+- **Bytes changed:** the edits above. Results:
+  - Leona's list held exactly the predicted eight. When ID 2 was chosen, the party's empty place got it.
+  - With 0x02 at 0x1636, the second member couldn't be taken out ("Don't remove"), and the third could.
+  - The detective's second list, of characters who haven't joined, showed names, and question marks for some with 0. In the code, 29 characters are hidden until bit 0x01 is set, and the others never.
+  - On the tablet, Tenman had no name with 0 at 0x1F9A, Sigfried's with 0x48, and Feather's with 0x32. Tentai had no name with 0 at 0x1F9B, Abizboah's with 0x31, and Sigfried's with 0x48.
+  - In the routine, joining sets 0x04 and 0x02 and clears 0x08. The first of the characters 0x31, 0x32, and 0x48 to join is written to 0x1F9A, and the next to 0x1F9B. Leaving sets 0x08 and 0x10, and clears 0x04 and 0x02. Death sets 0x80 and 0x10, and clears 0x02 and 0x20. Absence sets 0x20 and 0x10, and clears 0x02, and the return undoes it. Another operation sets 0x10 and 0x02 for a member who stays in the castle but can't join the party, and one more clears 0x10.
+  - Scripts set 0x01 in 235 places, mostly together with joining.
+- **Conclusion:** a character can join the party when 0x04 is set and 0x10 and 0x20 are clear. 0x01, 0x02, 0x08, 0x40, and 0x80 don't matter for that. 0x01 marks a character whose name the player knows. 0x1F9A and 0x1F9B hold the characters of the stars Tenman and Tentai, and each bit of 0x1636 locks a member of the party (status: verified). What sets the bits was read in the code (status: hypothesized).
+
 ## E013: Open the castle's programs from edited saves
 
 - **Date:** 2026-12-29

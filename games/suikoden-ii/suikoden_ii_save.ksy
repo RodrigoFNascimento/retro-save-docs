@@ -114,10 +114,16 @@ seq:
     doc: |
       The record of each character ID from 1 (E003, E004, E005).
   - id: unknown_1610
-    size: 0x27
+    size: 0x26
     -status: unknown
     doc: |
       Partly nonzero from the first save on.
+  - id: party_locks
+    type: u1
+    -status: verified
+    doc: |
+      One bit for each place of the party, from the low bit: the member can't
+      be taken out (E014).
   - id: party
     type: u1
     repeat: expr
@@ -268,12 +274,12 @@ seq:
     doc: |
       The items that decorate the castle's bath, four for each side (E013).
   - id: other_items
-    type: untested_item
+    type: item
     repeat: expr
     repeat-expr: 8
     doc: |
-      Items that the game counts with the bag's and the storehouse's. No
-      program was found that fills them (E013).
+      Eight places for items that nothing in the game fills. An area loads
+      their data along with the bag's (E015).
   - id: unknown_1be7
     size: 0x1
     -status: unknown
@@ -284,12 +290,13 @@ seq:
     -status: verified
     doc: |
       The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3
-      plants. Bit 0x08 makes a fifth look available (E013).
+      plants. Bit 0x08 makes a fifth look available (E013, E015).
   - id: bath_count
     type: u2
-    -status: hypothesized
+    -status: verified
     doc: |
-      Goes up to 255. At 21, bit 0x08 of bath_style is set (E013).
+      How many baths the hero took since four looks are available, up to 255.
+      At 21, bit 0x08 of bath_style is set (E015).
   - id: unknown_1bec
     size: 0x1e
     -status: unknown
@@ -313,15 +320,15 @@ seq:
       (E013).
   - id: statue_parts
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
       The built statue's plans, two bits each from the top: head, body, legs,
-      and tail (E013).
+      and tail (E015).
   - id: statue_built
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      1 when the statue is built (E013).
+      1 when the statue is built (E015).
   - id: zone
     type: u1
     -status: verified
@@ -477,10 +484,27 @@ seq:
       The game sets it to the place of the loaded file in the list, from 0
       (E003, E004).
   - id: unknown_1c36
-    size: 0x36e
+    size: 0x364
     -status: unknown
     doc: |
       Partly nonzero in the first save.
+  - id: star_tenman
+    type: u1
+    -status: verified
+    doc: |
+      The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to
+      join, or 0 (E014).
+  - id: star_tentai
+    type: u1
+    -status: verified
+    doc: |
+      The character of the star Tentai: the second of the three to join, or 0
+      (E014).
+  - id: unknown_1f9c
+    size: 0x8
+    -status: unknown
+    doc: |
+      E007 lists a few uses.
   - id: loaded_hours
     type: u2
     -status: hypothesized
@@ -504,7 +528,7 @@ seq:
     -status: verified
     doc: |
       One byte for each character ID, from 1. See Recruitment and event flags
-      (E013).
+      (E013, E014).
   - id: unknown_205d
     size: 0x5
     -status: unknown
@@ -671,21 +695,6 @@ types:
       - id: kind
         type: u1
         -status: verified
-        doc: |
-          The high 4 bits pick the category, such as 0 for medicine and 1 for
-          helmets. For medicine, the low 4 bits hold the quantity.
-  untested_item:
-    doc: |
-      An item: its ID, then its category and its quantity.
-    seq:
-      - id: item_id
-        type: u1
-        -status: hypothesized
-        doc: |
-          The ID within the category, 0 for an empty place.
-      - id: kind
-        type: u1
-        -status: hypothesized
         doc: |
           The high 4 bits pick the category, such as 0 for medicine and 1 for
           helmets. For medicine, the low 4 bits hold the quantity.

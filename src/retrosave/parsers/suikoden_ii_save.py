@@ -58,7 +58,8 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(83):
             self.characters.append(SuikodenIiSave.CharacterRecord(self._io, self, self._root))
 
-        self.unknown_1610 = self._io.read_bytes(39)
+        self.unknown_1610 = self._io.read_bytes(38)
+        self.party_locks = self._io.read_u1()
         self.party = []
         for i in range(6):
             self.party.append(self._io.read_u1())
@@ -129,7 +130,7 @@ class SuikodenIiSave(KaitaiStruct):
 
         self.other_items = []
         for i in range(8):
-            self.other_items.append(SuikodenIiSave.UntestedItem(self._io, self, self._root))
+            self.other_items.append(SuikodenIiSave.Item(self._io, self, self._root))
 
         self.unknown_1be7 = self._io.read_bytes(1)
         self.bath_style = self._io.read_u2le()
@@ -171,7 +172,10 @@ class SuikodenIiSave(KaitaiStruct):
         self.card_slot = self._io.read_u1()
         self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
-        self.unknown_1c36 = self._io.read_bytes(878)
+        self.unknown_1c36 = self._io.read_bytes(868)
+        self.star_tenman = self._io.read_u1()
+        self.star_tentai = self._io.read_u1()
+        self.unknown_1f9c = self._io.read_bytes(8)
         self.loaded_hours = self._io.read_u2le()
         self.loaded_minutes = self._io.read_u2le()
         self.unknown_1fa8 = self._io.read_bytes(59)
@@ -359,24 +363,6 @@ class SuikodenIiSave(KaitaiStruct):
             for i in range(len(self.letters)):
                 pass
 
-
-
-    class UntestedItem(KaitaiStruct):
-        """An item: its ID, then its category and its quantity.
-        """
-        def __init__(self, _io, _parent=None, _root=None):
-            super(SuikodenIiSave.UntestedItem, self).__init__(_io)
-            self._parent = _parent
-            self._root = _root
-            self._read()
-
-        def _read(self):
-            self.item_id = self._io.read_u1()
-            self.kind = self._io.read_u1()
-
-
-        def _fetch_instances(self):
-            pass
 
 
 

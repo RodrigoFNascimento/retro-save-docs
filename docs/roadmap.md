@@ -186,12 +186,12 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
 - [ ] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`.
 - [x] Test `recruitment`, the storehouse, and the castle's bath, library, Guardian Deity, and teleport ([E013](../games/suikoden-ii/evidence-log.md#e013-open-the-castles-programs-from-edited-saves)).
-- [ ] Test the bits 0x01, 0x08, 0x10, and 0x20 of a recruitment byte, and which bits let a character join the party. `PARTYCHG.BIN` opened from Viki showed a black screen, so open it from the character who runs it. Find which character is the star Tenman on the tablet: 0x1F9A and 0x1F9B hold which of the alternatives joined.
-- [ ] Test `bath_count`, `statue_parts`, and `statue_built`: take a bath, and build a statue. Find what fills the `item_id` and `kind` of `other_items`.
+- [x] Test which recruitment bits let a character join the party, the bit of a known name, and the characters of the stars Tenman and Tentai ([E014](../games/suikoden-ii/evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)).
+- [x] Take a bath, build a statue, and find what uses `other_items` ([E015](../games/suikoden-ii/evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)).
 - [ ] Find what the castle's other programs keep in `unknown_1aba`, `unknown_1aca`, `unknown_1be7`, `unknown_1bec`, and `unknown_2092`: the restaurant's cooking, `REST`, `MEYASU`, the detective's `TANTEI`, `FISHING`, and `MOGURA`. E007 lists which program uses which bytes, and E013 shows how to open a program from Barbara or Viki.
 - [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
 - [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
-- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1c36`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.
+- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1c36`, `unknown_1f9c`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [ ] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game.
 - [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.

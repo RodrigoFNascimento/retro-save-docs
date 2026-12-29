@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 72.0% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 72.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -38,7 +38,8 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x280 | 0x7e4 | `unknown_280` | The first bytes of the copy of RAM. Most of it holds tables that look like fixed data ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Unknown |
 | 0xa64 | 0xbac | `characters` | The record of each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves), [E005](evidence-log.md#e005-load-an-edited-character-record)). | See the section |
-| 0x1610 | 0x27 | `unknown_1610` | Partly nonzero from the first save on. | Unknown |
+| 0x1610 | 0x26 | `unknown_1610` | Partly nonzero from the first save on. | Unknown |
+| 0x1636 | 0x1 | `party_locks` | One bit for each place of the party, from the low bit: the member can't be taken out ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1637 | 0x6 | `party` | The character IDs in the party, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x163f | 0x3 | `unused_163f` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
@@ -62,15 +63,15 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1aca | 0x85 | `unknown_1aca` | The castle's programs use many of these bytes, one group for each program ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
 | 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
 | 0x1bc7 | 0x10 | `bath_items` | The items that decorate the castle's bath, four for each side ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
-| 0x1bd7 | 0x10 | `other_items` | Items that the game counts with the bag's and the storehouse's. No program was found that fills them ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
+| 0x1bd7 | 0x10 | `other_items` | Eight places for items that nothing in the game fills. An area loads their data along with the bag's ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | See the section |
 | 0x1be7 | 0x1 | `unknown_1be7` | 0 in the first save. | Unknown |
-| 0x1be8 | 0x2 | `bath_style` | The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3 plants. Bit 0x08 makes a fifth look available ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
-| 0x1bea | 0x2 | `bath_count` | Goes up to 255. At 21, bit 0x08 of bath_style is set ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
+| 0x1be8 | 0x2 | `bath_style` | The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3 plants. Bit 0x08 makes a fifth look available ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
+| 0x1bea | 0x2 | `bath_count` | How many baths the hero took since four looks are available, up to 255. At 21, bit 0x08 of bath_style is set ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
 | 0x1bec | 0x1e | `unknown_1bec` | The programs REST, the restaurant's areas, and FISHING use these bytes ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
 | 0x1c0a | 0x2 | `books` | The castle library's books: bit N - 1 for Old Book, volume N, from 1 to 12 ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x1c0c | 0x2 | `statue_plans` | Plans for the Guardian Deity, one bit for each: head, then body, in the first byte, and legs, then tail, in the second, from the low bits ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
-| 0x1c0e | 0x1 | `statue_parts` | The built statue's plans, two bits each from the top: head, body, legs, and tail ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
-| 0x1c0f | 0x1 | `statue_built` | 1 when the statue is built ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
+| 0x1c0e | 0x1 | `statue_parts` | The built statue's plans, two bits each from the top: head, body, legs, and tail ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
+| 0x1c0f | 0x1 | `statue_built` | 1 when the statue is built ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
 | 0x1c10 | 0x1 | `zone` | The zone, from 0 to 10, or 12 for the world map. See Places ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c11 | 0x1 | `escape_zone` | The zone where an escape from a dungeon leads. The game sets the escape's place when the hero enters one ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c12 | 0x1 | `area` | The area within the zone ([E004](evidence-log.md#e004-load-seven-edited-saves), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
@@ -100,11 +101,14 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c36 | 0x36e | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
+| 0x1c36 | 0x364 | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
+| 0x1f9a | 0x1 | `star_tenman` | The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
+| 0x1f9b | 0x1 | `star_tentai` | The character of the star Tentai: the second of the three to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
+| 0x1f9c | 0x8 | `unknown_1f9c` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
 | 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
 | 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
 | 0x1fa8 | 0x3b | `unknown_1fa8` | 0 in the first save. | Unknown |
-| 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID, from 1. See Recruitment and event flags ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID, from 1. See Recruitment and event flags ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x205d | 0x5 | `unknown_205d` | 0 in the first save. | Unknown |
 | 0x2062 | 0x30 | `town_flags` | One byte for each town: 0x80 when the party has been there, which puts it on Viki's list. See Places ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x2092 | 0x17 | `unknown_2092` | Follows town_flags. Mostly 0 in the first save. | Unknown |
@@ -203,17 +207,19 @@ A message shows a name with byte 05 and a number ([E012](evidence-log.md#e012-sh
 
 ## Recruitment and event flags
 
-`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. The code uses it as bits ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). Three of them have been tested in the castle ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)), and the others are hypothesized:
+`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. Its bits were tested in the castle ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). What sets them comes from the main program's code:
 
-| Bit | Meaning |
-| --- | --- |
-| 0x01 | Set on its own by one operation |
-| 0x02 | Present in the castle (tested), and free to join the party: set by joining, and cleared by leaving, death, and absence |
-| 0x04 | Recruited: the name is on the stone tablet (tested) |
-| 0x08 | Left after joining |
-| 0x10 | Set together with leaving, death, and absence |
-| 0x20 | Absent for a time |
-| 0x80 | Dead: the name on the tablet is dark (tested) |
+| Bit | Meaning | Set by | Cleared by |
+| --- | --- | --- | --- |
+| 0x01 | The player knows the character's name: the detective shows it in place of question marks | Meeting or joining | |
+| 0x02 | Present in the castle | Joining, returning | Leaving, death, absence |
+| 0x04 | Recruited: the name is on the stone tablet, and the character can join the party | Joining | Leaving |
+| 0x08 | Left after joining | Leaving | Joining |
+| 0x10 | Can't join the party | Leaving, death, absence, and events | Returning, and events |
+| 0x20 | Absent for a time: can't join the party either | Absence | Returning, death |
+| 0x80 | Dead: the name on the tablet is dark | Death | |
+
+A character appears in the list for the party when 0x04 is set and both 0x10 and 0x20 are clear ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)).
 
 In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in the party too, has 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). The guide lists 00, 01, 06, 07, 94, and 95.
 
