@@ -183,12 +183,13 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [ ] Find what shows `convoy`, save in the game with one to test `menu_convoy`, and find what the lists in `unknown_1662` hold. The code indexes them by the place in the party.
 - [ ] Find which enemies count for `defeats`: three of six did in E011. The battle's program, `BP0_AFT.BIN`, reads the character from each enemy's record.
 - [ ] Test `sound_set`, `card_slot`, and `loaded_hours`.
-- [ ] Test the names: `other_name`, the `letters` of `long_names`, `castle_name`, `old_castle_name`, and `army_name`, and list the letters. The text code at 0x8008D590 in the main program lists which code shows which name (E007). Load a save in an area whose messages use them.
+- [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
+- [ ] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`.
 - [ ] Test `recruitment`, and test each bit that E007 lists, and find what `STONE.BIN` and `PARTYCHG.BIN` do with them.
 - [ ] Find the storehouse's program, `140_HONP/SOUKO.BIN`, and test the `item_id` and `kind` of `storehouse`. Find what the castle's other programs keep in `unknown_1aba`, `unknown_1aca`, and `unknown_1bc7`. E007 lists which program uses which bytes.
 - [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
 - [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
-- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1a70`, `unknown_1c36`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.
+- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1c36`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [ ] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game.
 - [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.

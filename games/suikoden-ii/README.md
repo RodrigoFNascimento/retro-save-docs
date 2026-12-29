@@ -8,7 +8,7 @@ Record the release each experiment uses.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E011 |
+| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E012 |
 | Japan | SLPM-86168 | [Disc 7464](https://redump.info/disc/7464) | None |
 | Japan, Rev 1 | SLPM-86389, SLPM-87100 | [Disc 33237](https://redump.info/disc/33237) | None |
 | Europe | SLES-02442 | [Disc 2378](https://redump.info/disc/2378) | None |
@@ -31,7 +31,7 @@ Nothing from a source counts as verified until this project's own experiments co
 
 ### Published offsets
 
-- [Suikoden II Gamesave Hacking Guide](https://gamefaqs.gamespot.com/ps/198844-suikoden-ii/faqs/7234), version 1.1, by David Holmes, on GameFAQs, read on 2026-12-29. It gives offsets for the load menu's fields, 83 character records, the party, the bag, special items, money, names, the storehouse, the play time, and 122 recruitment bytes, and lists the IDs of characters, items, and letters. It doesn't name the release. Every offset that the experiments tested holds what it says, with one doubt: its offsets for two names used in Greenhill, 0x1A37 and 0x1A4A, don't line up with a row of 9-byte names from 0x1A12, which would start at 0x1A36 and 0x1A48 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
+- [Suikoden II Gamesave Hacking Guide](https://gamefaqs.gamespot.com/ps/198844-suikoden-ii/faqs/7234), version 1.1, by David Holmes, on GameFAQs, read on 2026-12-29. It gives offsets for the load menu's fields, 83 character records, the party, the bag, special items, money, names, the storehouse, the play time, and 122 recruitment bytes, and lists the IDs of characters, items, and letters. It doesn't name the release. Every offset that the experiments tested holds what it says.
 - A [Japanese thread](https://emu.web-g-p.com/info/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2103) lists offsets for money, play time, party, items, and stats, and says that the save has no checksum, which [E004](evidence-log.md#e004-load-seven-edited-saves) confirms. Its money and play time offsets agree with the guide's, once you subtract the 0x2000 bytes before the card's first save block.
 - A [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) lists addresses for the recruitment status of 24 characters in the original game. In April 2025, the poster was recording event and treasure flags too, but the thread doesn't list any.
 

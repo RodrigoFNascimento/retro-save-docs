@@ -199,21 +199,17 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 9
-    -status: hypothesized
+    -status: verified
     doc: |
-      A 9-byte name that messages can show (E007).
+      A 9-byte name that messages can show. No readable message uses it
+      (E012).
   - id: long_names
     type: long_name
     repeat: expr
-    repeat-expr: 4
+    repeat-expr: 6
     doc: |
-      Four 19-byte names that messages can show. The guide says that three are
-      the names used in Greenhill (E007).
-  - id: unknown_1a70
-    size: 0x26
-    -status: unknown
-    doc: |
-      Partly nonzero in the first save. It looks like a list of items.
+      Six 19-byte names that messages can show: the hero's, Nanami's, and
+      Flik's in Greenhill, and three that one window enters (E012). See Names.
   - id: mcdohl_name
     type: u1
     repeat: expr
@@ -225,23 +221,23 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 9
-    -status: hypothesized
+    -status: verified
     doc: |
-      The name of the castle.
+      The name of the castle (E012).
   - id: old_castle_name
     type: u1
     repeat: expr
     repeat-expr: 9
-    -status: hypothesized
+    -status: verified
     doc: |
-      The name of the castle in Suikoden.
+      The name of the castle in Suikoden (E012).
   - id: army_name
     type: u1
     repeat: expr
     repeat-expr: 9
-    -status: hypothesized
+    -status: verified
     doc: |
-      The name of the army.
+      The name of the army (E012).
   - id: unknown_1aba
     size: 0xc
     -status: unknown
@@ -629,6 +625,6 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 19
-        -status: hypothesized
+        -status: verified
         doc: |
-          Coded as hero_name is.
+          Coded as hero_name is (E012).

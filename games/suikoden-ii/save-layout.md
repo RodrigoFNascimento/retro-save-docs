@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 69.2% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 70.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -51,13 +51,12 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x16ce | 0x6 | `minute_marks` | Three times in minutes of play. Loading a save with a later play time set the third to that time ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Hypothesized |
 | 0x16d4 | 0x33e | `unknown_16d4` | 0 in the first save. | Unknown |
 | 0x1a12 | 0x9 | `hero_name` | The hero's name ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
-| 0x1a24 | 0x4c | `long_names` | Four 19-byte names that messages can show. The guide says that three are the names used in Greenhill ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | See the section |
-| 0x1a70 | 0x26 | `unknown_1a70` | Partly nonzero in the first save. It looks like a list of items. | Unknown |
+| 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show. No readable message uses it ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
+| 0x1a24 | 0x72 | `long_names` | Six 19-byte names that messages can show: the hero's, Nanami's, and Flik's in Greenhill, and three that one window enters ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). See Names. | See the section |
 | 0x1a96 | 0x9 | `mcdohl_name` | The name of Suikoden's hero ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
-| 0x1a9f | 0x9 | `castle_name` | The name of the castle. | Hypothesized |
-| 0x1aa8 | 0x9 | `old_castle_name` | The name of the castle in Suikoden. | Hypothesized |
-| 0x1ab1 | 0x9 | `army_name` | The name of the army. | Hypothesized |
+| 0x1a9f | 0x9 | `castle_name` | The name of the castle ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
+| 0x1aa8 | 0x9 | `old_castle_name` | The name of the castle in Suikoden ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
+| 0x1ab1 | 0x9 | `army_name` | The name of the army ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1aba | 0xc | `unknown_1aba` | 0 in the first save. | Unknown |
 | 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1aca | 0x85 | `unknown_1aca` | The castle's programs use many of these bytes, one group for each program ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
@@ -159,7 +158,35 @@ A special item takes one byte, an ID of category 0.
 
 ## Names
 
-A name takes 9 bytes, one for each letter, and 0 ends it. 0x3B to 0x40 are A to F ([E002](evidence-log.md#e002-make-the-first-save), [E004](evidence-log.md#e004-load-seven-edited-saves)). The guide lists the rest of the letters.
+A name takes 9 bytes, one for each letter, and 0 ends it. The bytes after the 0 can hold anything. The six of `long_names` take 19 bytes, and hold up to 18 letters ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). These are the letters and signs that a message shows for each byte from 0x10 on:
+
+| From | Letters and signs, in order |
+| --- | --- |
+| 0x10 | space, a b c d e f g h i j k l m n o |
+| 0x20 | p q r s t u v w x y z é à è ù â |
+| 0x30 | ê î ô û ä ë ï ö ü ç æ A B C D E |
+| 0x40 | F G H I J K L M N O P Q R S T U |
+| 0x50 | V W X Y Z É À È Ù Â Ê Î Ô Û Ä Ë |
+| 0x60 | Ï Ö Ü Ç & , . ! ? ( ) + - 「 」 · |
+| 0x93 | : % # Æ ß 0 1 2 3 4 5 6 7 8 9 : ; |
+| 0xA4 | ” ‘ ’ |
+| 0xAA | á í ó ú ñ Á Í Ó Ú Ñ ¡ ¿ |
+
+The bytes in the gaps, and those after 0xB5, are pictures or a smaller copy of the alphabet, which starts at 0xD9.
+
+A message shows a name with byte 05 and a number ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)):
+
+| Code | What it shows |
+| --- | --- |
+| 05 00 | `hero_name` |
+| 05 01 | `castle_name` |
+| 05 02 | `army_name` |
+| 05 03 | `message_number` |
+| 05 04 to 05 09 | `long_names`: the hero's, Nanami's, and Flik's in Greenhill, then the three others |
+| 05 0A | `mcdohl_name` |
+| 05 0B | `old_castle_name` |
+| 05 0C | The first letter of `hero_name` |
+| 05 0D | `other_name` |
 
 ## Recruitment and event flags
 

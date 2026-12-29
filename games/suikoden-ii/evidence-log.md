@@ -15,6 +15,21 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E012: Show every name and letter in a message
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` put another name in each name slot, on the card `e012-names`: `Hero` at 0x1A12, `Other` at 0x1A1B, `Mac` at 0x1A96, `Castle` at 0x1A9F, `Old` at 0x1AA8, `Army` at 0x1AB1, and, 19 bytes apart from 0x1A24, `La`, `Lb`, `Lcabcdefghijklmn`, `Ld`, `Le`, and `Lf`. In RAM, the innkeeper's message in Ryube was then replaced with one that holds the text code 05 and each number from 00 to 0D, and with messages that hold every byte from 0x10 to 0xFF. The programs that enter names were read, and every readable message on the disc was searched for the codes.
+- **Bytes changed:** the edits above. Results:
+  - The message showed, for 05 00 to 05 02, `Hero`, `Castle`, and `Army`; for 05 03, 210; for 05 04 to 05 09, `La` to `Lf` in the order of their addresses, with all 16 letters of the third; for 05 0A to 05 0D, `Mac`, `Old`, `H`, and `Other`.
+  - The letters and signs are those in [Names](save-layout.md#names).
+  - `VB03`, `VB14`, `VE01`, `VE10`, `VE13`, `VE16`, and `VK24` hold a window that enters a name of up to 8 letters into 0x1A1B, 0x1AB1, 0x1A24, 0x1A37, or 0x1A9F. After the name at 0x1A24, it sets bit 0x01 of 0x2197 when the name is the hero's own. After 0x1A37, it sets bit 0x02 for `Beth`, 0x04 for `Nanami`, and 0x08 for any other name. After 0x1AB1, it sets 0x02 for `Orange`, and 0x04 for any other.
+  - `VE01`, `VE10`, `VE13`, and `VE16` copy the first 19 bytes of one of three ready names, which start with a quotation mark, to 0x1A4A: `Bluto`, `Blue Thunder`, or `Sturtheim Reinbach III`.
+  - `VE10` and `VE13` have a second window that enters three names one after another, at 0x1A5D, 0x1A70, and 0x1A83.
+  - In readable messages, 05 04 and 05 05 stand where people in Greenhill call the hero and Nanami, and 05 0B where the castle gets the name of Suikoden's castle. No readable message uses 05 07 to 05 09, or 05 0D.
+- **Conclusion:** the save holds the names at these places, and messages show them (status: verified). `unknown_1a70`, as the spec called it, is two more names of 19 bytes. What the game asks for at 0x1A1B and from 0x1A5D wasn't seen.
+
 ## E011: Win a battle
 
 - **Date:** 2026-12-29

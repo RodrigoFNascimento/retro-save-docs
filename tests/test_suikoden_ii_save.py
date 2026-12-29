@@ -49,6 +49,7 @@ def test_place_settings_and_names():
     struct.pack_into("<I", data, 0x1AC6, 280)
     data[0x1A5D] = 0x3B
     data[0x1A96] = 0x3C
+    data[0x1A83] = 0x3D
     data[0x1FE3] = 7
     save = SuikodenIiSave.from_bytes(bytes(data))
     assert (save.zone, save.area, save.screen, save.area_slot) == (3, 5, 2, 1)
@@ -57,4 +58,5 @@ def test_place_settings_and_names():
     assert (save.message_speed, save.window_frame, save.window_color, save.window_opaque) == (1, 2, 4, 5)
     assert (save.sound_set, save.mono, save.music_volume, save.effect_volume, save.card_slot) == (6, 7, 8, 9, 10)
     assert save.message_number == 280
+    assert save.long_names[5].letters[0] == 0x3D
     assert (save.long_names[3].letters[0], save.mcdohl_name[0], save.recruitment[0]) == (0x3B, 0x3C, 7)

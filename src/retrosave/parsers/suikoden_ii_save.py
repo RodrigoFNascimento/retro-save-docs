@@ -97,10 +97,9 @@ class SuikodenIiSave(KaitaiStruct):
             self.other_name.append(self._io.read_u1())
 
         self.long_names = []
-        for i in range(4):
+        for i in range(6):
             self.long_names.append(SuikodenIiSave.LongName(self._io, self, self._root))
 
-        self.unknown_1a70 = self._io.read_bytes(38)
         self.mcdohl_name = []
         for i in range(9):
             self.mcdohl_name.append(self._io.read_u1())
