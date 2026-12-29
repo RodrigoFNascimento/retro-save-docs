@@ -119,7 +119,31 @@ class SuikodenIiSave(KaitaiStruct):
 
         self.unknown_1aba = self._io.read_bytes(12)
         self.message_number = self._io.read_u4le()
-        self.unknown_1aca = self._io.read_bytes(133)
+        self.castle_level = self._io.read_u1()
+        self.unknown_1acb = self._io.read_bytes(1)
+        self.people_minute = self._io.read_u1()
+        self.unknown_1acd = self._io.read_bytes(1)
+        self.people_hour = self._io.read_u2le()
+        self.people_places = []
+        for i in range(29):
+            self.people_places.append(self._io.read_u1())
+
+        self.unknown_1aed = self._io.read_bytes(1)
+        self.farm_shown = []
+        for i in range(4):
+            self.farm_shown.append(self._io.read_u1())
+
+        self.unknown_1af2 = self._io.read_bytes(18)
+        self.letters_hour = self._io.read_u2le()
+        self.letters_minute = self._io.read_u2le()
+        self.unknown_1b08 = self._io.read_bytes(4)
+        self.investigations = []
+        for i in range(61):
+            self.investigations.append(self._io.read_u1())
+
+        self.unknown_1b49 = self._io.read_bytes(4)
+        self.case_character = self._io.read_u1()
+        self.unknown_1b4e = self._io.read_bytes(1)
         self.storehouse = []
         for i in range(60):
             self.storehouse.append(SuikodenIiSave.Item(self._io, self, self._root))
@@ -135,7 +159,22 @@ class SuikodenIiSave(KaitaiStruct):
         self.unknown_1be7 = self._io.read_bytes(1)
         self.bath_style = self._io.read_u2le()
         self.bath_count = self._io.read_u2le()
-        self.unknown_1bec = self._io.read_bytes(30)
+        self.restaurant_menu = []
+        for i in range(7):
+            self.restaurant_menu.append(self._io.read_u1())
+
+        self.unknown_1bf3 = self._io.read_bytes(1)
+        self.restaurant_hour = self._io.read_u2le()
+        self.restaurant_minute = self._io.read_u2le()
+        self.recipes = []
+        for i in range(5):
+            self.recipes.append(self._io.read_u1())
+
+        self.ingredients = []
+        for i in range(12):
+            self.ingredients.append(self._io.read_u1())
+
+        self.unknown_1c09 = self._io.read_bytes(1)
         self.books = self._io.read_u2le()
         self.statue_plans = []
         for i in range(2):
@@ -172,13 +211,29 @@ class SuikodenIiSave(KaitaiStruct):
         self.card_slot = self._io.read_u1()
         self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
-        self.unknown_1c36 = self._io.read_bytes(868)
+        self.unknown_1c36 = self._io.read_bytes(780)
+        self.timers = []
+        for i in range(20):
+            self.timers.append(SuikodenIiSave.Timer(self._io, self, self._root))
+
+        self.unknown_1f92 = self._io.read_bytes(8)
         self.star_tenman = self._io.read_u1()
         self.star_tentai = self._io.read_u1()
-        self.unknown_1f9c = self._io.read_bytes(8)
+        self.seasonings = self._io.read_u1()
+        self.unknown_1f9d = self._io.read_bytes(7)
         self.loaded_hours = self._io.read_u2le()
         self.loaded_minutes = self._io.read_u2le()
-        self.unknown_1fa8 = self._io.read_bytes(59)
+        self.letters_sent = []
+        for i in range(32):
+            self.letters_sent.append(self._io.read_u1())
+
+        self.fish_records = []
+        for i in range(8):
+            self.fish_records.append(SuikodenIiSave.FishRecord(self._io, self, self._root))
+
+        self.mole_record = self._io.read_s2le()
+        self.mole_prizes = self._io.read_u2le()
+        self.unknown_1fdc = self._io.read_bytes(7)
         self.recruitment = []
         for i in range(122):
             self.recruitment.append(self._io.read_u1())
@@ -252,6 +307,15 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(len(self.army_name)):
             pass
 
+        for i in range(len(self.people_places)):
+            pass
+
+        for i in range(len(self.farm_shown)):
+            pass
+
+        for i in range(len(self.investigations)):
+            pass
+
         for i in range(len(self.storehouse)):
             pass
             self.storehouse[i]._fetch_instances()
@@ -264,8 +328,28 @@ class SuikodenIiSave(KaitaiStruct):
             pass
             self.other_items[i]._fetch_instances()
 
+        for i in range(len(self.restaurant_menu)):
+            pass
+
+        for i in range(len(self.recipes)):
+            pass
+
+        for i in range(len(self.ingredients)):
+            pass
+
         for i in range(len(self.statue_plans)):
             pass
+
+        for i in range(len(self.timers)):
+            pass
+            self.timers[i]._fetch_instances()
+
+        for i in range(len(self.letters_sent)):
+            pass
+
+        for i in range(len(self.fish_records)):
+            pass
+            self.fish_records[i]._fetch_instances()
 
         for i in range(len(self.recruitment)):
             pass
@@ -326,6 +410,24 @@ class SuikodenIiSave(KaitaiStruct):
 
 
 
+    class FishRecord(KaitaiStruct):
+        """The fishing record for one kind of catch (E017).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.FishRecord, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.caught = self._io.read_u1()
+            self.max_weight = self._io.read_u1()
+
+
+        def _fetch_instances(self):
+            pass
+
+
     class Item(KaitaiStruct):
         """An item: its ID, then its category and its quantity (E004, E008).
         """
@@ -363,6 +465,24 @@ class SuikodenIiSave(KaitaiStruct):
             for i in range(len(self.letters)):
                 pass
 
+
+
+    class Timer(KaitaiStruct):
+        """One of the 20 timers (E016).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.Timer, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.running = self._io.read_u2le()
+            self.timer_seconds = self._io.read_u2le()
+
+
+        def _fetch_instances(self):
+            pass
 
 
 

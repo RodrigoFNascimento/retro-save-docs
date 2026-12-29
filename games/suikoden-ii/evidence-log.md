@@ -15,6 +15,39 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E017: Open the restaurant, the suggestion box, the detective, and the two games
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves with `06` for all characters and 4 at 0x1ACA, 7 hours and 33 minutes of play. The programs were opened as in E013, from Viki or Barbara, the restaurant by talking to Hai Yo (area 5, screen 2, at 344, 300), the detective by talking to Richmond, and the farm by talking to Yuzu (area 18, at 360, 372). The bytes were compared in RAM before and after.
+  - Restaurant: `01 08 0F 0B 1C 24 00` at 0x1BEC, 5 hours and 20 minutes at 0x1BF4. Other saves had `01` to `0C` in the 12 bytes from 0x1BFD, with `00`, `05`, or `7F` at 0x1F9C, and nothing, `09`, or all bits set from 0x1BF8.
+  - Farm: the items 5 and 7 of kind 3 in the bag.
+  - Suggestion box: 7 hours at 0x1B04, and 23 or 24 minutes at 0x1B06, with 0x1FA8 to 0x1FC6 all `00`, `55`, or `FF`.
+  - Detective: a first investigation, one with character 2 at 0x1B4D and 601 seconds on timer 11, and one with 400 seconds.
+  - Fishing: `05 10 06 20 07 30 08 40 0A 01 0B 02 0C 03 0D 04` at 0x1FC8.
+  - Mole game: a record of 291 at 0x1FD8, and one of -20, with `09 01` or `09 0B` at 0x1FDA.
+- **Bytes changed:** the edits above. Results:
+  - Restaurant: the menu listed six dishes in the order of the bytes. In the code, a dish's byte is 6 times the recipe, plus the seasoning, plus 1, and 0 is an empty place. Opening the restaurant wrote the current time to 0x1BF4 and 0x1BF6. "Make menu" showed the 12 bytes as the numbers of the 12 ingredients, in order, with 10 to 12 cut to their last digit. The seasonings matched the bits: 0x05 gave "No spice" and Salt, and 0x7F gave those, Sugar, Soy Sauce, Mayonnaise, and Red Pepper. With all recipe bits set, the first page had seven dishes. With no bits, it had the dishes 0, 3, 5, and 6, and 0x1BF8 became `69 42`, which are the bits 0, 3, 5, 6, 9, and 14. In the code, the 24 bits from 0x1BF8 also stand for the items 0x2B to 0x42 of kind 5, and the 16 bits from 0x1BFB for the items 0x38 to 0x47 of kind 0.
+  - Farm: both items left the bag, 0x1C01 and 0x1C03 went from 0 to 1, 0x1AEF got bit 0x10, and 0x1AF0 got bit 0x04. In the code, items 1 to 4 count in the four bytes from 0x1BFD, and items 5 to 8 in the next four. The bits from 0x1AEE pick the plants and animals to show, 3 bits for each kind but the seventh, which has 4.
+  - Suggestion box: with 23 minutes, opening it brought a letter and wrote the current time, and with 24 it did neither, so letters come after 10 minutes. One letter came for the character with ID 0x36, whose two bits went from 1 to 2. With all bits set, no letter came, and the time stayed. In the code, a character's bits count the letters that came, up to three.
+  - Detective: a case costs money, writes the character's ID to 0x1B4D, sets 0x08 in the character's 4 bits, and starts timer 11. With 400 seconds, Richmond wasn't there. The scripts of his area compare the timer with 10 minutes. With 601, he gave the result for character 2, 0x1B4D became 0, and the character's 4 bits went from 0 to 1. The low three bits count the results that the player knows.
+  - Fishing: the list of records showed 5, 6, 7, 8, 10, 11, 12, and 13 as the numbers caught, for salmon, whitefish, squid, stonefish, shellfish, blowfish, boot, and shrimp. The weights were 0.80, 1.60, 2.40, 3.20, 0.05, 0.10, 0.15, and 0.20, which are the second bytes times 0.05. In the code, a caught salmon, shellfish, shrimp, or whitefish that is kept adds to one of the four bytes from 0x1C05, up to 3.
+  - Mole game: "Ultimate Mode" showed "BEST 291". With -20 and `09 01`, a score of 1 was a new record, gave a prize, and changed 0x1FD8 to 1. The bytes at 0x1FDA became `09 02`, as predicted. With `09 0B`, there was no prize, and they stayed. In the code, the high byte counts the prizes of this mode, and the low byte has 2 bits for each of the other three, which weren't played.
+- **Conclusion:** `restaurant_menu`, `restaurant_hour`, `restaurant_minute`, `recipes`, `ingredients`, `seasonings`, `farm_shown`, `letters_hour`, `letters_minute`, `letters_sent`, `investigations`, `case_character`, `fish_records`, and `mole_record` work as described (status: verified). `mole_prizes` counts prizes (status: hypothesized).
+
+## E016: Raise the castle's level, and let its people move
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves that start at the door of the castle's hall, in area 31 at 560, 746, where a routine runs when the hero enters. They have 31, 32, 63, 74, or 101 characters with `06`, levels 0 to 3 at 0x1ACA, and the flags that the code reads: 0x215F bit 0x01, 0x2138 bit 0x02, and 0x2164 bit 0x40. Other saves changed the time at 0x1ACC and 0x1ACE.
+- **Bytes changed:** the edits above. Results:
+  - Level 0 became 1 always. Level 1 became 2 with 32 characters and the first flag, and stayed 1 with 31 or without the flag. Level 2 became 3 with the second flag, for which the code wants 63 characters, and level 3 became 4 with the third, for which it wants 101. The code counts characters with 0x04, but not the IDs 0x4A to 0x54 and 0x7A.
+  - With 33 minutes of play, 27 at 0x1ACC made the routine write the current time and new values to the bytes from 0x1AD0, and 28 didn't. Another hour at 0x1ACE made it do so too. The new values differ on each run. Scripts test and set the bits from 0x1AD0 to pick the place where each person stands. 0x1AD5 keeps the previous value of 0x1AD0.
+  - The main program counts 20 timers from 0x1F42, each with a 2-byte switch and 2 bytes of seconds. Timer 11, the detective's, counted up in the game. Scripts start, stop, and compare the timers.
+- **Conclusion:** `castle_level`, `people_minute`, `people_hour`, `people_places`, and `timers` work as described (status: verified).
+
 ## E015: Take baths, build the statue, and load the unused items
 
 - **Date:** 2026-12-29

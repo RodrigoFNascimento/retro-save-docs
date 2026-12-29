@@ -255,12 +255,101 @@ seq:
     doc: |
       A number that messages show. After the inn's messages it held the price,
       210 for three people and 280 for four (E007, E010).
-  - id: unknown_1aca
-    size: 0x85
+  - id: castle_level
+    type: u1
+    -status: verified
+    doc: |
+      The castle's size, 0 to 4. It grows when the hero enters the hall with
+      32, 63, and 101 recruited characters, if the story allows it. The bath's
+      looks and the restaurant's menu depend on it (E015, E016).
+  - id: unknown_1acb
+    size: 0x1
     -status: unknown
     doc: |
-      The castle's programs use many of these bytes, one group for each
-      program (E007).
+      0 in every test.
+  - id: people_minute
+    type: u1
+    -status: verified
+    doc: |
+      The minutes of play when the castle's people last moved. They move again
+      after more than 5 minutes (E016).
+  - id: unknown_1acd
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in every test.
+  - id: people_hour
+    type: u2
+    -status: verified
+    doc: |
+      The hours of play when the castle's people last moved (E016).
+  - id: people_places
+    type: u1
+    repeat: expr
+    repeat-expr: 29
+    -status: verified
+    doc: |
+      Random bits that pick the place where each person in the castle stands
+      (E016).
+  - id: unknown_1aed
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in every test.
+  - id: farm_shown
+    type: u1
+    repeat: expr
+    repeat-expr: 4
+    -status: verified
+    doc: |
+      The plants and animals that the farm shows: 3 bits for each kind from
+      the low bit, but 4 for the seventh (E017).
+  - id: unknown_1af2
+    size: 0x12
+    -status: unknown
+    doc: |
+      0 in the first save.
+  - id: letters_hour
+    type: u2
+    -status: verified
+    doc: |
+      The hours of play when letters last came to the suggestion box (E017).
+  - id: letters_minute
+    type: u2
+    -status: verified
+    doc: |
+      The minutes of play when letters last came. New ones can come after 10
+      minutes (E017).
+  - id: unknown_1b08
+    size: 0x4
+    -status: unknown
+    doc: |
+      0 in the first save.
+  - id: investigations
+    type: u1
+    repeat: expr
+    repeat-expr: 61
+    -status: verified
+    doc: |
+      The detective's results, 4 bits for each character ID from 0, the high
+      half first: the low three bits count the results, and 0x08 marks a case
+      that runs (E017).
+  - id: unknown_1b49
+    size: 0x4
+    -status: unknown
+    doc: |
+      0 in the first save.
+  - id: case_character
+    type: u1
+    -status: verified
+    doc: |
+      The ID of the character that the detective investigates, or 0. Timer 11
+      holds the time, and he returns after 600 seconds (E017).
+  - id: unknown_1b4e
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in the first save.
   - id: storehouse
     type: item
     repeat: expr
@@ -297,12 +386,49 @@ seq:
     doc: |
       How many baths the hero took since four looks are available, up to 255.
       At 21, bit 0x08 of bath_style is set (E015).
-  - id: unknown_1bec
-    size: 0x1e
+  - id: restaurant_menu
+    type: u1
+    repeat: expr
+    repeat-expr: 7
+    -status: verified
+    doc: |
+      The dishes on the restaurant's menu: 6 times the recipe, plus the
+      seasoning, plus 1, or 0 for an empty place (E017).
+  - id: unknown_1bf3
+    size: 0x1
     -status: unknown
     doc: |
-      The programs REST, the restaurant's areas, and FISHING use these bytes
-      (E007).
+      0 in every test.
+  - id: restaurant_hour
+    type: u2
+    -status: verified
+    doc: |
+      The hours of play at the last visit to the restaurant (E017).
+  - id: restaurant_minute
+    type: u2
+    -status: verified
+    doc: |
+      The minutes of play at the last visit to the restaurant (E017).
+  - id: recipes
+    type: u1
+    repeat: expr
+    repeat-expr: 5
+    -status: verified
+    doc: |
+      One bit for each recipe that the cook knows, from the low bit (E017).
+  - id: ingredients
+    type: u1
+    repeat: expr
+    repeat-expr: 12
+    -status: verified
+    doc: |
+      The numbers of the 12 ingredients, in the order of the cook's window:
+      four plants, four from animals, and four from fishing (E017).
+  - id: unknown_1c09
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in the first save.
   - id: books
     type: u2
     -status: verified
@@ -484,10 +610,22 @@ seq:
       The game sets it to the place of the loaded file in the list, from 0
       (E003, E004).
   - id: unknown_1c36
-    size: 0x364
+    size: 0x30c
     -status: unknown
     doc: |
       Partly nonzero in the first save.
+  - id: timers
+    type: timer
+    repeat: expr
+    repeat-expr: 20
+    doc: |
+      The 20 timers that scripts and programs start. Timer 11 is the
+      detective's (E016, E017).
+  - id: unknown_1f92
+    size: 0x8
+    -status: unknown
+    doc: |
+      E007 lists a few uses.
   - id: star_tenman
     type: u1
     -status: verified
@@ -500,8 +638,14 @@ seq:
     doc: |
       The character of the star Tentai: the second of the three to join, or 0
       (E014).
-  - id: unknown_1f9c
-    size: 0x8
+  - id: seasonings
+    type: u1
+    -status: verified
+    doc: |
+      The cook's seasonings, one bit each: none, sugar, salt, soy sauce,
+      mayonnaise, and red pepper (E017).
+  - id: unknown_1f9d
+    size: 0x7
     -status: unknown
     doc: |
       E007 lists a few uses.
@@ -516,8 +660,34 @@ seq:
     doc: |
       The load menu's minutes, which the game copies here when it loads (E004,
       E007).
-  - id: unknown_1fa8
-    size: 0x3b
+  - id: letters_sent
+    type: u1
+    repeat: expr
+    repeat-expr: 32
+    -status: verified
+    doc: |
+      How many letters each character put in the suggestion box, up to 3: 2
+      bits for each character ID from 0, from the low bits (E017).
+  - id: fish_records
+    type: fish_record
+    repeat: expr
+    repeat-expr: 8
+    doc: |
+      The fishing records of salmon, whitefish, squid, stonefish, shellfish,
+      blowfish, boot, and shrimp (E017).
+  - id: mole_record
+    type: s2
+    -status: verified
+    doc: |
+      The best score in the mole game's Ultimate Mode (E017).
+  - id: mole_prizes
+    type: u2
+    -status: hypothesized
+    doc: |
+      Prizes won in the mole game: 2 bits for each of the first three modes,
+      and the high byte for Ultimate Mode (E017).
+  - id: unknown_1fdc
+    size: 0x7
     -status: unknown
     doc: |
       0 in the first save.
@@ -683,6 +853,34 @@ types:
         -status: hypothesized
         doc: |
           Rises when the character defeats enemies (E007, E011).
+  timer:
+    doc: |
+      One of the 20 timers (E016).
+    seq:
+      - id: running
+        type: u2
+        -status: verified
+        doc: |
+          Not 0 while the timer counts.
+      - id: timer_seconds
+        type: u2
+        -status: verified
+        doc: |
+          The seconds counted so far.
+  fish_record:
+    doc: |
+      The fishing record for one kind of catch (E017).
+    seq:
+      - id: caught
+        type: u1
+        -status: verified
+        doc: |
+          How many were caught.
+      - id: max_weight
+        type: u1
+        -status: verified
+        doc: |
+          The greatest weight, in steps of 0.05.
   item:
     doc: |
       An item: its ID, then its category and its quantity (E004, E008).

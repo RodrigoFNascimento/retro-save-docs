@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 72.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 73.7% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -60,14 +60,35 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1ab1 | 0x9 | `army_name` | The name of the army ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1aba | 0xc | `unknown_1aba` | 0 in the first save. | Unknown |
 | 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
-| 0x1aca | 0x85 | `unknown_1aca` | The castle's programs use many of these bytes, one group for each program ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
+| 0x1aca | 0x1 | `castle_level` | The castle's size, 0 to 4. It grows when the hero enters the hall with 32, 63, and 101 recruited characters, if the story allows it. The bath's looks and the restaurant's menu depend on it ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items), [E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
+| 0x1acb | 0x1 | `unknown_1acb` | 0 in every test. | Unknown |
+| 0x1acc | 0x1 | `people_minute` | The minutes of play when the castle's people last moved. They move again after more than 5 minutes ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
+| 0x1acd | 0x1 | `unknown_1acd` | 0 in every test. | Unknown |
+| 0x1ace | 0x2 | `people_hour` | The hours of play when the castle's people last moved ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
+| 0x1ad0 | 0x1d | `people_places` | Random bits that pick the place where each person in the castle stands ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
+| 0x1aed | 0x1 | `unknown_1aed` | 0 in every test. | Unknown |
+| 0x1aee | 0x4 | `farm_shown` | The plants and animals that the farm shows: 3 bits for each kind from the low bit, but 4 for the seventh ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1af2 | 0x12 | `unknown_1af2` | 0 in the first save. | Unknown |
+| 0x1b04 | 0x2 | `letters_hour` | The hours of play when letters last came to the suggestion box ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1b06 | 0x2 | `letters_minute` | The minutes of play when letters last came. New ones can come after 10 minutes ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1b08 | 0x4 | `unknown_1b08` | 0 in the first save. | Unknown |
+| 0x1b0c | 0x3d | `investigations` | The detective's results, 4 bits for each character ID from 0, the high half first: the low three bits count the results, and 0x08 marks a case that runs ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1b49 | 0x4 | `unknown_1b49` | 0 in the first save. | Unknown |
+| 0x1b4d | 0x1 | `case_character` | The ID of the character that the detective investigates, or 0. Timer 11 holds the time, and he returns after 600 seconds ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1b4e | 0x1 | `unknown_1b4e` | 0 in the first save. | Unknown |
 | 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
 | 0x1bc7 | 0x10 | `bath_items` | The items that decorate the castle's bath, four for each side ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
 | 0x1bd7 | 0x10 | `other_items` | Eight places for items that nothing in the game fills. An area loads their data along with the bag's ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | See the section |
 | 0x1be7 | 0x1 | `unknown_1be7` | 0 in the first save. | Unknown |
 | 0x1be8 | 0x2 | `bath_style` | The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3 plants. Bit 0x08 makes a fifth look available ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
 | 0x1bea | 0x2 | `bath_count` | How many baths the hero took since four looks are available, up to 255. At 21, bit 0x08 of bath_style is set ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
-| 0x1bec | 0x1e | `unknown_1bec` | The programs REST, the restaurant's areas, and FISHING use these bytes ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
+| 0x1bec | 0x7 | `restaurant_menu` | The dishes on the restaurant's menu: 6 times the recipe, plus the seasoning, plus 1, or 0 for an empty place ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1bf3 | 0x1 | `unknown_1bf3` | 0 in every test. | Unknown |
+| 0x1bf4 | 0x2 | `restaurant_hour` | The hours of play at the last visit to the restaurant ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1bf6 | 0x2 | `restaurant_minute` | The minutes of play at the last visit to the restaurant ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1bf8 | 0x5 | `recipes` | One bit for each recipe that the cook knows, from the low bit ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1bfd | 0xc | `ingredients` | The numbers of the 12 ingredients, in the order of the cook's window: four plants, four from animals, and four from fishing ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1c09 | 0x1 | `unknown_1c09` | 0 in the first save. | Unknown |
 | 0x1c0a | 0x2 | `books` | The castle library's books: bit N - 1 for Old Book, volume N, from 1 to 12 ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x1c0c | 0x2 | `statue_plans` | Plans for the Guardian Deity, one bit for each: head, then body, in the first byte, and legs, then tail, in the second, from the low bits ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x1c0e | 0x1 | `statue_parts` | The built statue's plans, two bits each from the top: head, body, legs, and tail ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
@@ -101,13 +122,20 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c36 | 0x364 | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
+| 0x1c36 | 0x30c | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
+| 0x1f42 | 0x50 | `timers` | The 20 timers that scripts and programs start. Timer 11 is the detective's ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
+| 0x1f92 | 0x8 | `unknown_1f92` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
 | 0x1f9a | 0x1 | `star_tenman` | The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1f9b | 0x1 | `star_tentai` | The character of the star Tentai: the second of the three to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
-| 0x1f9c | 0x8 | `unknown_1f9c` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
+| 0x1f9c | 0x1 | `seasonings` | The cook's seasonings, one bit each: none, sugar, salt, soy sauce, mayonnaise, and red pepper ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1f9d | 0x7 | `unknown_1f9d` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
 | 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
 | 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
-| 0x1fa8 | 0x3b | `unknown_1fa8` | 0 in the first save. | Unknown |
+| 0x1fa8 | 0x20 | `letters_sent` | How many letters each character put in the suggestion box, up to 3: 2 bits for each character ID from 0, from the low bits ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1fc8 | 0x10 | `fish_records` | The fishing records of salmon, whitefish, squid, stonefish, shellfish, blowfish, boot, and shrimp ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
+| 0x1fd8 | 0x2 | `mole_record` | The best score in the mole game's Ultimate Mode ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
+| 0x1fda | 0x2 | `mole_prizes` | Prizes won in the mole game: 2 bits for each of the first three modes, and the high byte for Ultimate Mode ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Hypothesized |
+| 0x1fdc | 0x7 | `unknown_1fdc` | 0 in the first save. | Unknown |
 | 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID, from 1. See Recruitment and event flags ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x205d | 0x5 | `unknown_205d` | 0 in the first save. | Unknown |
 | 0x2062 | 0x30 | `town_flags` | One byte for each town: 0x80 when the party has been there, which puts it on Viki's list. See Places ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
