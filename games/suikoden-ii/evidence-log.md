@@ -15,6 +15,27 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E020: Edit the characters' fixed data, and read the last small uses
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** the bytes from 0x2C8 to 0x9AD were found unchanged in `280_GAME/ALL.BIN`, and the main program's code that reads them was followed. `build-card` then made saves with other values for the hero, ID 1:
+  - `01 01 01` or `64 64 64` in place of `28 01 19` at 0x3E6. The status screen was opened.
+  - `00`, `02`, or `FF` in place of `0A` at 0x3E5, in front of the armor shop of E018.
+  - `10`, `23`, or `00` in place of `13` at 0x3E9, `FF` at 0x3E4, and other values at 0x2C8 and 0x2C9. The status screen was opened.
+  - Six stones that raise attributes in the bag. One was used on the hero.
+- **Bytes changed:** the edits above. Results:
+  - The game kept the edited bytes after loading. So the table is part of the save, and a save can change it.
+  - The hero has level 2. With `28 01 19`, only the right hand's rune slot was open. With `01 01 01`, all three were open, and with `64 64 64`, none. So these are the levels that open the slots of the head, the right hand, and the left hand.
+  - With `00` at 0x3E5, the hero couldn't wear a piece of head gear. With `02` and `0A`, he could, and with `FF`, he couldn't. In the code, the low 2 bits hold the helmets' type, the next 3 the armor's, and bit 0x20 the shields'.
+  - The other edits changed nothing on the screen.
+  - The Stone of Magic raised the hero's magic by 1, and 0x9C1 went from 1 to 2. In the code, this signed byte for each character ID is added to an attribute for one kind of equipment, and one of the scripts' conditions compares it with a number.
+  - Code only: the eight half bytes from the start of a character's 18 bytes are read by the number of an attribute when a level is gained. The half bytes from 0x08 are read by the kind of a rune, and 0 keeps the character from bearing it. The byte 0x0C has bits that allow some items.
+  - Code only: `TEAMCHG` and the army battles use a signed byte for each commander from 0x29A, with the unit that the commander is in, or -1 or -2. Values from 16 on are changed to -1.
+  - Code only: 17 areas copy the eight IDs of the party to 0x1ABB before the player picks another party. Five areas put the party's money at 0x1F96 and give it back later, up to 999,999. The program `LUC1` writes an enemy's HP to 0x1FA2, and `LUC2` starts with it. `BP0_AFT` has one bit at 0x1F9D for each food that a battle can give once. Four battle programs write 0x1F93, which areas compare with a number. The main program plays the music with the number at 0x1C38 in place of the area's, unless it is 255.
+- **Conclusion:** `head_level`, `right_level`, `left_level`, `armor_types`, and `friendship` work as described (status: verified). The meanings from code only have the status hypothesized.
+
 ## E019: Set the party's ailments
 
 - **Date:** 2026-12-29

@@ -53,7 +53,24 @@ class SuikodenIiSave(KaitaiStruct):
             self.menu_mcdohl_name.append(self._io.read_u1())
 
         self.leftover_225 = self._io.read_bytes(91)
-        self.unknown_280 = self._io.read_bytes(2020)
+        self.unknown_280 = self._io.read_bytes(26)
+        self.war_units = []
+        for i in range(44):
+            self.war_units.append(self._io.read_s1())
+
+        self.character_flags = []
+        for i in range(128):
+            self.character_flags.append(self._io.read_u2le())
+
+        self.character_data = []
+        for i in range(85):
+            self.character_data.append(SuikodenIiSave.CharacterData(self._io, self, self._root))
+
+        self.friendship = []
+        for i in range(128):
+            self.friendship.append(self._io.read_s1())
+
+        self.unused_a40 = self._io.read_bytes(36)
         self.characters = []
         for i in range(83):
             self.characters.append(SuikodenIiSave.CharacterRecord(self._io, self, self._root))
@@ -148,7 +165,12 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(9):
             self.army_name.append(self._io.read_u1())
 
-        self.unknown_1aba = self._io.read_bytes(12)
+        self.unknown_1aba = self._io.read_bytes(1)
+        self.saved_party = []
+        for i in range(8):
+            self.saved_party.append(self._io.read_u1())
+
+        self.unknown_1ac3 = self._io.read_bytes(3)
         self.message_number = self._io.read_u4le()
         self.castle_level = self._io.read_u1()
         self.unknown_1acb = self._io.read_bytes(1)
@@ -242,7 +264,9 @@ class SuikodenIiSave(KaitaiStruct):
         self.card_slot = self._io.read_u1()
         self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
-        self.unknown_1c36 = self._io.read_bytes(4)
+        self.unknown_1c36 = self._io.read_bytes(2)
+        self.music = self._io.read_u1()
+        self.unknown_1c39 = self._io.read_bytes(1)
         self.average_prices = []
         for i in range(52):
             self.average_prices.append(self._io.read_u2le())
@@ -255,11 +279,16 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(20):
             self.timers.append(SuikodenIiSave.Timer(self._io, self, self._root))
 
-        self.unknown_1f92 = self._io.read_bytes(8)
+        self.unknown_1f92 = self._io.read_bytes(1)
+        self.battle_result = self._io.read_u1()
+        self.unknown_1f94 = self._io.read_bytes(2)
+        self.saved_money = self._io.read_u4le()
         self.star_tenman = self._io.read_u1()
         self.star_tentai = self._io.read_u1()
         self.seasonings = self._io.read_u1()
-        self.unknown_1f9d = self._io.read_bytes(7)
+        self.food_found = self._io.read_u1()
+        self.unknown_1f9e = self._io.read_bytes(4)
+        self.enemy_hp = self._io.read_s2le()
         self.loaded_hours = self._io.read_u2le()
         self.loaded_minutes = self._io.read_u2le()
         self.letters_sent = []
@@ -299,6 +328,19 @@ class SuikodenIiSave(KaitaiStruct):
             pass
 
         for i in range(len(self.menu_mcdohl_name)):
+            pass
+
+        for i in range(len(self.war_units)):
+            pass
+
+        for i in range(len(self.character_flags)):
+            pass
+
+        for i in range(len(self.character_data)):
+            pass
+            self.character_data[i]._fetch_instances()
+
+        for i in range(len(self.friendship)):
             pass
 
         for i in range(len(self.characters)):
@@ -372,6 +414,9 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(len(self.army_name)):
             pass
 
+        for i in range(len(self.saved_party)):
+            pass
+
         for i in range(len(self.people_places)):
             pass
 
@@ -427,6 +472,43 @@ class SuikodenIiSave(KaitaiStruct):
 
         for i in range(len(self.town_flags)):
             pass
+
+
+    class CharacterData(KaitaiStruct):
+        """What stays the same for one fighter (E020).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.CharacterData, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.growth = []
+            for i in range(4):
+                self.growth.append(self._io.read_u1())
+
+            self.unused_4 = self._io.read_bytes(4)
+            self.rune_affinity = []
+            for i in range(4):
+                self.rune_affinity.append(self._io.read_u1())
+
+            self.item_limits = self._io.read_u1()
+            self.armor_types = self._io.read_u1()
+            self.head_level = self._io.read_u1()
+            self.right_level = self._io.read_u1()
+            self.left_level = self._io.read_u1()
+            self.unknown_11 = self._io.read_bytes(1)
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.growth)):
+                pass
+
+            for i in range(len(self.rune_affinity)):
+                pass
+
 
 
     class CharacterRecord(KaitaiStruct):

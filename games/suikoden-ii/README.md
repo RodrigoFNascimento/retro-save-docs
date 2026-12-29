@@ -8,7 +8,7 @@ Record the release each experiment uses.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E019 |
+| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E020 |
 | Japan | SLPM-86168 | [Disc 7464](https://redump.info/disc/7464) | None |
 | Japan, Rev 1 | SLPM-86389, SLPM-87100 | [Disc 33237](https://redump.info/disc/33237) | None |
 | Europe | SLES-02442 | [Disc 2378](https://redump.info/disc/2378) | None |

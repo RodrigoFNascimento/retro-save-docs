@@ -102,11 +102,45 @@ seq:
       Means nothing: the game never writes it, so it holds what the memory
       held before (E003, E004).
   - id: unknown_280
-    size: 0x7e4
+    size: 0x1a
     -status: unknown
     doc: |
-      The first bytes of the copy of RAM. Most of it holds tables that look
-      like fixed data (E003).
+      0 in the first save.
+  - id: war_units
+    type: s1
+    repeat: expr
+    repeat-expr: 44
+    -status: hypothesized
+    doc: |
+      The unit of each commander in army battles, or -1 or -2 (E020).
+  - id: character_flags
+    type: u2
+    repeat: expr
+    repeat-expr: 128
+    -status: hypothesized
+    doc: |
+      Two bytes for each character ID from 0. In the second byte, the low half
+      picks a kind of character, and bits 0x60 say where the character can go
+      in the party (E020).
+  - id: character_data
+    type: character_data
+    repeat: expr
+    repeat-expr: 85
+    doc: |
+      What stays the same for each fighter, by character ID from 0 (E020).
+  - id: friendship
+    type: s1
+    repeat: expr
+    repeat-expr: 128
+    -status: verified
+    doc: |
+      One signed number for each character ID from 0. It grows when a stone is
+      used on the character (E020).
+  - id: unused_a40
+    size: 0x24
+    -status: hypothesized
+    doc: |
+      The character record of ID 0, which stands for no one.
   - id: characters
     type: character_record
     repeat: expr
@@ -305,7 +339,19 @@ seq:
     doc: |
       The name of the army (E012).
   - id: unknown_1aba
-    size: 0xc
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in the first save.
+  - id: saved_party
+    type: u1
+    repeat: expr
+    repeat-expr: 8
+    -status: hypothesized
+    doc: |
+      The party and convoy before the player had to pick others (E020).
+  - id: unknown_1ac3
+    size: 0x3
     -status: unknown
     doc: |
       0 in the first save.
@@ -670,10 +716,20 @@ seq:
       The game sets it to the place of the loaded file in the list, from 0
       (E003, E004).
   - id: unknown_1c36
-    size: 0x4
+    size: 0x2
     -status: unknown
     doc: |
-      0 in the first save. The teleport program uses the third byte.
+      0 in the first save.
+  - id: music
+    type: u1
+    -status: hypothesized
+    doc: |
+      The music that plays in place of the area's, or 255 (E020).
+  - id: unknown_1c39
+    size: 0x1
+    -status: unknown
+    doc: |
+      0 in the first save.
   - id: average_prices
     type: u2
     repeat: expr
@@ -698,10 +754,25 @@ seq:
       The 20 timers that scripts and programs start. Timer 11 is the
       detective's (E016, E017).
   - id: unknown_1f92
-    size: 0x8
+    size: 0x1
     -status: unknown
     doc: |
-      E007 lists a few uses.
+      0 in the first save.
+  - id: battle_result
+    type: u1
+    -status: hypothesized
+    doc: |
+      A number that some battles leave for the area (E020).
+  - id: unknown_1f94
+    size: 0x2
+    -status: unknown
+    doc: |
+      0 in the first save.
+  - id: saved_money
+    type: u4
+    -status: hypothesized
+    doc: |
+      The money that was put aside for a time (E020).
   - id: star_tenman
     type: u1
     -status: verified
@@ -720,11 +791,21 @@ seq:
     doc: |
       The cook's seasonings, one bit each: none, sugar, salt, soy sauce,
       mayonnaise, and red pepper (E017).
-  - id: unknown_1f9d
-    size: 0x7
+  - id: food_found
+    type: u1
+    -status: hypothesized
+    doc: |
+      One bit for each food that a battle gives only once (E020).
+  - id: unknown_1f9e
+    size: 0x4
     -status: unknown
     doc: |
-      E007 lists a few uses.
+      0 in the first save.
+  - id: enemy_hp
+    type: s2
+    -status: hypothesized
+    doc: |
+      The HP of an enemy that one battle leaves for the next (E020).
   - id: loaded_hours
     type: u2
     -status: hypothesized
@@ -929,6 +1010,61 @@ types:
         -status: hypothesized
         doc: |
           Rises when the character defeats enemies (E007, E011).
+  character_data:
+    doc: |
+      What stays the same for one fighter (E020).
+    seq:
+      - id: growth
+        type: u1
+        repeat: expr
+        repeat-expr: 4
+        -status: hypothesized
+        doc: |
+          How fast eight attributes grow, 4 bits each, the high half first.
+      - id: unused_4
+        size: 4
+        -status: unknown
+        doc: |
+          0 for every character.
+      - id: rune_affinity
+        type: u1
+        repeat: expr
+        repeat-expr: 4
+        -status: hypothesized
+        doc: |
+          How well the character uses each kind of rune, 4 bits each. 0 keeps
+          the character from bearing it.
+      - id: item_limits
+        type: u1
+        -status: hypothesized
+        doc: |
+          Bits that allow some items.
+      - id: armor_types
+        type: u1
+        -status: verified
+        doc: |
+          What the character can wear: the type of helmets in the low 2 bits,
+          of armor in the next 3, and of shields in bit 0x20.
+      - id: head_level
+        type: u1
+        -status: verified
+        doc: |
+          The level that opens the head's rune slot. 100 never does.
+      - id: right_level
+        type: u1
+        -status: verified
+        doc: |
+          The level that opens the right hand's rune slot.
+      - id: left_level
+        type: u1
+        -status: verified
+        doc: |
+          The level that opens the left hand's rune slot.
+      - id: unknown_11
+        size: 1
+        -status: unknown
+        doc: |
+          Often 0x13. The hero's status screen doesn't show it.
   rare_finds:
     doc: |
       The rare finds of one shop (E018).

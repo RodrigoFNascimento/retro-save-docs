@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 83.2% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 86.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -36,7 +36,12 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x21a | 0x2 | `menu_seconds` | See `menu_hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x21c | 0x9 | `menu_mcdohl_name` | The name of Suikoden's hero, for a party in the load menu only ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x280 | 0x7e4 | `unknown_280` | The first bytes of the copy of RAM. Most of it holds tables that look like fixed data ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Unknown |
+| 0x280 | 0x1a | `unknown_280` | 0 in the first save. | Unknown |
+| 0x29a | 0x2c | `war_units` | The unit of each commander in army battles, or -1 or -2 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x2c6 | 0x100 | `character_flags` | Two bytes for each character ID from 0. In the second byte, the low half picks a kind of character, and bits 0x60 say where the character can go in the party ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x3c6 | 0x5fa | `character_data` | What stays the same for each fighter, by character ID from 0 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | See the section |
+| 0x9c0 | 0x80 | `friendship` | One signed number for each character ID from 0. It grows when a stone is used on the character ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
+| 0xa40 | 0x24 | `unused_a40` | The character record of ID 0, which stands for no one. | Hypothesized |
 | 0xa64 | 0xbac | `characters` | The record of each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves), [E005](evidence-log.md#e005-load-an-edited-character-record)). | See the section |
 | 0x1610 | 0x26 | `unknown_1610` | Partly nonzero from the first save on. | Unknown |
 | 0x1636 | 0x1 | `party_locks` | One bit for each place of the party, from the low bit: the member can't be taken out ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
@@ -68,7 +73,9 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1a9f | 0x9 | `castle_name` | The name of the castle ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1aa8 | 0x9 | `old_castle_name` | The name of the castle in Suikoden ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1ab1 | 0x9 | `army_name` | The name of the army ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
-| 0x1aba | 0xc | `unknown_1aba` | 0 in the first save. | Unknown |
+| 0x1aba | 0x1 | `unknown_1aba` | 0 in the first save. | Unknown |
+| 0x1abb | 0x8 | `saved_party` | The party and convoy before the player had to pick others ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x1ac3 | 0x3 | `unknown_1ac3` | 0 in the first save. | Unknown |
 | 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1aca | 0x1 | `castle_level` | The castle's size, 0 to 4. It grows when the hero enters the hall with 32, 63, and 101 recruited characters, if the story allows it. The bath's looks and the restaurant's menu depend on it ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items), [E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
 | 0x1acb | 0x1 | `unknown_1acb` | 0 in every test. | Unknown |
@@ -132,15 +139,22 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c36 | 0x4 | `unknown_1c36` | 0 in the first save. The teleport program uses the third byte. | Unknown |
+| 0x1c36 | 0x2 | `unknown_1c36` | 0 in the first save. | Unknown |
+| 0x1c38 | 0x1 | `music` | The music that plays in place of the area's, or 255 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x1c39 | 0x1 | `unknown_1c39` | 0 in the first save. | Unknown |
 | 0x1c3a | 0x68 | `average_prices` | The average price that the party paid for the trade good with the ID N, or 0 when the party has none ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1ca2 | 0x2a0 | `trade_prices` | The prices of the 14 trading posts, 24 for each, in the post's own order of goods ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1f42 | 0x50 | `timers` | The 20 timers that scripts and programs start. Timer 11 is the detective's ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
-| 0x1f92 | 0x8 | `unknown_1f92` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
+| 0x1f92 | 0x1 | `unknown_1f92` | 0 in the first save. | Unknown |
+| 0x1f93 | 0x1 | `battle_result` | A number that some battles leave for the area ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x1f94 | 0x2 | `unknown_1f94` | 0 in the first save. | Unknown |
+| 0x1f96 | 0x4 | `saved_money` | The money that was put aside for a time ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x1f9a | 0x1 | `star_tenman` | The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1f9b | 0x1 | `star_tentai` | The character of the star Tentai: the second of the three to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1f9c | 0x1 | `seasonings` | The cook's seasonings, one bit each: none, sugar, salt, soy sauce, mayonnaise, and red pepper ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1f9d | 0x7 | `unknown_1f9d` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
+| 0x1f9d | 0x1 | `food_found` | One bit for each food that a battle gives only once ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x1f9e | 0x4 | `unknown_1f9e` | 0 in the first save. | Unknown |
+| 0x1fa2 | 0x2 | `enemy_hp` | The HP of an enemy that one battle leaves for the next ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
 | 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
 | 0x1fa8 | 0x20 | `letters_sent` | How many letters each character put in the suggestion box, up to 3: 2 bits for each character ID from 0, from the low bits ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
