@@ -54,6 +54,25 @@ def test_added_saves_keep_the_original_and_get_their_own_names():
     assert [card.save_bytes(s)[0x285] for s in card.saves[1:]] == [0x11, 0x22]
 
 
+def test_suikoden_ii_saves_change_only_where_edited():
+    card = blank_card()
+    add_save(card, "BASLUS-00000GS2-1", [1, 2])
+    base = bytes(card)
+    out = read_card(build(base, "suikoden-ii", None, ["0x285=11", "0x3FFF=22"]))
+    assert [s.filename[-3:] for s in out.saves] == ["2-1", "2-2", "2-3"]
+    original = read_card(base).save_bytes(out.saves[0])
+    for save, offset in zip(out.saves[1:], (0x285, 0x3FFF)):
+        data = out.save_bytes(save)
+        assert [n for n in range(len(data)) if data[n] != original[n]] == [offset]
+
+
+def test_a_name_without_a_number_is_refused():
+    card = blank_card()
+    add_save(card, "BASLUS-00000TEST", [1, 2])
+    with pytest.raises(CardError, match="number"):
+        build(bytes(card), "suikoden", None, ["0x285=11"])
+
+
 def test_a_full_card_is_refused():
     with pytest.raises(CardError, match="no room"):
         build(_card(), "suikoden", None, ["0x285=11"] * (BLOCK_COUNT // 2))

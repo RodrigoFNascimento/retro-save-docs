@@ -168,6 +168,28 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Search again for code that reaches the unused bytes and the flags that nothing sets. The castle's shops read the bits from 0x2F4 to 0x313, the dice game sets a flag, and `suikoden-events` had missed 21 screens of `VB3` ([E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed)).
 - [x] Check Suikoden against [When a game is finished](working-on-a-game.md#when-a-game-is-finished), and publish version 6 of the spec and write-up. Every byte is verified, and the write-up names no value that an experiment could still test ([Save layout](../games/suikoden/save-layout.md)).
 
+## Suikoden II
+
+The goal is the same as Harvest Moon's: a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
+
+- [x] Identify the release, and list the others on Redump ([E001](../games/suikoden-ii/evidence-log.md#e001-identify-the-disc)).
+- [x] Make a first save, read the code that saves and loads, and compare the save with RAM ([E002](../games/suikoden-ii/evidence-log.md#e002-make-the-first-save), [E003](../games/suikoden-ii/evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
+- [x] Test the published offsets of the load menu, the place, the party, the bag, money, and the character record with edited saves ([E004](../games/suikoden-ii/evidence-log.md#e004-load-seven-edited-saves), [E005](../games/suikoden-ii/evidence-log.md#e005-load-an-edited-character-record)).
+- [ ] Teach `find-code` this game: its `V` area files load at 0x8010DC50 or 0x8015DC50, and `130_SHOP`'s programs come in pairs for the two addresses. The items below need it.
+- [ ] Test the rest of the character record: `head_rune`, `left_rune`, `helmet`, `armor`, `shield`, the `item_id` and `kind` of `items`, and `unknown_21`. The Equipment page shows most of them. Setting `unknown_21` was one of four edits in a save that stopped the game.
+- [ ] Find which of E005's four edits stopped the game, and what `unknown_163f`, `unknown_1c14`, and `unknown_1c1c` hold.
+- [ ] Test the header and the place: `title_frame`, `icons` and the condition for the second set, `menu_convoy`, `unknown_214`, `menu_mcdohl_name`, `zone`, and `convoy`. List the names of all places.
+- [ ] Test the names: the `letters` of `names`, `mcdohl_name`, `castle_name`, `old_castle_name`, and `army_name`, and list the letters.
+- [ ] Test `recruitment`, and find what each of its values means and which program reads it.
+- [ ] Find the storehouse's program, `140_HONP/SOUKO.BIN`, and test `storehouse`. Find what the castle's other programs keep in `unknown_1aba` and `unknown_1bc7`.
+- [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
+- [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
+- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_165a`, `unknown_1a51`, `unknown_1c2a`, `unknown_1c36`, `unknown_1fa4`, `unknown_1fa8`, and `unknown_205d`. The settings menu's values must be in one of them.
+- [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
+- [ ] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game.
+- [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.
+- [ ] Compare another release, such as SLPM-86168 or SLES-02442. This needs a disc of that release.
+
 ## Later candidates
 
 See [Candidate games](candidate-games.md).

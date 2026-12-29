@@ -45,8 +45,10 @@ class SaveCopy:
 
 
 # Suikoden, SLUS-00292 Rev 1: E003 for the copy, E012 and E015 for the noise.
+# Suikoden II, SLUS-00958: E002 and E003 for the copy, E003 for the play time.
 GAMES = {
     "suikoden": SaveCopy(0x801B8000, 0x284, 0x1D60, ((0x2B4, 0x2B5), (0x1E20, 0x1FE3))),
+    "suikoden-ii": SaveCopy(0x800690AE, 0x280, 0x1F50, ((0x1C24, 0x1C29),)),
 }
 
 

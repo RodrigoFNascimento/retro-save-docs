@@ -10,7 +10,6 @@ The following games come first, for the reasons in the notes:
 
 | Game | Platform | Notes |
 | --- | --- | --- |
-| Suikoden II | PlayStation | Imports saves from Suikoden, whose [layout](../games/suikoden/save-layout.md) is documented, and Suikoden III imports its saves, so a layout helps players move saves between games. A completion tracker could follow the 108 Stars of Destiny. [Partly mapped](#partly-mapped-elsewhere). |
 | Wild Arms | PlayStation | [Partly mapped](#partly-mapped-elsewhere), so there are offsets to test from the start. Translation tools exist for its text. |
 | Harvest Moon: Friends of Mineral Town | Game Boy Advance | A remake of Back to Nature, whose [layout](../games/harvest-moon-back-to-nature/save-layout.md) is documented. Data Crystal has a partial memory map, but no save layout. |
 
@@ -20,12 +19,9 @@ The following games have published save offsets, but no complete layout turned u
 
 | Game | Platform | What exists |
 | --- | --- | --- |
-| Suikoden II | PlayStation | A [Japanese thread](https://emu.web-g-p.com/info/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2103) lists offsets for money, play time, party, items, and stats, and says that the save has no checksum. A [save hacking guide](https://gamefaqs.gamespot.com/ps/198844-suikoden-ii/faqs/7234) on GameFAQs, version 1.1, gives offsets for the same data, names, and recruited characters. Its money and play time offsets agree with the thread's, once you subtract the 0x2000 bytes before the card's first save block. |
 | Wild Arms | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=2009) lists offsets for money, items, and magic, with attachments for stats and other data. It says that the save has no checksum. |
 | Legend of Legaia | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1949) lists offsets for money, coins, and items, with attachments for stats and other data. It says that the save has a checksum. |
 | Monster Rancher 2 | PlayStation | A [Japanese thread](https://web.save-editor.com/bbs/patchcode/ps1/bbs.cgi?list=pickup&num=1913) lists offsets for the name, money, records, cards, and items, with attachments for stats and other data. It says that the save has a checksum. |
-
-For Suikoden II, a [Suikosource thread](https://suikosource.com/phpBB3/viewtopic.php?t=15354) also lists addresses for the recruitment status of 24 characters in the original game. The status values 01, 06, 07, 94, and 95 also appear in the GameFAQs guide. In April 2025, the poster was recording event and treasure flags too, but the thread doesn't list any.
 
 ## Other games with no layout found
 

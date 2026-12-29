@@ -91,6 +91,8 @@ class GameProfile:
     room_bytes: int  # a screenshot of a room is larger than this
     room_wait: int
     room_tries: int
+    # Saves in one column of the list, where it has more than one column.
+    rows: int | None = None
 
 
 # Harvest Moon: Back to Nature, SLUS-01115, as E068 and E069 loaded their cards.
@@ -127,6 +129,24 @@ PROFILES = {
         room_bytes=20_000,
         room_wait=120,
         room_tries=20,
+    ),
+    # Suikoden II, SLUS-00958, as E003 loaded its first save. The title menu
+    # opens on CONTINUE, and "Okay to load this file?" takes a second press.
+    "suikoden-ii": GameProfile(
+        disc="disc/Suikoden II.cue",
+        bios="bios/SCPH101.BIN",
+        boot_frames=1500,
+        title=ScreenCheck("title-menu.png", (108, 144, 218, 176), 14.0),
+        title_press="START",
+        title_wait=90,
+        title_presses=16,
+        to_saves=(("CROSS", 420), ("CROSS", 300)),
+        saves=ScreenCheck("file-list.png", (40, 14, 280, 40), 25.0),
+        pick_save=(("CROSS", 90), ("CROSS", 500)),
+        room_bytes=20_000,
+        room_wait=60,
+        room_tries=20,
+        rows=3,
     ),
 }
 
@@ -275,8 +295,9 @@ class Driver:
 
     def pick(self, profile: GameProfile, number: int = 1, save_state: int | None = None) -> int:
         """Load the save with this number, counted from 1, from the list of saves."""
-        for _ in range(number - 1):
-            self.press("DOWN", LIST_WAIT, 4)
+        columns, down = divmod(number - 1, profile.rows or number)
+        for button in ["RIGHT"] * columns + ["DOWN"] * down:
+            self.press(button, LIST_WAIT, 4)
         for button, wait in profile.pick_save:
             self.press(button, wait)
         frame = self.wait_for_room(profile.room_bytes, profile.room_wait, profile.room_tries)

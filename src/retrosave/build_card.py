@@ -17,7 +17,8 @@ from the save's title frame, in hex with 0x or in decimal:
 each time you give it, under the next free filename.
 
 The script then repairs what the game checks: for Suikoden, the checksum of
-the first copy and the second copy of the save. It never writes over BASE.
+the first copy and the second copy of the save. Suikoden II checks nothing. It
+never writes over BASE.
 """
 
 from __future__ import annotations
@@ -60,9 +61,14 @@ def _repair_suikoden(save: bytearray) -> None:
     save[BLOCK_SIZE : 2 * BLOCK_SIZE] = save[:BLOCK_SIZE]
 
 
+def _repair_nothing(save: bytearray) -> None:
+    """Suikoden II's save has no checksum and no second copy."""
+
+
 # What each game needs after an edit, and how much of the save an edit may touch.
 GAMES: dict[str, tuple[Callable[[bytearray], None], int]] = {
     "suikoden": (_repair_suikoden, SUIKODEN_SUMMED),
+    "suikoden-ii": (_repair_nothing, 2 * BLOCK_SIZE),
 }
 
 
@@ -101,11 +107,17 @@ def _write_frame(card: bytearray, block: int, frame: bytearray) -> None:
 
 
 def _next_name(name: str, used: set[str]) -> str:
-    """The first free filename that differs from `name` in its last two digits."""
-    if not name[-2:].isdigit():
-        raise CardError(f"{name!r} doesn't end in a two-digit number")
-    for number in range(100):
-        if (found := f"{name[:-2]}{number:02}") not in used:
+    """The first free filename that differs from `name` in its number: two
+    decimal digits, or one hexadecimal digit from 1 to F after a hyphen, as
+    Suikoden II names its files."""
+    if name[-2:].isdigit():
+        names = [f"{name[:-2]}{number:02}" for number in range(100)]
+    elif re.fullmatch(r".*-[1-9A-F]", name):
+        names = [f"{name[:-1]}{number:X}" for number in range(1, 16)]
+    else:
+        raise CardError(f"{name!r} doesn't end in a number")
+    for found in names:
+        if found not in used:
             return found
     raise CardError("no free filename")
 

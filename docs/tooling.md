@@ -255,6 +255,12 @@ With PCSX-Redux 33635.20261208.1.x64 at real-time speed, `load-card e069-z-base`
 
 For Suikoden, add `--game suikoden`. The references are `redux-title-menu.png` and `redux-file-list.png` in `local/games/suikoden/screens/`. At speed 4, its cards loaded in under 30 seconds: the title menu showed after 4 or 5 presses of START, and a room at about frame 4,500. The game takes START to the title menu, but only X picks a row, and "Load file?" takes a second X. In the game, Square opens the menu, X talks and confirms, and Circle goes back. The first press after a choice opens can be lost: wait 200 frames before you move its cursor. At speed 1, a load took 75 seconds. Don't put a shorter `timeout` on `load-card`: when it runs out, it can kill the emulator too, and the error, a connection closed by the remote host, looks like a crash.
 
+For Suikoden II, add `--game suikoden-ii`. The references are `title-menu.png`, with NEW GAME and CONTINUE, and `file-list.png`. Its list of saves runs down three columns of three rows, and `--pick` follows that order. Seven saves fit on a card, and each load from the list took about 11 seconds.
+
+Leave PCSX-Redux's SPU `"Speed"` in `pcsx.json` at 1 for Suikoden II. At 8, the emulator sometimes loses the signal that a sound transfer has ended, and the game waits for it on a black screen for good. To go on from there, mark the event as delivered: the word at 0x120 points to the BIOS's event table, whose first entry was the SPU's in every case seen, and writing 0x4000 to the entry's second word lets the game continue ([E002](../games/suikoden-ii/evidence-log.md#e002-make-the-first-save)).
+
+To move Suikoden II's hero by writing RAM, change the position record, not the copy at 0x80025968, which the game derives. Keep to multiples of 8 pixels, because scripted walks from other positions never end. Move at most 12 pixels every 2 frames, so that the map loads, and wait about 110 frames after a change of screen.
+
 ### Save to a diary
 
 `save-diary` saves Harvest Moon: Back to Nature to a diary in PCSX-Redux and waits for the next morning. Run it with the farmer in his house:
@@ -321,7 +327,7 @@ On a sunny morning on the farm, a villager can bring a gift: the event stops the
 
 ### Build a card of edited saves
 
-`build-card` copies a card that holds one save, changes bytes in the save, and repairs what the game checks. It supports Suikoden, whose repair is the checksum and the second copy. For Harvest Moon, use [`card-fields edit`](#edit-and-show-save-fields-by-name).
+`build-card` copies a card that holds one save, changes bytes in the save, and repairs what the game checks. It supports Suikoden, whose repair is the checksum and the second copy, and Suikoden II (`--game suikoden-ii`), which needs none. For Harvest Moon, use [`card-fields edit`](#edit-and-show-save-fields-by-name).
 
 ```powershell
 uv run build-card local/games/suikoden/cards/004-first-save.mcd -o local/games/suikoden/edited/NAME.mcd --game suikoden --in-place "0x285=02 0x2A0=u32:1111 0x414-0x80 0x439+0x04"
@@ -335,7 +341,7 @@ Give the save the party that the event expects. Script command 0x3B lists the ch
 
 ### Watch the save in RAM
 
-`probe-save` runs steps in PCSX-Redux, and after each one prints the bytes of the save's copy in RAM that changed, by save offset. It supports Suikoden. Load a card first, then page through an event:
+`probe-save` runs steps in PCSX-Redux, and after each one prints the bytes of the save's copy in RAM that changed, by save offset. It supports Suikoden and Suikoden II. Load a card first, then page through an event:
 
 ```powershell
 uv run probe-save --game suikoden --card e016-dies --sheet local/scratch/suikoden/sheet.png shot UP:8 talk:30 shot

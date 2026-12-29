@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -97,6 +98,12 @@ def test_load_picks_a_save_and_keeps_a_state_at_the_list(screens):
     Driver(client, screens, log=lambda _: None).load(PROFILE, pick=3, list_state=7)
     assert client.presses == ["START", "CROSS", "CROSS", "DOWN", "DOWN", "CROSS"]
     assert client.states == [7]
+
+
+def test_pick_moves_by_columns_where_the_list_has_them(screens):
+    client = FakeClient([_png(LIGHT), _png(DARK), b"x" * 2000])
+    Driver(client, screens, log=lambda _: None).load(replace(PROFILE, rows=3), pick=6)
+    assert client.presses == ["START", "CROSS", "CROSS", "RIGHT", "DOWN", "DOWN", "CROSS"]
 
 
 def test_load_from_list_skips_the_title(screens):
