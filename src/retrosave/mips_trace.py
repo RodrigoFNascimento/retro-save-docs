@@ -22,7 +22,7 @@ LOADS = {0x20: ("lb", 1), 0x21: ("lh", 2), 0x22: ("lwl", 4), 0x23: ("lw", 4), 0x
          0x25: ("lhu", 2), 0x26: ("lwr", 4), 0x32: ("lwc2", 4)}
 STORES = {0x28: ("sb", 1), 0x29: ("sh", 2), 0x2A: ("swl", 4), 0x2B: ("sw", 4), 0x2E: ("swr", 4),
           0x3A: ("swc2", 4)}
-GP, SP, RA = 28, 29, 31
+V0, GP, SP, RA = 2, 28, 29, 31
 ARGUMENTS = (4, 5, 6, 7)
 KEPT_BY_CALLS = (0, *range(16, 24), 26, 27, GP, SP, 30)
 JR_RA = b"\x08\x00\xe0\x03"
@@ -98,11 +98,14 @@ def infer_base(data: bytes, limit: int = 4000) -> int | None:
 
 
 class Tracer:
-    """Traces one program. `cells` maps an address to the pointer it is known to hold."""
+    """Traces one program. `cells` maps an address to the pointer it is known to hold,
+    and `getters` maps a routine to the address it is known to return."""
 
     def __init__(self, program: Program, cells: Mapping[int, int] | None = None, gp: int | None = None,
-                 follow: Iterable[tuple[int, int]] = ()) -> None:
+                 follow: Iterable[tuple[int, int]] = (), getters: Mapping[int, Value] | None = None) -> None:
         self.program = program
+        self.getters = getters or {}
+        self.returned: list[Value | None] = []  # what the last routine left in v0, at each return
         self.base = program.base
         self.cells = cells or {}
         self.gp = gp
@@ -275,10 +278,14 @@ class Tracer:
                         self._call(through[1], state)
                 state = {key: value for key, value in state.items()
                          if isinstance(key, tuple) or key in KEPT_BY_CALLS}
+                called = 0x80000000 | (word & 0x3FFFFFF) << 2 if op == 3 else None
+                if called in self.getters:
+                    state[V0] = self.getters[called]
                 index = after
                 continue
             if op == 0:
                 if rs == RA:
+                    self.returned.append(state.get(V0))
                     return []
                 targets = self._table(through[1], index) if through and through[0] == "t" else []
                 if not targets:
@@ -305,6 +312,7 @@ class Tracer:
         """
         self.states, self.visits = {start: state}, Counter()
         self._flow(start)
+        self.returned = []
         jumps = len(self.unresolved)
         for index in sorted(self.states):
             self._walk(index, emit)
@@ -366,6 +374,31 @@ class Tracer:
         if start is not None:
             self._routine(start, self._entry() | dict(arguments), emit, set())
 
+    def result(self, address: int) -> Value | None:
+        """The address that the routine returns, if it's the same one, or the same
+        start for an index, on every path. A path that returns 0 doesn't count."""
+        start = self._index(address)
+        if start is None:
+            return None
+        self._routine(start, self._entry(), lambda *found: None, set())
+        values = [value for value in self.returned if value != ("c", 0)]
+        if not values or None in values:
+            return None
+        found = values[0]
+        for value in values[1:]:
+            found = join(found, value) if found else None
+        return found
+
+    def callees(self) -> list[int]:
+        """The addresses of this program's routines that it calls."""
+        called = {0x80000000 | (word & 0x3FFFFFF) << 2 for word in self.words if word >> 26 == 3}
+        return sorted(address for address in called if self._index(address) is not None)
+
+    def routine_end(self, address: int) -> int:
+        """The word index where the next routine starts."""
+        at = bisect_right(self.starts, self._index(address))
+        return self.starts[at] if at < len(self.starts) else self.count
+
     def _has_frame(self, start: int) -> bool:
         return any(word >> 16 == 0x27BD and word & 0x8000 for word in self.words[start : start + 8])
 
@@ -407,6 +440,12 @@ def gp_spots(data: bytes, gp: int, pointers: Iterable[int]) -> list[int]:
     choices = b"|".join(re.escape(struct.pack("<h", offset)) for offset in sorted(offsets))
     pattern = re.compile(b"(?:" + choices + rb")[\x80-\x9f]\x8f", re.DOTALL)
     return [at // 4 for at in _aligned(pattern, data)]
+
+
+def call_spots(data: bytes, addresses: Iterable[int]) -> list[int]:
+    """The word indexes of the calls to these routines."""
+    choices = b"|".join(re.escape(struct.pack("<I", 3 << 26 | (at & 0xFFFFFFF) >> 2)) for at in sorted(addresses))
+    return [at // 4 for at in _aligned(re.compile(choices, re.DOTALL), data)] if choices else []
 
 
 def _aligned(pattern: re.Pattern, data: bytes) -> Iterable[int]:

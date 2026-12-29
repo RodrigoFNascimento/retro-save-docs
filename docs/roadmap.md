@@ -175,7 +175,7 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Identify the release, and list the others on Redump ([E001](../games/suikoden-ii/evidence-log.md#e001-identify-the-disc)).
 - [x] Make a first save, read the code that saves and loads, and compare the save with RAM ([E002](../games/suikoden-ii/evidence-log.md#e002-make-the-first-save), [E003](../games/suikoden-ii/evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
 - [x] Test the published offsets of the load menu, the place, the party, the bag, money, and the character record with edited saves ([E004](../games/suikoden-ii/evidence-log.md#e004-load-seven-edited-saves), [E005](../games/suikoden-ii/evidence-log.md#e005-load-an-edited-character-record)).
-- [ ] Teach `find-code` this game: its `V` area files load at 0x8010DC50 or 0x8015DC50, and `130_SHOP`'s programs come in pairs for the two addresses. The items below need it.
+- [x] Teach `find-code` this game: where its overlays load, the base pointer of its state, and the routines that return a record ([E006](../games/suikoden-ii/evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer)).
 - [ ] Test the rest of the character record: `head_rune`, `left_rune`, `helmet`, `armor`, `shield`, the `item_id` and `kind` of `items`, and `unknown_21`. The Equipment page shows most of them. Setting `unknown_21` was one of four edits in a save that stopped the game.
 - [ ] Find which of E005's four edits stopped the game, and what `unknown_163f`, `unknown_1c14`, and `unknown_1c1c` hold.
 - [ ] Test the header and the place: `title_frame`, `icons` and the condition for the second set, `menu_convoy`, `unknown_214`, `menu_mcdohl_name`, `zone`, and `convoy`. List the names of all places.

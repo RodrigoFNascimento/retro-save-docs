@@ -22,6 +22,11 @@ JR_RA = 0x03E00008
 SW_POINTER = 0x8017DB24
 
 
+@pytest.fixture(autouse=True)
+def _own_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(find_code, "CACHE", tmp_path / "find-code")
+
+
 def i(op: int, rt: int, rs: int, immediate: int) -> int:
     return op << 26 | rs << 21 | rt << 16 | immediate & 0xFFFF
 
@@ -248,3 +253,45 @@ def test_known_bases_are_for_suikodens_area_files():
     assert find_code.with_base(program(NOP, base=None, name="VA1.BIN"), "harvest-moon-back-to-nature").base is None
     with pytest.raises(SystemExit):
         main(["x", "--game", "nothing", "0x298"])
+
+
+def test_a_suikoden_ii_overlays_first_pointer_tells_its_address():
+    for slot in (0x8010DC50, 0x8015DC50, 0x80171C50):
+        data = struct.pack("<I", slot + 0x20) + bytes(0x60)
+        assert find_code.with_base(program_from(data), "suikoden-ii").base == slot
+        assert find_code.with_base(program_from(data), "suikoden").base is None
+    assert find_code.slot_base(struct.pack("<I", 0x8010DC50 + 0x64) + bytes(0x60), (0x8010DC50,)) is None
+    assert find_code.slot_base(b"", (0x8010DC50,)) is None
+
+
+def program_from(data):
+    return find_code.Program("DATA.BIN", data)
+
+
+def test_a_kept_search_answers_for_other_bytes(tmp_path, capsys, monkeypatch):
+    dump = bytearray(RAM_SIZE)
+    code = program(lui(V0, 0x801C), lbu(V1, -0x8000 + 4, V0), lbu(V1, -0x8000 + 8, V0), JR_RA, NOP)
+    dump[0x10000 : 0x10000 + len(code.data)] = code.data
+    path = tmp_path / "ram.bin"
+    path.write_bytes(dump)
+    assert main([str(path), "0x288", "--game", "suikoden", "--near", "0"]) == 0
+    assert "lbu 0x288\n" in capsys.readouterr().out
+    monkeypatch.setattr(find_code, "find_uses", None)  # it must not search again
+    assert main([str(path), "0x28C", "--game", "suikoden", "--near", "0"]) == 0
+    out = capsys.readouterr().out
+    assert "lbu 0x28c\n" in out and "0x288" not in out
+
+
+def test_goes_on_from_the_address_that_a_routine_returns():
+    getter = BASE + 7 * 4
+    code = program(
+        addiu(SP, SP, -24), jal(getter), NOP, lbu(V1, 0x10, V0), jal(BASE + 12 * 4), NOP, NOP,
+        *STATE, addiu(V0, V0, 4), JR_RA, NOP,  # returns save offset 0x288
+        jal(getter), NOP, JR_RA, NOP,  # returns what the getter does
+        base=BASE)
+    code = Program(code.name, code.data, code.base, executable=True)
+    [getters] = find_code.find_getters([code], [{}], REGIONS, None)
+    assert getters == {getter: ("c", 0x801B8004), BASE + 12 * 4: ("c", 0x801B8004)}
+    labels = Labels(find_targets("suikoden", ["0x298"]))
+    [found], _ = find_uses([code], [{}], labels, REGIONS, None, 0, [getters])
+    assert [(use.reach.offset // 4, use.label) for use in found] == [(3, "0x298")]

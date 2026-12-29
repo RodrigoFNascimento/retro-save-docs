@@ -15,6 +15,20 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E006: Find the overlays' addresses and the state's base pointer
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** the disc's program files, and the RAM dump of E002.
+- **Change:** none. A script compared the first word of every program file with the address that the file's own calls fit, and the main program's code was read for the way it reaches the state.
+- **Bytes changed:** none. Results:
+  - Every overlay starts with a pointer to its own header. In 282 files, the start address that the pointer fits is the one that the file's calls fit: 0x8010DC50 in 149, 0x8015DC50 in 128, and 0x80171C50 in 5. No file disagreed. The pointer also placed 146 files whose calls are too few to tell.
+  - `130_SHOP`'s programs, and some of `140_HONP`'s, come in pairs with the same size, one for each of the first two addresses.
+  - The main program reaches the state through a pointer at 0x8010D6D0, which holds 0x80061000 in the dump. The save's copy starts 0x80AE bytes after that. 0x8010BDE0 holds the same address.
+  - The routine at 0x8007473C returns that address plus 0x886E plus 0x24 times its argument, which is the record of a character ID at save offset 0xA40 + 0x24 * ID.
+  - With the pointers and the routines that return addresses, `find-code` finds 6,532 uses of the state in 264 of 843 files, 756 of them in the main program.
+- **Conclusion:** `find-code` can search this game's files. A search result is a prediction to test in the game.
+
 ## E005: Load an edited character record
 
 - **Date:** 2026-12-29

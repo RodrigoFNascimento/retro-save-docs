@@ -378,7 +378,13 @@ It traces each register back over the whole routine, through branches, loops, ju
 - `--files` prints one line for each file.
 - In place of the disc image, a RAM dump searches the programs that were loaded when it was made.
 
-When a call passes an address in the save's copy, the script traces the called routine with it, and marks what it finds `from a caller`. It follows the four arguments that calls pass in registers, inside a program file, and from any file into the executables. It doesn't follow a call from an executable or one overlay into another overlay, because several overlays share the same addresses. Nor does it follow an argument on the stack, an address that a routine returns, or a pointer that it reads from a structure. No result is a prediction, not proof, so [test it in the game](methodology.md#7-write-up).
+When a call passes an address in the save's copy, the script traces the called routine with it, and marks what it finds `from a caller`. It follows the four arguments that calls pass in registers, inside a program file, and from any file into the executables. It doesn't follow a call from an executable or one overlay into another overlay, because several overlays share the same addresses. Nor does it follow an argument on the stack, or a pointer that it reads from a structure. No result is a prediction, not proof, so [test it in the game](methodology.md#7-write-up).
+
+It also finds the routines that return an address in the save's copy, up to four calls deep, and goes on from their result. Suikoden II's main program gets each character's record from such a routine.
+
+A dump helps only with pointers into the save's copy. When a game keeps its copy inside a larger block and holds a pointer to the block's start, add the pointer to `BASE_POINTERS` in `find_code.py`. When a game has few uses in its main program, look for such a pointer first: with Suikoden II's, the uses in the main program went from 21 to 756 ([E006](../games/suikoden-ii/evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer)). To find it, disassemble a routine that should return a record, and see where it loads its address from.
+
+The first search with a disc and a dump traces the whole save, and keeps the result in `local/scratch/find-code/`. It takes about 20 seconds for Suikoden II's 843 files, and a later search for any bytes takes half a second. A change to the disc, the dump, or the code that searches starts it afresh. So search one block at a time, as often as you like.
 
 For a record in an array, search the array's first two records too. Code that picks a record by its number shows up as `indexed from` the first one, and a loop can start at the second:
 
