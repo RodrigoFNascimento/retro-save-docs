@@ -279,7 +279,7 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(20):
             self.timers.append(SuikodenIiSave.Timer(self._io, self, self._root))
 
-        self.unknown_1f92 = self._io.read_bytes(1)
+        self.imported_recruits = self._io.read_u1()
         self.battle_result = self._io.read_u1()
         self.unknown_1f94 = self._io.read_bytes(2)
         self.saved_money = self._io.read_u4le()

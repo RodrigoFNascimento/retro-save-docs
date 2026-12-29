@@ -753,11 +753,12 @@ seq:
     doc: |
       The 20 timers that scripts and programs start. Timer 11 is the
       detective's (E016, E017).
-  - id: unknown_1f92
-    size: 0x1
-    -status: unknown
+  - id: imported_recruits
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      How many characters the imported Suikoden save had recruited, or 0
+      (E021).
   - id: battle_result
     type: u1
     -status: hypothesized

@@ -8,7 +8,7 @@ Record the release each experiment uses.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E020 |
+| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E021 |
 | Japan | SLPM-86168 | [Disc 7464](https://redump.info/disc/7464) | None |
 | Japan, Rev 1 | SLPM-86389, SLPM-87100 | [Disc 33237](https://redump.info/disc/33237) | None |
 | Europe | SLES-02442 | [Disc 2378](https://redump.info/disc/2378) | None |
@@ -37,4 +37,4 @@ Nothing from a source counts as verified until this project's own experiments co
 
 ## Saves moved between games
 
-The game imports saves from [Suikoden](../suikoden/save-layout.md): its program `G1LOAD.BIN` reads the files `BASLUS-00292GENSOU00` to `07` ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). What it takes from them isn't documented yet. Suikoden III imports saves from this game.
+The game imports saves from [Suikoden](../suikoden/save-layout.md): its program `G1LOAD.BIN` reads the files `BASLUS-00292GENSOU00` to `07` ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). It takes the names of the hero and the castle, the number of recruited characters, five facts about the story, and the levels of characters who return ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)). A new game asks for the save after you enter the hero's name. Suikoden III imports saves from this game.

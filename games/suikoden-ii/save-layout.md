@@ -145,7 +145,7 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c3a | 0x68 | `average_prices` | The average price that the party paid for the trade good with the ID N, or 0 when the party has none ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1ca2 | 0x2a0 | `trade_prices` | The prices of the 14 trading posts, 24 for each, in the post's own order of goods ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1f42 | 0x50 | `timers` | The 20 timers that scripts and programs start. Timer 11 is the detective's ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
-| 0x1f92 | 0x1 | `unknown_1f92` | 0 in the first save. | Unknown |
+| 0x1f92 | 0x1 | `imported_recruits` | How many characters the imported Suikoden save had recruited, or 0 ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)). | Verified |
 | 0x1f93 | 0x1 | `battle_result` | A number that some battles leave for the area ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x1f94 | 0x2 | `unknown_1f94` | 0 in the first save. | Unknown |
 | 0x1f96 | 0x4 | `saved_money` | The money that was put aside for a time ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |

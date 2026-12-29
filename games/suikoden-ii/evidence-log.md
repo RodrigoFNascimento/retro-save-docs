@@ -15,6 +15,20 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E021: Import a save of Suikoden into a new game
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958, with a save of Suikoden, North America, Rev 1.
+- **Starting point:** Suikoden's `004-first-save` and a new game of Suikoden II. The code of `270_BOOT/G1LOAD.BIN` was read first, to predict each result.
+- **Change:** `build-card` edited the Suikoden save: `01` at 0x42D, for the event where Viktor and Flik join near the end, `03` at 0x1D7A and 0x1D7E, for Gremio and Pahn, who are recruited and gone for good, `01` at 0x1DB6, for Sheena, `08` at 0x443, and `BBB` as the castle's name. That save has 6 recruited characters. In a first import, Suikoden's hero had one letter, and in a second, the six letters `AAAAAA`. The new game's hero had the same name each time. A third new game declined the import.
+- **Bytes changed:**
+  - 0x213F went to 0x37 with the first save, as predicted, and to 0x3F with the second.
+  - 0x1F92 went to 6, the number of recruited characters.
+  - The name at 0x1A96 became `AAAAAA`, and the first letters of the one at 0x1AA8 `BBB`. The game writes only the letters that the name has: with one letter, the rest of `McDohl` stayed.
+  - Next to the game without an import, the records of 16 characters had higher levels, with other HP, MP, and attributes: IDs 2, 3, 5 to 9, 10, 12 to 14, 41, 53, 67, 73, and 82. In the code, a level above 50 in Suikoden adds to the level here, and a sharper weapon and some runes carry over.
+  - In the code, bit 0 of 0x213F needs Sheena's bit for recruited, bit 2 Gremio's for gone, bit 4 Pahn's for gone, bit 5 the flag at 0x443 bit 3, and bit 3 that the first 8 letters of both heroes' names are the same. Bit 1 stands for the import itself. The code skips all of it for a save where 0x42D bit 0 is clear.
+- **Conclusion:** `imported_recruits` and the six flags at 0x213F work as described (status: verified). The flags in the scripts that test 0x213F bit 2 are in Gregminster, where Gremio is met or not.
+
 ## E020: Edit the characters' fixed data, and read the last small uses
 
 - **Date:** 2026-12-29
