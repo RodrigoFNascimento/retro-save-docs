@@ -185,8 +185,10 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [ ] Test `sound_set`, `card_slot`, and `loaded_hours`.
 - [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
 - [ ] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`.
-- [ ] Test `recruitment`, and test each bit that E007 lists, and find what `STONE.BIN` and `PARTYCHG.BIN` do with them.
-- [ ] Find the storehouse's program, `140_HONP/SOUKO.BIN`, and test the `item_id` and `kind` of `storehouse`. Find what the castle's other programs keep in `unknown_1aba`, `unknown_1aca`, and `unknown_1bc7`. E007 lists which program uses which bytes.
+- [x] Test `recruitment`, the storehouse, and the castle's bath, library, Guardian Deity, and teleport ([E013](../games/suikoden-ii/evidence-log.md#e013-open-the-castles-programs-from-edited-saves)).
+- [ ] Test the bits 0x01, 0x08, 0x10, and 0x20 of a recruitment byte, and which bits let a character join the party. `PARTYCHG.BIN` opened from Viki showed a black screen, so open it from the character who runs it. Find which character is the star Tenman on the tablet: 0x1F9A and 0x1F9B hold which of the alternatives joined.
+- [ ] Test `bath_count`, `statue_parts`, and `statue_built`: take a bath, and build a statue. Find what fills the `item_id` and `kind` of `other_items`.
+- [ ] Find what the castle's other programs keep in `unknown_1aba`, `unknown_1aca`, `unknown_1be7`, `unknown_1bec`, and `unknown_2092`: the restaurant's cooking, `REST`, `MEYASU`, the detective's `TANTEI`, `FISHING`, and `MOGURA`. E007 lists which program uses which bytes, and E013 shows how to open a program from Barbara or Viki.
 - [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
 - [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
 - [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1c36`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.

@@ -256,16 +256,72 @@ seq:
       The castle's programs use many of these bytes, one group for each
       program (E007).
   - id: storehouse
-    type: untested_item
+    type: item
     repeat: expr
     repeat-expr: 60
     doc: |
-      The items in the castle's storehouse.
-  - id: unknown_1bc7
-    size: 0x49
+      The items in the castle's storehouse (E013).
+  - id: bath_items
+    type: item
+    repeat: expr
+    repeat-expr: 8
+    doc: |
+      The items that decorate the castle's bath, four for each side (E013).
+  - id: other_items
+    type: untested_item
+    repeat: expr
+    repeat-expr: 8
+    doc: |
+      Items that the game counts with the bag's and the storehouse's. No
+      program was found that fills them (E013).
+  - id: unknown_1be7
+    size: 0x1
     -status: unknown
     doc: |
       0 in the first save.
+  - id: bath_style
+    type: u2
+    -status: verified
+    doc: |
+      The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3
+      plants. Bit 0x08 makes a fifth look available (E013).
+  - id: bath_count
+    type: u2
+    -status: hypothesized
+    doc: |
+      Goes up to 255. At 21, bit 0x08 of bath_style is set (E013).
+  - id: unknown_1bec
+    size: 0x1e
+    -status: unknown
+    doc: |
+      The programs REST, the restaurant's areas, and FISHING use these bytes
+      (E007).
+  - id: books
+    type: u2
+    -status: verified
+    doc: |
+      The castle library's books: bit N - 1 for Old Book, volume N, from 1 to
+      12 (E013).
+  - id: statue_plans
+    type: u1
+    repeat: expr
+    repeat-expr: 2
+    -status: verified
+    doc: |
+      Plans for the Guardian Deity, one bit for each: head, then body, in the
+      first byte, and legs, then tail, in the second, from the low bits
+      (E013).
+  - id: statue_parts
+    type: u1
+    -status: hypothesized
+    doc: |
+      The built statue's plans, two bits each from the top: head, body, legs,
+      and tail (E013).
+  - id: statue_built
+    type: u1
+    -status: hypothesized
+    doc: |
+      1 when the statue is built (E013).
   - id: zone
     type: u1
     -status: verified
@@ -445,14 +501,28 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 122
-    -status: hypothesized
+    -status: verified
     doc: |
-      One byte for each character ID from 1 (E003).
+      One byte for each character ID, from 1. See Recruitment and event flags
+      (E013).
   - id: unknown_205d
-    size: 0x4c
+    size: 0x5
     -status: unknown
     doc: |
-      Partly nonzero in the first save.
+      0 in the first save.
+  - id: town_flags
+    type: u1
+    repeat: expr
+    repeat-expr: 48
+    -status: verified
+    doc: |
+      One byte for each town: 0x80 when the party has been there, which puts
+      it on Viki's list. See Places (E013).
+  - id: unknown_2092
+    size: 0x17
+    -status: unknown
+    doc: |
+      Follows town_flags. Mostly 0 in the first save.
   - id: event_flags
     size: 0x127
     -status: hypothesized

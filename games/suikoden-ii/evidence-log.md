@@ -15,6 +15,23 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E013: Open the castle's programs from edited saves
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves that start in the headquarters. Area 30 (0x1C12), with `area_slot` 1 and the position 264, 322, starts below Barbara, who keeps the storehouse. Area 31, with `area_slot` 0, starts at 384, 394 below Luc and the stone tablet, or at 560, 746 below Viki. The bytes at 0x1FE3 to 0x205C held one value for all characters, `06` where nothing else is said. In RAM, Barbara's or Viki's entry in the table of programs at 0x800EB590 was replaced for some runs, so that talking to them opened another program.
+- **Bytes changed:** the edits above, and these. Results:
+  - Recruitment, in area 30: Barbara stood there with `06` and `02`, and not with `00`, `01`, `04`, `0C`, or `14`.
+  - Recruitment, on the stone tablet: `06` showed the names, and `02` showed the stars without names. `07`, `0E`, `16`, `26`, and `46` looked like `06`. With `86`, names and stars were dark, and Boris stood in Ridley's place. One star, Tenman, showed no name for any value.
+  - Storehouse: 60 different items at 0x1B4F showed as six pages of ten in "Withdraw". Two items that were deposited moved from the bag to the list, and the program sorted it.
+  - Bath: items `0340 0140 0240 0440 0540 0640 0740 0840` at 0x1BC7 showed as eight vases and urns, four on each side. 0x1BE8 0, 1, 2, and 3 showed four baths: barrels, wood, marble, and one with plants. In the code, bit 0x08 is set once the byte at 0x1BEA reaches 21, and makes a fifth bath available. 0x1BEA counts up to 255.
+  - Library: 0x1C0A as a 16-bit number showed one book for each of its low 12 bits. Bit 0 is the Antique List, bit 1 Seeker of Sindar, and bit 9 the Vegetable List. The code sets bit N - 1 when the bag holds the Old Book, volume N.
+  - Guardian Deity: with 0x1C0C and 0x1C0D `01 02`, the only plan for the head was Dragon. With `84 21`, it was Turtle, in the third row. In the code, the four plans for the head are the low half of 0x1C0C, those for the body its high half, and those for the legs and the tail the halves of 0x1C0D. The program sets bit 2 of the head's, body's, and tail's each time it opens. When the statue is built, it writes the four choices to 0x1C0E, two bits each from the top, and 1 to 0x1C0F.
+  - Teleport: Viki's list held "Army Post Remains", with the first save's bytes. With `80` in all bytes from 0x2062 on, it held the towns, and with `40` in all, none. The program set 0x40 in 12 of the bytes. The code that enters an area sets 0x80 in the byte at 0x2062 plus byte 1 of the area's record in the main program's table. In the first save, the bytes for 0, 3, and 5 were set: Tenzan Pass, the Mercenary Fortress, and Ryube.
+  - 0x1BD7 to 0x1BE6 is read by the routine that counts items everywhere. No program was found that shows or fills it.
+- **Conclusion:** bit 0x02 puts a character in the castle, 0x04 puts the name on the tablet, and 0x80 marks the character as dead (status: verified). The storehouse, the bath's items and style, the books, the plans, and the places that Viki lists are at these offsets (status: verified). What was only read in code is hypothesized.
+
 ## E012: Show every name and letter in a message
 
 - **Date:** 2026-12-29

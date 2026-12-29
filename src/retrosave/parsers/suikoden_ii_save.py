@@ -121,9 +121,27 @@ class SuikodenIiSave(KaitaiStruct):
         self.unknown_1aca = self._io.read_bytes(133)
         self.storehouse = []
         for i in range(60):
-            self.storehouse.append(SuikodenIiSave.UntestedItem(self._io, self, self._root))
+            self.storehouse.append(SuikodenIiSave.Item(self._io, self, self._root))
 
-        self.unknown_1bc7 = self._io.read_bytes(73)
+        self.bath_items = []
+        for i in range(8):
+            self.bath_items.append(SuikodenIiSave.Item(self._io, self, self._root))
+
+        self.other_items = []
+        for i in range(8):
+            self.other_items.append(SuikodenIiSave.UntestedItem(self._io, self, self._root))
+
+        self.unknown_1be7 = self._io.read_bytes(1)
+        self.bath_style = self._io.read_u2le()
+        self.bath_count = self._io.read_u2le()
+        self.unknown_1bec = self._io.read_bytes(30)
+        self.books = self._io.read_u2le()
+        self.statue_plans = []
+        for i in range(2):
+            self.statue_plans.append(self._io.read_u1())
+
+        self.statue_parts = self._io.read_u1()
+        self.statue_built = self._io.read_u1()
         self.zone = self._io.read_u1()
         self.escape_zone = self._io.read_u1()
         self.area = self._io.read_u1()
@@ -161,7 +179,12 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(122):
             self.recruitment.append(self._io.read_u1())
 
-        self.unknown_205d = self._io.read_bytes(76)
+        self.unknown_205d = self._io.read_bytes(5)
+        self.town_flags = []
+        for i in range(48):
+            self.town_flags.append(self._io.read_u1())
+
+        self.unknown_2092 = self._io.read_bytes(23)
         self.event_flags = self._io.read_bytes(295)
         self.leftover_21d0 = self._io.read_bytes(7728)
 
@@ -229,7 +252,21 @@ class SuikodenIiSave(KaitaiStruct):
             pass
             self.storehouse[i]._fetch_instances()
 
+        for i in range(len(self.bath_items)):
+            pass
+            self.bath_items[i]._fetch_instances()
+
+        for i in range(len(self.other_items)):
+            pass
+            self.other_items[i]._fetch_instances()
+
+        for i in range(len(self.statue_plans)):
+            pass
+
         for i in range(len(self.recruitment)):
+            pass
+
+        for i in range(len(self.town_flags)):
             pass
 
 

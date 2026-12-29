@@ -271,6 +271,12 @@ Run several copies of PCSX-Redux to test a card of seven saves in the time of tw
 - Call a save stopped when the frame count stands still for 6 seconds. PCSX-Redux pauses on a CPU exception, such as a jump to a wrong address, so a stopped count means that the game crashed.
 - After each step, compare the whole state in RAM with the state before it. One pass through Suikoden II's Settings page found five fields this way.
 
+### Open a program of a game's castle
+
+To test a field that only a late screen shows, start an edited save next to someone who opens that kind of screen, and swap the program in RAM. In Suikoden II, the table at 0x800EB590 points to the file entries of the shops and castle programs. Write another program's pointer over the storehouse's, and talk to Barbara for programs that load at 0x8010DC50, or over the teleport's, and talk to Viki for those at 0x8015DC50 ([E013](../games/suikoden-ii/evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). A program at the wrong address stops the game. Swapping the inn's programs didn't work.
+
+To find someone in an area, read the people's positions from RAM. In Suikoden II, their records start at 0x80024C3C, 0x50 bytes apart, with x and y as 16.16 pixels: the party first, then the area's people. Write the hero's position 18 pixels below one of them, press UP and X, and the message names the person.
+
 ### Save to a diary
 
 `save-diary` saves Harvest Moon: Back to Nature to a diary in PCSX-Redux and waits for the next morning. Run it with the farmer in his house:

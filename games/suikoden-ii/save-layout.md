@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 70.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 72.0% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -60,8 +60,17 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1aba | 0xc | `unknown_1aba` | 0 in the first save. | Unknown |
 | 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1aca | 0x85 | `unknown_1aca` | The castle's programs use many of these bytes, one group for each program ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
-| 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse. | Hypothesized |
-| 0x1bc7 | 0x49 | `unknown_1bc7` | 0 in the first save. | Unknown |
+| 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
+| 0x1bc7 | 0x10 | `bath_items` | The items that decorate the castle's bath, four for each side ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
+| 0x1bd7 | 0x10 | `other_items` | Items that the game counts with the bag's and the storehouse's. No program was found that fills them ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
+| 0x1be7 | 0x1 | `unknown_1be7` | 0 in the first save. | Unknown |
+| 0x1be8 | 0x2 | `bath_style` | The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3 plants. Bit 0x08 makes a fifth look available ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x1bea | 0x2 | `bath_count` | Goes up to 255. At 21, bit 0x08 of bath_style is set ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
+| 0x1bec | 0x1e | `unknown_1bec` | The programs REST, the restaurant's areas, and FISHING use these bytes ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
+| 0x1c0a | 0x2 | `books` | The castle library's books: bit N - 1 for Old Book, volume N, from 1 to 12 ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x1c0c | 0x2 | `statue_plans` | Plans for the Guardian Deity, one bit for each: head, then body, in the first byte, and legs, then tail, in the second, from the low bits ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x1c0e | 0x1 | `statue_parts` | The built statue's plans, two bits each from the top: head, body, legs, and tail ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
+| 0x1c0f | 0x1 | `statue_built` | 1 when the statue is built ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Hypothesized |
 | 0x1c10 | 0x1 | `zone` | The zone, from 0 to 10, or 12 for the world map. See Places ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c11 | 0x1 | `escape_zone` | The zone where an escape from a dungeon leads. The game sets the escape's place when the hero enters one ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c12 | 0x1 | `area` | The area within the zone ([E004](evidence-log.md#e004-load-seven-edited-saves), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
@@ -95,8 +104,10 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
 | 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
 | 0x1fa8 | 0x3b | `unknown_1fa8` | 0 in the first save. | Unknown |
-| 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x205d | 0x4c | `unknown_205d` | Partly nonzero in the first save. | Unknown |
+| 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID, from 1. See Recruitment and event flags ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x205d | 0x5 | `unknown_205d` | 0 in the first save. | Unknown |
+| 0x2062 | 0x30 | `town_flags` | One byte for each town: 0x80 when the party has been there, which puts it on Viki's list. See Places ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
+| 0x2092 | 0x17 | `unknown_2092` | Follows town_flags. Mostly 0 in the first save. | Unknown |
 | 0x20a9 | 0x127 | `event_flags` | Flag byte N of the scripts is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
 | 0x21d0 | 0x1e30 | `leftover_21d0` | Means nothing: the game wrote no state here, and ignored other values ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 
@@ -148,6 +159,8 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 9 | `VJ01` to `VJ23` | L'Renouille: 0 to 15, 17, 18; Sajah: 16; no name: 19; Headquarters: 20 to 22 |
 | 10 | `VK01` to `VK37` | Headquarters: 0 to 36 |
 
+Each area also belongs to a town number, byte 1 of its record in the main program's table at 0x800EBA70. Entering an area sets bit 0x80 of that number's byte in `town_flags`. Viki's program sets 0x40 in some of them, for a purpose that isn't known ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). The numbers are Tenzan Pass 0x00, Kyaro 0x01, Mercenary Fortress 0x03, Toto 0x04, Ryube 0x05, North Sparrow Pass 0x06, Muse 0x09, White Deer Inn 0x0A, Coronet 0x0C, Kuskus 0x0D, South Window 0x0E, North Window 0x0F, Radat 0x10, Cave of the Wind 0x11, Greenhill 0x12, Crom 0x13, Drakemouth Village 0x14, Tigermouth Village 0x15, Banner 0x17, Gregminster 0x18, Tinto 0x19, Two River 0x1E, Lakewest 0x1F, Kobold Village 0x20, Rokkaku Hamlet 0x21, Rockaxe 0x23, L'Renouille 0x28, Headquarters 0x29, Forest Village 0x2A, Sajah 0x2D, Highway Village 0x2E, and Sindar Ruins 0x2F. 0xFF marks an area without one.
+
 To move the hero to another area, change `area_slot` too. It must fit the area's file: 0 when the file's first four bytes hold an address below 0x8015DC50, and 1 otherwise ([E006](evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer), [E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
 
 ## Items
@@ -190,17 +203,17 @@ A message shows a name with byte 05 and a number ([E012](evidence-log.md#e012-sh
 
 ## Recruitment and event flags
 
-`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. The code uses it as bits ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). Only bit 0x04 has been tested so far, through the save's icons ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)), so the other meanings are hypothesized:
+`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. The code uses it as bits ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). Three of them have been tested in the castle ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)), and the others are hypothesized:
 
 | Bit | Meaning |
 | --- | --- |
 | 0x01 | Set on its own by one operation |
-| 0x02 | Free to join the party: set by joining, and cleared by leaving, death, and absence |
-| 0x04 | Recruited |
+| 0x02 | Present in the castle (tested), and free to join the party: set by joining, and cleared by leaving, death, and absence |
+| 0x04 | Recruited: the name is on the stone tablet (tested) |
 | 0x08 | Left after joining |
 | 0x10 | Set together with leaving, death, and absence |
 | 0x20 | Absent for a time |
-| 0x80 | Dead |
+| 0x80 | Dead: the name on the tablet is dark (tested) |
 
 In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in the party too, has 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). The guide lists 00, 01, 06, 07, 94, and 95.
 

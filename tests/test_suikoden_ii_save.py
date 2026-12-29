@@ -60,3 +60,17 @@ def test_place_settings_and_names():
     assert save.message_number == 280
     assert save.long_names[5].letters[0] == 0x3D
     assert (save.long_names[3].letters[0], save.mcdohl_name[0], save.recruitment[0]) == (0x3B, 0x3C, 7)
+
+
+def test_castle():
+    data = bytearray(0x4000)
+    data[0x1B4F:0x1B51] = bytes([2, 0x17])
+    data[0x1BC7:0x1BC9] = bytes([3, 0x40])
+    data[0x1BE8] = 2
+    data[0x1C0A:0x1C10] = bytes([1, 2, 0x84, 0x21, 0xE4, 1])
+    data[0x2067] = 0x80
+    save = SuikodenIiSave.from_bytes(bytes(data))
+    assert (save.storehouse[0].item_id, save.storehouse[0].kind) == (2, 0x17)
+    assert (save.bath_items[0].item_id, save.bath_items[0].kind) == (3, 0x40)
+    assert (save.bath_style, save.books, save.statue_plans) == (2, 0x201, [0x84, 0x21])
+    assert (save.statue_parts, save.statue_built, save.town_flags[5]) == (0xE4, 1, 0x80)
