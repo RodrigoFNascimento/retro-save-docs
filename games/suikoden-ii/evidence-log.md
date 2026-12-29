@@ -15,6 +15,98 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E011: Win a battle
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` put the hero in North Sparrow Pass, with zone 1, area 7, and screen 1, at level 50, with 999 HP and every stat at 200. The party of three walked until six KillerBees attacked, and won in two rounds of "Auto". The state in RAM was compared from before and after.
+- **Bytes changed:** the edits above. After the battle, apart from the play time:
+  - The hero's experience rose by 5, Gengen's by 150, and Tuta's by 333, as the screen showed. Gengen's and Tuta's HP fell to the values on the screen. Money rose by 75.
+  - 0xA86, at 0x22 of the hero's record, rose from 2 to 4. 0xE52, the same place in Gengen's, rose from 0 to 1. Tuta's stayed.
+  - A copy of the save at the pass's exit, screen 0, walked out onto the world map. There, 0x1C10 held 12, 0x1C12 held 1, and 0x1C1C held 2.
+- **Conclusion:** the number at 0x22 rises when a character defeats enemies (status: hypothesized). Three of the six enemies counted for nobody, and why isn't known.
+
+## E010: Load junk in the frames, window sets, and save in the game
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` put seven edited copies on one card, `e009-header`. The first six were loaded, and the second was then saved in the game at the inn. The seventh's load menu wasn't read:
+  1. `A5` in every byte from 0x0 to 0x1FF, and at 0x214 and 0x215. 0x212 and 0x163D `31 33`.
+  1. 0x20C and 0x1637 `01 52 50 16`, a party with the guide's ID of Suikoden's hero. 0x21C `3E 3F 40 00`, DEF, and 0x1A96 `3F 40 41 00`, EFG. 0x2012, and 0x202D to 0x2030, `07`: the recruitment of the IDs 0x30 and 0x4B to 0x4E.
+  1. 0x1C2B `03`, and 0x1C2A `02`.
+  1. 0x1C2D `03`.
+  1. 0x1C2C, 0x1C33, and 0x1C34 `05`, and 0x1C2F `03`.
+  1. 0x1C2E `01`, and 0x1C2B `01`.
+  1. 0x20C `01 02 03 04 05 0B`.
+- **Bytes changed:** the edits above. Results:
+  - Save 1 showed the same fields in the load menu as the original, and loaded. After loading, RAM held a new address at 0x165A, for the first of the two in the convoy, and 0 at 0x165E.
+  - In save 2, the load menu showed DEF as the second party member, and the game's menu showed EFG.
+  - Saves 3 and 6 showed other window frames, each its own, and save 6 a window that isn't transparent. Save 4 showed green windows with the usual frame. Save 5 looked like the original, and the state in RAM kept its edits.
+  - At the inn, four people cost 280 potch. The new save, on the card in slot 2, had other icons and another palette than the original's. 0x1AC6 held 280 instead of 210. 0x1C33 went from 0 to 1. 0x1FA6 held 44, as after loading. The number at 0x1F50 went from 1 to 2.
+- **Conclusion:** the game ignores the title frame, the icons, and 0x214 when it loads. It writes the second set of icons when those five characters are recruited. 0x21C is the name in the load menu, and 0x1A96 the name in the game. 0x1C2B, 0x1C2D, and 0x1C2E pick how windows look (status: verified). 0x1C33 is the card slot of the last save (status: hypothesized).
+
+## E009: Load two places, escape from a cave, and change the settings
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` put seven edited copies on one card, `e008-place`:
+  1. Zone 3, area 5, screen 0, and position 136 and 272, with two Escape Talismans in the bag.
+  1. The same, with 0x1C1E `01`.
+  1. Zone 1, area 10, screen 0, and 0x1C1C `01`.
+  1. The same as 3, with 0x1C1C `00`.
+  1. Six party members. Its settings were changed in the game's menu.
+  1. The original's place.
+  1. The original's place, with 0x214 `11 22`.
+  Each also had its own pair at 0x20A and 0x20B: 3/5, 10/0, 9/1, 2/1, 0/9, 6/2, and 5/4.
+- **Bytes changed:** the edits above. Results:
+  - The load menu named the areas Cave of the Wind, Headquarters, L'Renouille, Muse, Tenzan Pass, Crom, and Banner. The load program's own table gives the same names for those pairs.
+  - Save 1 put the hero in the Cave of the Wind. On arrival, the state from 0x1C11 to 0x1C23 held zone 3, area 5, screen 0, and 20 and 23. Using a talisman moved the hero to 160 and 184, which is 8 times 20 and 23.
+  - With 1, 4, 1, 57, and 35 written over those five fields in RAM, a talisman took the hero to zone 1, area 4, screen 1, at 456 and 280: the inn in Ryube.
+  - In save 2, the menu didn't let the player use the talisman.
+  - Save 3 loaded area 10's file. Save 4 stopped the game.
+  - In save 5, each setting changed one byte: the message speed from "Normal" to "Fast" 0x1C2A from 1 to 0; the window to "Not Transparent" 0x1C2E to 1; "Mono" 0x1C30 to 1; and the volumes of the music and the sound effects, one and two steps lower, 0x1C31 from 7 to 6 and 0x1C32 from 7 to 5.
+- **Conclusion:** the zone, the area, and the screen take one byte each, and the byte after each of them, with 0x1C20 and 0x1C22, is the place where an escape leads. Bit 0 of 0x1C1E forbids escapes. The five settings are where they changed (status: verified).
+
+## E008: Load the rest of a character record, and split E005's edits
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` put seven edited copies on one card, `e007-record`:
+  1. The hero's level 50, 0xA78 `01 05 03 07`, 0xA7C `08 10 28`, and 0xA7F `02 07 3C 10 46 10`.
+  1. 0xA85 `11`, 0x163F `11 22 33`, and 0x1C14 `11 22`.
+  1. 0x1C1C `01`.
+  1. 0x1C1C `03`.
+  1. 0xA86 `22 33`, and seven bytes `11` from 0x1C1D.
+  1. The escape fields of E009, in an area that doesn't use them.
+  1. 0x1C1C `11`.
+- **Bytes changed:** the edits above. Results:
+  - Save 1: the Rune page showed Wind on the head, Water on the right hand, and Earth on the left. The Equipment page showed Silver Hat, Brass Armor, Kite Shield, 7 Mega Medicines, Necklace, and Gold Emblem. These are the guide's names for the IDs.
+  - Saves 2, 5, and 6 loaded like the original, and RAM kept their edits.
+  - Saves 3, 4, and 7 stopped the game with a CPU exception.
+  - The main program holds a table with 16 bytes for each zone and area. For all 233 area files, byte 2 of the entry is 0 when the file is for 0x8010DC50 and 1 when it's for 0x8015DC50 (E006). The code copies that byte to 0x1C1C when the place changes. Ryube's file is for 0x8010DC50.
+- **Conclusion:** the runes, the equipment, and the three items are where the guide says. 0x1C1C is the address slot of the area's file, and its value stopped the game in E005. 0xA85, 0x163F to 0x1641, 0x1C14, 0x1C15, and 0x1C1D aren't used (status: verified).
+
+## E007: Read the code that uses the open blocks
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** the disc's program files, and the RAM dump of E002.
+- **Change:** none. `find-code` listed the uses of every open block, and the routines behind some of them were read.
+- **Bytes changed:** none. Results:
+  - `recruitment`: one routine, at 0x80072844, tests and sets its bits. Joining sets 0x04 and 0x02 and clears 0x08. Leaving sets 0x08 and 0x10 and clears 0x04 and 0x02. One operation sets 0x20 and 0x10 and clears 0x02, and another undoes it. One sets 0x80 and 0x10 and clears 0x02. One sets only 0x01. When ID 0x31, 0x32, or 0x48 joins, the routine also stores the ID at 0x1F9A, or at 0x1F9B when 0x1F9A is taken.
+  - The same routine uses 0x1636 as one bit for each of the 8 party and convoy places.
+  - `SAVE1.BIN` picks the second set of icons when bit 0x04 is set for the IDs 0x30 and 0x4B to 0x4E.
+  - The text code replaces codes in messages with the names at 0x1A12, 0x1A1B, 0x1A96, 0x1A9F, 0x1AA8, and 0x1AB1, with one of the names 19 bytes apart at 0x1A24, 0x1A37, 0x1A4A, and 0x1A5D, and with the number at 0x1AC6. Another code shows only the first letter of the hero's name.
+  - The load code copies the hours and minutes of the load menu's fields to 0x1FA4 and 0x1FA6.
+  - The battle's program adds 1 to the number at 0x22 of a character's record, up to 65,534, for enemies whose own record names that character.
+  - Scripts compare the numbers at 0x1F44 + 4 * N with a time in hours, minutes, and seconds.
+  - The rest of the uses, by the program that has them: 0x29A and 0x2AA in the army battles and `TEAMCHG`; 0x1ACA to 0x1AF1 in castle areas; 0x1B04 to 0x1B4E in `MEYASU` and `TANTEI`; 0x1BC7 in many programs, as a second list of items after the storehouse; 0x1BE8 to 0x1BEB in `FURO`; 0x1BEC to 0x1BF7 in `REST`; 0x1BF8 to 0x1C05 in six areas; 0x1C05 and 0x1FC8 in `FISHING`; 0x1C0A in `BOOK`; 0x1C0C to 0x1C0F in `SHUGO`; 0x1F6C to 0x1F71 in castle areas and `TANTEI`; 0x1FA8 in `MEYASU`; and 0x1FD8 to 0x1FDB in `MOGURA`.
+- **Conclusion:** these are predictions for the experiments that follow (status: hypothesized).
+
 ## E006: Find the overlays' addresses and the state's base pointer
 
 - **Date:** 2026-12-29

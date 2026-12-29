@@ -42,6 +42,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states. Done as `--state` ([Snapshot RAM](tooling.md#snapshot-ram)).
 - [x] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run. Done as [`probe-save`](tooling.md#watch-the-save-in-ram).
 - [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
+- [ ] Turn `local/scratch/suikoden-ii/farm.py` into a script with tests: it loads each save of a card on one of four emulator copies at once, runs steps on it, and prints the bytes of the state that changed ([Run a card's saves at once](tooling.md#run-a-cards-saves-at-once)).
 
 ## Harvest Moon: Back to Nature
 
@@ -176,15 +177,18 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Make a first save, read the code that saves and loads, and compare the save with RAM ([E002](../games/suikoden-ii/evidence-log.md#e002-make-the-first-save), [E003](../games/suikoden-ii/evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
 - [x] Test the published offsets of the load menu, the place, the party, the bag, money, and the character record with edited saves ([E004](../games/suikoden-ii/evidence-log.md#e004-load-seven-edited-saves), [E005](../games/suikoden-ii/evidence-log.md#e005-load-an-edited-character-record)).
 - [x] Teach `find-code` this game: where its overlays load, the base pointer of its state, and the routines that return a record ([E006](../games/suikoden-ii/evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer)).
-- [ ] Test the rest of the character record: `head_rune`, `left_rune`, `helmet`, `armor`, `shield`, the `item_id` and `kind` of `items`, and `unknown_21`. The Equipment page shows most of them. Setting `unknown_21` was one of four edits in a save that stopped the game.
-- [ ] Find which of E005's four edits stopped the game, and what `unknown_163f`, `unknown_1c14`, and `unknown_1c1c` hold.
-- [ ] Test the header and the place: `title_frame`, `icons` and the condition for the second set, `menu_convoy`, `unknown_214`, `menu_mcdohl_name`, `zone`, and `convoy`. List the names of all places.
-- [ ] Test the names: the `letters` of `names`, `mcdohl_name`, `castle_name`, `old_castle_name`, and `army_name`, and list the letters.
-- [ ] Test `recruitment`, and find what each of its values means and which program reads it.
-- [ ] Find the storehouse's program, `140_HONP/SOUKO.BIN`, and test `storehouse`. Find what the castle's other programs keep in `unknown_1aba` and `unknown_1bc7`.
+- [x] Test the rest of the character record: the runes, the equipment, the carried items, and the last three bytes ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits), [E011](../games/suikoden-ii/evidence-log.md#e011-win-a-battle)).
+- [x] Find which of E005's four edits stopped the game: 0x1C1C, which must fit the address of the area's file ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
+- [x] Test the header and the place, with the place where an escape leads and the settings, and list the names of all places ([E009](../games/suikoden-ii/evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E010](../games/suikoden-ii/evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)).
+- [ ] Find what shows `convoy`, save in the game with one to test `menu_convoy`, and find what the lists in `unknown_1662` hold. The code indexes them by the place in the party.
+- [ ] Find which enemies count for `defeats`: three of six did in E011. The battle's program, `BP0_AFT.BIN`, reads the character from each enemy's record.
+- [ ] Test `sound_set`, `card_slot`, and `loaded_hours`.
+- [ ] Test the names: `other_name`, the `letters` of `long_names`, `castle_name`, `old_castle_name`, and `army_name`, and list the letters. The text code at 0x8008D590 in the main program lists which code shows which name (E007). Load a save in an area whose messages use them.
+- [ ] Test `recruitment`, and test each bit that E007 lists, and find what `STONE.BIN` and `PARTYCHG.BIN` do with them.
+- [ ] Find the storehouse's program, `140_HONP/SOUKO.BIN`, and test the `item_id` and `kind` of `storehouse`. Find what the castle's other programs keep in `unknown_1aba`, `unknown_1aca`, and `unknown_1bc7`. E007 lists which program uses which bytes.
 - [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
 - [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
-- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_165a`, `unknown_1a51`, `unknown_1c2a`, `unknown_1c36`, `unknown_1fa4`, `unknown_1fa8`, and `unknown_205d`. The settings menu's values must be in one of them.
+- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1a70`, `unknown_1c36`, `unknown_1fa8`, and `unknown_205d`. Scripts compare times with the numbers from 0x1F44 on, and E007 lists more uses.
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [ ] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game.
 - [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.

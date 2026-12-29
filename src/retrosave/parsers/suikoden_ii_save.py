@@ -44,7 +44,7 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(2):
             self.menu_convoy.append(self._io.read_u1())
 
-        self.unknown_214 = self._io.read_bytes(2)
+        self.unused_214 = self._io.read_bytes(2)
         self.menu_hours = self._io.read_u2le()
         self.menu_minutes = self._io.read_u2le()
         self.menu_seconds = self._io.read_u2le()
@@ -67,12 +67,12 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(2):
             self.convoy.append(self._io.read_u1())
 
-        self.unknown_163f = self._io.read_bytes(3)
+        self.unused_163f = self._io.read_bytes(3)
         self.party_pointers = []
-        for i in range(6):
+        for i in range(8):
             self.party_pointers.append(self._io.read_u4le())
 
-        self.unknown_165a = self._io.read_bytes(38)
+        self.unknown_1662 = self._io.read_bytes(30)
         self.bag = []
         for i in range(30):
             self.bag.append(SuikodenIiSave.Item(self._io, self, self._root))
@@ -92,11 +92,15 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(9):
             self.hero_name.append(self._io.read_u1())
 
-        self.names = []
-        for i in range(6):
-            self.names.append(SuikodenIiSave.Name(self._io, self, self._root))
+        self.other_name = []
+        for i in range(9):
+            self.other_name.append(self._io.read_u1())
 
-        self.unknown_1a51 = self._io.read_bytes(69)
+        self.long_names = []
+        for i in range(4):
+            self.long_names.append(SuikodenIiSave.LongName(self._io, self, self._root))
+
+        self.unknown_1a70 = self._io.read_bytes(38)
         self.mcdohl_name = []
         for i in range(9):
             self.mcdohl_name.append(self._io.read_u1())
@@ -113,26 +117,46 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(9):
             self.army_name.append(self._io.read_u1())
 
-        self.unknown_1aba = self._io.read_bytes(149)
+        self.unknown_1aba = self._io.read_bytes(12)
+        self.message_number = self._io.read_u4le()
+        self.unknown_1aca = self._io.read_bytes(133)
         self.storehouse = []
         for i in range(60):
             self.storehouse.append(SuikodenIiSave.UntestedItem(self._io, self, self._root))
 
         self.unknown_1bc7 = self._io.read_bytes(73)
-        self.zone = self._io.read_u2le()
-        self.area = self._io.read_u2le()
-        self.unknown_1c14 = self._io.read_bytes(2)
-        self.screen = self._io.read_u2le()
+        self.zone = self._io.read_u1()
+        self.escape_zone = self._io.read_u1()
+        self.area = self._io.read_u1()
+        self.escape_area = self._io.read_u1()
+        self.unused_1c14 = self._io.read_bytes(2)
+        self.screen = self._io.read_u1()
+        self.escape_screen = self._io.read_u1()
         self.position_x = self._io.read_u2le()
         self.position_y = self._io.read_u2le()
-        self.unknown_1c1c = self._io.read_bytes(8)
+        self.area_slot = self._io.read_u1()
+        self.unused_1c1d = self._io.read_bytes(1)
+        self.escape_blocked = self._io.read_u2le()
+        self.escape_x = self._io.read_u2le()
+        self.escape_y = self._io.read_u2le()
         self.hours = self._io.read_u2le()
         self.minutes = self._io.read_u2le()
         self.seconds = self._io.read_u2le()
-        self.unknown_1c2a = self._io.read_bytes(11)
+        self.message_speed = self._io.read_u1()
+        self.window_frame = self._io.read_u1()
+        self.unused_1c2c = self._io.read_bytes(1)
+        self.window_color = self._io.read_u1()
+        self.window_opaque = self._io.read_u1()
+        self.sound_set = self._io.read_u1()
+        self.mono = self._io.read_u1()
+        self.music_volume = self._io.read_u1()
+        self.effect_volume = self._io.read_u1()
+        self.card_slot = self._io.read_u1()
+        self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
         self.unknown_1c36 = self._io.read_bytes(878)
-        self.unknown_1fa4 = self._io.read_bytes(4)
+        self.loaded_hours = self._io.read_u2le()
+        self.loaded_minutes = self._io.read_u2le()
         self.unknown_1fa8 = self._io.read_bytes(59)
         self.recruitment = []
         for i in range(122):
@@ -183,9 +207,12 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(len(self.hero_name)):
             pass
 
-        for i in range(len(self.names)):
+        for i in range(len(self.other_name)):
             pass
-            self.names[i]._fetch_instances()
+
+        for i in range(len(self.long_names)):
+            pass
+            self.long_names[i]._fetch_instances()
 
         for i in range(len(self.mcdohl_name)):
             pass
@@ -242,9 +269,10 @@ class SuikodenIiSave(KaitaiStruct):
             self.shield = self._io.read_u1()
             self.items = []
             for i in range(3):
-                self.items.append(SuikodenIiSave.UntestedItem(self._io, self, self._root))
+                self.items.append(SuikodenIiSave.Item(self._io, self, self._root))
 
-            self.unknown_21 = self._io.read_bytes(3)
+            self.unused_21 = self._io.read_bytes(1)
+            self.defeats = self._io.read_u2le()
 
 
         def _fetch_instances(self):
@@ -259,7 +287,7 @@ class SuikodenIiSave(KaitaiStruct):
 
 
     class Item(KaitaiStruct):
-        """An item: its ID, then its category and its quantity (E004).
+        """An item: its ID, then its category and its quantity (E004, E008).
         """
         def __init__(self, _io, _parent=None, _root=None):
             super(SuikodenIiSave.Item, self).__init__(_io)
@@ -276,16 +304,16 @@ class SuikodenIiSave(KaitaiStruct):
             pass
 
 
-    class Name(KaitaiStruct):
+    class LongName(KaitaiStruct):
         def __init__(self, _io, _parent=None, _root=None):
-            super(SuikodenIiSave.Name, self).__init__(_io)
+            super(SuikodenIiSave.LongName, self).__init__(_io)
             self._parent = _parent
             self._root = _root
             self._read()
 
         def _read(self):
             self.letters = []
-            for i in range(9):
+            for i in range(19):
                 self.letters.append(self._io.read_u1())
 
 

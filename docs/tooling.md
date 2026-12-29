@@ -261,6 +261,16 @@ Leave PCSX-Redux's SPU `"Speed"` in `pcsx.json` at 1 for Suikoden II. At 8, the 
 
 To move Suikoden II's hero by writing RAM, change the position record, not the copy at 0x80025968, which the game derives. Keep to multiples of 8 pixels, because scripted walks from other positions never end. Move at most 12 pixels every 2 frames, so that the map loads, and wait about 110 frames after a change of screen.
 
+### Run a card's saves at once
+
+Run several copies of PCSX-Redux to test a card of seven saves in the time of two. A scratch script, `local/scratch/suikoden-ii/farm.py`, did it for Suikoden II, and [the roadmap](roadmap.md#scripts) has an item to make it a tool. Seven saves with a few menu steps each took 20 to 40 seconds on four copies, against about 35 seconds for each save on one. To do the same for another game:
+
+- Give each copy its own folder, without the save states and cards, and set its own `WebServerPort` and `GdbServerPort` in its `pcsx.json`.
+- Save a state at the list of saves once for each copy. A later card with the same filenames in the same blocks loads from that state, so only the first card waits for the boot. The list then shows the first card's headers, and the game loads the new card's saves. To read a new card's headers in the list, open the list anew.
+- Stop only the copies that you started, by process ID. `load-card` stops every PCSX-Redux.
+- Call a save stopped when the frame count stands still for 6 seconds. PCSX-Redux pauses on a CPU exception, such as a jump to a wrong address, so a stopped count means that the game crashed.
+- After each step, compare the whole state in RAM with the state before it. One pass through Suikoden II's Settings page found five fields this way.
+
 ### Save to a diary
 
 `save-diary` saves Harvest Moon: Back to Nature to a diary in PCSX-Redux and waits for the next morning. Run it with the farmer in his house:

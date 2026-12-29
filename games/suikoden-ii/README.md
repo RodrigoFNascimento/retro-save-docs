@@ -1,6 +1,6 @@
 # Suikoden II
 
-This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. The load menu's fields, the party, the bag, money, the place, the play time, and most of the character records are verified. The event flags and several large blocks are still open. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
+This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. The load menu's fields, the party, the bag, money, the place, the settings, the play time, and the character records are verified, apart from a count of defeated enemies. The event flags and several large blocks are still open. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
 
 ## Versions
 
@@ -8,7 +8,7 @@ Record the release each experiment uses.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E006 |
+| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E011 |
 | Japan | SLPM-86168 | [Disc 7464](https://redump.info/disc/7464) | None |
 | Japan, Rev 1 | SLPM-86389, SLPM-87100 | [Disc 33237](https://redump.info/disc/33237) | None |
 | Europe | SLES-02442 | [Disc 2378](https://redump.info/disc/2378) | None |

@@ -17,17 +17,20 @@ doc-ref:
 seq:
   - id: title_frame
     size: 0x80
-    -status: hypothesized
+    -status: verified
     doc: |
       The title frame of the memory card format: "SC", 0x13 for three icon
       frames, and 2 for the block count. The title reads SUIKODEN2, the file's
       number, the hero's level, and the play time, in full-width characters.
-      The palette is at 0x60 (E002, E003).
+      The palette is at 0x60. The game writes it and ignores it when it loads
+      (E002, E003, E010).
   - id: icons
     size: 0x180
-    -status: hypothesized
+    -status: verified
     doc: |
-      Three icon frames. The code has a second set for some saves (E003).
+      Three icon frames. The game writes another set, with its own palette,
+      when the characters 0x30 and 0x4B to 0x4E are recruited. It ignores them
+      when it loads (E007, E010).
   - id: menu_name
     type: u1
     repeat: expr
@@ -65,11 +68,11 @@ seq:
     -status: hypothesized
     doc: |
       A copy of convoy. The load menu doesn't show it (E003).
-  - id: unknown_214
+  - id: unused_214
     size: 0x2
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E010).
   - id: menu_hours
     type: u2
     -status: verified
@@ -89,9 +92,9 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 9
-    -status: hypothesized
+    -status: verified
     doc: |
-      A copy of the name of Suikoden's hero (E003).
+      The name of Suikoden's hero, for a party in the load menu only (E010).
   - id: leftover_225
     size: 0x5b
     -status: verified
@@ -128,25 +131,27 @@ seq:
     repeat-expr: 2
     -status: hypothesized
     doc: |
-      The character IDs in the convoy (E003).
-  - id: unknown_163f
+      The character IDs in the convoy. The Formation page doesn't show them
+      (E003, E010).
+  - id: unused_163f
     size: 0x3
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E008).
   - id: party_pointers
     type: u4
     repeat: expr
-    repeat-expr: 6
+    repeat-expr: 8
     -status: hypothesized
     doc: |
-      A RAM address for each party member. The game set the addresses again
-      after a save was loaded (E004).
-  - id: unknown_165a
-    size: 0x26
+      A RAM address for each member of the party and the convoy. The game set
+      the addresses again after a save was loaded (E004, E010).
+  - id: unknown_1662
+    size: 0x1e
     -status: unknown
     doc: |
-      0 in the first save.
+      0 in the first save. The code uses three lists here, with 6 places each:
+      bytes from 0x1662, and two-byte numbers from 0x1668 and 0x1674 (E007).
   - id: bag
     type: item
     repeat: expr
@@ -190,25 +195,32 @@ seq:
     -status: verified
     doc: |
       The hero's name (E004).
-  - id: names
-    type: name
-    repeat: expr
-    repeat-expr: 6
-    doc: |
-      More 9-byte names. The guide says that three are the names used in
-      Greenhill (E003).
-  - id: unknown_1a51
-    size: 0x45
-    -status: unknown
-    doc: |
-      Partly nonzero in the first save.
-  - id: mcdohl_name
+  - id: other_name
     type: u1
     repeat: expr
     repeat-expr: 9
     -status: hypothesized
     doc: |
-      The name of Suikoden's hero (E003).
+      A 9-byte name that messages can show (E007).
+  - id: long_names
+    type: long_name
+    repeat: expr
+    repeat-expr: 4
+    doc: |
+      Four 19-byte names that messages can show. The guide says that three are
+      the names used in Greenhill (E007).
+  - id: unknown_1a70
+    size: 0x26
+    -status: unknown
+    doc: |
+      Partly nonzero in the first save. It looks like a list of items.
+  - id: mcdohl_name
+    type: u1
+    repeat: expr
+    repeat-expr: 9
+    -status: verified
+    doc: |
+      The name of Suikoden's hero (E010).
   - id: castle_name
     type: u1
     repeat: expr
@@ -231,10 +243,22 @@ seq:
     doc: |
       The name of the army.
   - id: unknown_1aba
-    size: 0x95
+    size: 0xc
     -status: unknown
     doc: |
-      Partly nonzero in the first save.
+      0 in the first save.
+  - id: message_number
+    type: u4
+    -status: verified
+    doc: |
+      A number that messages show. After the inn's messages it held the price,
+      210 for three people and 280 for four (E007, E010).
+  - id: unknown_1aca
+    size: 0x85
+    -status: unknown
+    doc: |
+      The castle's programs use many of these bytes, one group for each
+      program (E007).
   - id: storehouse
     type: untested_item
     repeat: expr
@@ -247,25 +271,42 @@ seq:
     doc: |
       0 in the first save.
   - id: zone
-    type: u2
-    -status: hypothesized
+    type: u1
+    -status: verified
     doc: |
-      The zone. The world map is 12 (E003).
+      The zone, from 0 to 10, or 12 for the world map. See Places (E003,
+      E009).
+  - id: escape_zone
+    type: u1
+    -status: verified
+    doc: |
+      The zone where an escape from a dungeon leads. The game sets the
+      escape's place when the hero enters one (E009).
   - id: area
-    type: u2
+    type: u1
     -status: verified
     doc: |
-      The area within the zone (E004).
-  - id: unknown_1c14
+      The area within the zone (E004, E009).
+  - id: escape_area
+    type: u1
+    -status: verified
+    doc: |
+      The area where an escape leads (E009).
+  - id: unused_1c14
     size: 0x2
-    -status: unknown
-    doc: |
-      0 in the first save.
-  - id: screen
-    type: u2
     -status: verified
     doc: |
-      The screen within the area (E004).
+      Not used (E008).
+  - id: screen
+    type: u1
+    -status: verified
+    doc: |
+      The screen within the area (E004, E009).
+  - id: escape_screen
+    type: u1
+    -status: verified
+    doc: |
+      The screen where an escape leads (E009).
   - id: position_x
     type: u2
     -status: verified
@@ -276,11 +317,35 @@ seq:
     -status: verified
     doc: |
       The hero's position from top to bottom, in pixels (E004).
-  - id: unknown_1c1c
-    size: 0x8
-    -status: unknown
+  - id: area_slot
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save, and 1 at 0x1C1C after some changes of area.
+      Which address the area's file is loaded at: 0 for 0x8010DC50, 1 for
+      0x8015DC50, and 2 on the world map. Each area's file fits one address,
+      and the wrong value stops the game (E008, E009, E011).
+  - id: unused_1c1d
+    size: 0x1
+    -status: verified
+    doc: |
+      Not used (E008).
+  - id: escape_blocked
+    type: u2
+    -status: verified
+    doc: |
+      Bit 0 forbids an escape. No use of the other bits was found (E009).
+  - id: escape_x
+    type: u2
+    -status: verified
+    doc: |
+      The position from left to right where an escape leads, in units of 8
+      pixels (E009).
+  - id: escape_y
+    type: u2
+    -status: verified
+    doc: |
+      The position from top to bottom where an escape leads, in units of 8
+      pixels (E009).
   - id: hours
     type: u2
     -status: verified
@@ -296,11 +361,63 @@ seq:
     -status: verified
     doc: |
       See hours (E002, E003).
-  - id: unknown_1c2a
-    size: 0xb
-    -status: unknown
+  - id: message_speed
+    type: u1
+    -status: verified
     doc: |
-      Partly nonzero in the first save.
+      The Settings page's message speed: 0 fast, 1 normal, and 2 slow by its
+      place on the page (E009).
+  - id: window_frame
+    type: u1
+    -status: verified
+    doc: |
+      Which window set draws the frames of the menus, 0 for the first (E010).
+  - id: unused_1c2c
+    size: 0x1
+    -status: verified
+    doc: |
+      Not used (E010).
+  - id: window_color
+    type: u1
+    -status: verified
+    doc: |
+      The color of the windows. 0 is black and 3 is green (E010).
+  - id: window_opaque
+    type: u1
+    -status: verified
+    doc: |
+      1 when the Settings page says "Not Transparent" (E009, E010).
+  - id: sound_set
+    type: u1
+    -status: hypothesized
+    doc: |
+      Which sound set the game uses. The castle's sound program sets it
+      (E007).
+  - id: mono
+    type: u1
+    -status: verified
+    doc: |
+      1 for mono, 0 for stereo (E009).
+  - id: music_volume
+    type: u1
+    -status: verified
+    doc: |
+      The music's volume, up to 7 (E009).
+  - id: effect_volume
+    type: u1
+    -status: verified
+    doc: |
+      The sound effects' volume, up to 7 (E009).
+  - id: card_slot
+    type: u1
+    -status: hypothesized
+    doc: |
+      The memory card slot of the last save, 0 or 1 (E010).
+  - id: unused_1c34
+    size: 0x1
+    -status: verified
+    doc: |
+      Not used (E010).
   - id: file_index
     type: u1
     -status: verified
@@ -312,11 +429,17 @@ seq:
     -status: unknown
     doc: |
       Partly nonzero in the first save.
-  - id: unknown_1fa4
-    size: 0x4
-    -status: unknown
+  - id: loaded_hours
+    type: u2
+    -status: hypothesized
     doc: |
-      Two numbers that the game writes when it saves and loads (E003).
+      The load menu's hours, which the game copies here when it loads (E007).
+  - id: loaded_minutes
+    type: u2
+    -status: verified
+    doc: |
+      The load menu's minutes, which the game copies here when it loads (E004,
+      E007).
   - id: unknown_1fa8
     size: 0x3b
     -status: unknown
@@ -426,10 +549,9 @@ types:
           The ID of the weapon's rune (E005).
       - id: head_rune
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The ID of the head's rune. The status page didn't show it at level 2
-          (E005).
+          The ID of the head's rune (E008).
       - id: right_rune
         type: u1
         -status: verified
@@ -437,38 +559,43 @@ types:
           The ID of the right hand's rune (E005).
       - id: left_rune
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          See head_rune.
+          The ID of the left hand's rune (E008).
       - id: helmet
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The ID of the helmet.
+          The ID of the helmet (E008).
       - id: armor
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The ID of the armor.
+          The ID of the armor (E008).
       - id: shield
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The ID of the shield.
+          The ID of the shield (E008).
       - id: items
-        type: untested_item
+        type: item
         repeat: expr
         repeat-expr: 3
         doc: |
-          What the character carries or wears in the three free places.
-      - id: unknown_21
-        size: 0x3
-        -status: unknown
+          What the character carries or wears in the three free places (E008).
+      - id: unused_21
+        size: 0x1
+        -status: verified
         doc: |
-          Differs between characters, and not 0 in most.
+          Not used (E008).
+      - id: defeats
+        type: u2
+        -status: hypothesized
+        doc: |
+          Rises when the character defeats enemies (E007, E011).
   item:
     doc: |
-      An item: its ID, then its category and its quantity (E004).
+      An item: its ID, then its category and its quantity (E004, E008).
     seq:
       - id: item_id
         type: u1
@@ -496,12 +623,12 @@ types:
         doc: |
           The high 4 bits pick the category, such as 0 for medicine and 1 for
           helmets. For medicine, the low 4 bits hold the quantity.
-  name:
+  long_name:
     seq:
       - id: letters
         type: u1
         repeat: expr
-        repeat-expr: 9
+        repeat-expr: 19
         -status: hypothesized
         doc: |
           Coded as hero_name is.

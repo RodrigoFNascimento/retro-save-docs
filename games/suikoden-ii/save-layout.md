@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 59.6% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 69.2% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -22,28 +22,28 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 
 | Save offset | Size | Field | Meaning | Status |
 | --- | --- | --- | --- | --- |
-| 0x0 | 0x80 | `title_frame` | The title frame of the memory card format: "SC", 0x13 for three icon frames, and 2 for the block count. The title reads SUIKODEN2, the file's number, the hero's level, and the play time, in full-width characters. The palette is at 0x60 ([E002](evidence-log.md#e002-make-the-first-save), [E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x80 | 0x180 | `icons` | Three icon frames. The code has a second set for some saves ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
+| 0x0 | 0x80 | `title_frame` | The title frame of the memory card format: "SC", 0x13 for three icon frames, and 2 for the block count. The title reads SUIKODEN2, the file's number, the hero's level, and the play time, in full-width characters. The palette is at 0x60. The game writes it and ignores it when it loads ([E002](evidence-log.md#e002-make-the-first-save), [E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x80 | 0x180 | `icons` | Three icon frames. The game writes another set, with its own palette, when the characters 0x30 and 0x4B to 0x4E are recruited. It ignores them when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x200 | 0x9 | `menu_name` | The hero's name in the load menu only, coded as `hero_name` is ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x209 | 0x1 | `menu_level` | The hero's level in the load menu only ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x20a | 0x1 | `menu_zone` | A copy of `zone`. With `menu_area`, it picks the area's name in the load menu ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
 | 0x20b | 0x1 | `menu_area` | A copy of `area` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x20c | 0x6 | `menu_party` | The characters in the load menu, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x212 | 0x2 | `menu_convoy` | A copy of `convoy`. The load menu doesn't show it ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x214 | 0x2 | `unknown_214` | 0 in the first save. | Unknown |
+| 0x214 | 0x2 | `unused_214` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x216 | 0x2 | `menu_hours` | The play time in the load menu ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x218 | 0x2 | `menu_minutes` | See `menu_hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x21a | 0x2 | `menu_seconds` | See `menu_hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x21c | 0x9 | `menu_mcdohl_name` | A copy of the name of Suikoden's hero ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
+| 0x21c | 0x9 | `menu_mcdohl_name` | The name of Suikoden's hero, for a party in the load menu only ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x280 | 0x7e4 | `unknown_280` | The first bytes of the copy of RAM. Most of it holds tables that look like fixed data ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Unknown |
 | 0xa64 | 0xbac | `characters` | The record of each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves), [E005](evidence-log.md#e005-load-an-edited-character-record)). | See the section |
 | 0x1610 | 0x27 | `unknown_1610` | Partly nonzero from the first save on. | Unknown |
 | 0x1637 | 0x6 | `party` | The character IDs in the party, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x163d | 0x2 | `convoy` | The character IDs in the convoy ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x163f | 0x3 | `unknown_163f` | 0 in the first save. | Unknown |
-| 0x1642 | 0x18 | `party_pointers` | A RAM address for each party member. The game set the addresses again after a save was loaded ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Hypothesized |
-| 0x165a | 0x26 | `unknown_165a` | 0 in the first save. | Unknown |
+| 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x163f | 0x3 | `unused_163f` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x1642 | 0x20 | `party_pointers` | A RAM address for each member of the party and the convoy. The game set the addresses again after a save was loaded ([E004](evidence-log.md#e004-load-seven-edited-saves), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x1662 | 0x1e | `unknown_1662` | 0 in the first save. The code uses three lists here, with 6 places each: bytes from 0x1662, and two-byte numbers from 0x1668 and 0x1674 ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
 | 0x1680 | 0x3c | `bag` | The party's items. The game sorts them ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16bc | 0xa | `special_items` | The IDs of the special items, 0 for none ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16c6 | 0x4 | `unknown_16c6` | 0 in the first save. | Unknown |
@@ -51,29 +51,50 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x16ce | 0x6 | `minute_marks` | Three times in minutes of play. Loading a save with a later play time set the third to that time ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Hypothesized |
 | 0x16d4 | 0x33e | `unknown_16d4` | 0 in the first save. | Unknown |
 | 0x1a12 | 0x9 | `hero_name` | The hero's name ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1a1b | 0x36 | `names` | More 9-byte names. The guide says that three are the names used in Greenhill ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x1a51 | 0x45 | `unknown_1a51` | Partly nonzero in the first save. | Unknown |
-| 0x1a96 | 0x9 | `mcdohl_name` | The name of Suikoden's hero ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
+| 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
+| 0x1a24 | 0x4c | `long_names` | Four 19-byte names that messages can show. The guide says that three are the names used in Greenhill ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | See the section |
+| 0x1a70 | 0x26 | `unknown_1a70` | Partly nonzero in the first save. It looks like a list of items. | Unknown |
+| 0x1a96 | 0x9 | `mcdohl_name` | The name of Suikoden's hero ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1a9f | 0x9 | `castle_name` | The name of the castle. | Hypothesized |
 | 0x1aa8 | 0x9 | `old_castle_name` | The name of the castle in Suikoden. | Hypothesized |
 | 0x1ab1 | 0x9 | `army_name` | The name of the army. | Hypothesized |
-| 0x1aba | 0x95 | `unknown_1aba` | Partly nonzero in the first save. | Unknown |
+| 0x1aba | 0xc | `unknown_1aba` | 0 in the first save. | Unknown |
+| 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x1aca | 0x85 | `unknown_1aca` | The castle's programs use many of these bytes, one group for each program ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
 | 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse. | Hypothesized |
 | 0x1bc7 | 0x49 | `unknown_1bc7` | 0 in the first save. | Unknown |
-| 0x1c10 | 0x2 | `zone` | The zone. The world map is 12 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
-| 0x1c12 | 0x2 | `area` | The area within the zone ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c14 | 0x2 | `unknown_1c14` | 0 in the first save. | Unknown |
-| 0x1c16 | 0x2 | `screen` | The screen within the area ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
+| 0x1c10 | 0x1 | `zone` | The zone, from 0 to 10, or 12 for the world map. See Places ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c11 | 0x1 | `escape_zone` | The zone where an escape from a dungeon leads. The game sets the escape's place when the hero enters one ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c12 | 0x1 | `area` | The area within the zone ([E004](evidence-log.md#e004-load-seven-edited-saves), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c13 | 0x1 | `escape_area` | The area where an escape leads ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c14 | 0x2 | `unused_1c14` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x1c16 | 0x1 | `screen` | The screen within the area ([E004](evidence-log.md#e004-load-seven-edited-saves), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c17 | 0x1 | `escape_screen` | The screen where an escape leads ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c18 | 0x2 | `position_x` | The hero's position from left to right, in pixels ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1c1a | 0x2 | `position_y` | The hero's position from top to bottom, in pixels ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c1c | 0x8 | `unknown_1c1c` | 0 in the first save, and 1 at 0x1C1C after some changes of area. | Unknown |
+| 0x1c1c | 0x1 | `area_slot` | Which address the area's file is loaded at: 0 for 0x8010DC50, 1 for 0x8015DC50, and 2 on the world map. Each area's file fits one address, and the wrong value stops the game ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E011](evidence-log.md#e011-win-a-battle)). | Verified |
+| 0x1c1d | 0x1 | `unused_1c1d` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x1c1e | 0x2 | `escape_blocked` | Bit 0 forbids an escape. No use of the other bits was found ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c20 | 0x2 | `escape_x` | The position from left to right where an escape leads, in units of 8 pixels ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c22 | 0x2 | `escape_y` | The position from top to bottom where an escape leads, in units of 8 pixels ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c24 | 0x2 | `hours` | The play time ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1c26 | 0x2 | `minutes` | See `hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1c28 | 0x2 | `seconds` | See `hours` ([E002](evidence-log.md#e002-make-the-first-save), [E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Verified |
-| 0x1c2a | 0xb | `unknown_1c2a` | Partly nonzero in the first save. | Unknown |
+| 0x1c2a | 0x1 | `message_speed` | The Settings page's message speed: 0 fast, 1 normal, and 2 slow by its place on the page ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c2b | 0x1 | `window_frame` | Which window set draws the frames of the menus, 0 for the first ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x1c2c | 0x1 | `unused_1c2c` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x1c2d | 0x1 | `window_color` | The color of the windows. 0 is black and 3 is green ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x1c2e | 0x1 | `window_opaque` | 1 when the Settings page says "Not Transparent" ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
+| 0x1c2f | 0x1 | `sound_set` | Which sound set the game uses. The castle's sound program sets it ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
+| 0x1c30 | 0x1 | `mono` | 1 for mono, 0 for stereo ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c31 | 0x1 | `music_volume` | The music's volume, up to 7 ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c32 | 0x1 | `effect_volume` | The sound effects' volume, up to 7 ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
+| 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1c36 | 0x36e | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
-| 0x1fa4 | 0x4 | `unknown_1fa4` | Two numbers that the game writes when it saves and loads ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Unknown |
+| 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
+| 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
 | 0x1fa8 | 0x3b | `unknown_1fa8` | 0 in the first save. | Unknown |
 | 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
 | 0x205d | 0x4c | `unknown_205d` | Partly nonzero in the first save. | Unknown |
@@ -100,14 +121,35 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 0x12 | 0x1 | `luck` | LUCK ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
 | 0x13 | 0x1 | `weapon_level` | The weapon's level ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
 | 0x14 | 0x1 | `weapon_rune` | The ID of the weapon's rune ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
-| 0x15 | 0x1 | `head_rune` | The ID of the head's rune. The status page didn't show it at level 2 ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Hypothesized |
+| 0x15 | 0x1 | `head_rune` | The ID of the head's rune ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
 | 0x16 | 0x1 | `right_rune` | The ID of the right hand's rune ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
-| 0x17 | 0x1 | `left_rune` | See `head_rune`. | Hypothesized |
-| 0x18 | 0x1 | `helmet` | The ID of the helmet. | Hypothesized |
-| 0x19 | 0x1 | `armor` | The ID of the armor. | Hypothesized |
-| 0x1a | 0x1 | `shield` | The ID of the shield. | Hypothesized |
-| 0x1b | 0x6 | `items` | What the character carries or wears in the three free places. | Hypothesized |
-| 0x21 | 0x3 | `unknown_21` | Differs between characters, and not 0 in most. | Unknown |
+| 0x17 | 0x1 | `left_rune` | The ID of the left hand's rune ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x18 | 0x1 | `helmet` | The ID of the helmet ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x19 | 0x1 | `armor` | The ID of the armor ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x1a | 0x1 | `shield` | The ID of the shield ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x1b | 0x6 | `items` | What the character carries or wears in the three free places ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | See the section |
+| 0x21 | 0x1 | `unused_21` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
+| 0x22 | 0x2 | `defeats` | Rises when the character defeats enemies ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E011](evidence-log.md#e011-win-a-battle)). | Hypothesized |
+
+## Places
+
+`zone` and `area` pick the area's file, and the load menu's name for it. The table comes from the load program, and the nine names that the experiments showed agree with it ([E005](evidence-log.md#e005-load-an-edited-character-record), [E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). `area` counts from 0, so zone 1, area 4 is `VB05`. The load program's table says "no name" for the rest.
+
+| `zone` | Files | Names, with their `area` |
+| --- | --- | --- |
+| 0 | `VA01` to `VA26` | Tenzan Pass: 0, 8 to 10, 12, 21 to 24; no name: 1, 5 to 7, 13 to 20, 25; Kyaro: 2 to 4, 11 |
+| 1 | `VB01` to `VB21` | no name: 0, 6, 19; Mercenary Fortress: 1, 9, 10, 12 to 14, 18; Toto: 2, 3, 11; Ryube: 4, 5, 15, 17; North Sparrow Pass: 7, 8, 16; Muse: 20 |
+| 2 | `VC01` to `VC31` | Muse: 0 to 2, 8 to 10, 14, 15, 20, 23 to 27; White Deer Inn: 3; no name: 4, 7, 19, 22, 28 to 30; Coronet: 5, 16 to 18; Muse-Highland Checkpoint: 6, 21; Sindar Ruins: 11 to 13 |
+| 3 | `VD01` to `VD20` | Kuskus: 0, 14, 15; Radat: 1, 4, 7, 17, 18; South Window: 2, 16; North Window: 3, 9 to 13; Cave of the Wind: 5; no name: 6, 8, 19 |
+| 4 | `VE01` to `VE17` | Greenhill: 0, 2, 5 to 7, 9, 12 to 14; Forest Village: 1; Path to Matilda: 3; Muse-Greenhill Checkpoint: 4, 8; no name: 10, 11, 15; Rokkaku Hamlet: 16 |
+| 5 | `VF01` to `VF07` | Rokkaku Hamlet: 0; Gregminster: 1 to 3; Banner: 4; Banner Pass: 5, 6 |
+| 6 | `VG01` to `VG18` | Tinto: 0, 7, 8, 13; Tinto Mine: 1, 9, 10, 14; Crom: 2, 12; Twin Head Pass: 3, 4, 15; Drakemouth Village: 5; Tigermouth Village: 6; no name: 11; Two River: 16; Lakewest: 17 |
+| 7 | `VH01` to `VH17` | Two River: 0, 3 to 7, 10; Lakewest: 1; Kobold Village: 2, 8; no name: 9, 11; Rockaxe: 12 to 16 |
+| 8 | `VI01` to `VI16` | Rockaxe: 0 to 9, 13; Muse-Matilda Checkpoint: 10; Highway Village: 11; Rakutei Mountain: 12, 14; no name: 15 |
+| 9 | `VJ01` to `VJ23` | L'Renouille: 0 to 15, 17, 18; Sajah: 16; no name: 19; Headquarters: 20 to 22 |
+| 10 | `VK01` to `VK37` | Headquarters: 0 to 36 |
+
+To move the hero to another area, change `area_slot` too. It must fit the area's file: 0 when the file's first four bytes hold an address below 0x8015DC50, and 1 otherwise ([E006](evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer), [E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
 
 ## Items
 
@@ -121,6 +163,18 @@ A name takes 9 bytes, one for each letter, and 0 ends it. 0x3B to 0x40 are A to 
 
 ## Recruitment and event flags
 
-`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in the party too, has 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). The guide lists 00, 01, 06, 07, 94, and 95.
+`recruitment` holds one byte for each character ID, from ID 1 at 0x1FE3. The code uses it as bits ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). Only bit 0x04 has been tested so far, through the save's icons ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)), so the other meanings are hypothesized:
+
+| Bit | Meaning |
+| --- | --- |
+| 0x01 | Set on its own by one operation |
+| 0x02 | Free to join the party: set by joining, and cleared by leaving, death, and absence |
+| 0x04 | Recruited |
+| 0x08 | Left after joining |
+| 0x10 | Set together with leaving, death, and absence |
+| 0x20 | Absent for a time |
+| 0x80 | Dead |
+
+In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in the party too, has 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). The guide lists 00, 01, 06, 07, 94, and 95.
 
 The game's scripts number the event flags by byte and mask. Byte N is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). What each flag records isn't documented yet.
