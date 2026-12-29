@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 73.7% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 83.2% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -44,13 +44,23 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x163f | 0x3 | `unused_163f` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
 | 0x1642 | 0x20 | `party_pointers` | A RAM address for each member of the party and the convoy. The game set the addresses again after a save was loaded ([E004](evidence-log.md#e004-load-seven-edited-saves), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
-| 0x1662 | 0x1e | `unknown_1662` | 0 in the first save. The code uses three lists here, with 6 places each: bytes from 0x1662, and two-byte numbers from 0x1668 and 0x1674 ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Unknown |
+| 0x1662 | 0x6 | `ailments` | One byte for each of the six members in battle: 0x01 one balloon, 0x02 two balloons, 0x04 poison, and 0x08 healing after a bath ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
+| 0x1668 | 0xc | `poison_steps` | The steps until each member's poison ends ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
+| 0x1674 | 0xc | `healing_seconds` | The seconds until each member's healing after a bath ends ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
 | 0x1680 | 0x3c | `bag` | The party's items. The game sorts them ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16bc | 0xa | `special_items` | The IDs of the special items, 0 for none ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16c6 | 0x4 | `unknown_16c6` | 0 in the first save. | Unknown |
 | 0x16ca | 0x4 | `money` | Money, in potch ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x16ce | 0x6 | `minute_marks` | Three times in minutes of play. Loading a save with a later play time set the third to that time ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Hypothesized |
-| 0x16d4 | 0x33e | `unknown_16d4` | 0 in the first save. | Unknown |
+| 0x16ce | 0x1 | `event_number` | The event that changes the prices of trade goods now, or 0. Some scripts test it, too ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
+| 0x16cf | 0x1 | `unknown_16cf` | 0 in every test. | Unknown |
+| 0x16d0 | 0x2 | `event_start` | The minutes of play when the event started ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
+| 0x16d2 | 0x2 | `event_check` | The minutes of play when the game last checked for a new event ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
+| 0x16d4 | 0xc6 | `item_shops` | The rare finds of the item shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
+| 0x179a | 0x54 | `armor_shops` | The rare finds of the armor shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
+| 0x17ee | 0x66 | `rune_shops` | The rare finds of the rune shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
+| 0x1854 | 0x16c | `trading_posts` | The goods of the trading posts ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
+| 0x19c0 | 0x4c | `rumors` | What each person who sells rumors told last ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
+| 0x1a0c | 0x6 | `unknown_1a0c` | Eleven programs of the castle and its games set the first byte to 1, and the main program clears it. | Unknown |
 | 0x1a12 | 0x9 | `hero_name` | The hero's name ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show. No readable message uses it ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1a24 | 0x72 | `long_names` | Six 19-byte names that messages can show: the hero's, Nanami's, and Flik's in Greenhill, and three that one window enters ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). See Names. | See the section |
@@ -122,7 +132,9 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c36 | 0x30c | `unknown_1c36` | Partly nonzero in the first save. | Unknown |
+| 0x1c36 | 0x4 | `unknown_1c36` | 0 in the first save. The teleport program uses the third byte. | Unknown |
+| 0x1c3a | 0x68 | `average_prices` | The average price that the party paid for the trade good with the ID N, or 0 when the party has none ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
+| 0x1ca2 | 0x2a0 | `trade_prices` | The prices of the 14 trading posts, 24 for each, in the post's own order of goods ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1f42 | 0x50 | `timers` | The 20 timers that scripts and programs start. Timer 11 is the detective's ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
 | 0x1f92 | 0x8 | `unknown_1f92` | [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks) lists a few uses. | Unknown |
 | 0x1f9a | 0x1 | `star_tenman` | The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |

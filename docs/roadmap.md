@@ -180,7 +180,7 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Test the rest of the character record: the runes, the equipment, the carried items, and the last three bytes ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits), [E011](../games/suikoden-ii/evidence-log.md#e011-win-a-battle)).
 - [x] Find which of E005's four edits stopped the game: 0x1C1C, which must fit the address of the area's file ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
 - [x] Test the header and the place, with the place where an escape leads and the settings, and list the names of all places ([E009](../games/suikoden-ii/evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E010](../games/suikoden-ii/evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)).
-- [ ] Find what shows `convoy`, save in the game with one to test `menu_convoy`, and find what the lists in `unknown_1662` hold. The code indexes them by the place in the party.
+- [ ] Find what shows `convoy`, and save in the game with one to test `menu_convoy`.
 - [ ] Find which enemies count for `defeats`: three of six did in E011. The battle's program, `BP0_AFT.BIN`, reads the character from each enemy's record.
 - [ ] Test `sound_set`, `card_slot`, and `loaded_hours`.
 - [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
@@ -191,8 +191,9 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Find what the castle's level, people, restaurant, suggestion box, detective, farm, fishing, and mole game keep ([E016](../games/suikoden-ii/evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](../games/suikoden-ii/evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)).
 - [ ] Read the code of the inns that use 0x1ABB in `unknown_1aba`, and look for uses of the castle's gaps: `unknown_1acb`, `unknown_1acd`, `unknown_1aed`, `unknown_1af2`, `unknown_1b08`, `unknown_1b49`, `unknown_1b4e`, `unknown_1be7`, `unknown_1bf3`, `unknown_1c09`, `unknown_1fdc`, and `unknown_2092`. Win prizes in all modes of the mole game to test `mole_prizes`.
 - [ ] Find what the tables in `unknown_280` are, and whether a save can change them. Compare them with the files in `280_GAME`.
-- [ ] Find what `minute_marks` times, and test it with `unknown_16c6`, `unknown_16d4`, and the prices in shops and trading posts.
-- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_1c36`, `unknown_1f92`, `unknown_1f9d`, and `unknown_205d`. E007 lists more uses.
+- [x] Find what the shops and trading posts keep, what the minutes at 0x16D0 time, and the party's ailments ([E018](../games/suikoden-ii/evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event), [E019](../games/suikoden-ii/evidence-log.md#e019-set-the-partys-ailments)).
+- [ ] Buy a rumor to test `told_event`, `told_at`, and `unused_1` in `rumors`: find how a script opens `UWASA1.BIN`, which the program table lists at 76 and 77.
+- [ ] Find the code that uses the other open blocks: `unknown_1610`, `party_pointers`, `unknown_16c6`, `unknown_16cf`, `unknown_1a0c`, `unknown_1c36`, `unknown_1f92`, `unknown_1f9d`, and `unknown_205d`. E007 lists more uses.
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [ ] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game.
 - [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.

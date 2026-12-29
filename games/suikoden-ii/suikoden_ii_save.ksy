@@ -152,12 +152,28 @@ seq:
     doc: |
       A RAM address for each member of the party and the convoy. The game set
       the addresses again after a save was loaded (E004, E010).
-  - id: unknown_1662
-    size: 0x1e
-    -status: unknown
+  - id: ailments
+    type: u1
+    repeat: expr
+    repeat-expr: 6
+    -status: verified
     doc: |
-      0 in the first save. The code uses three lists here, with 6 places each:
-      bytes from 0x1662, and two-byte numbers from 0x1668 and 0x1674 (E007).
+      One byte for each of the six members in battle: 0x01 one balloon, 0x02
+      two balloons, 0x04 poison, and 0x08 healing after a bath (E019).
+  - id: poison_steps
+    type: u2
+    repeat: expr
+    repeat-expr: 6
+    -status: verified
+    doc: |
+      The steps until each member's poison ends (E019).
+  - id: healing_seconds
+    type: u2
+    repeat: expr
+    repeat-expr: 6
+    -status: verified
+    doc: |
+      The seconds until each member's healing after a bath ends (E019).
   - id: bag
     type: item
     repeat: expr
@@ -181,19 +197,63 @@ seq:
     -status: verified
     doc: |
       Money, in potch (E004).
-  - id: minute_marks
-    type: u2
-    repeat: expr
-    repeat-expr: 3
-    -status: hypothesized
+  - id: event_number
+    type: u1
+    -status: verified
     doc: |
-      Three times in minutes of play. Loading a save with a later play time
-      set the third to that time (E004).
-  - id: unknown_16d4
-    size: 0x33e
+      The event that changes the prices of trade goods now, or 0. Some scripts
+      test it, too (E018).
+  - id: unknown_16cf
+    size: 0x1
     -status: unknown
     doc: |
-      0 in the first save.
+      0 in every test.
+  - id: event_start
+    type: u2
+    -status: verified
+    doc: |
+      The minutes of play when the event started (E018).
+  - id: event_check
+    type: u2
+    -status: verified
+    doc: |
+      The minutes of play when the game last checked for a new event (E018).
+  - id: item_shops
+    type: rare_finds
+    repeat: expr
+    repeat-expr: 33
+    doc: |
+      The rare finds of the item shops (E018).
+  - id: armor_shops
+    type: rare_finds
+    repeat: expr
+    repeat-expr: 14
+    doc: |
+      The rare finds of the armor shops (E018).
+  - id: rune_shops
+    type: rare_finds
+    repeat: expr
+    repeat-expr: 17
+    doc: |
+      The rare finds of the rune shops (E018).
+  - id: trading_posts
+    type: trading_post
+    repeat: expr
+    repeat-expr: 14
+    doc: |
+      The goods of the trading posts (E018).
+  - id: rumors
+    type: rumor
+    repeat: expr
+    repeat-expr: 19
+    doc: |
+      What each person who sells rumors told last (E018).
+  - id: unknown_1a0c
+    size: 0x6
+    -status: unknown
+    doc: |
+      Eleven programs of the castle and its games set the first byte to 1, and
+      the main program clears it.
   - id: hero_name
     type: u1
     repeat: expr
@@ -610,10 +670,26 @@ seq:
       The game sets it to the place of the loaded file in the list, from 0
       (E003, E004).
   - id: unknown_1c36
-    size: 0x30c
+    size: 0x4
     -status: unknown
     doc: |
-      Partly nonzero in the first save.
+      0 in the first save. The teleport program uses the third byte.
+  - id: average_prices
+    type: u2
+    repeat: expr
+    repeat-expr: 52
+    -status: verified
+    doc: |
+      The average price that the party paid for the trade good with the ID N,
+      or 0 when the party has none (E018).
+  - id: trade_prices
+    type: u2
+    repeat: expr
+    repeat-expr: 336
+    -status: verified
+    doc: |
+      The prices of the 14 trading posts, 24 for each, in the post's own order
+      of goods (E018).
   - id: timers
     type: timer
     repeat: expr
@@ -853,6 +929,58 @@ types:
         -status: hypothesized
         doc: |
           Rises when the character defeats enemies (E007, E011).
+  rare_finds:
+    doc: |
+      The rare finds of one shop (E018).
+    seq:
+      - id: visited
+        type: u2
+        -status: verified
+        doc: |
+          The minutes of play at the last visit.
+      - id: remaining
+        type: u1
+        repeat: expr
+        repeat-expr: 4
+        -status: verified
+        doc: |
+          How many of each rare find remain, or 0xFF after a find that comes
+          only once was sold.
+  trading_post:
+    doc: |
+      The goods of one trading post (E018).
+    seq:
+      - id: visited
+        type: u2
+        -status: verified
+        doc: |
+          The minutes of play at the last visit.
+      - id: in_stock
+        type: u1
+        repeat: expr
+        repeat-expr: 24
+        -status: verified
+        doc: |
+          How many of each good the post has, in its own order.
+  rumor:
+    doc: |
+      What one person told last (E018).
+    seq:
+      - id: told_event
+        type: u1
+        -status: hypothesized
+        doc: |
+          The number of the event that the rumor was about.
+      - id: unused_1
+        size: 1
+        -status: unknown
+        doc: |
+          The program doesn't write it.
+      - id: told_at
+        type: u2
+        -status: hypothesized
+        doc: |
+          The minutes of play when it was told.
   timer:
     doc: |
       One of the 20 timers (E016).

@@ -73,7 +73,18 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(8):
             self.party_pointers.append(self._io.read_u4le())
 
-        self.unknown_1662 = self._io.read_bytes(30)
+        self.ailments = []
+        for i in range(6):
+            self.ailments.append(self._io.read_u1())
+
+        self.poison_steps = []
+        for i in range(6):
+            self.poison_steps.append(self._io.read_u2le())
+
+        self.healing_seconds = []
+        for i in range(6):
+            self.healing_seconds.append(self._io.read_u2le())
+
         self.bag = []
         for i in range(30):
             self.bag.append(SuikodenIiSave.Item(self._io, self, self._root))
@@ -84,11 +95,31 @@ class SuikodenIiSave(KaitaiStruct):
 
         self.unknown_16c6 = self._io.read_bytes(4)
         self.money = self._io.read_u4le()
-        self.minute_marks = []
-        for i in range(3):
-            self.minute_marks.append(self._io.read_u2le())
+        self.event_number = self._io.read_u1()
+        self.unknown_16cf = self._io.read_bytes(1)
+        self.event_start = self._io.read_u2le()
+        self.event_check = self._io.read_u2le()
+        self.item_shops = []
+        for i in range(33):
+            self.item_shops.append(SuikodenIiSave.RareFinds(self._io, self, self._root))
 
-        self.unknown_16d4 = self._io.read_bytes(830)
+        self.armor_shops = []
+        for i in range(14):
+            self.armor_shops.append(SuikodenIiSave.RareFinds(self._io, self, self._root))
+
+        self.rune_shops = []
+        for i in range(17):
+            self.rune_shops.append(SuikodenIiSave.RareFinds(self._io, self, self._root))
+
+        self.trading_posts = []
+        for i in range(14):
+            self.trading_posts.append(SuikodenIiSave.TradingPost(self._io, self, self._root))
+
+        self.rumors = []
+        for i in range(19):
+            self.rumors.append(SuikodenIiSave.Rumor(self._io, self, self._root))
+
+        self.unknown_1a0c = self._io.read_bytes(6)
         self.hero_name = []
         for i in range(9):
             self.hero_name.append(self._io.read_u1())
@@ -211,7 +242,15 @@ class SuikodenIiSave(KaitaiStruct):
         self.card_slot = self._io.read_u1()
         self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
-        self.unknown_1c36 = self._io.read_bytes(780)
+        self.unknown_1c36 = self._io.read_bytes(4)
+        self.average_prices = []
+        for i in range(52):
+            self.average_prices.append(self._io.read_u2le())
+
+        self.trade_prices = []
+        for i in range(336):
+            self.trade_prices.append(self._io.read_u2le())
+
         self.timers = []
         for i in range(20):
             self.timers.append(SuikodenIiSave.Timer(self._io, self, self._root))
@@ -275,6 +314,15 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(len(self.party_pointers)):
             pass
 
+        for i in range(len(self.ailments)):
+            pass
+
+        for i in range(len(self.poison_steps)):
+            pass
+
+        for i in range(len(self.healing_seconds)):
+            pass
+
         for i in range(len(self.bag)):
             pass
             self.bag[i]._fetch_instances()
@@ -282,8 +330,25 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(len(self.special_items)):
             pass
 
-        for i in range(len(self.minute_marks)):
+        for i in range(len(self.item_shops)):
             pass
+            self.item_shops[i]._fetch_instances()
+
+        for i in range(len(self.armor_shops)):
+            pass
+            self.armor_shops[i]._fetch_instances()
+
+        for i in range(len(self.rune_shops)):
+            pass
+            self.rune_shops[i]._fetch_instances()
+
+        for i in range(len(self.trading_posts)):
+            pass
+            self.trading_posts[i]._fetch_instances()
+
+        for i in range(len(self.rumors)):
+            pass
+            self.rumors[i]._fetch_instances()
 
         for i in range(len(self.hero_name)):
             pass
@@ -338,6 +403,12 @@ class SuikodenIiSave(KaitaiStruct):
             pass
 
         for i in range(len(self.statue_plans)):
+            pass
+
+        for i in range(len(self.average_prices)):
+            pass
+
+        for i in range(len(self.trade_prices)):
             pass
 
         for i in range(len(self.timers)):
@@ -467,6 +538,49 @@ class SuikodenIiSave(KaitaiStruct):
 
 
 
+    class RareFinds(KaitaiStruct):
+        """The rare finds of one shop (E018).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.RareFinds, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.visited = self._io.read_u2le()
+            self.remaining = []
+            for i in range(4):
+                self.remaining.append(self._io.read_u1())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.remaining)):
+                pass
+
+
+
+    class Rumor(KaitaiStruct):
+        """What one person told last (E018).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.Rumor, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.told_event = self._io.read_u1()
+            self.unused_1 = self._io.read_bytes(1)
+            self.told_at = self._io.read_u2le()
+
+
+        def _fetch_instances(self):
+            pass
+
+
     class Timer(KaitaiStruct):
         """One of the 20 timers (E016).
         """
@@ -483,6 +597,30 @@ class SuikodenIiSave(KaitaiStruct):
 
         def _fetch_instances(self):
             pass
+
+
+    class TradingPost(KaitaiStruct):
+        """The goods of one trading post (E018).
+        """
+        def __init__(self, _io, _parent=None, _root=None):
+            super(SuikodenIiSave.TradingPost, self).__init__(_io)
+            self._parent = _parent
+            self._root = _root
+            self._read()
+
+        def _read(self):
+            self.visited = self._io.read_u2le()
+            self.in_stock = []
+            for i in range(24):
+                self.in_stock.append(self._io.read_u1())
+
+
+
+        def _fetch_instances(self):
+            pass
+            for i in range(len(self.in_stock)):
+                pass
+
 
 
 

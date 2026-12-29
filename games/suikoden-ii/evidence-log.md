@@ -15,6 +15,37 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E019: Set the party's ailments
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves that start beside Viki, as in E013. One has `01 02 04` at 0x1662 for the three members, one `08 10 20`, and one `40 80 03`. All have 20 in each member's number at 0x1668, and 20 at 0x1674, or 600.
+- **Bytes changed:** the edits above. Results:
+  - The menu showed one balloon for 0x01, two balloons for 0x02, and a skull for 0x04. It showed nothing for the other bits.
+  - The numbers at 0x1674 fell by 1 each second, and the hero gained 3 of 34 HP within 5 seconds. At 0, bit 0x08 became 0. In the code, the bath sets the bit with 600 or 900 seconds, and members gain HP every 5 seconds.
+  - While the hero walked for 120 frames, the numbers at 0x1668 fell from 20 to 2, and each member lost 3 HP. In the code, reaching 0 clears bit 0x04, and leaving the party clears all three values.
+- **Conclusion:** `ailments`, `poison_steps`, and `healing_seconds` work as described (status: verified).
+
+## E018: Buy rare finds, trade, and set the running event
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** the code of the shops' programs in `130_SHOP` was read first: `DOUGUYA1`, `MONSYOY1`, `KOUEKI1`, and `UWASA1`. A script opens a shop with its number, which picks the record. `build-card` then made saves that start in front of a shop's counter, with 7 hours and 33 minutes of play, 453 minutes in all, which was written as the time in the records.
+  - Item shop 17, in area 11 of zone 8: `C5 01 01 02 03 04` or `C5 01 FF 00 05 00` at 0x173A.
+  - Armor shop 7, in area 2 of zone 5: `C5 01 01 02 03 04` at 0x17C4.
+  - Rune shop 2, in area 16 of zone 3: `C5 01 05 06 07 08` at 0x17FA.
+  - Trading post 7, in area 1 of zone 8: the numbers 1 to 24 at 0x190C, the prices 1,000, 1,100, and so on from 0x1DF2, and 2,000 and more from 0x1C3A. Others have an old time in the record, 1,200 for each price, and 0, 6, or 8 at 0x16CE.
+- **Bytes changed:** the edits above. Results:
+  - "Rare Finds" in the item shop listed four items, with 1 remaining for the first. Buying it changed its byte to `FF`. In the other save, only the third item was listed, with 5 remaining. The armor shop had 1 remaining, and the rune shop 5, as set.
+  - The trading post showed exactly the prices and numbers that were set, in its own order of goods. After one good with ID 0x1B was bought for 1,000, 0x1C70 held 1,000, and the numbers of the goods that the party didn't have became 0. The shop shows this number as "Average price".
+  - With the old time, the post changed its goods and prices. The first good cost 4,267 without an event, 4,268 with event 6, and 10,660 with event 8, 2.5 times as much. The program's table has one row for each event, with the good, a change of its number, and its price in tenths. Event 8's row has the ID 0x1B and 25, as predicted.
+  - While the trading post was open, its record and prices in the save stayed. In the item shop's code, the numbers and the time are written when the party leaves.
+  - The main program checks for a new event in towns after more than 5 minutes of play, which 0x16D2 times. An event has a chance and a length in minutes, and starts at the time in 0x16D0.
+  - `UWASA1` tells a rumor of the event at 0x16CE, or a wrong one, and keeps the event's number and the time at 0x19C0 + 4 * N for the person N. No run opened it.
+- **Conclusion:** `item_shops`, `armor_shops`, `rune_shops`, `trading_posts`, `average_prices`, `trade_prices`, `event_number`, `event_start`, and `event_check` work as described (status: verified). This replaces the reading of `minute_marks`. `rumors` is read from code only (status: hypothesized).
+
 ## E017: Open the restaurant, the suggestion box, the detective, and the two games
 
 - **Date:** 2026-12-29
