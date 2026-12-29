@@ -53,7 +53,7 @@ class SuikodenIiSave(KaitaiStruct):
             self.menu_mcdohl_name.append(self._io.read_u1())
 
         self.leftover_225 = self._io.read_bytes(91)
-        self.unknown_280 = self._io.read_bytes(26)
+        self.unused_280 = self._io.read_bytes(26)
         self.war_units = []
         for i in range(44):
             self.war_units.append(self._io.read_s1())
@@ -75,7 +75,7 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(83):
             self.characters.append(SuikodenIiSave.CharacterRecord(self._io, self, self._root))
 
-        self.unknown_1610 = self._io.read_bytes(38)
+        self.unused_1610 = self._io.read_bytes(38)
         self.party_locks = self._io.read_u1()
         self.party = []
         for i in range(6):
@@ -110,10 +110,10 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(10):
             self.special_items.append(self._io.read_u1())
 
-        self.unknown_16c6 = self._io.read_bytes(4)
+        self.unused_16c6 = self._io.read_bytes(4)
         self.money = self._io.read_u4le()
         self.event_number = self._io.read_u1()
-        self.unknown_16cf = self._io.read_bytes(1)
+        self.unused_16cf = self._io.read_u1()
         self.event_start = self._io.read_u2le()
         self.event_check = self._io.read_u2le()
         self.item_shops = []
@@ -136,7 +136,8 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(19):
             self.rumors.append(SuikodenIiSave.Rumor(self._io, self, self._root))
 
-        self.unknown_1a0c = self._io.read_bytes(6)
+        self.back_from_program = self._io.read_u1()
+        self.unused_1a0d = self._io.read_bytes(5)
         self.hero_name = []
         for i in range(9):
             self.hero_name.append(self._io.read_u1())
@@ -165,38 +166,38 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(9):
             self.army_name.append(self._io.read_u1())
 
-        self.unknown_1aba = self._io.read_bytes(1)
+        self.unused_1aba = self._io.read_u1()
         self.saved_party = []
         for i in range(8):
             self.saved_party.append(self._io.read_u1())
 
-        self.unknown_1ac3 = self._io.read_bytes(3)
+        self.unused_1ac3 = self._io.read_bytes(3)
         self.message_number = self._io.read_u4le()
         self.castle_level = self._io.read_u1()
-        self.unknown_1acb = self._io.read_bytes(1)
+        self.unused_1acb = self._io.read_u1()
         self.people_minute = self._io.read_u1()
-        self.unknown_1acd = self._io.read_bytes(1)
+        self.unused_1acd = self._io.read_u1()
         self.people_hour = self._io.read_u2le()
         self.people_places = []
         for i in range(29):
             self.people_places.append(self._io.read_u1())
 
-        self.unknown_1aed = self._io.read_bytes(1)
+        self.unused_1aed = self._io.read_u1()
         self.farm_shown = []
         for i in range(4):
             self.farm_shown.append(self._io.read_u1())
 
-        self.unknown_1af2 = self._io.read_bytes(18)
+        self.unused_1af2 = self._io.read_bytes(18)
         self.letters_hour = self._io.read_u2le()
         self.letters_minute = self._io.read_u2le()
-        self.unknown_1b08 = self._io.read_bytes(4)
+        self.unused_1b08 = self._io.read_bytes(4)
         self.investigations = []
         for i in range(61):
             self.investigations.append(self._io.read_u1())
 
-        self.unknown_1b49 = self._io.read_bytes(4)
+        self.unused_1b49 = self._io.read_bytes(4)
         self.case_character = self._io.read_u1()
-        self.unknown_1b4e = self._io.read_bytes(1)
+        self.unused_1b4e = self._io.read_u1()
         self.storehouse = []
         for i in range(60):
             self.storehouse.append(SuikodenIiSave.Item(self._io, self, self._root))
@@ -209,14 +210,14 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(8):
             self.other_items.append(SuikodenIiSave.Item(self._io, self, self._root))
 
-        self.unknown_1be7 = self._io.read_bytes(1)
+        self.unused_1be7 = self._io.read_u1()
         self.bath_style = self._io.read_u2le()
         self.bath_count = self._io.read_u2le()
         self.restaurant_menu = []
         for i in range(7):
             self.restaurant_menu.append(self._io.read_u1())
 
-        self.unknown_1bf3 = self._io.read_bytes(1)
+        self.unused_1bf3 = self._io.read_u1()
         self.restaurant_hour = self._io.read_u2le()
         self.restaurant_minute = self._io.read_u2le()
         self.recipes = []
@@ -227,7 +228,7 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(12):
             self.ingredients.append(self._io.read_u1())
 
-        self.unknown_1c09 = self._io.read_bytes(1)
+        self.unused_1c09 = self._io.read_u1()
         self.books = self._io.read_u2le()
         self.statue_plans = []
         for i in range(2):
@@ -264,9 +265,9 @@ class SuikodenIiSave(KaitaiStruct):
         self.card_slot = self._io.read_u1()
         self.unused_1c34 = self._io.read_bytes(1)
         self.file_index = self._io.read_u1()
-        self.unknown_1c36 = self._io.read_bytes(2)
+        self.unused_1c36 = self._io.read_bytes(2)
         self.music = self._io.read_u1()
-        self.unknown_1c39 = self._io.read_bytes(1)
+        self.unused_1c39 = self._io.read_u1()
         self.average_prices = []
         for i in range(52):
             self.average_prices.append(self._io.read_u2le())
@@ -281,13 +282,13 @@ class SuikodenIiSave(KaitaiStruct):
 
         self.imported_recruits = self._io.read_u1()
         self.battle_result = self._io.read_u1()
-        self.unknown_1f94 = self._io.read_bytes(2)
+        self.unused_1f94 = self._io.read_bytes(2)
         self.saved_money = self._io.read_u4le()
         self.star_tenman = self._io.read_u1()
         self.star_tentai = self._io.read_u1()
         self.seasonings = self._io.read_u1()
         self.food_found = self._io.read_u1()
-        self.unknown_1f9e = self._io.read_bytes(4)
+        self.unused_1f9e = self._io.read_bytes(4)
         self.enemy_hp = self._io.read_s2le()
         self.loaded_hours = self._io.read_u2le()
         self.loaded_minutes = self._io.read_u2le()
@@ -301,17 +302,14 @@ class SuikodenIiSave(KaitaiStruct):
 
         self.mole_record = self._io.read_s2le()
         self.mole_prizes = self._io.read_u2le()
-        self.unknown_1fdc = self._io.read_bytes(7)
+        self.unused_1fdc = self._io.read_bytes(7)
         self.recruitment = []
         for i in range(122):
             self.recruitment.append(self._io.read_u1())
 
-        self.unknown_205d = self._io.read_bytes(5)
-        self.town_flags = []
-        for i in range(48):
-            self.town_flags.append(self._io.read_u1())
-
-        self.unknown_2092 = self._io.read_bytes(23)
+        self.unused_205d = self._io.read_bytes(5)
+        self.town_flags = self._io.read_bytes(48)
+        self.unused_2092 = self._io.read_bytes(23)
         self.event_flags = self._io.read_bytes(295)
         self.leftover_21d0 = self._io.read_bytes(7728)
 
@@ -468,9 +466,6 @@ class SuikodenIiSave(KaitaiStruct):
             self.fish_records[i]._fetch_instances()
 
         for i in range(len(self.recruitment)):
-            pass
-
-        for i in range(len(self.town_flags)):
             pass
 
 

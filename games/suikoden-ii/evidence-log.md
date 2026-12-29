@@ -15,6 +15,29 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E022: Fill the gaps with junk, and test the sound, the card slot, and the town list
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002). The scripts of every program and area file were searched for code that uses each gap, and none was found.
+- **Change:** `build-card` edited these saves. A write to RAM opened programs of the castle from the hall.
+  - Gaps: `A5` in all 167 bytes of the 25 gaps between known fields, and in 0x1A0D to 0x1A11. A second save had the same edits but no junk.
+  - 0x1FA4: the load menu's hours at 0x216 were 5, 300, and 999, and the save's own hours 7.
+  - 0x1C2F: 0, 1, 2, and 7, with `7F` or `01` at 0x20F7, in the program that picks the sound of the menus.
+  - 0x1C33: 0 and 1, in the save menu.
+  - 0x2062 on: `80` in 48 bytes, then `C0` from the seventeenth byte on, then `40` in the first 16.
+  - 0x1A0C: 1 and 2.
+- **Bytes changed:**
+  - The gaps kept the junk after the party page, the library, the suggestion box, the restaurant, the telescope, the bath, Viki's list, the mole game, the fishing game, and a won battle. The screens were the same as without junk. The game saved it to the card unchanged. The storehouse and the army page didn't open this way, with junk or without. A new game has `01` at 0x1AFA and 0x1AFD, and nothing changed those.
+  - 0x1FA4 held 5, 300, and 999 after loading.
+  - The program showed one elf for the first sound, and one more for each bit of 0x20F7. The one on the block was red for 0, blue for 1, purple for 2, and white for 7. Another one was chosen and the program left: 0x1C2F went from 7 to 6.
+  - The save menu opened on slot 2 with 1 at 0x1C33, and on slot 1 with 0. Choosing the other slot wrote 0 and 1.
+  - Viki's list left out each town whose byte had 0x40, even with 0x80. Its code lists the numbers from 0 to 0x2A. It sets 0x40 itself for 0x03 to 0x06, 0x08, 0x0F, 0x18, 0x21, and 0x26, and for 0x1E and 0x28 until an event flag is set. The list has Ryube, Toto, and the places near them under other numbers. Scripts set 0x40 for groups of towns and clear it later.
+  - The code that enters an area accepts town numbers up to 0x46, and no area has one from 0x30 to 0x46.
+  - 0x1A0C kept 1 and 2 after loading, so entering an area doesn't clear it.
+  - In the battle, against six enemies, the number at 0x22 of the record rose by 3 for the hero and by 2 for Tuta.
+- **Conclusion:** the gaps are unused, and `loaded_hours`, `sound_set`, `card_slot`, and bit 0x40 of `town_flags` work as described (status: verified). 0x1610 is where the record of character ID 84 would be, who doesn't exist. When 0x1A0C matters, and why `defeats` misses some enemies, isn't known.
+
 ## E021: Import a save of Suikoden into a new game
 
 - **Date:** 2026-12-29

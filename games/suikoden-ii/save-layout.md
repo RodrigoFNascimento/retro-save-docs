@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 86.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 87.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -36,14 +36,14 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x21a | 0x2 | `menu_seconds` | See `menu_hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x21c | 0x9 | `menu_mcdohl_name` | The name of Suikoden's hero, for a party in the load menu only ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x280 | 0x1a | `unknown_280` | 0 in the first save. | Unknown |
+| 0x280 | 0x1a | `unused_280` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x29a | 0x2c | `war_units` | The unit of each commander in army battles, or -1 or -2 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x2c6 | 0x100 | `character_flags` | Two bytes for each character ID from 0. In the second byte, the low half picks a kind of character, and bits 0x60 say where the character can go in the party ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x3c6 | 0x5fa | `character_data` | What stays the same for each fighter, by character ID from 0 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | See the section |
 | 0x9c0 | 0x80 | `friendship` | One signed number for each character ID from 0. It grows when a stone is used on the character ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
 | 0xa40 | 0x24 | `unused_a40` | The character record of ID 0, which stands for no one. | Hypothesized |
 | 0xa64 | 0xbac | `characters` | The record of each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves), [E005](evidence-log.md#e005-load-an-edited-character-record)). | See the section |
-| 0x1610 | 0x26 | `unknown_1610` | Partly nonzero from the first save on. | Unknown |
+| 0x1610 | 0x26 | `unused_1610` | Not used. The record of character ID 84 would be here, but no one has that ID ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1636 | 0x1 | `party_locks` | One bit for each place of the party, from the low bit: the member can't be taken out ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1637 | 0x6 | `party` | The character IDs in the party, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
@@ -54,10 +54,10 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1674 | 0xc | `healing_seconds` | The seconds until each member's healing after a bath ends ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
 | 0x1680 | 0x3c | `bag` | The party's items. The game sorts them ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16bc | 0xa | `special_items` | The IDs of the special items, 0 for none ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x16c6 | 0x4 | `unknown_16c6` | 0 in the first save. | Unknown |
+| 0x16c6 | 0x4 | `unused_16c6` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x16ca | 0x4 | `money` | Money, in potch ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x16ce | 0x1 | `event_number` | The event that changes the prices of trade goods now, or 0. Some scripts test it, too ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
-| 0x16cf | 0x1 | `unknown_16cf` | 0 in every test. | Unknown |
+| 0x16cf | 0x1 | `unused_16cf` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x16d0 | 0x2 | `event_start` | The minutes of play when the event started ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x16d2 | 0x2 | `event_check` | The minutes of play when the game last checked for a new event ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x16d4 | 0xc6 | `item_shops` | The rare finds of the item shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
@@ -65,7 +65,8 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x17ee | 0x66 | `rune_shops` | The rare finds of the rune shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
 | 0x1854 | 0x16c | `trading_posts` | The goods of the trading posts ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
 | 0x19c0 | 0x4c | `rumors` | What each person who sells rumors told last ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
-| 0x1a0c | 0x6 | `unknown_1a0c` | Eleven programs of the castle and its games set the first byte to 1, and the main program clears it. | Unknown |
+| 0x1a0c | 0x1 | `back_from_program` | Eleven programs of the castle and its games set 1, and the main program clears it ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Hypothesized |
+| 0x1a0d | 0x5 | `unused_1a0d` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1a12 | 0x9 | `hero_name` | The hero's name ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show. No readable message uses it ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1a24 | 0x72 | `long_names` | Six 19-byte names that messages can show: the hero's, Nanami's, and Flik's in Greenhill, and three that one window enters ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). See Names. | See the section |
@@ -73,39 +74,39 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1a9f | 0x9 | `castle_name` | The name of the castle ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1aa8 | 0x9 | `old_castle_name` | The name of the castle in Suikoden ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
 | 0x1ab1 | 0x9 | `army_name` | The name of the army ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
-| 0x1aba | 0x1 | `unknown_1aba` | 0 in the first save. | Unknown |
+| 0x1aba | 0x1 | `unused_1aba` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1abb | 0x8 | `saved_party` | The party and convoy before the player had to pick others ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x1ac3 | 0x3 | `unknown_1ac3` | 0 in the first save. | Unknown |
+| 0x1ac3 | 0x3 | `unused_1ac3` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1ac6 | 0x4 | `message_number` | A number that messages show. After the inn's messages it held the price, 210 for three people and 280 for four ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1aca | 0x1 | `castle_level` | The castle's size, 0 to 4. It grows when the hero enters the hall with 32, 63, and 101 recruited characters, if the story allows it. The bath's looks and the restaurant's menu depend on it ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items), [E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
-| 0x1acb | 0x1 | `unknown_1acb` | 0 in every test. | Unknown |
+| 0x1acb | 0x1 | `unused_1acb` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1acc | 0x1 | `people_minute` | The minutes of play when the castle's people last moved. They move again after more than 5 minutes ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
-| 0x1acd | 0x1 | `unknown_1acd` | 0 in every test. | Unknown |
+| 0x1acd | 0x1 | `unused_1acd` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1ace | 0x2 | `people_hour` | The hours of play when the castle's people last moved ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
 | 0x1ad0 | 0x1d | `people_places` | Random bits that pick the place where each person in the castle stands ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move)). | Verified |
-| 0x1aed | 0x1 | `unknown_1aed` | 0 in every test. | Unknown |
+| 0x1aed | 0x1 | `unused_1aed` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1aee | 0x4 | `farm_shown` | The plants and animals that the farm shows: 3 bits for each kind from the low bit, but 4 for the seventh ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1af2 | 0x12 | `unknown_1af2` | 0 in the first save. | Unknown |
+| 0x1af2 | 0x12 | `unused_1af2` | Not used. A new game puts 1 at 0x1AFA and 0x1AFD ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1b04 | 0x2 | `letters_hour` | The hours of play when letters last came to the suggestion box ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1b06 | 0x2 | `letters_minute` | The minutes of play when letters last came. New ones can come after 10 minutes ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1b08 | 0x4 | `unknown_1b08` | 0 in the first save. | Unknown |
+| 0x1b08 | 0x4 | `unused_1b08` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1b0c | 0x3d | `investigations` | The detective's results, 4 bits for each character ID from 0, the high half first: the low three bits count the results, and 0x08 marks a case that runs ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1b49 | 0x4 | `unknown_1b49` | 0 in the first save. | Unknown |
+| 0x1b49 | 0x4 | `unused_1b49` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1b4d | 0x1 | `case_character` | The ID of the character that the detective investigates, or 0. Timer 11 holds the time, and he returns after 600 seconds ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1b4e | 0x1 | `unknown_1b4e` | 0 in the first save. | Unknown |
+| 0x1b4e | 0x1 | `unused_1b4e` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1b4f | 0x78 | `storehouse` | The items in the castle's storehouse ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
 | 0x1bc7 | 0x10 | `bath_items` | The items that decorate the castle's bath, four for each side ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | See the section |
 | 0x1bd7 | 0x10 | `other_items` | Eight places for items that nothing in the game fills. An area loads their data along with the bag's ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | See the section |
-| 0x1be7 | 0x1 | `unknown_1be7` | 0 in the first save. | Unknown |
+| 0x1be7 | 0x1 | `unused_1be7` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1be8 | 0x2 | `bath_style` | The bath's look in the low three bits: 0 barrels, 1 wood, 2 marble, 3 plants. Bit 0x08 makes a fifth look available ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
 | 0x1bea | 0x2 | `bath_count` | How many baths the hero took since four looks are available, up to 255. At 21, bit 0x08 of bath_style is set ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
 | 0x1bec | 0x7 | `restaurant_menu` | The dishes on the restaurant's menu: 6 times the recipe, plus the seasoning, plus 1, or 0 for an empty place ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1bf3 | 0x1 | `unknown_1bf3` | 0 in every test. | Unknown |
+| 0x1bf3 | 0x1 | `unused_1bf3` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1bf4 | 0x2 | `restaurant_hour` | The hours of play at the last visit to the restaurant ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1bf6 | 0x2 | `restaurant_minute` | The minutes of play at the last visit to the restaurant ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1bf8 | 0x5 | `recipes` | One bit for each recipe that the cook knows, from the low bit ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1bfd | 0xc | `ingredients` | The numbers of the 12 ingredients, in the order of the cook's window: four plants, four from animals, and four from fishing ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
-| 0x1c09 | 0x1 | `unknown_1c09` | 0 in the first save. | Unknown |
+| 0x1c09 | 0x1 | `unused_1c09` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c0a | 0x2 | `books` | The castle library's books: bit N - 1 for Old Book, volume N, from 1 to 12 ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x1c0c | 0x2 | `statue_plans` | Plans for the Guardian Deity, one bit for each: head, then body, in the first byte, and legs, then tail, in the second, from the low bits ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
 | 0x1c0e | 0x1 | `statue_parts` | The built statue's plans, two bits each from the top: head, body, legs, and tail ([E015](evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)). | Verified |
@@ -132,40 +133,40 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c2c | 0x1 | `unused_1c2c` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c2d | 0x1 | `window_color` | The color of the windows. 0 is black and 3 is green ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c2e | 0x1 | `window_opaque` | 1 when the Settings page says "Not Transparent" ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
-| 0x1c2f | 0x1 | `sound_set` | Which sound set the game uses. The castle's sound program sets it ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
+| 0x1c2f | 0x1 | `sound_set` | The sound of the menus: 0 for the first, and 1 to 7 for those that the bits of 0x20F7 unlock ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c30 | 0x1 | `mono` | 1 for mono, 0 for stereo ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c31 | 0x1 | `music_volume` | The music's volume, up to 7 ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
 | 0x1c32 | 0x1 | `effect_volume` | The sound effects' volume, up to 7 ([E009](evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings)). | Verified |
-| 0x1c33 | 0x1 | `card_slot` | The memory card slot of the last save, 0 or 1 ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x1c33 | 0x1 | `card_slot` | The memory card slot chosen last in the save menu, 0 or 1, where the menu opens ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game), [E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x1c36 | 0x2 | `unknown_1c36` | 0 in the first save. | Unknown |
+| 0x1c36 | 0x2 | `unused_1c36` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c38 | 0x1 | `music` | The music that plays in place of the area's, or 255 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x1c39 | 0x1 | `unknown_1c39` | 0 in the first save. | Unknown |
+| 0x1c39 | 0x1 | `unused_1c39` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c3a | 0x68 | `average_prices` | The average price that the party paid for the trade good with the ID N, or 0 when the party has none ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1ca2 | 0x2a0 | `trade_prices` | The prices of the 14 trading posts, 24 for each, in the post's own order of goods ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1f42 | 0x50 | `timers` | The 20 timers that scripts and programs start. Timer 11 is the detective's ([E016](evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
 | 0x1f92 | 0x1 | `imported_recruits` | How many characters the imported Suikoden save had recruited, or 0 ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)). | Verified |
 | 0x1f93 | 0x1 | `battle_result` | A number that some battles leave for the area ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x1f94 | 0x2 | `unknown_1f94` | 0 in the first save. | Unknown |
+| 0x1f94 | 0x2 | `unused_1f94` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1f96 | 0x4 | `saved_money` | The money that was put aside for a time ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
 | 0x1f9a | 0x1 | `star_tenman` | The character of the star Tenman: the first of 0x31, 0x32, and 0x48 to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1f9b | 0x1 | `star_tentai` | The character of the star Tentai: the second of the three to join, or 0 ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1f9c | 0x1 | `seasonings` | The cook's seasonings, one bit each: none, sugar, salt, soy sauce, mayonnaise, and red pepper ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1f9d | 0x1 | `food_found` | One bit for each food that a battle gives only once ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x1f9e | 0x4 | `unknown_1f9e` | 0 in the first save. | Unknown |
+| 0x1f9e | 0x4 | `unused_1f9e` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1fa2 | 0x2 | `enemy_hp` | The HP of an enemy that one battle leaves for the next ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Hypothesized |
+| 0x1fa4 | 0x2 | `loaded_hours` | The load menu's hours, which the game copies here when it loads ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1fa6 | 0x2 | `loaded_minutes` | The load menu's minutes, which the game copies here when it loads ([E004](evidence-log.md#e004-load-seven-edited-saves), [E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks)). | Verified |
 | 0x1fa8 | 0x20 | `letters_sent` | How many letters each character put in the suggestion box, up to 3: 2 bits for each character ID from 0, from the low bits ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1fc8 | 0x10 | `fish_records` | The fishing records of salmon, whitefish, squid, stonefish, shellfish, blowfish, boot, and shrimp ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | See the section |
 | 0x1fd8 | 0x2 | `mole_record` | The best score in the mole game's Ultimate Mode ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Verified |
 | 0x1fda | 0x2 | `mole_prizes` | Prizes won in the mole game: 2 bits for each of the first three modes, and the high byte for Ultimate Mode ([E017](evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)). | Hypothesized |
-| 0x1fdc | 0x7 | `unknown_1fdc` | 0 in the first save. | Unknown |
+| 0x1fdc | 0x7 | `unused_1fdc` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1fe3 | 0x7a | `recruitment` | One byte for each character ID, from 1. See Recruitment and event flags ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
-| 0x205d | 0x5 | `unknown_205d` | 0 in the first save. | Unknown |
-| 0x2062 | 0x30 | `town_flags` | One byte for each town: 0x80 when the party has been there, which puts it on Viki's list. See Places ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). | Verified |
-| 0x2092 | 0x17 | `unknown_2092` | Follows town_flags. Mostly 0 in the first save. | Unknown |
+| 0x205d | 0x5 | `unused_205d` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
+| 0x2062 | 0x30 | `town_flags` | One byte for each town: 0x80 when the party has been there, and 0x40 to keep it off Viki's list. See Places ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
+| 0x2092 | 0x17 | `unused_2092` | Not used. Town numbers 0x30 to 0x46 would be here, but no area has one ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x20a9 | 0x127 | `event_flags` | Flag byte N of the scripts is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
 | 0x21d0 | 0x1e30 | `leftover_21d0` | Means nothing: the game wrote no state here, and ignored other values ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 
@@ -217,7 +218,7 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 9 | `VJ01` to `VJ23` | L'Renouille: 0 to 15, 17, 18; Sajah: 16; no name: 19; Headquarters: 20 to 22 |
 | 10 | `VK01` to `VK37` | Headquarters: 0 to 36 |
 
-Each area also belongs to a town number, byte 1 of its record in the main program's table at 0x800EBA70. Entering an area sets bit 0x80 of that number's byte in `town_flags`. Viki's program sets 0x40 in some of them, for a purpose that isn't known ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves)). The numbers are Tenzan Pass 0x00, Kyaro 0x01, Mercenary Fortress 0x03, Toto 0x04, Ryube 0x05, North Sparrow Pass 0x06, Muse 0x09, White Deer Inn 0x0A, Coronet 0x0C, Kuskus 0x0D, South Window 0x0E, North Window 0x0F, Radat 0x10, Cave of the Wind 0x11, Greenhill 0x12, Crom 0x13, Drakemouth Village 0x14, Tigermouth Village 0x15, Banner 0x17, Gregminster 0x18, Tinto 0x19, Two River 0x1E, Lakewest 0x1F, Kobold Village 0x20, Rokkaku Hamlet 0x21, Rockaxe 0x23, L'Renouille 0x28, Headquarters 0x29, Forest Village 0x2A, Sajah 0x2D, Highway Village 0x2E, and Sindar Ruins 0x2F. 0xFF marks an area without one.
+Each area also belongs to a town number, byte 1 of its record in the main program's table at 0x800EBA70. Entering an area sets bit 0x80 of that number's byte in `town_flags`. Bit 0x40 keeps a town off Viki's list. Scripts set and clear it as the story closes and opens places, and Viki's program sets it for the places that she never lists ([E013](evidence-log.md#e013-open-the-castles-programs-from-edited-saves), [E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). The numbers are Tenzan Pass 0x00, Kyaro 0x01, Mercenary Fortress 0x03, Toto 0x04, Ryube 0x05, North Sparrow Pass 0x06, Muse 0x09, White Deer Inn 0x0A, Coronet 0x0C, Kuskus 0x0D, South Window 0x0E, North Window 0x0F, Radat 0x10, Cave of the Wind 0x11, Greenhill 0x12, Crom 0x13, Drakemouth Village 0x14, Tigermouth Village 0x15, Banner 0x17, Gregminster 0x18, Tinto 0x19, Two River 0x1E, Lakewest 0x1F, Kobold Village 0x20, Rokkaku Hamlet 0x21, Rockaxe 0x23, L'Renouille 0x28, Headquarters 0x29, Forest Village 0x2A, Sajah 0x2D, Highway Village 0x2E, and Sindar Ruins 0x2F. 0xFF marks an area without one.
 
 To move the hero to another area, change `area_slot` too. It must fit the area's file: 0 when the file's first four bytes hold an address below 0x8015DC50, and 1 otherwise ([E006](evidence-log.md#e006-find-the-overlays-addresses-and-the-states-base-pointer), [E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
 

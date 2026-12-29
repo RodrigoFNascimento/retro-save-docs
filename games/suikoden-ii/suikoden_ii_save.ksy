@@ -101,11 +101,11 @@ seq:
     doc: |
       Means nothing: the game never writes it, so it holds what the memory
       held before (E003, E004).
-  - id: unknown_280
+  - id: unused_280
     size: 0x1a
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: war_units
     type: s1
     repeat: expr
@@ -147,11 +147,12 @@ seq:
     repeat-expr: 83
     doc: |
       The record of each character ID from 1 (E003, E004, E005).
-  - id: unknown_1610
+  - id: unused_1610
     size: 0x26
-    -status: unknown
+    -status: verified
     doc: |
-      Partly nonzero from the first save on.
+      Not used. The record of character ID 84 would be here, but no one has
+      that ID (E022).
   - id: party_locks
     type: u1
     -status: verified
@@ -221,11 +222,11 @@ seq:
     -status: verified
     doc: |
       The IDs of the special items, 0 for none (E004).
-  - id: unknown_16c6
+  - id: unused_16c6
     size: 0x4
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: money
     type: u4
     -status: verified
@@ -237,11 +238,11 @@ seq:
     doc: |
       The event that changes the prices of trade goods now, or 0. Some scripts
       test it, too (E018).
-  - id: unknown_16cf
-    size: 0x1
-    -status: unknown
+  - id: unused_16cf
+    type: u1
+    -status: verified
     doc: |
-      0 in every test.
+      Not used (E022).
   - id: event_start
     type: u2
     -status: verified
@@ -282,12 +283,17 @@ seq:
     repeat-expr: 19
     doc: |
       What each person who sells rumors told last (E018).
-  - id: unknown_1a0c
-    size: 0x6
-    -status: unknown
+  - id: back_from_program
+    type: u1
+    -status: hypothesized
     doc: |
-      Eleven programs of the castle and its games set the first byte to 1, and
-      the main program clears it.
+      Eleven programs of the castle and its games set 1, and the main program
+      clears it (E022).
+  - id: unused_1a0d
+    size: 0x5
+    -status: verified
+    doc: |
+      Not used (E022).
   - id: hero_name
     type: u1
     repeat: expr
@@ -338,11 +344,11 @@ seq:
     -status: verified
     doc: |
       The name of the army (E012).
-  - id: unknown_1aba
-    size: 0x1
-    -status: unknown
+  - id: unused_1aba
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: saved_party
     type: u1
     repeat: expr
@@ -350,11 +356,11 @@ seq:
     -status: hypothesized
     doc: |
       The party and convoy before the player had to pick others (E020).
-  - id: unknown_1ac3
+  - id: unused_1ac3
     size: 0x3
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: message_number
     type: u4
     -status: verified
@@ -368,22 +374,22 @@ seq:
       The castle's size, 0 to 4. It grows when the hero enters the hall with
       32, 63, and 101 recruited characters, if the story allows it. The bath's
       looks and the restaurant's menu depend on it (E015, E016).
-  - id: unknown_1acb
-    size: 0x1
-    -status: unknown
+  - id: unused_1acb
+    type: u1
+    -status: verified
     doc: |
-      0 in every test.
+      Not used (E022).
   - id: people_minute
     type: u1
     -status: verified
     doc: |
       The minutes of play when the castle's people last moved. They move again
       after more than 5 minutes (E016).
-  - id: unknown_1acd
-    size: 0x1
-    -status: unknown
+  - id: unused_1acd
+    type: u1
+    -status: verified
     doc: |
-      0 in every test.
+      Not used (E022).
   - id: people_hour
     type: u2
     -status: verified
@@ -397,11 +403,11 @@ seq:
     doc: |
       Random bits that pick the place where each person in the castle stands
       (E016).
-  - id: unknown_1aed
-    size: 0x1
-    -status: unknown
+  - id: unused_1aed
+    type: u1
+    -status: verified
     doc: |
-      0 in every test.
+      Not used (E022).
   - id: farm_shown
     type: u1
     repeat: expr
@@ -410,11 +416,11 @@ seq:
     doc: |
       The plants and animals that the farm shows: 3 bits for each kind from
       the low bit, but 4 for the seventh (E017).
-  - id: unknown_1af2
+  - id: unused_1af2
     size: 0x12
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used. A new game puts 1 at 0x1AFA and 0x1AFD (E022).
   - id: letters_hour
     type: u2
     -status: verified
@@ -426,11 +432,11 @@ seq:
     doc: |
       The minutes of play when letters last came. New ones can come after 10
       minutes (E017).
-  - id: unknown_1b08
+  - id: unused_1b08
     size: 0x4
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: investigations
     type: u1
     repeat: expr
@@ -440,22 +446,22 @@ seq:
       The detective's results, 4 bits for each character ID from 0, the high
       half first: the low three bits count the results, and 0x08 marks a case
       that runs (E017).
-  - id: unknown_1b49
+  - id: unused_1b49
     size: 0x4
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: case_character
     type: u1
     -status: verified
     doc: |
       The ID of the character that the detective investigates, or 0. Timer 11
       holds the time, and he returns after 600 seconds (E017).
-  - id: unknown_1b4e
-    size: 0x1
-    -status: unknown
+  - id: unused_1b4e
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: storehouse
     type: item
     repeat: expr
@@ -475,11 +481,11 @@ seq:
     doc: |
       Eight places for items that nothing in the game fills. An area loads
       their data along with the bag's (E015).
-  - id: unknown_1be7
-    size: 0x1
-    -status: unknown
+  - id: unused_1be7
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: bath_style
     type: u2
     -status: verified
@@ -500,11 +506,11 @@ seq:
     doc: |
       The dishes on the restaurant's menu: 6 times the recipe, plus the
       seasoning, plus 1, or 0 for an empty place (E017).
-  - id: unknown_1bf3
-    size: 0x1
-    -status: unknown
+  - id: unused_1bf3
+    type: u1
+    -status: verified
     doc: |
-      0 in every test.
+      Not used (E022).
   - id: restaurant_hour
     type: u2
     -status: verified
@@ -530,11 +536,11 @@ seq:
     doc: |
       The numbers of the 12 ingredients, in the order of the cook's window:
       four plants, four from animals, and four from fishing (E017).
-  - id: unknown_1c09
-    size: 0x1
-    -status: unknown
+  - id: unused_1c09
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: books
     type: u2
     -status: verified
@@ -680,10 +686,10 @@ seq:
       1 when the Settings page says "Not Transparent" (E009, E010).
   - id: sound_set
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      Which sound set the game uses. The castle's sound program sets it
-      (E007).
+      The sound of the menus: 0 for the first, and 1 to 7 for those that the
+      bits of 0x20F7 unlock (E022).
   - id: mono
     type: u1
     -status: verified
@@ -701,9 +707,10 @@ seq:
       The sound effects' volume, up to 7 (E009).
   - id: card_slot
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      The memory card slot of the last save, 0 or 1 (E010).
+      The memory card slot chosen last in the save menu, 0 or 1, where the
+      menu opens (E010, E022).
   - id: unused_1c34
     size: 0x1
     -status: verified
@@ -715,21 +722,21 @@ seq:
     doc: |
       The game sets it to the place of the loaded file in the list, from 0
       (E003, E004).
-  - id: unknown_1c36
+  - id: unused_1c36
     size: 0x2
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: music
     type: u1
     -status: hypothesized
     doc: |
       The music that plays in place of the area's, or 255 (E020).
-  - id: unknown_1c39
-    size: 0x1
-    -status: unknown
+  - id: unused_1c39
+    type: u1
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: average_prices
     type: u2
     repeat: expr
@@ -764,11 +771,11 @@ seq:
     -status: hypothesized
     doc: |
       A number that some battles leave for the area (E020).
-  - id: unknown_1f94
+  - id: unused_1f94
     size: 0x2
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: saved_money
     type: u4
     -status: hypothesized
@@ -797,11 +804,11 @@ seq:
     -status: hypothesized
     doc: |
       One bit for each food that a battle gives only once (E020).
-  - id: unknown_1f9e
+  - id: unused_1f9e
     size: 0x4
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: enemy_hp
     type: s2
     -status: hypothesized
@@ -809,9 +816,9 @@ seq:
       The HP of an enemy that one battle leaves for the next (E020).
   - id: loaded_hours
     type: u2
-    -status: hypothesized
+    -status: verified
     doc: |
-      The load menu's hours, which the game copies here when it loads (E007).
+      The load menu's hours, which the game copies here when it loads (E022).
   - id: loaded_minutes
     type: u2
     -status: verified
@@ -844,11 +851,11 @@ seq:
     doc: |
       Prizes won in the mole game: 2 bits for each of the first three modes,
       and the high byte for Ultimate Mode (E017).
-  - id: unknown_1fdc
+  - id: unused_1fdc
     size: 0x7
-    -status: unknown
+    -status: verified
     doc: |
-      0 in the first save.
+      Not used (E022).
   - id: recruitment
     type: u1
     repeat: expr
@@ -857,24 +864,23 @@ seq:
     doc: |
       One byte for each character ID, from 1. See Recruitment and event flags
       (E013, E014).
-  - id: unknown_205d
+  - id: unused_205d
     size: 0x5
-    -status: unknown
-    doc: |
-      0 in the first save.
-  - id: town_flags
-    type: u1
-    repeat: expr
-    repeat-expr: 48
     -status: verified
     doc: |
-      One byte for each town: 0x80 when the party has been there, which puts
-      it on Viki's list. See Places (E013).
-  - id: unknown_2092
-    size: 0x17
-    -status: unknown
+      Not used (E022).
+  - id: town_flags
+    size: 0x30
+    -status: verified
     doc: |
-      Follows town_flags. Mostly 0 in the first save.
+      One byte for each town: 0x80 when the party has been there, and 0x40 to
+      keep it off Viki's list. See Places (E013, E022).
+  - id: unused_2092
+    size: 0x17
+    -status: verified
+    doc: |
+      Not used. Town numbers 0x30 to 0x46 would be here, but no area has one
+      (E022).
   - id: event_flags
     size: 0x127
     -status: hypothesized
