@@ -9,7 +9,13 @@ This guide is the routine an AI agent follows when the user says "work on GAME".
 3. Read the game's `README.md`, and in its evidence log only the entries that the next item cites.
 4. List the game's folders under `local/games/`. An item that asks for a disc or a save may no longer wait for anything: Suikoden's first release sat there while its roadmap item still asked for it.
 
-If the game has no folder yet, read its entry in [Candidate games](candidate-games.md), create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's. In the same commit, move what its candidate entry says into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
+If the game has no folder yet, make these checks before you create one:
+
+1. Read its entry in [Candidate games](candidate-games.md). A game that isn't listed there can still be started: the other checks matter more for it, because nobody has searched for its layout yet.
+2. Search again for a public save layout or editor, and include the game's Japanese title. If a complete layout exists, tell the user, add the game to [Already covered elsewhere](candidate-games.md#already-covered-elsewhere), and don't start it unless the user still wants it. If a partial one exists, cite it in the game's `README.md`, and treat its offsets as hypotheses.
+3. Look for its disc or cartridge image under `local/`. If there is none, ask the user for it, and say which releases exist. Meanwhile, do the work that doesn't need it, such as [collecting existing knowledge](methodology.md#1-collect-existing-knowledge).
+
+Then create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
 
 ## When a game is finished
 
