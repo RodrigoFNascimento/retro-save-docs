@@ -289,7 +289,7 @@ class SuikodenIiSave(KaitaiStruct):
         self.seasonings = self._io.read_u1()
         self.seeds_found = self._io.read_u1()
         self.unused_1f9e = self._io.read_bytes(4)
-        self.enemy_hp = self._io.read_s2le()
+        self.enemy_hp = self._io.read_u2le()
         self.loaded_hours = self._io.read_u2le()
         self.loaded_minutes = self._io.read_u2le()
         self.letters_sent = []

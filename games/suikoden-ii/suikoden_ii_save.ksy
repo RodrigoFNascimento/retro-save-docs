@@ -815,10 +815,11 @@ seq:
     doc: |
       Not used (E022).
   - id: enemy_hp
-    type: s2
-    -status: hypothesized
+    type: u2
+    -status: verified
     doc: |
-      The HP of an enemy that one battle leaves for the next (E020).
+      Luca's HP, which each of the three battles in VD07 leaves for the next
+      (E020, E028).
   - id: loaded_hours
     type: u2
     -status: verified

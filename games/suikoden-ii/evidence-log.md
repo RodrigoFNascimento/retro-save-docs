@@ -15,6 +15,19 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E028: Fight the three battles that share one enemy's HP
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves on screen 0 of `VD07`, with the flags of event 0:4, which leads to the first battle, or of event 0:17, which leads to the second. The second had 1,234 or 2,345 at 0x1FA2. All characters had level 60 and 999 HP. An earlier scene lets the player pick three groups. The first two are in RAM at 0x800622DD, outside the save, so a write to RAM put three characters in each while the save loaded.
+- **Bytes changed:** the edits above. Results:
+  - Without the two groups, the game stopped in the middle of both scenes. With them, both battles started.
+  - In the second battle, Luca's HP was at 0x80145DA6 in RAM: 1,234 in one run, and 2,345 in the other, before the first attack.
+  - The battle ended soon. In two runs that started with 2,345, 0x1FA2 changed to 2,145 and 2,126 at its end. In the runs that started with 1,234, it stayed at 1,234.
+  - The first battle left 0x1FA2 at 0 while it lasted. It didn't end within the run. In the code, `LUC1` writes the HP at its end, and `LUC3` reads it for the third battle, as `LUC2` does.
+- **Conclusion:** `enemy_hp` keeps the enemy's HP from one of these battles to the next (status: verified).
+
 ## E027: Test what the guides count: trade profit, and the hours of Clive's quest
 
 - **Date:** 2026-12-29

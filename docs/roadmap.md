@@ -196,7 +196,7 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Test `character_flags` and `temper` with a watch on their bytes in battle ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)).
 - [x] Run the scenes that write `saved_party`, `saved_money`, `escapes`, and `seeds_found` ([E026](../games/suikoden-ii/evidence-log.md#e026-run-away-set-the-party-and-the-money-aside-and-open-the-last-two-name-windows)).
 - [ ] Play an army battle to test `war_units`.
-- [ ] Test `enemy_hp`: win the first of the three battles in `VD07`, and find how its script starts them.
+- [x] Test `enemy_hp` in the battles of `VD07` ([E028](../games/suikoden-ii/evidence-log.md#e028-fight-the-three-battles-that-share-one-enemys-hp)).
 - [x] Fill the remaining gaps with junk, and find that nothing uses them ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
 - [x] Find what the shops and trading posts keep, what the minutes at 0x16D0 time, and the party's ailments ([E018](../games/suikoden-ii/evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event), [E019](../games/suikoden-ii/evidence-log.md#e019-set-the-partys-ailments)).
 - [x] Run the rumor program to test `rumors`. No script opens it ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
