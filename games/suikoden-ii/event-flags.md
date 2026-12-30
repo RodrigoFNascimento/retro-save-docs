@@ -1,6 +1,6 @@
 # Event flags: Suikoden II
 
-This page lists the 1,506 event flags that the disc's event scripts and programs name, for the North American release. 1,420 of them are set by scripts, and 45 only by programs. Nothing was found to set the other 41.
+This page lists the 1,542 event flags that the disc's event scripts and programs use, for the North American release. 1,452 of them are set by scripts, and 58 only by programs. Nothing on the disc sets the other 32.
 
 Read the tables this way:
 
@@ -9,20 +9,20 @@ Read the tables this way:
 - **Event:** the event that explains it best, as area file, screen, and event number, for [`suikoden-ii-events`](../../docs/tooling-events.md#list-what-suikoden-iis-event-scripts-do), and how many other events set it too.
 - **Tests:** how many conditions in triggers and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: the item that a chest or a spot gives. *Script*: only the event's place and trigger, because it shows no text.
-- **Status:** what the experiments showed ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events), [E033](evidence-log.md#e033-read-the-branches-of-the-scripts-and-run-the-events-again), and [E034](evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in)). What a flag records always comes from reading the event.
+- **Status:** what the experiments showed ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events), [E033](evidence-log.md#e033-read-the-branches-of-the-scripts-and-run-the-events-again), [E034](evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in), and [E035](evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). What a flag records always comes from reading the event.
   - *Verified*: the flag went on as its event ran in the game from its own trigger. For a flag that nothing sets, an event that tests it ran with the flag one way and not the other.
-  - *Verified, helped*: the flag went on too, but the test helped the scene by a write to RAM. It showed someone whom an earlier scene brings, chose the branch of the script, stepped the script past a command that stood still, replaced something that the scene loads, or started it.
-  - *Read: verified*: for a flag that programs set, the same test as for one that nothing sets. That the program sets it was read from its code.
+  - *Verified, helped*: the flag went on too, but the test helped the scene by a write to RAM. It showed someone whom an earlier scene brings, chose the branch of the script, stepped the script past a command that stood still, replaced something that the scene loads, wrote the winnings or the HP of a battle or a game, or started it.
+  - *Read: verified*: for a flag that programs set, an event that tests it ran with the flag one way and not the other. That the program sets it was read from its code.
   - *Hypothesized*: read from the script or the code only.
   - *Unknown*: nothing tests the flag.
 
-The areas `VJ18` and `VJ20` to `VJ24` may be a dungeon that was left out of the game, because some of its battles are missing from the disc. Whether the player can go there isn't known ([E034](evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in)).
+The areas `VJ18` and `VJ20` to `VJ24` were left out of the game. No area, world map, or program leads to them, and some of their battles are missing from the disc ([E034](evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in), [E035](evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). A real save doesn't have the flags that only their events set.
 
 The descriptions come from messages that don't name who speaks. Where the text doesn't make it clear, the description says "someone".
 
 The scripts name a flag by the number of its byte and a mask. Byte N is at 0x20A9 + N, or at 0x21B1 + N for the second list.
 
-The other 750 bits of the two lists have no use that was found. This leaves out the eight of 0x21A8, which record nothing: the text of a message sets and clears them to tell a script how far the scene is, and the scripts wait for them. `suikoden-ii-events` lists their uses too. The code that shows messages also keeps two bits of 0x21A7 for itself.
+The other 714 bits of the two lists have no use that was found, except that the scripts clear 12 of them together with others of their bytes. This leaves out the eight of 0x21A8, which record nothing: the text of a message sets and clears them to tell a script how far the scene is, and the scripts wait for them. `suikoden-ii-events` lists their uses too. The code that shows messages also keeps two bits of 0x21A7 for itself.
 
 ## Banner
 
@@ -98,8 +98,8 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20B8 bit 1 | Someone hoping for passage to Kuskus found no boat available | `VC18:0:15` | 15 | Text | Verified, helped |
 | 0x20B8 bit 2 | Eilie met the hero again and explained nobody would take a boat out | `VC06:1:17` | 21 | Text | Verified |
 | 0x20B8 bit 3 | Someone pleaded with Tai Ho to take out the boat | `VC19:0:8` | 7 | Text | Verified |
-| 0x20BE bit 1 | The hero thought of gambling for a boat and regained travelling mates | `VC06:1:32` | 17 | Text | Verified |
-| 0x20C0 bit 0 | Someone remarked on how polite certain people were | `VC18:0:19` | 62 | Text | Verified, helped |
+| 0x20BE bit 1 | The hero thought of gambling for a boat and regained travelling mates | `VC06:1:32` | 21 | Text | Verified |
+| 0x20C0 bit 0 | Someone remarked on how polite certain people were | `VC18:0:19` | 67 | Text | Verified, helped |
 | 0x20C0 bit 3 | A swordsman asked to see the hero's weapon before joining | `VC18:0:27` | 2 | Text | Verified, helped |
 | 0x20C5 bit 0 | A starving man in Coronet begged for food and gave thanks | `VC06:0:22` | 5 | Text | Verified, helped |
 | 0x20C5 bit 1 | The party was asked to pay a bill of 3,000 potch, or work it off | `VC06:1:38` and 2 more | 7 | Text | Verified |
@@ -254,13 +254,13 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2162 bit 7 | Shin stayed behind with his blade Tarantula to hold off pursuers | `VE14:0:14` | 13 | Text | Verified |
 | 0x2163 bit 0 | Jowy was encountered during the escape before Captain Rowd found the party | `VE14:5:3` | 10 | Text | Verified |
 | 0x2163 bit 1 | The hero was urged to hurry back to the castle | `VE03:4:2` | 16 | Text | Verified |
-| 0x2163 bit 2 | A commander denied seeing fugitives, then was thanked by Culgan and Seed | `VE03:3:3` | 389 | Text | Verified |
+| 0x2163 bit 2 | A commander denied seeing fugitives, then was thanked by Culgan and Seed | `VE03:3:3` | 391 | Text | Verified |
 | 0x2163 bit 3 | The party reached a spot on screen 1 | `VE13:1:16` | 1 | Script | Verified |
 | 0x2163 bit 4 | The party reached a spot on screen 1 | `VE13:1:17` | 1 | Script | Verified |
 | 0x2164 bit 0 | The hero arrived to learn the assault on the defenses was going badly | `VE13:0:11` and 1 more | 6 | Text | Verified |
 | 0x2164 bit 1 | Teresa proposed using secret passages into Greenhill and joined the hero | `VE13:0:13` | 6 | Text | Verified, helped |
 | 0x2164 bit 2 | The hero was asked to choose party members | `VE13:0:16` | 16 | Text | Verified, helped |
-| 0x2164 bit 4 | Lucia, daughter of the Karaya chieftain, challenged Teresa and was defeated | `VE08:3:10` | 24 | Text | Hypothesized |
+| 0x2164 bit 4 | Lucia, daughter of the Karaya chieftain, challenged Teresa and was defeated | `VE08:3:10` | 24 | Text | Verified, helped |
 | 0x2164 bit 5 | A voice called the hero an accursed rune bearer and summoned a servant | `VE13:1:22` and 1 more | 315 | Text | Verified |
 | 0x2164 bit 6 | Highland soldiers fled Greenhill, and Shu summoned the hero back to the castle | `VE13:1:27` and 1 more | 106 | Text | Verified, helped |
 | 0x2164 bit 7 | A guard told someone to go home | `VE01:0:21` and 1 more | 4 | Text | Verified |
@@ -376,7 +376,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2103 bit 0 | An automatic scene ran on screen 5 | `VK34:5:6` | 2 | Script | Verified |
 | 0x2103 bit 7 | The inventor Adlai showed off a newly built elevator | `VK29:0:40` | 16 | Text | Verified |
 | 0x2106 bit 0 | An accuser confronting Alex about the Sindar ruins gate apologized after listening | `VK08:2:11` and 1 more | 13 | Text | Verified, helped |
-| 0x2117 bit 0 | News of General Solon Jhee's attack led to seeking an escape route | `VK24:0:3` | 26 | Text | Verified |
+| 0x2117 bit 0 | News of General Solon Jhee's attack led to seeking an escape route | `VK24:0:3` | 34 | Text | Verified |
 | 0x2117 bit 1 | The hero reported no escape route and a way out was sought | `VK24:0:23` and 1 more | 22 | Text | Verified |
 | 0x2117 bit 2 | News of General Solon Jhee's attack led to seeking an escape route | `VK24:0:3` | 20 | Text | Verified |
 | 0x2117 bit 3 | The party reached a spot on screen 2 | `VK01:2:124` | 2 | Script | Verified |
@@ -396,7 +396,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2119 bit 2 | Viktor began the story of Genkaku and the last war | `VK08:1:30` and 1 more | 12 | Text | Verified |
 | 0x2119 bit 4 | Someone asked whether the listener had reached a decision | `VK24:0:94` | 1 | Text | Verified |
 | 0x2119 bit 5 | The hero was urged by Nanami and others to become the leader, and answered | `VK24:0:96` and 3 more | 31 | Text | Verified |
-| 0x2119 bit 6 | Several fighters pledged their strength to the hero against Luca Blight | `VK24:0:118` | 403 | Text | Verified, helped |
+| 0x2119 bit 6 | Several fighters pledged their strength to the hero against Luca Blight | `VK24:0:118` | 405 | Text | Verified, helped |
 | 0x2119 bit 7 | The hero was told a yes could be taken back, and answered | `VK24:0:97` and 1 more | 1 | Text | Verified, helped |
 | 0x211A bit 0 | The hero was asked to become the leader, and answered | `VK24:0:95` | 1 | Text | Verified, helped |
 | 0x211A bit 1 | The hero was urged by Nanami and others to become the leader, and answered | `VK24:0:96` | 1 | Text | Verified, helped |
@@ -405,7 +405,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x211A bit 4 | A lost traveler abandoned by a guide asked for North Window | `VK34:1:90` and 3 more | 14 | Text | Verified, helped |
 | 0x211A bit 5 | A lost traveler abandoned by a guide asked for North Window | `VK34:1:90` and 3 more | 4 | Text | Verified |
 | 0x211A bit 6 | Mr. Fitcher visited to check out the army, and a boat captain was needed | `VK10:0:5` | 60 | Text | Verified, helped |
-| 0x211A bit 7 | Tai Ho was greeted and the party set out toward Two River by boat | `VK10:0:16` and 1 more | 22 | Text | Verified, helped |
+| 0x211A bit 7 | Tai Ho was greeted and the party set out toward Two River by boat | `VK10:0:16` and 1 more | 23 | Text | Verified, helped |
 | 0x211B bit 0 | Someone admired a boat and urged the hero to set off | `VK22:0:19` and 1 more | 15 | Text | Verified |
 | 0x211B bit 1 | The alliance with Two River was praised and more news was put off | `VK10:0:32` | 59 | Text | Verified |
 | 0x211B bit 2 | Greenhill's fall was announced and students were to be chosen to infiltrate | `VK10:0:51` | 45 | Text | Verified, helped |
@@ -487,7 +487,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2127 bit 5 | A stranger confirmed the hero's identity and attacked | `VK13:0:73` and 2 more | 15 | Text | Verified |
 | 0x2127 bit 6 | An assassin was caught after attacking the hero | `VK13:0:75` and 2 more | 42 | Text | Verified |
 | 0x2127 bit 7 | Security was ordered tightened and the forces to liberate Greenhill were divided | `VK10:0:382` | 15 | Text | Verified, helped |
-| 0x2128 bit 0 | The hero was asked to choose which army to accompany | `VK10:0:402` | 32 | Text | Verified |
+| 0x2128 bit 0 | The hero was asked to choose which army to accompany | `VK10:0:402` | 33 | Text | Verified |
 | 0x2128 bit 1 | An assassin was caught after attacking the hero | `VK13:0:75` and 2 more | 1 | Text | Verified, helped |
 | 0x2128 bit 2 | An assassin was caught after attacking the hero | `VK13:0:75` and 2 more | 1 | Text | Verified |
 | 0x2128 bit 3 | The hero was asked to choose which army to accompany | `VK10:0:402` | 0 | Text | Verified |
@@ -524,7 +524,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x212F bit 1 | The hero was congratulated on the war's end and asked for something more | `VK25:0:3` | 14 | Text | Verified, helped |
 | 0x212F bit 2 | The birth of the hero's new country was announced | `VK25:0:4` | 15 | Text | Verified |
 | 0x212F bit 3 | The hero woke to news that Makai and Gustav waited to meet | `VK07:3:123` and 3 more | 3 | Text | Verified |
-| 0x212F bit 4 | The hero was stopped on the way out and reminded of home | `VK29:0:56` and 2 more | 11 | Text | Verified |
+| 0x212F bit 4 | The hero was stopped on the way out and reminded of home | `VK29:0:56` and 2 more | 17 | Text | Verified |
 | 0x212F bit 5 | The birth of the hero's new country was announced | `VK25:0:4` | 0 | Text | Verified |
 | 0x2135 bit 0 | Someone congratulated the leader on the great results | `VK10:0:27` | 3 | Text | Verified |
 | 0x2135 bit 1 | Someone replied that success came from being with the listener | `VK10:0:28` and 1 more | 4 | Text | Verified |
@@ -585,7 +585,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x213D bit 6 | Someone tried to cheer up the listener after a hopeless fight | `VK13:0:41` and 1 more | 12 | Text | Verified |
 | 0x213D bit 7 | Tai Ho was greeted and the party set out toward Two River by boat | `VK10:0:16` | 4 | Text | Verified, helped |
 | 0x213E bit 0 | An automatic scene ran on screen 3 | `VK07:3:108` and 2 more | 6 | Script | Verified |
-| 0x2140 bit 6 | Greenhill's fall was announced and students were to be chosen to infiltrate | `VK10:0:51` and 1 more | 201 | Text | Verified, helped |
+| 0x2140 bit 6 | Greenhill's fall was announced and students were to be chosen to infiltrate | `VK10:0:51` and 1 more | 206 | Text | Verified, helped |
 | 0x2141 bit 0 | An automatic change ran on screen 1 | `VK06:1:0` | 6 | Script | Verified |
 | 0x2141 bit 1 | An automatic change ran on screen 1 | `VK06:1:1` | 11 | Script | Verified |
 | 0x2141 bit 2 | An automatic change ran on screen 1 | `VK06:1:2` | 11 | Script | Verified |
@@ -662,8 +662,8 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2144 bit 4 | A fisherman offered to join if the hero won 5,000 potch at dice | `VD16:0:43` and 1 more | 2 | Text | Verified, helped |
 | 0x2144 bit 6 | A shy dancer offered to join if the hero could keep up with a dance | `VD01:1:68` | 2 | Text | Verified, helped |
 | 0x2144 bit 7 | A sharpener asked to join after seeing the Star Dragon Sword | `VD01:1:64` | 2 | Text | Verified, helped |
-| 0x2145 bit 0 | The hero was taken to see a Highland ship that had just arrived | `VD01:0:32` | 8 | Text | Verified |
-| 0x2145 bit 1 | People hailed Lord hero about a messenger and rumors of the war ending | `VD16:0:38` | 3 | Text | Verified |
+| 0x2145 bit 0 | The hero was taken to see a Highland ship that had just arrived | `VD01:0:32` | 9 | Text | Verified |
+| 0x2145 bit 1 | People hailed Lord hero about a messenger and rumors of the war ending | `VD16:0:38` | 4 | Text | Verified |
 | 0x2145 bit 6 | An automatic scene ran on screen 0 | `VD01:0:34` | 1 | Script | Verified, helped |
 | 0x2145 bit 7 | An automatic scene ran on screen 0 | `VD01:0:33` | 1 | Script | Verified, helped |
 | 0x21BB bit 6 | Someone handed over a recipe | `VD01:1:43` | 2 | Text | Verified |
@@ -852,8 +852,8 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x214C bit 4 | Jowy Atreides was questioned after coming to rescue the hero and was jailed | `VB11:1:36` | 9 | Text | Verified |
 | 0x214C bit 5 | The prisoners escaped using a bent spoon, flint, oily rag and rope | `VB11:2:90` | 8 | Text | Verified |
 | 0x214C bit 6 | Someone used a rag and flint to get past a locked door | `VB11:0:45` | 35 | Text | Verified |
-| 0x214C bit 7 | The party climbed down by rope and fled despite worries about Kyaro | `VB15:0:8` | 123 | Text | Verified |
-| 0x214F bit 1 | The party returned to the mercenary fort and was told to rest or find recruits | `VB02:0:21` and 1 more | 33 | Text | Verified |
+| 0x214C bit 7 | The party climbed down by rope and fled despite worries about Kyaro | `VB15:0:8` | 125 | Text | Verified |
+| 0x214F bit 1 | The party returned to the mercenary fort and was told to rest or find recruits | `VB02:0:21` and 1 more | 34 | Text | Verified |
 | 0x214F bit 7 | Apple, Mathiu's student, was introduced and the boys were sent to rest | `VB14:1:28` | 6 | Text | Verified, helped |
 | 0x2150 bit 0 | Jowy or someone confided torn loyalties while Pilika had cried herself to sleep | `VB14:2:17` | 8 | Text | Verified |
 | 0x2150 bit 1 | Someone told the two downcast boys that Viktor was calling them | `VB14:2:18` and 2 more | 11 | Text | Verified |
@@ -878,7 +878,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2153 bit 3 | Luca's cruelty at the burning fort was answered by a vow to win | `VB19:1:27` | 24 | Text | Verified |
 | 0x2153 bit 5 | The party reached a spot on screen 0 | `VB19:0:16` | 2 | Script | Verified |
 | 0x2153 bit 7 | The party reached a spot on screen 0 | `VB19:0:14` | 3 | Script | Verified |
-| 0x2154 bit 0 | Pilika lost her voice and the party hurried on toward Muse City | `VB15:1:1` and 1 more | 179 | Text | Verified |
+| 0x2154 bit 0 | Pilika lost her voice and the party hurried on toward Muse City | `VB15:1:1` and 1 more | 186 | Text | Verified |
 | 0x2154 bit 6 | Someone urged the troops to hold out for Lord hero and the army | `VB10:0:17` | 8 | Text | Verified |
 | 0x2154 bit 7 | The party reached a spot on screen 0 | `VB02:0:66` | 5 | Script | Verified |
 | 0x2159 bit 0 | An automatic scene ran on screen 0 | `VB19:0:13` | 3 | Script | Verified, helped |
@@ -950,8 +950,8 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20B7 bit 4 | Someone shouted at the hero to run and save Pilika | `VC02:1:6` | 11 | Text | Verified |
 | 0x20B7 bit 5 | Someone reported Viktor and Flik gathering forces to rendezvous in South Window | `VC02:2:17` | 13 | Text | Verified |
 | 0x20B7 bit 6 | The party fled with crying Pilika, leaving Jowy behind | `VC02:0:2` | 10 | Text | Verified |
-| 0x20BA bit 5 | Someone gloating over sacrificed souls probed another's darkness and illegitimate birth | `VC11:0:18` | 6 | Text | Verified |
-| 0x20BA bit 6 | Someone was startled by something in Muse | `VC15:0:2` | 5 | Text | Verified |
+| 0x20BA bit 5 | Someone gloating over sacrificed souls probed another's darkness and illegitimate birth | `VC11:0:18` | 7 | Text | Verified |
+| 0x20BA bit 6 | Someone was startled by something in Muse | `VC15:0:2` | 9 | Text | Verified |
 | 0x20BA bit 7 | Someone remarked that a long-visited place showed no signs of life | `VC01:1:58` and 1 more | 6 | Text | Verified |
 | 0x20BB bit 0 | A frightened plea for help was met with a scornful reply | `VC16:1:5` | 7 | Text | Verified |
 | 0x20BB bit 1 | A dying victim told of a silver monster devouring a family | `VC16:2:3` | 10 | Text | Verified |
@@ -960,7 +960,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20BF bit 2 | Someone explained the Beast Rune of the Blight Clan and urged the hero away | `VC25:0:4` | 25 | Text | Verified |
 | 0x20BF bit 7 | Someone explained the Beast Rune of the Blight Clan and urged the hero away | `VC25:0:4` | 3 | Text | Verified |
 | 0x20C0 bit 1 | Someone opened a gate so the hero could escape pursuit | `VC24:2:14` | 16 | Text | Verified |
-| 0x20C0 bit 7 | Viktor brought Pilika so the party could get away, on Shu's advice | `VC24:0:12` | 38 | Text | Verified |
+| 0x20C0 bit 7 | Viktor brought Pilika so the party could get away, on Shu's advice | `VC24:0:12` | 44 | Text | Verified |
 | 0x20C1 bit 5 | Someone told how King Agares proposed a champions' duel over Kyaro | `VC10:0:17` | 11 | Text | Verified |
 | 0x20C1 bit 6 | Someone told how Genkaku refused to raise his sword and Han won | `VC11:0:30` | 11 | Text | Verified |
 | 0x20C1 bit 7 | The story of Genkaku's exile as a traitor by Lord Darell was told | `VC16:0:10` | 7 | Text | Verified |
@@ -979,9 +979,9 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20E4 bit 2 | Someone chased by a bad man asked the party to hold some things | `VC01:1:60` | 6 | Text | Verified |
 | 0x20E4 bit 3 | A man searching for a tall blonde woman asked about Moon and Star | `VC01:1:62` and 1 more | 8 | Text | Verified |
 | 0x2107 bit 0 | Clive confronted Elza for the Howling Voice Guild; the party got Sound Set ~1 | `VC01:1:66` | 14 | Text | Verified, helped |
-| 0x2139 bit 5 | Viktor brought Pilika so the party could get away, on Shu's advice | `VC24:0:12` and 8 more | 40 | Text | Verified |
+| 0x2139 bit 5 | Viktor brought Pilika so the party could get away, on Shu's advice | `VC24:0:12` and 8 more | 42 | Text | Verified |
 | 0x2148 bit 1 | Someone left out of Story Mode introduced a mountain road mode with magic | `VB21:0:1` | 4 | Text | Verified |
-| 0x214F bit 4 | A wooden amulet left for an unpaid bill was bargained for | `VC21:0:75` and 3 more | 22 | Text | Verified |
+| 0x214F bit 4 | A wooden amulet left for an unpaid bill was bargained for | `VC21:0:75` and 3 more | 28 | Text | Verified |
 | 0x2168 bit 6 | A soldier reporting a night attack found Lady Anabelle harmed | `VC28:0:39` | 8 | Text | Verified |
 
 ## Muse-Greenhill Checkpoint
@@ -1000,10 +1000,10 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20B3 bit 2 | The border guard admitted Chamberlain Jess's envoys and offered to lead them | `VC07:0:21` and 2 more | 10 | Text | Verified |
 | 0x20B3 bit 3 | Someone decided to accompany the party through the woods to the enemy camp | `VC07:0:27` and 2 more | 16 | Text | Verified |
 | 0x20B3 bit 5 | Someone worried about Jowy and said they would wait for him in Muse | `VC07:0:33` | 59 | Text | Verified |
-| 0x20C1 bit 0 | The party rested at the checkpoint before riding on to L'Renouille | `VC22:0:4` and 1 more | 12 | Text | Verified |
-| 0x20C1 bit 1 | The party was asked whether to leave for L'Renouille | `VC22:0:6` | 2 | Text | Verified, helped |
+| 0x20C1 bit 0 | The party rested at the checkpoint before riding on to L'Renouille | `VC22:0:4` and 1 more | 14 | Text | Verified |
+| 0x20C1 bit 1 | The party was asked whether to leave for L'Renouille | `VC22:0:6` | 4 | Text | Verified, helped |
 | 0x20C1 bit 2 | The party was asked whether to leave for L'Renouille | `VC22:0:6` | 3 | Text | Verified, helped |
-| 0x20DC bit 2 | The party was asked whether to leave for L'Renouille | `VC22:0:6` | 0 | Text | Verified, helped |
+| 0x20DC bit 2 | The party was asked whether to leave for L'Renouille | `VC22:0:6` and 1 more | 0 | Text | Verified, helped |
 | 0x210B bit 7 | The party was asked whether to leave for L'Renouille | `VC22:0:6` | 39 | Text | Verified, helped |
 | 0x21B2 bit 6 | The party found: Belt of Strength | `VC07:2:4` | 2 | Object | Verified |
 | 0x21B2 bit 7 | The party found: Circuret | `VC07:5:2` | 2 | Object | Verified |
@@ -1014,7 +1014,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | --- | --- | --- | --- | --- | --- |
 | 0x20BA bit 2 | Someone asked to accompany the hero across the border to Muse | `VI11:0:16` | 10 | Text | Verified |
 | 0x20BA bit 3 | Border guards recognized Miklotov and let his secret mission pass | `VI11:0:18` | 2 | Text | Verified |
-| 0x20BA bit 4 | Someone thought of Camus and urged the hero onward | `VI11:0:19` | 90 | Text | Verified |
+| 0x20BA bit 4 | Someone thought of Camus and urged the hero onward | `VI11:0:19` | 95 | Text | Verified |
 | 0x20BB bit 2 | Miklotov was welcomed back and told that Gorudo had closed the border | `VI11:0:20` | 11 | Text | Verified |
 
 ## North Sparrow Pass
@@ -1023,11 +1023,11 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | --- | --- | --- | --- | --- | --- |
 | 0x20F8 bit 6 | Viktor arrived and smoothed things over with the checkpoint captain | `VB17:0:17` | 1 | Text | Verified, helped |
 | 0x214D bit 3 | Rina persuaded the border guard to let the party toward Highland | `VB08:0:14` | 12 | Text | Verified, helped |
-| 0x214D bit 5 | Someone thanked Rina's group mates for help after a scary moment | `VB17:4:8` and 2 more | 62 | Text | Verified |
+| 0x214D bit 5 | Someone thanked Rina's group mates for help after a scary moment | `VB17:4:8` and 2 more | 64 | Text | Verified |
 | 0x214D bit 6 | Someone noted Kyaro lay just north, where the group would part | `VB17:7:6` and 1 more | 2 | Text | Verified |
 | 0x214E bit 0 | Someone lured the guard captain aside to get past, and an attack followed | `VB17:0:11` and 1 more | 9 | Text | Verified, helped |
 | 0x2150 bit 6 | The party met Tsai, who denied any grand title and refused visitors | `VB09:1:2` | 8 | Text | Verified |
-| 0x2150 bit 7 | The party answered a hired fighter about payment for his help in the war | `VB09:1:4` and 1 more | 19 | Text | Verified |
+| 0x2150 bit 7 | The party answered a hired fighter about payment for his help in the war | `VB09:1:4` and 1 more | 22 | Text | Verified |
 | 0x2179 bit 5 | Someone returned home after a long absence and looked for some tools | `VB09:0:4` | 7 | Text | Verified |
 | 0x2179 bit 6 | Tomo visited her father Tsai, who apologized for losing face before Lord hero | `VB09:1:8` | 7 | Text | Verified, helped |
 | 0x21C2 bit 0 | The party found: Escape Talisman | `VB08:2:3` and 1 more | 6 | Object | Verified |
@@ -1061,7 +1061,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x20B9 bit 0 | Miklotov, Captain of the Blue Knights, came to greet the hero | `VE04:4:20` | 97 | Text | Verified |
-| 0x20DC bit 3 | Miklotov, Captain of the Blue Knights, came to greet the hero | `VE04:4:20` | 0 | Text | Verified |
+| 0x20DC bit 3 | Miklotov, Captain of the Blue Knights, came to greet the hero | `VE04:4:20` and 1 more | 0 | Text | Verified |
 | 0x2165 bit 6 | Someone accepted an explanation and let the hero's group pass | `VE04:0:8` | 6 | Text | Verified, helped |
 | 0x2165 bit 7 | The party entered the forest bordering the Matilda Knightdom | `VE04:0:5` | 6 | Text | Verified |
 | 0x2175 bit 0 | Miklotov and Camus, former Knight captains, joined the army after a battle | `VE04:4:22` | 11 | Text | Verified |
@@ -1176,14 +1176,14 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20BC bit 1 | The party escaped from Muse and expected Matilda to become allies | `VI01:0:21` | 1 | Text | Verified |
 | 0x20BC bit 6 | The party hurried onward through suspicious quiet during an escape | `VI08:1:29` | 2 | Text | Verified, helped |
 | 0x20BC bit 7 | News came that General Kiba and Silverburg were mortally wounded | `VI14:0:9` | 50 | Text | Verified |
-| 0x20BD bit 0 | A night operation was launched, and a message about General Kiba arrived | `VI14:0:1` | 55 | Text | Verified |
+| 0x20BD bit 0 | A night operation was launched, and a message about General Kiba arrived | `VI14:0:1` | 56 | Text | Verified |
 | 0x20BD bit 1 | Jowy barred the way to the hero and Nanami, and an attack followed | `VI10:0:1` | 35 | Text | Verified |
 | 0x20BD bit 2 | A wounded Nanami pleaded with Jowy and the hero to stop fighting | `VI10:0:17` | 2 | Text | Verified |
 | 0x20BD bit 3 | A wounded Nanami pleaded with Jowy and the hero to stop fighting | `VI10:0:17` | 2 | Text | Verified |
 | 0x20BD bit 4 | Nanami was rushed to the castle after the Highland Army retreated | `VI10:0:19` | 2 | Text | Verified |
 | 0x20BD bit 5 | Someone offered to lure away the enemy front line | `VI01:0:25` | 2 | Text | Verified |
 | 0x20BD bit 6 | Jowy barred the way to the hero and Nanami, and an attack followed | `VI10:0:1` | 7 | Text | Verified |
-| 0x20BD bit 7 | Nanami was rushed to the castle after the Highland Army retreated | `VI10:0:19` | 605 | Text | Verified |
+| 0x20BD bit 7 | Nanami was rushed to the castle after the Highland Army retreated | `VI10:0:19` | 614 | Text | Verified |
 | 0x20CC bit 7 | The party found: Violence | `VI02:1:57` | 2 | Object | Verified |
 | 0x20CD bit 2 | The party found: Thunder | `VI08:1:27` | 2 | Object | Verified |
 | 0x20CD bit 3 | The party found: Recipe #37 | `VI08:1:26` | 1 | Object | Verified |
@@ -1230,7 +1230,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x214D bit 1 | Rina, Eilie and Bolgan, travelling performers, asked the hero and Jowy to travel along | `VB05:0:19` | 164 | Text | Verified |
+| 0x214D bit 1 | Rina, Eilie and Bolgan, travelling performers, asked the hero and Jowy to travel along | `VB05:0:19` | 166 | Text | Verified |
 | 0x214D bit 2 | Rina, Eilie and Bolgan, travelling performers, asked the hero and Jowy to travel along | `VB05:0:19` and 6 more | 34 | Text | Verified, helped |
 | 0x214E bit 1 | A starving man begged for food and thanked the giver | `VB05:0:89` | 4 | Text | Verified |
 | 0x214E bit 2 | Rikimaru ate a meal he could not pay and was made to work | `VB05:1:77` | 10 | Text | Verified, helped |
@@ -1332,7 +1332,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x20A9 bit 0 | The hero and a friend chatted about home and Nanami before going to sleep | `VA01:1:10` and 26 more | 109 | Text | Verified |
+| 0x20A9 bit 0 | The hero and a friend chatted about home and Nanami before going to sleep | `VA01:1:10` and 26 more | 110 | Text | Verified |
 | 0x20AA bit 4 | Someone warned the hero that enemies might be waiting in the only woods | `VA01:3:11` and 1 more | 5 | Text | Verified |
 | 0x20AA bit 5 | The party reached a spot on screen 3 | `VA01:3:3` and 1 more | 8 | Script | Verified |
 | 0x20AA bit 6 | An automatic scene ran on screen 0 | `VA01:0:10` | 1 | Script | Verified |
@@ -1388,7 +1388,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2172 bit 6 | The party prepared to burst through a door where Neclord might be | `VG09:0:29` | 2 | Text | Verified |
 | 0x2172 bit 7 | The party prepared to burst through a door where Neclord might be | `VG09:0:29` and 1 more | 9 | Text | Verified |
 | 0x2173 bit 0 | A captured Lo Wen was rescued and Neclord was confronted over a stolen rune | `VG09:1:11` and 1 more | 14 | Text | Verified, helped |
-| 0x2173 bit 1 | Neclord was trapped, surrendered the Rune and was destroyed | `VG09:1:12` | 230 | Text | Verified |
+| 0x2173 bit 1 | Neclord was trapped, surrendered the Rune and was destroyed | `VG09:1:12` | 234 | Text | Verified |
 | 0x2174 bit 1 | The party reached a spot on screen 0 | `VG01:0:84` | 2 | Script | Verified |
 | 0x2174 bit 2 | The party reached a spot on screen 0 | `VG01:0:85` | 2 | Script | Verified |
 | 0x2174 bit 3 | The party reached a spot on screen 0 | `VG01:0:86` | 2 | Script | Verified |
@@ -1397,7 +1397,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2174 bit 6 | The party reached a spot on screen 0 | `VG01:0:97` | 3 | Script | Verified |
 | 0x217C bit 6 | Alberto, a refugee from Muse, agreed to go to the castle | `VG08:0:25` and 4 more | 5 | Text | Verified |
 | 0x217C bit 7 | Alberto, a refugee from Muse, agreed to go to the castle | `VG08:0:25` and 3 more | 5 | Text | Verified |
-| 0x217D bit 0 | Alberto, a refugee from Muse, agreed to go to the castle | `VG08:0:25` and 2 more | 5 | Text | Verified, helped |
+| 0x217D bit 0 | Alberto, a refugee from Muse, agreed to go to the castle | `VG08:0:25` and 2 more | 9 | Text | Verified, helped |
 | 0x217E bit 2 | Raura, a friend of Jeane, asked the way to the castle | `VG01:0:103` and 5 more | 24 | Text | Verified, helped |
 | 0x217E bit 3 | Raura, a friend of Jeane, asked the way to the castle | `VG01:0:103` and 3 more | 24 | Text | Verified, helped |
 | 0x217E bit 4 | Raura, a friend of Jeane, asked the way to the castle | `VG01:0:103` and 5 more | 4 | Text | Verified, helped |
@@ -1440,7 +1440,7 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x2149 bit 4 | Jowy reunited with the couple who nursed him, then left to buy a present | `VB03:1:28` | 0 | Text | Verified |
-| 0x214F bit 2 | Pilika greeted the returning uncles in Toto and invited them to her house | `VB03:0:25` | 69 | Text | Verified |
+| 0x214F bit 2 | Pilika greeted the returning uncles in Toto and invited them to her house | `VB03:0:25` | 70 | Text | Verified |
 | 0x214F bit 3 | Jowy reunited with the couple who nursed him, then left to buy a present | `VB03:1:28` | 21 | Text | Verified |
 | 0x214F bit 5 | The party found crying Pilika, and Apple urged leaving because of Luca Blight | `VB04:0:17` | 23 | Text | Verified |
 | 0x2153 bit 4 | Someone resolved to go back and fight Luca alongside the hero | `VB04:0:25` | 1 | Text | Verified |
@@ -1455,13 +1455,13 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x2179 bit 1 | A swordsman who failed to protect the village agreed to join | `VB04:0:38` and 4 more | 8 | Text | Verified, helped |
 | 0x217A bit 0 | A mapmaker horrified by the destruction joined and handed the hero an item | `VB04:0:33` | 5 | Text | Verified, helped |
 | 0x217A bit 1 | A mapmaker horrified by the destruction joined and handed the hero an item | `VB04:0:33` and 1 more | 5 | Text | Verified |
-| 0x218F bit 2 | A mapmaker horrified by the destruction joined and handed the hero an item | `VB04:0:33` and 1 more | 0 | Text | Verified |
+| 0x218F bit 2 | A mapmaker horrified by the destruction joined and handed the hero an item | `VB04:0:33` and 1 more | 20 | Text | Verified |
 
 ## Twin Head Pass
 
 | Flag | What it records | Event | Tests | Basis | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0x20DE bit 4 | The party reached a spot on screen 1 | `VG16:1:3` | 0 | Script | Verified |
+| 0x20DE bit 4 | The party reached a spot on screen 1 | `VG16:1:3` and 1 more | 0 | Script | Verified |
 | 0x2167 bit 3 | Someone pointed out the paths toward their territory and Tinto | `VG04:1:3` | 3 | Text | Verified |
 | 0x2167 bit 4 | Gijimu reported a sudden defeat and sent Koyu to guide the hero to Tinto | `VG05:0:2` | 11 | Text | Verified, helped |
 | 0x216F bit 4 | An automatic scene ran on screen 1 | `VG16:1:8` | 8 | Script | Verified, helped |
@@ -1578,12 +1578,12 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x20AA bit 3 | Someone asked the hero what had happened to Jowy | `VC30:0:6` and 2 more | 10 | Text | Verified |
 | 0x20AD bit 5 | The hero, Nanami and Jowy were held as spies facing Captain Rowd | `VA07:0:4` and 2 more | 21 | Text | Verified |
 | 0x20AD bit 6 | Princess Jillia of the Blight family angrily confronted someone over treachery | `VA16:0:0` and 1 more | 24 | Text | Verified |
-| 0x20AD bit 7 | The prisoners faced execution at sunset for betraying Highland until someone intervened | `VA08:0:1` | 33 | Text | Verified, helped |
+| 0x20AD bit 7 | The prisoners faced execution at sunset for betraying Highland until someone intervened | `VA08:0:1` | 35 | Text | Verified, helped |
 | 0x20AE bit 0 | Someone fought past to save the hero and Jowy, then met them escaping | `VA06:1:31` | 49 | Text | Verified, helped |
 | 0x20B3 bit 4 | The hero and Jowy changed into uniforms to go on alone | `VC30:0:1` and 1 more | 60 | Text | Verified |
 | 0x20B4 bit 4 | The hero was urged to rest at Leona's while Jowy remained missing | `VC20:0:2` | 16 | Text | Verified |
 | 0x20B4 bit 6 | The hero was urged to rest at Leona's while Jowy remained missing | `VC20:0:2` and 1 more | 8 | Text | Verified |
-| 0x20B7 bit 7 | The hero woke and was told to wash before leaving for Coronet | `VC29:0:1` | 419 | Text | Verified |
+| 0x20B7 bit 7 | The hero woke and was told to wash before leaving for Coronet | `VC29:0:1` | 422 | Text | Verified |
 | 0x20B8 bit 4 | Passage to South Window was refused by a gambler reluctant to sail | `VC23:0:3` | 0 | Text | Verified |
 | 0x20B8 bit 5 | Passage to South Window was refused by a gambler reluctant to sail | `VC23:0:3` | 0 | Text | Verified |
 | 0x20B8 bit 6 | Passage to South Window was refused by a gambler reluctant to sail | `VC23:0:3` | 1 | Text | Verified, helped |
@@ -1649,69 +1649,121 @@ The other 750 bits of the two lists have no use that was found. This leaves out 
 | 0x21C2 bit 4 | The party found: Gauntlet | `VB07:3:5` and 1 more | 6 | Object | Verified |
 | 0x21C2 bit 5 | The party found: Leather Cape | `VB07:3:6` and 1 more | 6 | Object | Verified |
 
+## World map
+
+The world map has its own areas, `WA` to `WK`, with scripts like those of the other areas. These flags are set there only. Most of them record that the party entered a place, and nothing tests those.
+
+| Flag | What it records | Event | Tests | Basis | Status |
+| --- | --- | --- | --- | --- | --- |
+| 0x20BE bit 2 | The party reached a spot at the edge of the world map near Kuskus | `WK:0:18` | 20 | Script | Verified |
+| 0x20DC bit 0 | The party entered Muse from the world map | `WC:0:7` | 0 | Script | Verified |
+| 0x20DC bit 1 | The party entered Coronet from the world map | `WC:0:17` | 0 | Script | Verified |
+| 0x20DC bit 4 | The party entered Forest Village from the world map | `WE:0:14` | 0 | Script | Verified |
+| 0x20DC bit 5 | The party entered Greenhill from the world map | `WE:0:15` | 0 | Script | Verified |
+| 0x20DC bit 6 | The party entered Highway Village from the world map | `WI:0:6` and 1 more | 0 | Script | Verified |
+| 0x20DC bit 7 | The party entered Sajah from the world map | `WJ:0:11` | 0 | Script | Verified |
+| 0x20DD bit 0 | The party entered Kyaro from the world map | `WA:0:8` and 3 more | 0 | Script | Verified |
+| 0x20DD bit 1 | The party entered Toto or Lakewest from the world map | `WK:0:12` and 2 more | 0 | Script | Verified |
+| 0x20DD bit 2 | The party entered Ryube from the world map | `WB:0:25` | 0 | Script | Verified |
+| 0x20DD bit 3 | The party entered the Mercenary Fortress from the world map | `WB:0:18` | 0 | Script | Verified |
+| 0x20DD bit 4 | The party entered Radat from the world map | `WB:0:30` and 4 more | 0 | Script | Verified |
+| 0x20DD bit 5 | The party entered South Window from the world map | `WD:0:23` | 0 | Script | Verified |
+| 0x20DD bit 6 | The party entered Kuskus from the world map | `WD:0:15` and 1 more | 0 | Script | Verified |
+| 0x20DE bit 0 | The party entered Kobold Village from the world map | `WH:0:12` | 0 | Script | Verified |
+| 0x20DE bit 1 | The party entered Lakewest from the world map | `WH:0:11` | 0 | Script | Verified |
+| 0x20DE bit 2 | The party entered Two River from the world map | `WH:0:10` and 1 more | 0 | Script | Verified |
+| 0x20DE bit 3 | The party entered Drakemouth Village from the world map | `WH:0:13` | 0 | Script | Verified |
+| 0x20DE bit 5 | The party entered Tinto from the world map | `WG:0:15` and 1 more | 0 | Script | Verified |
+| 0x20DE bit 6 | The party entered Crom from the world map | `WG:0:14` | 0 | Script | Verified |
+| 0x20DE bit 7 | The party entered the Cave of the Wind from the world map | `WD:0:27` | 0 | Script | Verified |
+| 0x20DF bit 0 | The party entered Rakutei Mountain from the world map | `WI:0:9` | 0 | Script | Verified |
+| 0x20DF bit 1 | The party entered the Muse-Highland Checkpoint from the world map | `WC:0:22` | 0 | Script | Verified |
+| 0x20DF bit 2 | The party entered the Muse-Matilda Checkpoint from the world map | `WC:0:24` and 1 more | 0 | Script | Verified |
+| 0x20DF bit 3 | The party entered the Muse-Greenhill Checkpoint from the world map | `WC:0:30` and 1 more | 0 | Script | Verified |
+| 0x20DF bit 4 | The party entered the path to Matilda from the world map | `WE:0:16` and 1 more | 0 | Script | Verified |
+| 0x20DF bit 6 | The party entered Banner from the world map | `WD:0:25` | 0 | Script | Verified, helped |
+| 0x20DF bit 7 | The party entered the White Deer Inn from the world map | `WC:0:15` | 0 | Script | Verified |
+| 0x20E0 bit 2 | The party entered North Sparrow Pass from the world map | `WB:0:28` | 0 | Script | Verified |
+| 0x214E bit 7 | A timer ran out on the world map, after the scene that starts it | `WB:0:5` | 8 | Script | Verified |
+| 0x214F bit 0 | The party went on to the world map after a scene | `WB:0:31` | 74 | Script | Verified |
+| 0x217D bit 1 | A timer ran out on the world map, after the scene that starts it | `WG:0:19` | 7 | Script | Verified |
+
 ## Flags that programs set
 
-No script sets these. The programs in the table do, in the castle, in battles, and in the mini-games.
+No script sets these. The programs in the table do, in the castle, in battles, and in the mini-games ([E035](evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). *Event* is the event that starts the program.
 
-| Flag | Program | Tests | Status |
-| --- | --- | --- | --- |
-| 0x20B5 bit 7 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 11 | Read: verified |
-| 0x20B8 bit 7 | `CHIN`, `CHIN2` | 2 | Read: verified |
-| 0x20B9 bit 7 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 4 | Read: verified |
-| 0x20C2 bit 2 | `IPRG_A3` | 2 | Read: verified |
-| 0x20C2 bit 5 | `IPRG_A4` | 3 | Read: verified |
-| 0x20C2 bit 6 | `IPRG_A4` | 5 | Read: verified |
-| 0x20EA bit 5 | `IMO2` | 5 | Read: verified |
-| 0x20EC bit 7 | `VF05` | 9 | Hypothesized |
-| 0x20EE bit 1 | `ODORIKO` | 2 | Read: verified |
-| 0x20EE bit 2 | `ODORIKO` | 4 | Read: verified |
-| 0x20EE bit 3 | `ODORIKO` | 6 | Read: verified |
-| 0x20EE bit 4 | `ODORIKO` | 8 | Read: verified |
-| 0x20EE bit 5 | `ODORIKO` | 10 | Read: verified |
-| 0x20EF bit 2 | `VH10` | 5 | Read: verified |
-| 0x20F6 bit 0 | `HWINDOW` | 0 | Unknown |
-| 0x20F7 bit 0 | `HSOUND` | 0 | Unknown |
-| 0x20FD bit 0 | `IPRG_D` | 2 | Read: verified |
-| 0x20FD bit 1 | `IPRG_D` | 1 | Read: verified |
-| 0x20FE bit 3 | `SEI` | 1 | Read: verified |
-| 0x20FF bit 6 | `NIK` | 10 | Read: verified |
-| 0x2100 bit 5 | `ENDING` | 2 | Read: verified |
-| 0x2109 bit 5 | `LUC1` | 1 | Read: verified |
-| 0x2109 bit 6 | `LUC1` | 1 | Hypothesized |
-| 0x2109 bit 7 | `LUC2` | 1 | Hypothesized |
-| 0x210A bit 0 | `LUC2` | 1 | Hypothesized |
-| 0x2120 bit 5 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 21 | Read: verified |
-| 0x2121 bit 5 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 3 | Read: verified |
-| 0x213B bit 1 | `VD06` | 3 | Hypothesized |
-| 0x213D bit 4 | `SHUGO` | 53 | Read: verified |
-| 0x213E bit 1 | `VD06` | 1 | Hypothesized |
-| 0x213F bit 0 | `G1LOAD` | 2 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
-| 0x213F bit 1 | `G1LOAD` | 28 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
-| 0x213F bit 2 | `G1LOAD` | 79 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
-| 0x213F bit 3 | `G1LOAD` | 11 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
-| 0x213F bit 4 | `G1LOAD` | 0 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
-| 0x2144 bit 2 | `VD01` | 3 | Read: verified |
-| 0x2144 bit 5 | `CHIN`, `CHIN2` | 0 | Unknown |
-| 0x2146 bit 2 | `IPRG_D2` | 0 | Unknown |
-| 0x2147 bit 4 | `ODORIKO` | 0 | Unknown |
-| 0x214D bit 4 | `KI1` | 8 | Read: verified |
-| 0x2152 bit 6 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 6 | Read: verified |
-| 0x2153 bit 1 | `WAR_01`, `WAR_02`, `WAR_03` and 13 more | 21 | Read: verified |
-| 0x2184 bit 5 | `CHIN`, `CHIN2` | 2 | Read: verified |
-| 0x2184 bit 6 | `CHIN`, `CHIN2` | 3 | Read: verified |
-| 0x218E bit 6 | `ENDING` | 9 | Read: verified |
+An army battle's program sets the flag of the battle that runs, and each program holds the code for all of them. The first duel of `VA24` sets 0x20C2 bit 3 instead of bit 2 when it is lost after three rounds or more, and the hero only defended.
+
+| Flag | What it records | Program | Event | Tests | Status |
+| --- | --- | --- | --- | --- | --- |
+| 0x20B5 bit 7 | The outcome of army battle 3 | `WAR_01` to `WAR_16` | `VC21:0:126` | 11 | Verified, helped |
+| 0x20B8 bit 7 | The hero won enough at dice | `CHIN`, `CHIN2` | `VC23:0:3` | 2 | Verified, helped |
+| 0x20B9 bit 7 | The outcome of army battle 5 | `WAR_01` to `WAR_16` | `VI05:0:22` | 4 | Read: verified |
+| 0x20C2 bit 2 | The first duel at the pass was lost | `IPRG_A3` | `VA24:0:4` | 2 | Verified, helped |
+| 0x20C2 bit 3 | The first duel at the pass was lost, and the hero only defended | `IPRG_A3` | `VA24:0:4` | 2 | Read: verified |
+| 0x20C2 bit 5 | The second duel at the pass was won | `IPRG_A4` | `VA24:0:15` | 3 | Verified |
+| 0x20C2 bit 6 | The second duel at the pass was lost | `IPRG_A4` | `VA24:0:15` | 5 | Verified, helped |
+| 0x20EA bit 5 | The program ran to its end | `IMO2` | `VF07:2:5` | 5 | Verified, helped |
+| 0x20EC bit 7 | The party passed the check that the area makes when it is entered | `VF05` | `VF05:0:46` | 9 | Verified |
+| 0x20EE bit 1 | Dance 1 was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 2 | Read: verified |
+| 0x20EE bit 2 | Dance 2 was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 4 | Read: verified |
+| 0x20EE bit 3 | Dance 3 was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 6 | Read: verified |
+| 0x20EE bit 4 | Dance 4 was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 8 | Read: verified |
+| 0x20EE bit 5 | Dance 5 was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 10 | Read: verified |
+| 0x20EF bit 2 | The party passed the check that the area makes when it is entered | `VH10` | `VH10:5:12` | 5 | Verified |
+| 0x20F6 bit 0 | The castle has window set 1, from the bag | `HWINDOW` | `VK14:0:45` | 0 | Verified |
+| 0x20F6 bit 1 | The castle has window set 2, from the bag | `HWINDOW` | `VK14:0:45` | 0 | Verified |
+| 0x20F6 bit 4 | The castle has window set 5, from the bag | `HWINDOW` | `VK14:0:45` | 0 | Verified |
+| 0x20F6 bit 5 | The castle has window set 6, from the bag | `HWINDOW` | `VK14:0:45` | 0 | Verified |
+| 0x20F6 bit 6 | The castle has window set 7, from the bag | `HWINDOW` | `VK14:0:45` | 0 | Verified |
+| 0x20F7 bit 0 | The castle has sound set 1, from the bag | `HSOUND` | `VK14:0:48` | 0 | Verified |
+| 0x20F7 bit 1 | The castle has sound set 2, from the bag | `HSOUND` | `VK14:0:48` | 0 | Verified |
+| 0x20F7 bit 4 | The castle has sound set 5, from the bag | `HSOUND` | `VK14:0:48` | 0 | Verified |
+| 0x20F7 bit 5 | The castle has sound set 6, from the bag | `HSOUND` | `VK14:0:48` | 0 | Verified |
+| 0x20F7 bit 6 | The castle has sound set 7, from the bag | `HSOUND` | `VK14:0:48` | 0 | Verified |
+| 0x20FD bit 0 | The duel in Radat was won | `IPRG_D` | `VD02:0:31` | 2 | Verified, helped |
+| 0x20FD bit 1 | The duel in Radat was lost | `IPRG_D` | `VD02:0:38` | 1 | Read: verified |
+| 0x20FE bit 3 | The battle in the cave was lost | `SEI` | `VD06:18:1` | 1 | Verified |
+| 0x20FE bit 4 | The battle in the cave was won | `SEI` | `VD06:18:1` | 1 | Verified, helped |
+| 0x20FF bit 6 | The program ran to its end | `NIK` | `VD14:0:0` | 10 | Verified |
+| 0x2100 bit 5 | The ending ran | `ENDING` | `VC20:0:9` | 2 | Read: verified |
+| 0x2109 bit 5 | The first big battle was lost | `LUC1` | `VD07:0:4` | 1 | Verified, helped |
+| 0x2109 bit 6 | The first big battle was won | `LUC1` | `VD07:0:4` | 1 | Verified, helped |
+| 0x2109 bit 7 | The second big battle ended, except as in the next row | `LUC2` | `VD07:0:17` | 1 | Verified, helped |
+| 0x210A bit 0 | The second big battle ended with the enemy beaten from a third of its HP or more | `LUC2` | `VD07:0:17` | 1 | Verified, helped |
+| 0x2120 bit 5 | The outcome of army battle 8 | `WAR_01` to `WAR_16` | `VK10:0:225` | 21 | Verified, helped |
+| 0x2121 bit 5 | The outcome of army battle 9 | `WAR_01` to `WAR_16` | `VK10:0:258` | 3 | Read: verified |
+| 0x212A bit 5 | At least 108 characters had been recruited | `VK26` | `VK26:0:13` | 9 | Verified |
+| 0x213B bit 1 | The puzzle on screens 10 and 11 of the cave is under way | `VD06` | `VD06:10:25` | 3 | Verified |
+| 0x213D bit 4 | The program ran to its end | `SHUGO` | `VK29:0:63` | 53 | Verified |
+| 0x213E bit 1 | The puzzle on screen 11 of the cave was solved | `VD06` | `VD06:11:2` | 1 | Hypothesized |
+| 0x213F bit 0 | A fact from the imported save | `G1LOAD` | None | 2 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
+| 0x213F bit 1 | A fact from the imported save | `G1LOAD` | None | 28 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
+| 0x213F bit 2 | A fact from the imported save | `G1LOAD` | None | 79 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
+| 0x213F bit 3 | A fact from the imported save | `G1LOAD` | None | 11 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
+| 0x213F bit 4 | A fact from the imported save | `G1LOAD` | None | 0 | Verified ([E021](evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)) |
+| 0x2140 bit 7 | The party came back to the world map while 0x218F bit 2 was set | The main program | None | 10 | Hypothesized |
+| 0x2144 bit 2 | The party passed the check that the area makes when it is entered | `VD01` | `VD01:0:26` | 3 | Verified |
+| 0x2144 bit 5 | The hero won enough at dice, in the third version of the game | `CHIN`, `CHIN2` | `VD16:0:42` | 0 | Unknown |
+| 0x2146 bit 2 | The program ran to its end | `IPRG_D2` | `VD02:0:52` | 0 | Verified, helped |
+| 0x2147 bit 4 | A dance was danced without a mistake, and well in time | `ODORIKO` | `VK09:0:21` | 0 | Unknown |
+| 0x214D bit 4 | The danger on the pass was over | `KI1` | `VB08:4:7` | 8 | Verified |
+| 0x2152 bit 6 | The outcome of army battle 1 | `WAR_01` to `WAR_16` | `VB02:0:46` | 6 | Verified, helped |
+| 0x2153 bit 1 | The outcome of army battle 2 | `WAR_01` to `WAR_16` | `VB02:0:59` | 21 | Verified, helped |
+| 0x2180 bit 3 | The battle was won | `EB_VE02` | `VE02:0:14` | 18 | Verified, helped |
+| 0x2184 bit 5 | The hero won at least 5,000 potch at dice | `CHIN`, `CHIN2` | `VH02:1:42` | 2 | Verified, helped |
+| 0x2184 bit 6 | The hero opened the dice game with less than 100 potch | `CHIN`, `CHIN2` | `VH02:1:42` | 3 | Verified |
+| 0x218E bit 6 | The ending ran | `ENDING` | `VC20:0:9` | 9 | Read: verified |
 
 ## Flags that nothing was found to set
 
-The scripts test or clear these, but no script and no program found so far sets them.
+The scripts test or clear these, but nothing on the disc sets them. Two searches covered every script, those of the world map included, and the code of every program. Of the 45 flags that programs were known to set, one of the searches found 39, and it found none of these ([E035](evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). So a flag here can only be on in a save that something else edited, and the events that need it never run.
 
 | Flag | Use | Tests | Status |
 | --- | --- | --- | --- |
 | 0x20AC bit 6 | `VA04:0:10` runs only when it's clear | 18 | Verified |
 | 0x20AC bit 7 | `VA02:0:8` runs only when it's set | 3 | Verified |
 | 0x20BB bit 5 | `VI01:0:23` runs only when it's clear | 2 | Verified |
-| 0x20BE bit 2 | `VC19:0:2` runs only when it's set | 16 | Verified |
-| 0x20C2 bit 3 | `VA24:0:17` runs only when it's set | 2 | Verified |
 | 0x20D1 bit 5 | `VA11:3:2` runs only when it's clear | 5 | Verified |
 | 0x20D6 bit 3 | `VK08:1:2` tests it | 2 | Hypothesized |
 | 0x20D6 bit 7 | `VK01:0:10` tests it | 4 | Hypothesized |
@@ -1730,21 +1782,14 @@ The scripts test or clear these, but no script and no program found so far sets 
 | 0x20F3 bit 1 | `VD20:1:0` clears it | 0 | Unknown |
 | 0x20F3 bit 5 | `VD20:1:0` clears it | 0 | Unknown |
 | 0x20F3 bit 6 | `VD20:1:0` clears it | 0 | Unknown |
-| 0x20FE bit 4 | `VD06:18:4` runs only when it's set | 1 | Verified |
 | 0x2102 bit 6 | `VD03:0:44` runs only when it's set | 2 | Verified |
 | 0x2103 bit 1 | `VJ14:0:1` runs only when it's clear | 2 | Verified |
-| 0x212A bit 5 | `VK05:0:22` runs only when it's clear | 9 | Verified |
 | 0x2139 bit 1 | `VK29:0:59` tests it | 2 | Hypothesized |
-| 0x2140 bit 7 | Program `WA`, `WB`, `WC` | 0 | Unknown |
 | 0x214C bit 2 | `VB11:0:43` runs only when it's clear | 4 | Verified |
 | 0x214C bit 3 | `VB11:0:43` runs only when it's clear | 4 | Verified |
 | 0x214D bit 0 | `VB11:0:10` tests it | 5 | Hypothesized |
 | 0x214D bit 7 | `VB08:0:7` tests it | 2 | Hypothesized |
-| 0x214E bit 7 | `VB03:0:25` runs only when it's set | 8 | Verified |
-| 0x214F bit 0 | `VB02:0:71` runs only when it's set | 73 | Verified |
 | 0x2151 bit 7 | `VB04:0:26` runs only when it's clear | 3 | Verified |
 | 0x2163 bit 7 | `VE13:0:11` runs only when it's clear | 2 | Verified |
 | 0x2164 bit 3 | `VE08:3:9` runs only when it's clear | 2 | Verified |
-| 0x217D bit 1 | `VG08:0:27` runs only when it's set | 4 | Verified |
-| 0x2180 bit 3 | `VE02:0:17` runs only when it's clear | 18 | Verified |
 | 0x218A bit 1 | `VJ08:0:3` clears it | 0 | Unknown |

@@ -313,7 +313,7 @@ A character appears in the list for the party when 0x04 is set and both 0x10 and
 
 In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in the party too, has 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). The guide lists 00, 01, 06, 07, 94, and 95.
 
-The game's scripts number the event flags by byte and mask. Byte N is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). A second list, `chest_flags`, starts at 0x21B1, and most of it is for opened chests ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events)). [Event flags](event-flags.md) says what each of the 1,506 flags records, which event sets it, and its status.
+The game's scripts number the event flags by byte and mask. Byte N is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). A second list, `chest_flags`, starts at 0x21B1, and most of it is for opened chests ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events)). [Event flags](event-flags.md) says what each of the 1,542 flags records, which event sets it, and its status.
 
 ## Changes
 

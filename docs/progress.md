@@ -6,7 +6,7 @@ The [README](../README.md#status) says in a few words how close each game is to 
 | --- | --- | --- |
 | [Harvest Moon: Back to Nature](../games/harvest-moon-back-to-nature/save-layout.md) | 99.4% | 15 |
 | [Suikoden](../games/suikoden/save-layout.md) | 100% | 0 |
-| [Suikoden II](../games/suikoden-ii/save-layout.md) | 100% | 33 |
+| [Suikoden II](../games/suikoden-ii/save-layout.md) | 100% | 24 |
 
 - **Bytes verified** is the share of the save's bytes whose field is [verified](../README.md#how-fields-are-verified). It counts whole bytes, so 100% doesn't mean that the game is finished: a verified byte can hold eight flags, some of them still open.
 - **Entries still open** counts the flags, values, and other table entries of the game's pages that are still hypothesized or unknown, in full or in part.

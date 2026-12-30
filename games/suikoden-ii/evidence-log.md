@@ -15,6 +15,50 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E035: Find what sets the rest of the event flags, and run the programs
+
+- **Date:** 2026-12-30
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), the 41 flags that nothing was found to set, the 40 flags that programs set and no run had, and the three flags that E034 left. For the battles of `VD07`, the card of E028 too, which starts their scenes.
+- **Change:**
+  - The world map's files, `WA` to `WK`, were read as area files. They have the same format, and `suikoden-ii-events` now reads them, except `WF`, which has another format and which nothing loads. The commands that load an area were read from the table at 0x800ECBB0, and listed for every area, world map, and program.
+  - Every file of the disc was searched for code that writes a flag byte, in two independent ways, with the flags whose program was known as the control.
+  - Each event that starts a program ran from an edited save. Writes to RAM ended the battles, the duels, and the army battles, and set the winnings of the dice games.
+- **Bytes changed:** results:
+
+  | Flags | What sets them | What the run needed |
+  | --- | --- | --- |
+  | 28 new flags at 0x20DC to 0x20E0, and 0x20BE bit 2, 0x214E bit 7, 0x214F bit 0, and 0x217D bit 1 | The scripts of the world map, most when the party enters a place | Nothing. Only 0x20DF bit 6 (`WD:0:25`) was started by hand. |
+  | 0x2180 bit 3 | `EB_VE02`, when its battle is won | Someone put on the screen |
+  | 0x212A bit 5 | A routine that `VK26:0:13` calls | At least 108 characters recruited |
+  | 0x20FE bit 4 | `SEI`, when its battle is won. Losing it sets bit 3. | The enemy's HP lowered |
+  | 0x20F6 and 0x20F7, bits 0 to 6 | `HWINDOW` and `HSOUND`, from `VK14:0:45` and `VK14:0:48`. Eight of these bits weren't on the page. | The seven sets in the bag |
+  | 0x20EC bit 7, 0x20FF bit 6, 0x213B bit 1, 0x213D bit 4, 0x2144 bit 2, 0x20EF bit 2, 0x214D bit 4 | `VF05:0:46`, `VD14:0:0`, `VD06:10:25`, `VK29:0:63`, `VD01:0:26`, `VH10:5:12`, `VB08:4:7` | A party and items, but no help |
+  | 0x20EA bit 5, 0x2146 bit 2 | `VF07:2:5`, `VD02:0:52` | Someone put on the screen |
+  | 0x20C2 bits 2, 5, and 6, and 0x20FD bit 0 | The duels of `VA24:0:4`, `VA24:0:15`, and `VD02:0:31` | The HP of a side lowered to lose, and a branch chosen in `VD02:0:31` |
+  | 0x20B5 bit 7, 0x2152 bit 6, 0x2153 bit 1, 0x2120 bit 5 | Army battles 3, 1, 2, and 8 | Their end written to RAM |
+  | 0x20B8 bit 7, 0x2184 bit 5 | The dice games of `VC23:0:3` and `VH02:1:42` | The winnings written to RAM |
+  | 0x2184 bit 6 | The same game, when the hero has less than 100 potch | Nothing |
+  | 0x2109 bits 5 to 7, 0x210A bit 0 | `LUC1` and `LUC2` | The leaders below, and the enemy's or the party's HP lowered |
+  | 0x2164 bit 4 | `VE08:3:10` | The script moved past the fade at which the game stopped |
+
+  Other results:
+  - The battles of `VD07` stopped the game in E034 because the save had no leaders for the two extra fighting groups. The first scene reads them from 0x800622DD. With leaders and members there, both battles play to the end, and all four flags of their results went on. These runs also used the interpreter. The first scene needs them before it starts.
+  - `LUC2` sets 0x210A bit 0 only when the enemy is beaten while its HP is a third of the full or more. Otherwise it sets 0x2109 bit 7.
+  - The dynamic recompiler of the emulator hides reads from bad addresses, and the console then goes blank with all registers 0. With the interpreter, the same crash shows the address of the instruction in `epc`.
+  - `IPRG_A3` sets 0x20C2 bit 3 instead of bit 2 when the duel is lost after three rounds or more in which the hero made the same choice. The scene that follows asks why the hero didn't fight, so the choice is to defend. This comes from the code and the text only.
+  - The main program sets 0x2140 bit 7 at 0x80090C34, back on the world map with 0x218F bit 2 set. The maps' scripts clear it. This comes from the code only.
+  - The control found 39 of the 45 flags whose program was known. The same search found nothing for the other 32 flags, and no other script command writes a flag than 09, 0A, 61, and 62.
+  - The world maps load 54 areas. `1F` with mode 0 or 1 loads an area, and 56, 0D, 23, and 2A name one too. Nine of the 233 areas have no loader: `VB20`, `VB21`, `VE11`, `VE12`, `VE17`, `VH17`, `VJ06`, `VJ12`, and `VK28`. This corrects E034, which counted 50, because it read neither the maps nor the other commands. `VH13` to `VH16` load only each other.
+  - `VJ18` and `VJ20` to `VJ24` are loaded only from each other. Nothing else on the disc leads there.
+  - These stayed off, and their rows keep the status that the code gives them: 0x20C2 bit 3, 0x20FD bit 1, 0x20B9 bit 7, 0x2121 bit 5, 0x20EE bits 1 to 5, 0x2147 bit 4, 0x2144 bit 5, 0x213E bit 1, 0x2100 bit 5, 0x218E bit 6, 0x2140 bit 7, 0x216E bit 3, and 0x210A bit 2. Where their runs stopped:
+    - Army battles 5 and 9 didn't end by the writes that ended the others.
+    - The scene of the dances waits at command 36 for a file that never loads. `ODORIKO` sets a flag after a dance with no missed step and a small enough error, which matches what the scene's text asks for.
+    - `VG03:0:31` gets through its battle with the interpreter, but not into the branch with the flag.
+    - `VD07:0:23` starts after the second battle, and then waits for a scene that doesn't end.
+    - `VD16:0:42` ran, but its dice game never opened. The puzzle of `VD06:11:2` ran, and its flag stayed off.
+- **Conclusion:** the scripts and programs of the table set those flags (status: verified, for those that [Event flags](event-flags.md) marks so). Nothing on the disc sets the other 32, and nothing leads to `VJ18` or `VJ20` to `VJ24` (status: verified, by two searches with controls for the flags, and by a search that found the loaders of the other areas).
+
 ## E034: Run the last scenes that scripts set flags in
 
 - **Date:** 2026-12-30
