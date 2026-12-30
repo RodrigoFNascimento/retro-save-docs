@@ -27,7 +27,7 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 
 The goal is the same as Harvest Moon's: a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
 
-- [ ] Make the last flags of [Event flags](../games/suikoden-ii/event-flags.md) go on in the game that no run has set: 0x210A bit 2 (`VD07:0:23`), 0x216E bit 3 (`VG03:0:31`), and those that [Flags that programs set](../games/suikoden-ii/event-flags.md#flags-that-programs-set) marks *Read: verified*, *Hypothesized*, or *Unknown*. [E035](../games/suikoden-ii/evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs) says where each run stopped. They need play from an earlier save, or a closer look at the scene.
+- [ ] Make the last flags of [Event flags](../games/suikoden-ii/event-flags.md) go on in the game that no run has set: 0x210A bit 2 (`VD07:0:23`), 0x216E bit 3 (`VG03:0:31`), and those that [Flags that programs set](../games/suikoden-ii/event-flags.md#flags-that-programs-set) marks *Read: verified*, *Hypothesized*, or *Unknown*. [E035](../games/suikoden-ii/evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs) says where each run stopped. They need play from an earlier save, or a closer look at the scene. On hold by decision on 2026-12-30, after several passes: the flags stay open, and the work waits for a request or a save that reaches one of these scenes.
 - [ ] Compare another release, such as SLPM-86168 or SLES-02442. This needs a disc of that release.
 
 ## Later candidates
