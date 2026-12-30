@@ -3,7 +3,8 @@
 Usage:
     run-suikoden-ii-events DISC --base CARD --log FILE [--copies N] [--first N]
                            [--states NAMES] [--limit SECONDS] [--test FLAG]
-                           EVENT...|@FILE
+                           [--party IDS] [--save OFFSET:BYTES] [--ram ADDRESS:BYTES]
+                           [--answer N] [--menu BUTTONS] EVENT...|@FILE
 
 An event is AREA:SCREEN:EVENT, such as VF05:0:12, as suikoden-ii-events prints
 it, and @FILE names a file that lists events. For each, the script takes the
@@ -42,6 +43,18 @@ flag, runs twice, the second time with only that flag changed. The line says
 GOOD when it ran the first time only, BOTH when it ran both times, and NONE when
 it didn't run.
 
+Some scenes need more than their trigger says. These options change every try:
+
+    --party 1,1C        the party, as character IDs in hex. A party of the hero
+                        alone, 1, helps when followers can't walk to the hero
+    --save 1C18:F0048003  bytes to write in the save, such as the start position,
+                        in pixels. Start off the trigger's spot when an exit
+                        shares it, or when the area must load a file first
+    --ram 800EB7E4:54A10E80  bytes to write in RAM before the area loads
+    --answer 1          answer every question with this answer, counted from 0
+    --menu DOWN,CROSS/TRIANGLE  what to press in the menus that a script opens, over
+                        and over, with a slash before the buttons of the next menu
+
 A file named stop in the log's folder stops the run after the events that are
 running. The results are for the North American release, SLUS-00958.
 """
@@ -79,6 +92,7 @@ from retrosave.suikoden_ii_events import (
     Area,
     Event,
     EventError,
+    Step,
     read_areas,
 )
 
@@ -129,6 +143,7 @@ BIT_TESTS = {
 IN_PARTY_BIT = PERSON_STATES[2]
 CASTS = (OP_CAST, OP_CAST_WITH, 0x3F)
 OP_QUESTION = 0x28  # its third byte is the number of answers
+OP_WAIT_SIGNAL = 0x36  # waits for the events that a signal started, which clear it when they end
 OP_SIGNAL = 0x24  # sets temporary flags, and with them starts other events
 CLEAR_ALL = LABEL_END  # clearing with this mask writes 0 to the byte
 WALKS = (0x04, 0x37)
@@ -150,9 +165,12 @@ TEMP_POINTER, TEMP_FLAGS = 0x8010BDE0, 0x12B0
 # who starts between two steps.
 TILE_PIXELS = 8
 FACINGS = {0: "DOWN", 1: "UP", 2: "LEFT", 3: "RIGHT"}
+# When a trigger asks for no facing, down comes last: it's the one that most exits want.
+FACING_ORDER = ("UP", "LEFT", "RIGHT", "DOWN")
 
 # What the screen's program does now.
 MODE = 0x80025948
+MENU_MODES = (0x3A, 0x3E)  # the choice of the party, and a shop
 BATTLE_MODES = (0x2A, 0x2B)
 BATTLE_SECONDS = 60
 WEAKEN_SECONDS = 20
@@ -170,6 +188,7 @@ TEXT_BUTTONS = ("CROSS",) * 6 + ("DOWN",)
 # The window in which someone joins ends with a question whose cursor starts on No, above it Yes.
 MENU_BUTTONS = ("CROSS", "UP") * 4 + ("CIRCLE", "CROSS", "UP", "CROSS", "TRIANGLE")
 TEXT_FRAMES, MENU_FRAMES = 20, 70  # a menu needs time to open before the next press
+BUTTONS = ("UP", "DOWN", "LEFT", "RIGHT", "CROSS", "CIRCLE", "SQUARE", "TRIANGLE", "START", "SELECT")
 SCENE_SECONDS = 80
 STATE_NAMES = ("all", "none", "story")
 
@@ -404,6 +423,28 @@ class Plan:
     x: int | None
     y: int | None
     talk: int | None
+    others: tuple[Event, ...] = ()  # the other events of the screen
+
+
+@dataclass(frozen=True)
+class Extras:
+    """What a scene needs besides what its trigger says."""
+
+    party: tuple[int, ...] = ()
+    save: tuple[tuple[int, bytes], ...] = ()
+    ram: tuple[tuple[int, bytes], ...] = ()
+    answer: int | None = None
+    menus: tuple[tuple[str, ...], ...] = ()
+
+    def change(self, plan: Plan) -> Plan:
+        save = bytearray(plan.save)
+        if self.party:
+            save[PARTY:PARTY + PARTY_SIZE + GUESTS] = party_slots(save, self.party[1:])
+            for who in self.party:
+                save[RECRUITED + who] |= PARTY_BITS
+        for offset, content in self.save:
+            save[offset:offset + len(content)] = content
+        return replace(plan, save=bytes(save))
 
 
 def prepare_base(save: bytes) -> bytearray:
@@ -492,7 +533,7 @@ def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
         struct.pack_into("<H", save, POSITION, x)
     if y is not None:
         struct.pack_into("<H", save, POSITION + 2, y)
-    return Plan(name, event, bytes(save), x, y, talk)
+    return Plan(name, event, bytes(save), x, y, talk, tuple(others))
 
 
 def steer(event: Event, target: int) -> dict[int, int] | None:
@@ -677,7 +718,11 @@ class Runner:
     """Plays one plan on one copy of the emulator."""
 
     def __init__(self, copy: Copy, plan: Plan, state: str, shots: Path | None = None,
-                 answers: int = 0, route: Mapping[int, int] | None = None) -> None:
+                 answers: int = 0, route: Mapping[int, int] | None = None,
+                 extras: Extras = Extras()) -> None:
+        self.extras = extras
+        self.menu: tuple[int, ...] | None = None  # where the scripts stood when it opened
+        self.menu_number, self.menu_presses = -1, 0
         self.client, self.driver, self.copy = copy.client, copy.driver, copy
         self.plan, self.event = plan, plan.event
         self.result = Result(plan.name, state, expected_flags(plan.event))
@@ -704,6 +749,8 @@ class Runner:
 
     def _load(self) -> None:
         self.client.bring_state(LOADED_STATE)
+        for address, content in self.extras.ram:
+            self.client.write_ram(address, content)
         self.client.write_ram(BLOCK.address + BLOCK.start, self.plan.save[BLOCK.start:BLOCK.end])
         self.client.gather(BLOCK.address + FLAGS_START, FLAGS_END - FLAGS_START)
         self.driver.wait(240)
@@ -757,18 +804,29 @@ class Runner:
                     and steps[0].address <= slot.command <= steps[-1].address]
         return together or [own]
 
-    def _show_actors(self, waiting: Iterable[Slot]) -> None:
+    def _show_actors(self, waiting: Iterable[Slot], block: bytes) -> None:
         """Show whoever a command waits for, when an earlier event of the visit would have."""
         at = {step.address: step for step in self.event.steps}
         for slot in waiting:
             step = at.get(slot.command)
-            if step is None or step.op not in ACTING:
-                continue
-            address = self._people() + PERSON_SIZE * step.args[0]
-            person = self.client.read(address, PERSON_SIZE)
-            if person[PERSON_KIND] != NOBODY and not person[PERSON_SHOWN]:
-                self.client.write_ram(address + PERSON_SHOWN, b"\1")
-                self.result.showed.append(f"{step.args[0]:x}")
+            if step is not None and step.op == OP_WAIT_SIGNAL:
+                # The one who is missing holds back an event that this one started.
+                running = {each.event for each in read_slots(block)}
+                for other in self.plan.others:
+                    if other.index in running:
+                        for each in other.steps:
+                            self._show_actor(each)
+            elif step is not None:
+                self._show_actor(step)
+
+    def _show_actor(self, step: Step) -> None:
+        if step.op not in ACTING:
+            return
+        address = self._people() + PERSON_SIZE * step.args[0]
+        person = self.client.read(address, PERSON_SIZE)
+        if person[PERSON_KIND] != NOBODY and not person[PERSON_SHOWN]:
+            self.client.write_ram(address + PERSON_SHOWN, b"\1")
+            self.result.showed.append(f"{step.args[0]:x}")
 
     def _step_past(self, slot: Slot) -> bool:
         """Move a slot past its command, if the script can go on without it."""
@@ -802,7 +860,7 @@ class Runner:
         self.positions.append(tuple(slot.command for slot in waiting))
         still = self._still()
         if still == SHOW_POLLS:
-            self._show_actors(waiting)
+            self._show_actors(waiting, block)
         if still < STUCK_POLLS:
             return False
         if self.shots:
@@ -832,7 +890,7 @@ class Runner:
         if self.at_question != at:
             self.at_question = at
             count = step.args[2]
-            self.answer = (0 if self.answers == 0 else count - 1 if self.answers == 1
+            self.answer = (self.extras.answer if self.extras.answer is not None else 0 if self.answers == 0 else count - 1 if self.answers == 1
                            else self.choose.randrange(count))
         # A press before the question is complete completes it, and the next poll answers.
         for _ in range(self.answer):
@@ -840,6 +898,22 @@ class Runner:
             self.driver.wait(12)
         self.client.press("CROSS", 4)
         self.driver.wait(TEXT_FRAMES)
+        return True
+
+    def _press_in_menu(self) -> bool:
+        """Press the next button of a menu that the script opened, if any were given for it."""
+        if not self.extras.menus or self.client.read(MODE, 1)[0] not in MENU_MODES:
+            return False
+        block = self.client.read(SCREEN_BLOCK, SLOTS + SLOT_SIZE * SLOT_COUNT)
+        at = tuple(slot.command for slot in read_slots(block))
+        if at != self.menu:
+            self.menu, self.menu_presses = at, 0
+            self.menu_number += 1
+        buttons = self.extras.menus[min(self.menu_number, len(self.extras.menus) - 1)]
+        self.client.press(buttons[self.menu_presses % len(buttons)], 4)
+        self.menu_presses += 1
+        self.driver.wait(TEXT_FRAMES)
+        self.positions.clear()
         return True
 
     def _still(self) -> int:
@@ -872,21 +946,26 @@ class Runner:
                     return False
                 continue
             pressed = self._still() - MENU_POLLS
-            if self._answer():
+            if self._press_in_menu() or self._answer():
                 pass
             elif pressed > 0:
                 self.client.press(MENU_BUTTONS[(pressed - 1) % len(MENU_BUTTONS)], 4)
                 self.driver.wait(MENU_FRAMES)
             else:
-                self.client.press(TEXT_BUTTONS[count % len(TEXT_BUTTONS)], 4)
+                # DOWN moves the cursor of a choice, but it walks the hero off a trigger.
+                button = TEXT_BUTTONS[count % len(TEXT_BUTTONS)] if self.result.ran else "CROSS"
+                self.client.press(button, 4)
                 self.driver.wait(TEXT_FRAMES)
             count += 1
+            seen = len(self.result.ran)
             block = self._look()
             if self.done():
                 return True
             if self._stuck(block):
                 return False
-            runs = any(slot.event == self.event.index for slot in read_slots(block))
+            # An event can hand its scene on to another one.
+            runs = (any(slot.event == self.event.index for slot in read_slots(block))
+                    or len(self.result.ran) > seen)
             busy = block[SCREEN_READY] != 2
             idle = 0 if runs or busy else idle + 1
             if self._ran() and idle > 8:
@@ -925,7 +1004,7 @@ class Runner:
         x, y = struct.unpack("<hh", self.client.read(HERO_POSITION, 4))
         x, y = plan.x if plan.x is not None else x, plan.y if plan.y is not None else y
         wanted = [FACINGS.get(args[0], "UP") for op, args in self.event.conditions if op == FACING]
-        for facing in wanted or FACINGS.values():
+        for facing in wanted or FACING_ORDER:
             self.stand(x, y, facing)
             if self.mash(12):
                 return True
@@ -965,7 +1044,12 @@ class Runner:
                 middle, below = x + max(width, 16) // 2, y + height + 8
             else:
                 middle, below = x + 16, y + 8
-            for place in ((middle, below, "UP"), (middle, y - 8, "DOWN"), (x - 20, y, "RIGHT")):
+            places = [(middle, below, "UP"), (middle, y - 8, "DOWN"), (x - 20, y, "RIGHT")]
+            if self.plan.x is not None or self.plan.y is not None:
+                # The trigger also says where to stand, such as on the other side of a counter.
+                places.insert(0, (middle if self.plan.x is None else self.plan.x,
+                                  below if self.plan.y is None else self.plan.y, "UP"))
+            for place in places:
                 self.stand(*place)
                 if self.mash(8):
                     return True
@@ -1058,7 +1142,7 @@ def tries(event: Event, states: Iterable[str]) -> list[tuple[str, int]]:
 
 
 def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Iterable[str],
-              shots: Path | None = None) -> str:
+              shots: Path | None = None, extras: Extras = Extras()) -> str:
     """Try the event until every flag went on unaided, and return a line for each useful try."""
     best: dict[Flag, int] = {}
     lines: list[str] = []
@@ -1069,7 +1153,7 @@ def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Itera
     def attempt(state: str, answers: int = 0, route: Mapping[int, int] | None = None) -> None:
         nonlocal last
         shown = f"{state}-{answers}" if answers else state
-        runner = Runner(copy, make_plan(game, base, name, state), shown, shots, answers, route)
+        runner = Runner(copy, extras.change(make_plan(game, base, name, state)), shown, shots, answers, route, extras)
         try:
             last = runner.play().line()
         except StoppedError:
@@ -1148,6 +1232,34 @@ def parse_states(text: str) -> tuple[str, ...]:
     return names
 
 
+def parse_party(text: str) -> tuple[int, ...]:
+    try:
+        party = tuple(int(who, 16) for who in text.split(","))
+    except ValueError:
+        raise argparse.ArgumentTypeError("write the IDs in hex, as 1,1C") from None
+    if party[0] != HERO or len(party) > PARTY_SIZE + GUESTS or not all(0 < who < 0x80 for who in party):
+        raise argparse.ArgumentTypeError("start with the hero, 1, and give at most 8 IDs")
+    return party
+
+
+def parse_bytes(text: str) -> tuple[int, bytes]:
+    place, _, content = text.partition(":")
+    try:
+        parsed = int(place, 16), bytes.fromhex(content)
+    except ValueError:
+        raise argparse.ArgumentTypeError("write bytes as 1C18:F0048003") from None
+    if not parsed[1]:
+        raise argparse.ArgumentTypeError("give the bytes after a colon")
+    return parsed
+
+
+def parse_menus(text: str) -> tuple[tuple[str, ...], ...]:
+    menus = tuple(tuple(menu.split(",")) for menu in text.upper().split("/"))
+    if any(button not in BUTTONS for menu in menus for button in menu):
+        raise argparse.ArgumentTypeError(f"choose from {', '.join(BUTTONS)}")
+    return menus
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="run-suikoden-ii-events",
@@ -1164,6 +1276,14 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--shots", type=Path, metavar="FOLDER",
                         help="save a screenshot here each time that a script stands still")
     parser.add_argument("--test", type=parse_flag, metavar="FLAG", help="test a flag that the triggers test")
+    parser.add_argument("--party", type=parse_party, default=(), metavar="IDS", help="the party, as 1,1C")
+    parser.add_argument("--save", type=parse_bytes, action="append", default=[], metavar="OFFSET:BYTES",
+                        help="bytes to write in the save")
+    parser.add_argument("--ram", type=parse_bytes, action="append", default=[], metavar="ADDRESS:BYTES",
+                        help="bytes to write in RAM before the area loads")
+    parser.add_argument("--answer", type=int, metavar="N", help="answer every question with this answer")
+    parser.add_argument("--menu", type=parse_menus, default=(), metavar="BUTTONS",
+                        help="what to press in menus, as DOWN,CROSS/TRIANGLE")
     return parser
 
 
@@ -1189,11 +1309,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     counts: dict[str, int] = {}
+    extras = Extras(args.party, tuple(args.save), tuple(args.ram), args.answer, args.menu)
 
     def work(copy: EventCopy, name: str) -> str:
         if args.test:
             return check_flag(copy, game, base, name, args.test, args.states)
-        return run_event(copy, game, base, name, args.states, args.shots)
+        return run_event(copy, game, base, name, args.states, args.shots, extras)
 
     def report(line: str) -> None:
         for each in line.splitlines():

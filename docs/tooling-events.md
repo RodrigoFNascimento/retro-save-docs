@@ -124,6 +124,7 @@ It takes one save state in the frames after the game has read a save into RAM an
 - `--states` picks how the flags that the trigger doesn't test are set, to try in turn: `story` sets those that must be on for the event to be reached, `all` sets every one, and `none` clears them.
 - `--test FLAG` runs each event with a flag as its trigger wants it, and with that flag the other way. Use it for a flag that no script sets.
 - `--shots FOLDER` saves a screenshot each time that a script stands still. Look at them before you read any code: one sheet of 16 showed open menus, people who weren't there, and a hero in front of a wall.
+- `--party`, `--save`, `--ram`, `--answer`, and `--menu` give a scene what its trigger doesn't say. The next list says when to use each.
 - `--copies`, `--first`, and `--limit` are as for `run-saves`. To stop a long run after its current events, make a file named `stop` next to the log.
 
 What it does, to repeat for another game with scripts on the disc:
@@ -138,6 +139,18 @@ What it does, to repeat for another game with scripts on the disc:
 - It shows people. A scene often uses someone whom an earlier event of the same visit put on the screen. When a command waits for a person who isn't shown, the script sets the byte at 1 of the person's record, as command `00` does.
 - It reads the script's position on every poll. When the script stands still, it tries the other buttons, more slowly, in case a menu is open: the window in which someone joins ends with a question whose cursor starts on No. Then it steps the script past the command. When a script runs others together with command `31`, step those, and not the one that waits for them. The running scripts sit in 35 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the step of the current command at 1, the event's number at 4, and the address of the next command at 8. Whoever moves a script to its next command must set the step back to 0. The first version didn't, and the next command, begun in its middle, crashed the game in many of the events.
 - It notes every flag bit that is on in any frame, with `ReduxClient.gather`, because some scripts clear a flag soon after they set it.
+
+When a scene stands still or the game stops, look at a screenshot, and then try these in turn. They set 24 of the 27 flags that four long passes had left ([E034](../games/suikoden-ii/evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in)):
+
+- `--party 1`, the hero alone. Command `27` waits for every follower to walk back to the hero, and never ends for one without a sprite. Seven of the scenes needed nothing else. Boss scenes want the opposite, six members.
+- `--save 1C18:XXXXYYYY`, a start some tiles from the trigger, in pixels, with the low byte first. The script then puts the hero on the trigger itself. A hero who starts there can take an exit on the same spot, or start the scene before the screen has loaded a file with command `1F`.
+- `--answer 1`, for a flag behind another answer.
+- `--menu`, when the script opens a shop or the choice of the party, where the byte at 0x80025948 is 0x3E or 0x3A. Triangle leaves most of them.
+- `--ram`, for what an earlier scene leaves in RAM, such as the other fighting groups at 0x800622DD. The log can't tell that a scene had this help, so mark the flag as helped yourself.
+
+Commands that explain most of the scenes that stand still: `24` and `25` set and clear signals, which start other events. `36` waits for those events to end, so look there for the person who is missing. `1F` loads an area or a battle module ahead of its use, and `20` goes to that area. `53` starts a battle. The table at 0x800ECBB0 has the address of each command's code.
+
+When the emulator crawls, at a few frames a second, the game is reading garbage after a scene that lacked something. The emulator's settings for speed and sound make no difference.
 
 Keep these lessons from E033's four long passes in mind:
 

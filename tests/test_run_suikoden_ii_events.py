@@ -28,6 +28,7 @@ from retrosave.run_suikoden_ii_events import (
     SLOTS,
     TEMP_POINTER,
     TILE,
+    Extras,
     Game,
     Result,
     Runner,
@@ -43,7 +44,10 @@ from retrosave.run_suikoden_ii_events import (
     make_plan,
     needed_flags,
     normalize,
+    parse_bytes,
     parse_flag,
+    parse_menus,
+    parse_party,
     parse_states,
     party_slots,
     prepare_base,
@@ -434,3 +438,54 @@ def test_reads_the_arguments(tmp_path):
 def test_the_base_must_start_with_the_hero():
     with pytest.raises(ValueError):
         prepare_base(bytes(0x2200))
+
+
+def test_extras_change_the_party_and_the_save():
+    plan = make_plan(_game(VB03_0_0=_event([(0x03, 0, 1)], [(0x09, 1, 1)])), _base(), "VB03:0:0", "none")
+    save = Extras(party=(1, 0x1C), save=((POSITION, b"\x10\x00\x20\x00"),)).change(plan).save
+    assert save[PARTY:PARTY + 8] == b"\x01\x1c\0\0\0\0\0\0"
+    assert save[RECRUITED + 0x1C] & 6 == 6
+    assert struct.unpack_from("<HH", save, POSITION) == (16, 32)
+    assert Extras().change(plan) == plan
+
+
+def test_reads_the_extras():
+    assert parse_party("1,1C") == (1, 0x1C)
+    assert parse_bytes("800EB7E4:54A1") == (0x800EB7E4, b"\x54\xa1")
+    assert parse_menus("down,CROSS/TRIANGLE") == (("DOWN", "CROSS"), ("TRIANGLE",))
+    for parse, text in ((parse_party, "1C,1"), (parse_party, "x"), (parse_bytes, "1C18"), (parse_bytes, "x:00"),
+                        (parse_menus, "JUMP")):
+        with pytest.raises(argparse.ArgumentTypeError):
+            parse(text)
+
+
+def test_each_menu_gets_its_own_buttons(monkeypatch):
+    event = _event([(0x03, 0, 1)], [(0x46, 1), (0x46, 2), (0x09, 1, 1)])
+    emulator = FakeEmulator(event, {0})
+    pressed = []
+    monkeypatch.setattr(emulator, "press", lambda button, frames: pressed.append(button))
+    monkeypatch.setattr(emulator, "wait", lambda frames: None)
+    emulator.write_ram(MODE, b"\x3a")
+    extras = Extras(menus=(("DOWN", "CROSS"), ("TRIANGLE",)))
+    runner = Runner(emulator, make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none"), "none", extras=extras)
+    for command in (0x80110000, 0x80110000, 0x80110000, 0x80110002, 0x80110002):
+        struct.pack_into("<BBBBHHI", emulator.ram, emulator.slot, 1, 1, 1, 0xFF, 0, 0, command)
+        assert runner._press_in_menu()
+    assert pressed == ["DOWN", "CROSS", "DOWN", "TRIANGLE", "TRIANGLE"]
+    emulator.write_ram(MODE, b"\x14")
+    assert not runner._press_in_menu()
+
+
+def test_someone_that_a_started_event_waits_for_is_shown():
+    event = _event([(0x03, 0, 1)], [(0x36, 0, 1), (0x09, 1, 1)])
+    other = _event([(0x06, 1)], [(0x05, 3, 0, 0)], index=7)
+    game = _game(VB03_0_0=event, VB03_0_7=other)
+    emulator = FakeEmulator(event, {0})
+    runner = Runner(emulator, make_plan(game, _base(), "VB03:0:0", "none"), "none")
+    for number, index in ((0, 0), (1, 7)):
+        struct.pack_into("<BBBBHHI", emulator.ram, emulator.slot + SLOT_SIZE * number, 1, 1, 1, 0xFF, index, 0,
+                         0x80110000)
+    block = emulator.read(SCREEN_BLOCK, SLOTS + SLOT_SIZE * 35)
+    runner._show_actors(read_slots(block)[:1], block)
+    assert runner.result.showed == ["3"]
+    assert emulator.ram[PEOPLE + PERSON_SIZE * 3 + 1] == 1
