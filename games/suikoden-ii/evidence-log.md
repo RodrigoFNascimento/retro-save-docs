@@ -15,6 +15,38 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E034: Run the last scenes that scripts set flags in
+
+- **Date:** 2026-12-30
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), and the 27 flags that E033 left hypothesized although scripts set them.
+- **Change:** each flag's event ran again from an edited save, as in E033, with a screenshot wherever it stood still, to find what the scene lacked. The runs then changed only that. The handlers of the commands at which scenes stood still were read from the table at 0x800ECBB0, one word for each command. Every `.BIN` file of the disc was searched for the script command that loads the areas `VJ18` to `VJ24`.
+- **Bytes changed:** 24 of the 27 flags went on. 17 did without help:
+
+  | Flags | Event | What the scene needed |
+  | --- | --- | --- |
+  | 0x2162 bit 6, 0x2125 bit 4, 0x216B bit 5, 0x20F9 bit 4, 0x2158 bit 1, 0x2157 bit 1 | `VE03:0:11`, `VK22:0:25`, `VG13:0:14`, `VD17:0:58`, `VE07:1:32`, `VE07:1:22` | A party of the hero alone. Command 27 waits until every follower has walked back to the hero, which never ends for one who has no sprite on the screen. |
+  | 0x20B8 bit 2, 0x2147 bit 1, 0x216C bit 1 | `VC06:1:17`, `VD05:0:43`, `VG13:0:25` | A start some tiles from the trigger, so that an exit on the same spot didn't fire, or a file had time to load. |
+  | 0x20C9 bit 0, 0x20BF bit 1 | `VI12:1:17`, `VC27:0:2` | Both of these. |
+  | 0x20E6 bit 3 | `VF07:4:6` | Both, and the last answer. |
+  | 0x2128 bit 5, 0x215E bit 2 | `VK10:0:402`, `VH06:0:31` | The hero alone, and the last answer. |
+  | 0x20AF bit 2 | `VC04:1:38` | Every other flag off. |
+  | 0x217F bit 0 | `VH11:0:85` | Triangle, to leave the shop that the script opens. |
+  | 0x20BF bit 0 | `VC25:0:1` | Six members, and an answer in each of the two menus that choose the party. |
+
+  Seven went on with help:
+  - 0x20AE bit 0 (`VA06:1:31`), after someone was shown, and 0x2144 bit 7 (`VD01:1:64`), after steps past commands that stood still.
+  - 0x210A bit 1 (`VD07:0:17`), after the members of the two other fighting groups were written to 0x800622DD.
+  - 0x2186 bits 0, 2, and 3, and 0x2188 bit 7 (`VJ18:5:3`, `VJ21:4:3`, `VJ22:4:3`, and `VJ24:4:12`), after the entry of the battle module that the scene loads was replaced with that of another one.
+
+  Three stayed off: 0x216E bit 3 (`VG03:0:31`), 0x2164 bit 4 (`VE08:3:10`), and 0x210A bit 2 (`VD07:0:23`). Each failed at the battle in its scene: the game stopped in the first two, and the third never got there. Six members, the hero alone, other flags, and the fighting groups in RAM didn't help.
+
+  Other results:
+  - Scenes of `VJ21` to `VJ24` ask for battle modules 0x44 to 0x47 of a list at 0x800EB6D4 that ends at 0x42, so the game tries to read a file that isn't there, again and again.
+  - The scripts that load the areas `VJ18` and `VJ20` to `VJ24` are all in those same areas. That doesn't show that they can't be reached: no script loads 50 areas of the disc, and towns that the story visits are among them. How the world map loads an area wasn't read.
+  - 0x2128 bit 0, which E033 had set with help, went on without it.
+- **Conclusion:** the events set the 24 flags (status: verified, seven of them with help). The battles of `VJ21` to `VJ24` can't load on this disc (status: verified). These areas and `VJ18` may be a dungeon that was left out of the game (status: hypothesized).
+
 ## E033: Read the branches of the scripts, and run the events again
 
 - **Date:** 2026-12-30

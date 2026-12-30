@@ -27,8 +27,9 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 
 The goal is the same as Harvest Moon's: a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
 
-- [ ] Set the last 27 flags of [Event flags](../games/suikoden-ii/event-flags.md) that scripts set and no run has. In most of their scenes, the script stands still, the game stops, or the event doesn't start. They need the scene played from the one before it instead of from an edited save.
 - [ ] Find what sets the 41 flags that nothing was found to set, or show that nothing does, and make the programs set the 40 that only their code was read for. Playing each program from its place in the castle would show it.
+- [ ] Set the last three flags of [Event flags](../games/suikoden-ii/event-flags.md) that scripts set and no run has: 0x216E bit 3 (`VG03:0:31`), 0x2164 bit 4 (`VE08:3:10`), and 0x210A bit 2 (`VD07:0:23`). An edited save doesn't get through the battle in their scenes ([E034](../games/suikoden-ii/evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in)). They need play from an earlier save, or the code that starts the battle read.
+- [ ] Read how the world map of Suikoden II loads an area, and find whether it leads to `VJ18` or `VJ20` to `VJ24`. If nothing does, no real save has the flags of those areas ([E034](../games/suikoden-ii/evidence-log.md#e034-run-the-last-scenes-that-scripts-set-flags-in)).
 - [ ] Compare another release, such as SLPM-86168 or SLES-02442. This needs a disc of that release.
 
 ## Later candidates
