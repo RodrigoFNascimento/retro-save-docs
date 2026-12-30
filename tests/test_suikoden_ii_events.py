@@ -58,6 +58,14 @@ def _uses(area: Area) -> dict[tuple[int, int], list[str]]:
     return {flag: [str(use) for use in uses] for flag, uses in area_uses(area).items()}
 
 
+def test_reads_a_persons_range_as_three_bytes() -> None:
+    # Conditions 0E and 0F take a person, and the lowest and the highest tile.
+    area = _area(END, bytes([0x0E, 0x0A, 0x44, 0x45, 0x0F, 0x0A, 0x24, 0x26, 0x07, 0x01]))
+    (event,) = area.events()
+    assert not event.error
+    assert event.conditions == ((0x0E, b"\x0a\x44\x45"), (0x0F, b"\x0a\x24\x26"), (0x07, b"\x01"))
+
+
 def test_lists_the_flags_of_a_trigger_and_a_script() -> None:
     trigger = bytes([0x03, 0x00, 0x01, 0x04, 0x02, 0x80, 0x1B, 0x01, 0x04])
     area = _area(bytes([0x09, 0x02, 0x80, 0x0A, 0x00, 0x01, 0x61, 3, 2]) + END, trigger)
