@@ -15,6 +15,21 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E032: Test the last three bits of the characters' flags in battle
+
+- **Date:** 2026-12-30
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), on the mountain path of `VB08`, with six members: the hero, Gengen, Tuta, Flik or Futch, Viktor, and Viki.
+- **Change:** a save state was kept at the first menu of a random battle. From it, a write to RAM changed one bit in `character_flags` for some or all of the six, and the party fought with Auto.
+  - 0x40 of the first byte: an enemy's record has a number at 0xB0 that says how it picks its target, and the chance of that at 0xB1. In the code of the round, which a battle loads after the menu, only number 4 reads the bit. A write to the jump table at 0x8002B650 gave every enemy that way. The six had level 5 and 999 HP. Nine rounds ran with the bit on everyone but Gengen, and eight with it on no one.
+  - 0x80 of the first byte, and 0x80 of the second: rounds ran with the bit on all six and without it, twice each, in two battles. The list of the round's actions, from the pointer at 0x80197B98 in RAM, was read each time.
+  - A search of every file of the disc for code that reads the second byte.
+- **Bytes changed:** the edits above. Results:
+  - With 0x40 on everyone but Gengen, Gengen lost 59 of the 65 HP that the party lost. Without it, the losses fell on all six: 14 of 61 on Gengen. The rounds that hit others began before the write to the jump table.
+  - Each action holds a number at byte 4 that the code picks from the range of the attacker's weapon. Without 0x80 in the first byte, the numbers of the party's attacks were 2, 0, and 3 in one battle, and 2, 0, 3, and 2 in the other. With it, they were 3, 0, and 0, and 3, 0, 0, and 0, as the code gives for the longest range. The enemies' numbers didn't change. No difference in the damage or the targets showed, and what the number changes on the screen wasn't found.
+  - 0x80 in the second byte changed nothing in the list. 34 places in the code read the second byte, and all of them keep only 0x0F or 0x60 of it. In the first save, the bit is on for the IDs from 84 to 124, and for no one else.
+- **Conclusion:** 0x40 of the first byte keeps large men from being picked by the enemies that choose their target this way, and 0x80 gives an attack the longest range when the code picks its number (status: verified). 0x80 of the second byte marks those who don't fight, and nothing was found to read it.
+
 ## E031: Put unappraised items in the bag
 
 - **Date:** 2026-12-29

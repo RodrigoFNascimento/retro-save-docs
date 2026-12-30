@@ -205,15 +205,15 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 
 ### Flags
 
-`character_flags` holds two bytes for each character ID from 0. The bytes of the character with ID N are at 0x2C6 + 2 * N. The experiment is [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats), and the meanings marked "code" were only read there.
+`character_flags` holds two bytes for each character ID from 0. The bytes of the character with ID N are at 0x2C6 + 2 * N. The experiments are [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats) and [E032](evidence-log.md#e032-test-the-last-three-bits-of-the-characters-flags-in-battle).
 
 | Byte | Bits | Meaning | Status |
 | --- | --- | --- | --- |
-| First | 0x40 | Large men, such as Viktor. Battle code leaves them out when it picks someone at random (code). | Hypothesized |
-| First | 0x80 | Characters with wings: Chaco and Sid. Battle code gives them the longest range for some attacks (code). | Hypothesized |
+| First | 0x40 | 17 large men, such as Viktor. Enemies that choose their target in one of five ways leave them out. | Verified |
+| First | 0x80 | Characters with wings: Chaco and Sid. Battle code picks a number for each attack from the range of the weapon, and takes the longest range for them. What the number changes on the screen isn't known. | Verified |
 | Second | 0x0F | Kind of person: 0 man, 1 woman, 2 Vincent or Simone, 3 boy, 4 girl, 5 kobold, 6 animal, and 7 someone with wings. It picks the side of the bath. | Verified |
 | Second | 0x60 | Size: 0x00 for the smallest, 0x20 for most, 0x40 for the largest, and 0x60 for those who take two places in the party. | Verified |
-| Second | 0x80 | Characters who don't fight. It doesn't keep them out of the party. | Hypothesized |
+| Second | 0x80 | Characters who don't fight, from ID 84. It doesn't keep them out of the party, and no code was found to read it. | Verified |
 
 The first byte also has 0x20 and 0x04 for most characters, and the second byte 0x10 for some of the young ones. No use of them was found.
 
