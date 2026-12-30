@@ -6,7 +6,7 @@ This is the single source of instructions for AI coding agents working in this r
 
 Retro save docs documents the save file layouts of older console games that have little or no public documentation. See [README.md](README.md) for the purpose and [docs/methodology.md](docs/methodology.md) for the method.
 
-The project contains documentation and small Python scripts that support it. Add a script only when its roadmap item is started. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts, and lists the `docs/tooling-*.md` pages that describe each script. Open only the page you need.
+The project contains documentation and small Python scripts that support it. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts, and lists the `docs/tooling-*.md` pages that describe each script. Open only the page you need.
 
 When the user asks you to work on a game, follow [Working on a game](docs/working-on-a-game.md). You choose the next item, and you continue until you need the user.
 
