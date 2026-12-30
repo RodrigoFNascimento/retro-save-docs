@@ -134,3 +134,14 @@ def test_top_lists_the_largest_results(project, capsys):
 def test_review_reads_only_the_table(project, capsys):
     assert main(["--review"], project) == 0
     assert "No process review is due" in capsys.readouterr().out
+
+
+def test_the_context_line_reads_main_sessions_only(project, capsys):
+    path = project_folder(project) / "new.jsonl"
+    path.write_text(answer(0, "a", 1, read=99_999) + "\n" + answer(1, "b", 1, read=299_999) + "\n", encoding="utf-8")
+    main([], project)
+    out = capsys.readouterr().out
+    assert "Context: 200,000 tokens on average over 2 calls, 50% of them above 200,000" in out
+    assert "Context now: 300,000 tokens; change sessions after this item" in out
+    main(["--until", "2026-01-01T12:00:30+00:00"], project)
+    assert "Context now" not in capsys.readouterr().out

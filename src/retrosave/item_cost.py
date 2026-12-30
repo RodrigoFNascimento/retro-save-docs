@@ -23,6 +23,10 @@ as waiting for the user.
 --record adds a row to local/item-costs.md, with ITEM as its name. The table
 stays out of the repository, because it shows the user's own usage.
 
+The context line says how large the context was on average, how many calls
+had more than 200,000 tokens, and how large it is now, for one session that
+is still running.
+
 --top lists the N tool results that put the most text into the context, with
 the tool and what it was called for.
 
@@ -55,6 +59,7 @@ COSTS_HEAD = """\
 """
 REVIEW = re.compile(r"^Process review: (\d+) changes?\b")
 REVIEW_EVERY = 5
+CONTEXT_LIMIT = 200_000
 PAUSE = timedelta(minutes=5)
 KINDS = ("input", "write_5m", "write_1h", "read", "output")
 # US dollars for a million tokens of each kind, by the start of the model's ID,
@@ -261,6 +266,31 @@ def review_status(table: str) -> str:
     return f"No process review is due: {since} of {every} items since the last one."
 
 
+def context_lines(files: list[Path], since: datetime | None, until: datetime | None, running: bool) -> list[str]:
+    """How large the main sessions' context was, and is now when one is running."""
+    messages: dict[str, Message] = {}
+    for path in files:
+        if path.parent.name != "subagents":
+            with open(path, encoding="utf-8") as lines:
+                messages.update(read_records(lines)[0])
+    ordered = sorted((m for m in messages.values() if any(m.tokens)), key=lambda m: m.time)
+    sizes = [
+        sum(m.tokens[:4]) for m in ordered if (since is None or m.time > since) and (until is None or m.time <= until)
+    ]
+    if not sizes:
+        return []
+    above = sum(size > CONTEXT_LIMIT for size in sizes)
+    out = [
+        f"Context: {sum(sizes) // len(sizes):,} tokens on average over {len(sizes):,} calls, "
+        f"{100 * above / len(sizes):.0f}% of them above {CONTEXT_LIMIT:,}"
+    ]
+    if running:
+        out.append(f"Context now: {sizes[-1]:,} tokens")
+        if sizes[-1] > CONTEXT_LIMIT:
+            out[-1] += "; change sessions after this item"
+    return out
+
+
 def label(call: dict) -> str:
     """What a tool was called for, in a few words."""
     given = call.get("input") or {}
@@ -329,11 +359,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             raise CostError("the sessions have no answers in that time")
         if args.record:
             record(costs, row(args.record, result))
+        context = context_lines(files, since, until, not args.all_sessions and until is None)
         top = largest_results(files, since, until, args.top) if args.top else []
     except (OSError, CostError) as error:
         print(f"item-cost: {error}", file=sys.stderr)
         return 2
-    lines = report(result) + top
+    lines = report(result) + context + top
     if args.record:
         lines.append(review_status(costs.read_text(encoding="utf-8")))
     print("\n".join(lines).encode("ascii", "replace").decode("ascii"))

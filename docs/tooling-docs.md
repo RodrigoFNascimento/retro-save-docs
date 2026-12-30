@@ -124,7 +124,7 @@ It prints the tokens of each model by kind, and a cost at the API's list prices,
 
 By default it reads the newest session with its subagents. When another session ran at the same time, name yours with `--session` and the start of its ID. `--all-sessions` adds up every session, for work that took several, and `--until` ends the time at a commit or a local time. The active time leaves out pauses of more than five minutes, so it also leaves out a command that ran longer than that without output.
 
-`--top 25` lists the tool results that put the most text into the context, which is where most of the cost comes from. `--review` only says whether a [process review](process-review.md) is due, which `--record` does too.
+The report also gives the size of the context: its average, the share of calls above 200,000 tokens, and its size now. `--top 25` lists the tool results that put the most text into the context, which is where most of the cost comes from. `--review` only says whether a [process review](process-review.md) is due, which `--record` does too.
 
 The prices are in the script, with their date and source. A model that it doesn't know is counted in tokens, and named as left out of the cost. The format of the records isn't documented, so an update of Claude Code can break the script. It read those of version 2.1.358.
 
