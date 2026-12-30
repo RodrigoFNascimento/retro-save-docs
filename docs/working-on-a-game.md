@@ -67,7 +67,7 @@ Do this when a game is finished, or when the user sets it aside:
 3. **Try the cheapest source of evidence first:** saves, dumps, and logs you already have; then the disc's data and the game's code; then an automated emulator run; and last, a request to the user.
 4. **Do it.** Write down the values you expect before each test. After two attempts at the same obstacle fail for the same reason, record what you tried and move to another item.
 5. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item. When part of the item stays open, or a field turns out to be unknown, add a new item for it before you check this one off. Name each field in backticks as the spec does, such as `unknown_2bc`: a test fails when a field that isn't verified has neither a `-why` key nor an open item that names it.
-6. **Test and commit.** Run the full test suite with `uv run pytest -n 4`, then commit, one commit per topic.
+6. **Test and commit.** Run the full test suite with `uv run pytest -n 4`, then commit, one commit per topic. When the item is complete, record what it took with [`item-cost`](tooling.md#add-up-what-an-item-cost).
 7. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
 8. **Make a new game findable.** After you push the first version of a game's `save-layout.md`, add the game to the repository's GitHub topics, which GitHub search matches: `gh repo edit --add-topic GAME_NAME`. Add its console too when it's the first game of that console. Use the short name people search for, such as `harvest-moon`, in lowercase with hyphens. A search finds a hyphenated topic only when it's typed with the hyphen: `harvest-moon save` found the repository, and `harvest moon save` didn't. GitHub allows 20 topics. Leave the games out of the repository's description, so that it doesn't need an update for each one.
 9. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Try a script that changes the repository in a throwaway clone first, and run the whole test suite there: that showed that a game started with `new-game` passes every test before any real game was started. Skip lessons that only repeat an existing rule.
@@ -85,6 +85,8 @@ Collect the questions and requests that come up, and keep working on whatever do
 Don't ask for permission to commit, push, write lessons, start subagents, or go on to the next item. The user has given it.
 
 ## Keep the cost down
+
+Most of the cost is context, not writing. Over Suikoden II, about 80% of it went to putting text into the context and reading it back on each call, and 18% to what the model wrote. The context held 240,000 tokens on average, and each call reads all of it again. So the three things that count are printing less, making fewer calls, and [starting a new session](#when-to-change-sessions) in time.
 
 - Write long output, such as disassembly, whole reports, and test logs, to a file under `local/scratch/GAME_NAME/`, then search it. Print only what you need to decide the next step.
 - Batch commands that don't depend on each other into one call.
@@ -131,10 +133,10 @@ Start an open roadmap item with `Routine:` when it's one, as in `- [ ] Routine: 
 
 ### Measure the saving
 
-No run of this project has measured the saving yet. The first time a cheaper model does a kind of work, write here how many of the results that you checked were wrong, and whether the review cost less than doing the work yourself.
+Compare the rows of `local/item-costs.md`, which [`item-cost`](tooling.md#add-up-what-an-item-cost) writes, for items of the same kind. No run of this project has measured the saving yet. The first time a cheaper model does a kind of work, write here how many of the results that you checked were wrong, and whether the review cost less than doing the work yourself.
 
 ## When to change sessions
 
 The repository is the handoff: a new session must be able to continue from it alone. Commit first, so that a usage limit or a closed session loses at most one item's work.
 
-Move to a new session when an item is finished and either the next one needs little of what you've read, or your context has been summarized. Stay when the next item builds on details you haven't written down, or write them down first. The new session's brief needs only the game, the next item, and anything that isn't in the repository, such as local files.
+Move to a new session when an item is finished and either the next one needs little of what you've read, or your context has been summarized, or it holds more than about 200,000 tokens. A new session starts at about 75,000, and pays for itself after roughly 20 calls. Stay when the next item builds on details you haven't written down, or write them down first. The new session's brief needs only the game, the next item, and anything that isn't in the repository, such as local files.

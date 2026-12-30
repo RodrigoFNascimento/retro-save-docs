@@ -878,6 +878,20 @@ The spec holds one field, `unmapped`, that covers the whole save as unknown, so 
 
 The script never overwrites a file, and changes nothing when it refuses.
 
+### Add up what an item cost
+
+`item-cost` adds up the tokens and the active time of a piece of work from the records that Claude Code keeps of its sessions. Give it the last commit before the work started:
+
+```powershell
+uv run item-cost --since HEAD~3 --record "Suikoden: growth values"
+```
+
+It prints the tokens of each model by kind, and a cost at the API's list prices, which lets you compare two models. A subscription doesn't pay that cost. `--record` also adds a row to `local/item-costs.md`, which stays out of the repository because it shows the user's own usage.
+
+By default it reads the newest session with its subagents. When another session ran at the same time, name yours with `--session` and the start of its ID. `--all-sessions` adds up every session, for work that took several, and `--until` ends the time at a commit or a local time. The active time leaves out pauses of more than five minutes, so it also leaves out a command that ran longer than that without output.
+
+The prices are in the script, with their date and source. A model that it doesn't know is counted in tokens, and named as left out of the cost. The format of the records isn't documented, so an update of Claude Code can break the script. It read those of version 2.1.358.
+
 ### List evidence log entries
 
 `evidence-log` lists a game's evidence log entries, newest first, for drafting a version's Changes entry. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](#scripts):
