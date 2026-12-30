@@ -7,7 +7,7 @@ import subprocess
 import pytest
 
 from retrosave import finish_check
-from retrosave.finish_check import check, commits_since_version, main, mentions, open_items, report, status_rows
+from retrosave.finish_check import RECORDS, RULES, check, commits_since_version, main, mentions, open_items, report, status_rows
 
 SPEC = "seq:\n- {id: a, size: 3, -status: verified}\n- {id: b, size: 1, -status: unknown, -why: Unused.}\n"
 LAYOUT = "# Save layout\n\n| Field | Status |\n| --- | --- |\n| a | Verified |\n"
@@ -50,6 +50,15 @@ def test_each_kind_of_open_work_counts(root):
 
 def test_a_game_without_a_spec_or_write_up_is_open(root):
     assert len(check(root, "game-ii", []).fields) == 2
+
+
+def test_lines_that_say_something_wasnt_tested_are_listed(root):
+    text = LAYOUT + "\nFast wasn't loaded.\nThe gains are read from the game's code.\nIt was tested ([E1](log.md#e1-untested-values)).\n"
+    (root / "games/game/save-layout.md").write_text(text, encoding="utf-8")
+    (root / "games/game/evidence-log.md").write_text("It wasn't tried.\n", encoding="utf-8")
+    result = check(root, "game", [])
+    assert [line.split(": ")[0] for line in result.untested] == ["save-layout.md:7", "save-layout.md:8"]
+    assert not result.open
 
 
 def test_open_rows_are_listed_but_dont_fail_the_check(root):
@@ -110,6 +119,69 @@ def test_commits_since_version_starts_at_the_last_version_line(root):
     assert commits_since_version(root, "game") == []
     commit("save-layout.md", LAYOUT + "| b | Verified |\n\nVersion 1, 2026-01-01. A page.\n", "a field")
     assert [line.split(" ", 1)[1] for line in commits_since_version(root, "game")] == ["a field"]
+
+
+@pytest.fixture
+def repo(root):
+    """The made-up game in a git repository, with a guide."""
+    (root / "docs/working-on-a-game.md").write_text(f"# Guide\n\n{RULES}\nRead it.\n\n## Next\n\nGame.\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    save(root)
+    return root
+
+
+def save(root):
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x"], cwd=root, check=True
+    )
+
+
+def append(path, text):
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+def test_a_recorded_check_leaves_only_new_mentions(repo, capsys):
+    assert main(["game", "--record"], repo) == 0
+    save(repo)
+    capsys.readouterr()
+    assert main(["game"], repo) == 0
+    assert "Finished: no open work" in capsys.readouterr().out
+    append(repo / "docs/working-on-a-game.md", "More on Game.\n")
+    assert main(["game"], repo) == 0
+    out = capsys.readouterr().out
+    assert "docs/working-on-a-game.md: 10\n" in out and "roadmap.md:" not in out
+    assert "Finished" not in out
+    assert main(["game", "--full"], repo) == 0
+    assert "docs/working-on-a-game.md: 9, 10\n" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("page", ["games/game/save-layout.md", "docs/working-on-a-game.md"])
+def test_a_changed_page_or_rule_asks_for_a_full_check(repo, capsys, page):
+    main(["game", "--record"], repo)
+    text = (repo / page).read_text(encoding="utf-8")
+    changed = text.replace("Read it.", "Read it twice.") if "Read it." in text else text + "\nMore.\n"
+    (repo / page).write_text(changed, encoding="utf-8")
+    capsys.readouterr()
+    main(["game"], repo)
+    out = capsys.readouterr().out
+    assert "Read everything again" in out and "docs/roadmap.md: 3\n" in out
+
+
+def test_an_entry_in_the_log_keeps_the_record(repo, capsys):
+    main(["game", "--record"], repo)
+    (repo / "games/game/evidence-log.md").write_text("# Log\n", encoding="utf-8")
+    save(repo)
+    capsys.readouterr()
+    main(["game"], repo)
+    assert "Finished" in capsys.readouterr().out
+
+
+def test_record_refuses_open_work_and_uncommitted_changes(repo):
+    assert main(["game-ii", "--record"], repo) == 1
+    append(repo / "docs/roadmap.md", "More.\n")
+    assert main(["game", "--record"], repo) == 1
+    assert not (repo / RECORDS).exists()
 
 
 def test_main_reads_the_tracked_pages_and_gives_a_status(root, capsys, monkeypatch):

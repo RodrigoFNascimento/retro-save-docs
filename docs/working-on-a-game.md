@@ -32,10 +32,12 @@ A game is finished when the save is understood, not when its roadmap items are c
 
 - Every byte is verified, or its field has a `-why` key that says why no experiment can settle it. "No code was found that uses it" isn't a reason. It's a prediction to test: when the test agrees, the bytes are verified as unused ([Methodology](methodology.md#7-write-up)).
 - `spec-coverage --gaps` shows no field that needs work.
-- The write-up names no value, bit, or case that an experiment could still test. A byte can count as verified while only some of its bits were tested, so read the write-up's tables too.
+- The write-up names no value, bit, or case that an experiment could still test. A byte can count as verified while only some of its bits were tested, so read the write-up's tables too. Look for tables without a Status column: Suikoden's table of growth gains was read from code, and a check of the whole game passed over it.
 - No other page describes the game as it was before. Read each mention that `finish-check` lists: summaries, plans, and advice that the finished work proved wrong.
 
 When the roadmap has no open items left for a game, check these points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all of them hold. Otherwise, give the coverage and say what's left.
+
+When all of them hold, record it with `finish-check GAME_NAME --record`, so that the next session reads only what changed since. Record only a check that you did in full: the script can't tell whether you read the pages. When it already says "Finished", tell the user and stop. When it lists new lines, read those, and record the check again.
 
 Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
 
@@ -54,7 +56,7 @@ The second phase has no natural end, so give it one. Run one pass over everythin
 
 Do this when a game is finished, or when the user sets it aside:
 
-1. Run `finish-check`. When it lists commits since the last version that changed what a field means or its status, publish a new version, as [Write up](methodology.md#7-write-up) says. Suikoden II's flags changed for a day under version 1.
+1. Run `finish-check`, and record it when the game is finished. When it lists commits since the last version that changed what a field means or its status, publish a new version, as [Write up](methodology.md#7-write-up) says. Suikoden II's flags changed for a day under version 1.
 2. Ask what took the most time and tokens, which script the next game could use if it took a parameter, and which fields a new game should look for early. Read the game's commits and evidence log for this instead of trusting your memory.
 3. Put each answer where the next game will meet it: a lesson in the guide it belongs to, a script's change as a roadmap item under Scripts, and an item that every game needs in the template of [`new-game`](tooling.md#start-a-game). Don't write a separate report: nobody would open it.
 

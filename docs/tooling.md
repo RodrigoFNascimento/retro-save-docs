@@ -840,9 +840,17 @@ uv run finish-check suikoden-ii
 The report has two parts:
 
 - **Open work:** fields that need work in the game's specs, open items in its roadmap sections, and lines of its pages that say `TODO`. The script exits with 1 when there is any.
-- **To read:** table rows whose Status cell says hypothesized or unknown, the commits to the game's pages and specs since its last version, and the pages and specs that name the game, with their line numbers. These don't change the exit status, because only a reader can tell whether a row can still be tested, or whether a page is out of date. Evidence logs and checked roadmap items are left out.
+- **To read:** table rows whose Status cell says hypothesized or unknown, lines that say something wasn't tested or was only read from code, the commits to the game's pages and specs since its last version, and the pages and specs that name the game, with their line numbers. These don't change the exit status, because only a reader can tell whether a row can still be tested, or whether a page is out of date. Evidence logs and checked roadmap items are left out.
 
 An exit status of 0 doesn't mean that the game is finished, only that the second part is what's left to read. Long lists are cut to ten lines; `--all` shows them whole.
+
+When you have read the second part and found nothing wrong, commit, then record the check, and commit the file it writes, `games/finish-checks.yaml`:
+
+```powershell
+uv run finish-check suikoden --record
+```
+
+Later runs list only the lines of other pages that changed since the recorded commit, and say "Finished" when there are none. They list everything again when the game's own pages or specs changed, other than its evidence log, or when the rules in [When a game is finished](working-on-a-game.md#when-a-game-is-finished) did. `--full` lists everything anyway. The script refuses to record a game with open work, or while a tracked file has uncommitted changes.
 
 The rows matter because [`spec-coverage`](#report-a-specs-coverage) counts whole bytes. On 2026-12-30, every byte of Suikoden II's save was verified, and 57 of the 1,506 rows of its event flags were still hypothesized or unknown. The README's status table gives this count as open entries, and `tests/test_doc_status.py` checks it.
 
