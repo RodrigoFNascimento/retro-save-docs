@@ -761,7 +761,8 @@ seq:
     repeat-expr: 20
     doc: |
       The 20 timers that scripts and programs start. Timer 11 is the
-      detective's (E016, E017).
+      detective's. The seconds of timer 9 hold the profit from trade, up to
+      65,535, instead of a time (E016, E017, E027).
   - id: imported_recruits
     type: u1
     -status: verified

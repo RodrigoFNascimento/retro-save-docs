@@ -203,7 +203,7 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Test `party_pointers`, `restart_music`, and `music` ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [x] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game ([E021](../games/suikoden-ii/evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)).
-- [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.
+- [x] Read the guides on recruitment and endings, and list the facts that the save has to record ([Facts from the guides](../games/suikoden-ii/README.md#facts-from-the-guides), [E027](../games/suikoden-ii/evidence-log.md#e027-test-what-the-guides-count-trade-profit-and-the-hours-of-clives-quest)).
 - [ ] Compare another release, such as SLPM-86168 or SLES-02442. This needs a disc of that release.
 
 ## Later candidates

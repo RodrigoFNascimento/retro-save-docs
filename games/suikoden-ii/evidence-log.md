@@ -15,6 +15,22 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E027: Test what the guides count: trade profit, and the hours of Clive's quest
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** the event scripts were searched for what the [guides](README.md#mechanics) count. `build-card` then made these saves:
+  - In front of the trading post of E018, with its prices and goods. One good was bought for 1,000. Then a write to RAM changed its average price at 0x1C70 to 100, and the good was sold.
+  - In front of Gordon in `VF03`, event 13:18, with 49,999 and with 50,000 at 0x1F68, and the flags that the event needs.
+  - In front of event 0:37 of `VJ17`, part of Clive's quest, with 19:58, 20:01, and 23:00 as the play time, and the flags that the event needs.
+- **Bytes changed:** the edits above. Results:
+  - Buying left 0x1F68 at 0. Selling changed it from 0 to 900, the profit. In the code of `KOUEKI1`, it stays between 0 and 65,535. A loss is subtracted.
+  - With 49,999, Gordon spoke of what was missing and opened his trading post. With 50,000, he praised the hero's business sense, and his son took the shop over. The event compares timer 9 with 13:53:19, which is 49,999 seconds. So the trade profit has the place of a timer's seconds.
+  - At 19:58, bit 7 of 0x2102 stayed 0. At 20:01 and 23:00, it became 1. The number at 0x1AC6 became 1 and 19: one for each 10 minutes over the limit.
+  - Code only: the same routine runs in `VH02` with 11 hours, in `VE02` with 13, in `VI01` with 14, and in `VD19` with 15. Every event of the quest needs bit 7 of 0x2102 to be 0.
+- **Conclusion:** the seconds of timer 9, at 0x1F68, hold the profit from trade (status: verified). Bit 7 of 0x2102 ends Clive's quest, which is lost when the play time passes the limit of its next place (status: verified for the last place).
+
 ## E026: Run away, set the party and the money aside, and open the last two name windows
 
 - **Date:** 2026-12-29
