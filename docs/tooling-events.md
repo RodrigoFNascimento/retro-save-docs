@@ -81,7 +81,7 @@ A person with several events has one record for each: the first has the person, 
 
 ## List what Suikoden II's event scripts do
 
-`suikoden-ii-events` does the same for Suikoden II, North American release. It reads the 233 area files of the disc, and lists each event flag with the events that set, clear, test, or wait for it. An event is written as area file, screen, and event number, such as `VC12:2:11`.
+`suikoden-ii-events` does the same for Suikoden II, North American release. It reads the 233 area files of the disc and the 10 world maps, `WA` to `WK` without `WF`, and lists each event flag with the events that set, clear, test, or wait for it. An event is written as area file, screen, and event number, such as `VC12:2:11`.
 
 ```powershell
 uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin"
@@ -91,9 +91,11 @@ uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --area 
 
 The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue.
 
+The first versions left the world maps out, and 32 flags that their scripts set seemed to be set by nothing, or weren't found at all. When you search a disc, list every kind of file on it first, and say which ones the search skipped.
+
 An answer to a question (command `29`) or a jump (`33`) goes to a label, `FF` and a number, and the branches with those labels follow the script's first end, `FF FE`. An earlier version of the script stopped at that end. It missed 10,006 commands in 633 events, and 119 flags that those set seemed to be set by nothing. When you read another game's scripts, check that every label that a script names is among what you read.
 
-In a script, `2A` starts an army battle, `1E` and `55` call a routine of the area file by its index, and `54` changes a character's recruitment. In the output of `--scripts`, these conditions of a trigger aren't about flags:
+In a script, `2A` starts an army battle, `1E`, `55`, and `80` call a routine of the area file by its index, and `54` changes a character's recruitment. `1F` with mode 0 or 1 loads an area, mode `0D` a program, and mode `0F` a battle module. `46` opens the program that was loaded. `0D`, `23`, `56`, and `2A` name an area too ([E035](../games/suikoden-ii/evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). `63` and `64` set and clear a temporary flag, and `7F` waits until one is clear. In the output of `--scripts`, these conditions of a trigger aren't about flags:
 
 | Condition | Meaning |
 | --- | --- |
@@ -108,6 +110,7 @@ In a script, `2A` starts an army battle, `1E` and `55` call a routine of the are
 | `13[MASK]`, `14[MASK]` | A bit of save byte 0x21A8 is set, or clear. The text of a message sets these bits to tell a script how far it is |
 | `17[ID N]`, `18[ID N]` | Bit N of the character's `recruitment` byte is set, or clear. N is a bit number, not a mask, and `17[ID 01]` also asks that the character isn't in the party |
 | `1A[N C ID M P]` | The party has at least M (N is 0), or at most M (1), of an item, by its category and ID. With P 1 only the bag counts, and otherwise what the party members carry does too |
+| `1F[A B]`, `20[A B]` | The hero's tile x or y is from A to B, two 16-bit numbers. Only the world maps use them, because they are more than 256 tiles wide |
 | `21[N L]` | The castle's level is L (N is 0), at least L (1), or at most L (2) |
 | `25[N T H M S]` | Timer T is at least (N is 0), or at most (1), H hours, M minutes, and S seconds |
 
@@ -123,6 +126,7 @@ It takes one save state in the frames after the game has read a save into RAM an
 
 - `--states` picks how the flags that the trigger doesn't test are set, to try in turn: `story` sets those that must be on for the event to be reached, `all` sets every one, and `none` clears them.
 - `--test FLAG` runs each event with a flag as its trigger wants it, and with that flag the other way. Use it for a flag that no script sets.
+- `--until FLAG` leaves a scene when that flag goes on, and keeps on trying until then. Use it for a flag that a program sets, because the script of the event doesn't name it.
 - `--shots FOLDER` saves a screenshot each time that a script stands still. Look at them before you read any code: one sheet of 16 showed open menus, people who weren't there, and a hero in front of a wall.
 - `--party`, `--save`, `--ram`, `--answer`, and `--menu` give a scene what its trigger doesn't say. The next list says when to use each.
 - `--copies`, `--first`, and `--limit` are as for `run-saves`. To stop a long run after its current events, make a file named `stop` next to the log.
@@ -146,14 +150,19 @@ When a scene stands still or the game stops, look at a screenshot, and then try 
 - `--save 1C18:XXXXYYYY`, a start some tiles from the trigger, in pixels, with the low byte first. The script then puts the hero on the trigger itself. A hero who starts there can take an exit on the same spot, or start the scene before the screen has loaded a file with command `1F`.
 - `--answer 1`, for a flag behind another answer.
 - `--menu`, when the script opens a shop or the choice of the party, where the byte at 0x80025948 is 0x3E or 0x3A. Triangle leaves most of them.
-- `--ram`, for what an earlier scene leaves in RAM, such as the other fighting groups at 0x800622DD. The log can't tell that a scene had this help, so mark the flag as helped yourself.
+- `--ram`, for what an earlier scene leaves in RAM, such as the other fighting groups at 0x800622DD. Each group needs its leader there, not only its members, or the scene draws people that no file was loaded for and the game stops. The log can't tell that a scene had this help, so mark the flag as helped yourself.
 
 Commands that explain most of the scenes that stand still: `24` and `25` set and clear signals, which start other events. `36` waits for those events to end, so look there for the person who is missing. `1F` loads an area or a battle module ahead of its use, and `20` goes to that area. `53` starts a battle. The table at 0x800ECBB0 has the address of each command's code.
+
+When the game stops with all registers 0, run the event again with `--interpreter`. The recompiler lets a read from a bad address pass, and the interpreter stops at it: `epc` then gives the instruction and `badvaddr` the address. Two battles that stopped the game in E034 were explained that way ([E035](../games/suikoden-ii/evidence-log.md#e035-find-what-sets-the-rest-of-the-event-flags-and-run-the-programs)). Some scenes run in one and stop in the other.
+
+To see a flag that a program sets, end the program early by writes to RAM instead of playing it: the HP in a battle or a duel, the winnings of a dice game, the enemy's units in an army battle. Wait some seconds after it starts. A program that starts from a talk needs the event of the talk, not the event that shows its result.
 
 When the emulator crawls, at a few frames a second, the game is reading garbage after a scene that lacked something. The emulator's settings for speed and sound make no difference.
 
 Keep these lessons from E033's four long passes in mind:
 
 - A line `FAIL ... LinkError` says that the emulator didn't answer, not that the game failed. On 16 threads, 12 copies loaded the computer fully, and three more for another test brought timeouts. Run at most 11 or 12 in all, and run the events with a `LinkError` again.
+- With 20 copies or more, Windows ran out of socket buffers (`WinError 10055`), and all of the runs lost their answers.
 - When the reader finds a setter for a flag, the flag's old status speaks of its test only. Choose the events to run from the new setters, not from the statuses on the page: 34 flags were missed that way until the last pass.
 - A run can hang on its last event. When the log stands still for minutes, read the runner's position with `uvx py-spy dump --pid PID` before you stop it. The process that plays the game is `pcsx-redux.main`, a child of `pcsx-redux.exe`, so stop both.

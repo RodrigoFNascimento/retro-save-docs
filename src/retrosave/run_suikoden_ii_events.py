@@ -4,7 +4,8 @@ Usage:
     run-suikoden-ii-events DISC --base CARD --log FILE [--copies N] [--first N]
                            [--states NAMES] [--limit SECONDS] [--test FLAG]
                            [--party IDS] [--save OFFSET:BYTES] [--ram ADDRESS:BYTES]
-                           [--answer N] [--menu BUTTONS] EVENT...|@FILE
+                           [--answer N] [--menu BUTTONS] [--until FLAG] [--interpreter]
+                           EVENT...|@FILE
 
 An event is AREA:SCREEN:EVENT, such as VF05:0:12, as suikoden-ii-events prints
 it, and @FILE names a file that lists events. For each, the script takes the
@@ -54,6 +55,11 @@ Some scenes need more than their trigger says. These options change every try:
     --answer 1          answer every question with this answer, counted from 0
     --menu DOWN,CROSS/TRIANGLE  what to press in the menus that a script opens, over
                         and over, with a slash before the buttons of the next menu
+    --until 20FF:40     go on until this flag is on too, for one that a program
+                        sets after the script opens it, such as a battle's
+    --interpreter       run without the recompiler, which hides reads from bad
+                        addresses. A line that says "stopped" then has the
+                        instruction in epc. Some scenes run in one mode only
 
 A file named stop in the log's folder stops the run after the events that are
 running. The results are for the North American release, SLUS-00958.
@@ -112,6 +118,7 @@ TIMERS = 0x1F42  # four bytes each, with the seconds in the last two
 CASTLE_LEVEL = 0x1ACA
 ITEMS = 0x1AD0
 AREA_LETTER, AREA_NUMBER, SCREEN, POSITION, AREA_HALF = 0x1C10, 0x1C12, 0x1C16, 0x1C18, 0x1C1C
+MAP_LETTER, MAP_HALF = 12, 2  # what the first and the last hold on a world map
 RECRUITED = 0x1FE2
 FLAGS_START, FLAGS_END = 0x20A9, 0x21D0
 # Bytes of the flags that aren't flags of the story: the save keeps its own.
@@ -126,6 +133,7 @@ IN_PARTY, PERSON_IS, PERSON_IS_NOT = 0x10, 0x17, 0x18
 TEMP_ON, TEMP_OFF, LEVEL, ITEM_ON, ITEM_OFF = 0x1D, 0x1E, 0x21, 0x22, 0x23
 BYTE_ON, BYTE_OFF = 0x13, 0x14
 X_FROM, Y_FROM, X_TO, Y_TO = 0x0A, 0x0B, 0x0C, 0x0D
+X_WIDE, Y_WIDE = 0x1F, 0x20  # X_RANGE and Y_RANGE with two bytes for each tile, the high one first
 HAS_MONEY = 0x12
 HAS_ITEM = 0x1A  # 0 for at least or 1 for at most, the category, the ID, the count, and where to look
 TIMER_AT = 0x25  # 0 for at least or 1 for at most, the timer, hours, minutes, and seconds
@@ -195,6 +203,18 @@ STATE_NAMES = ("all", "none", "story")
 Flag = tuple[int, int]
 
 
+def area_of(name: str) -> str:
+    """The area file of an event such as VB05:0:3, or the world map of one such as WB:0:3."""
+    return name.split(":")[0]
+
+
+def place_of(area: str) -> tuple[int, int]:
+    """The bytes at 0x1C10 and 0x1C12 for an area or a world map."""
+    if area[0] == "W":
+        return MAP_LETTER, ord(area[1]) - ord("A")
+    return ord(area[1]) - ord("A"), int(area[2:]) - 1
+
+
 def split_bits(offset: int, mask: int) -> list[Flag]:
     return [(offset, 1 << bit) for bit in range(8) if mask >> bit & 1]
 
@@ -249,7 +269,7 @@ class Game:
     def __post_init__(self) -> None:
         setters: dict[Flag, list[set[Flag]]] = {}
         for name, event in self.events.items():
-            self.by_screen.setdefault((name[:4], event.screen), []).append(name)
+            self.by_screen.setdefault((area_of(name), event.screen), []).append(name)
             sets = expected_flags(event)
             before = {flag for flag, on in needed_flags(event).items() if on}
             for flag in sets:
@@ -279,7 +299,7 @@ def area_objects(area: Area, screen: int) -> list[tuple[int, int]]:
 def read_game(disc: Path) -> Game:
     events, halves, objects = {}, {}, {}
     for area in read_areas(disc):
-        halves[area.name] = int(area.base == BASES[1])
+        halves[area.name] = MAP_HALF if place_of(area.name)[0] == MAP_LETTER else int(area.base == BASES[1])
         for screen in range(area.screen_count):
             objects[area.name, screen] = area_objects(area, screen)
         for event in area.events():
@@ -293,8 +313,19 @@ def level_holds(args: bytes, level: int) -> bool:
     return {0: level == value, 1: level >= value, 2: level <= value}.get(kind, True)
 
 
-def ranges_meet(a: bytes, b: bytes) -> bool:
+def ranges_meet(a: tuple[int, int], b: tuple[int, int]) -> bool:
     return a[0] <= b[1] and b[0] <= a[1]
+
+
+def tile_ranges(event: Event) -> tuple[tuple[int, int] | None, tuple[int, int] | None]:
+    """The tiles, from the lowest to the highest, that the trigger wants the hero's x and y in."""
+    found: list[tuple[int, int] | None] = [None, None]
+    for op, args in event.conditions:
+        if op in (X_RANGE, Y_RANGE):
+            found[op == Y_RANGE] = args[0], args[1]
+        elif op in (X_WIDE, Y_WIDE):
+            found[op == Y_WIDE] = struct.unpack(">HH", args)
+    return found[0], found[1]
 
 
 def could_replace(event: Event, other: Event) -> bool:
@@ -302,12 +333,13 @@ def could_replace(event: Event, other: Event) -> bool:
     mine, its = dict(event.conditions), dict(other.conditions)
     if TALK in its:
         return mine.get(TALK) == its[TALK]
-    if X_RANGE in its and Y_RANGE in its:
-        if TALK in mine or X_RANGE not in mine or Y_RANGE not in mine:
+    my_x, my_y = tile_ranges(event)
+    its_x, its_y = tile_ranges(other)
+    if its_x and its_y:
+        if TALK in mine or not my_x or not my_y:
             return False
-        return (ranges_meet(its[X_RANGE], mine[X_RANGE])
-                and ranges_meet(its[Y_RANGE], mine[Y_RANGE]))
-    return not {SIGNAL_ON, SIGNAL_OFF, X_RANGE, Y_RANGE} & set(its)
+        return ranges_meet(its_x, my_x) and ranges_meet(its_y, my_y)
+    return not (its_x or its_y or {SIGNAL_ON, SIGNAL_OFF} & set(its))
 
 
 def switch_off_rivals(save: bytearray, event: Event, others: Iterable[Event]) -> None:
@@ -435,6 +467,7 @@ class Extras:
     ram: tuple[tuple[int, bytes], ...] = ()
     answer: int | None = None
     menus: tuple[tuple[str, ...], ...] = ()
+    until: tuple[Flag, ...] = ()
 
     def change(self, plan: Plan) -> Plan:
         save = bytearray(plan.save)
@@ -444,6 +477,8 @@ class Extras:
                 save[RECRUITED + who] |= PARTY_BITS
         for offset, content in self.save:
             save[offset:offset + len(content)] = content
+        for offset, mask in self.until:
+            save[offset] &= ~mask & 0xFF
         return replace(plan, save=bytes(save))
 
 
@@ -476,9 +511,9 @@ def nearest(low: int, high: int, target: int | None) -> int:
 def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
     """The save that starts an event, with the other flags as `state` says."""
     event = game.events[name]
-    area = name[:4]
+    area = area_of(name)
     save = bytearray(base)
-    save[AREA_LETTER], save[AREA_NUMBER] = ord(area[1]) - ord("A"), int(area[2:]) - 1
+    save[AREA_LETTER], save[AREA_NUMBER] = place_of(area)
     save[SCREEN], save[AREA_HALF] = event.screen, game.halves[area]
     for offset in range(FLAGS_START, FLAGS_END):
         if not is_kept(offset):
@@ -493,12 +528,13 @@ def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
         save[offset] = save[offset] | mask if on else save[offset] & ~mask & 0xFF
     x = y = talk = None
     target = walk_target(event) or (None, None)
+    x_tiles, y_tiles = tile_ranges(event)
+    if x_tiles:
+        x = nearest(*x_tiles, target[0])
+    if y_tiles:
+        y = nearest(*y_tiles, target[1])
     for op, args in event.conditions:
-        if op == X_RANGE:
-            x = nearest(args[0], args[1], target[0])
-        elif op == Y_RANGE:
-            y = nearest(args[0], args[1], target[1])
-        elif op == TALK:
+        if op == TALK:
             talk = args[0]
         elif op in (X_FROM, X_TO) and x is None:
             x = args[0] * TILE_PIXELS
@@ -643,6 +679,9 @@ def failing(event: Event, ram: bytes) -> list[str]:
             holds = args[0] <= x <= args[1]
         elif op == Y_RANGE:
             holds = args[0] <= y <= args[1]
+        elif op in (X_WIDE, Y_WIDE):
+            low, high = struct.unpack(">HH", args)
+            holds = low <= (x if op == X_WIDE else y) <= high
         elif op == TALK:
             holds = ram[people + PERSON_SIZE * args[0] + PERSON_SHOWN] == 1
         elif op in (SIGNAL_ON, SIGNAL_OFF):
@@ -725,7 +764,7 @@ class Runner:
         self.menu_number, self.menu_presses = -1, 0
         self.client, self.driver, self.copy = copy.client, copy.driver, copy
         self.plan, self.event = plan, plan.event
-        self.result = Result(plan.name, state, expected_flags(plan.event))
+        self.result = Result(plan.name, state, expected_flags(plan.event) | set(extras.until))
         self.started = time.monotonic()
         self.positions: list[tuple[int, ...]] = []
         self.battle_until = 0.0
@@ -968,7 +1007,8 @@ class Runner:
                     or len(self.result.ran) > seen)
             busy = block[SCREEN_READY] != 2
             idle = 0 if runs or busy else idle + 1
-            if self._ran() and idle > 8:
+            # A program that the scene opened can still set a flag.
+            if self._ran() and idle > 8 and not self.extras.until:
                 return False
             if not self._ran() and count >= presses:
                 return False
@@ -1148,7 +1188,7 @@ def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Itera
     lines: list[str] = []
     last = ""
     event = game.events[name]
-    wanted = expected_flags(event)
+    wanted = expected_flags(event) | set(extras.until)
 
     def attempt(state: str, answers: int = 0, route: Mapping[int, int] | None = None) -> None:
         nonlocal last
@@ -1284,6 +1324,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--answer", type=int, metavar="N", help="answer every question with this answer")
     parser.add_argument("--menu", type=parse_menus, default=(), metavar="BUTTONS",
                         help="what to press in menus, as DOWN,CROSS/TRIANGLE")
+    parser.add_argument("--until", type=parse_flag, action="append", default=[], metavar="FLAG",
+                        help="go on until this flag is on too")
+    parser.add_argument("--interpreter", action="store_true",
+                        help="run without the recompiler, to see where a scene that stops the game fails")
     return parser
 
 
@@ -1309,7 +1353,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     counts: dict[str, int] = {}
-    extras = Extras(args.party, tuple(args.save), tuple(args.ram), args.answer, args.menu)
+    extras = Extras(args.party, tuple(args.save), tuple(args.ram), args.answer, args.menu, tuple(args.until))
 
     def work(copy: EventCopy, name: str) -> str:
         if args.test:
@@ -1324,7 +1368,10 @@ def main(argv: list[str] | None = None) -> int:
 
     stop = args.log.with_name("stop")
     with log:
-        run_jobs(names, [EventCopy(number, card, first) for number in copies], work, report,
+        machines = [EventCopy(number, card, first) for number in copies]
+        for machine in machines:
+            machine.interpreter = args.interpreter
+        run_jobs(names, machines, work, report,
                  args.limit, stop.exists)
     for lock in locks:
         lock.close()

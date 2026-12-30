@@ -7,6 +7,7 @@ import struct
 import pytest
 
 from retrosave.suikoden_ii_events import (
+    AREA_FILE,
     BASES,
     Area,
     EventError,
@@ -167,6 +168,14 @@ def test_shows_the_line_of_a_text_command() -> None:
 def test_reads_a_file_that_loads_at_the_other_address() -> None:
     area = Area("VK01", _data(bytes([0x09, 0, 1]) + END, base=BASES[1]))
     assert _uses(area) == {(0x20A9, 0x01): ["VK01:0:0 set"]}
+
+
+def test_takes_the_areas_and_the_world_maps_as_script_files() -> None:
+    names = (
+        "VA01.BIN;1", "VK33.BIN;1", "WA.BIN;1", "WK.BIN;1", "WF.BIN;1", "WAR_01.BIN;1", "VL01.BIN;1"
+    )
+    found = [match[1] for name in names if (match := AREA_FILE.match(name))]
+    assert found == ["VA01", "VK33", "WA", "WK"]
 
 
 def test_text_marks_unknown_letters() -> None:

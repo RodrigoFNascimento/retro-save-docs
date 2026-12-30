@@ -147,13 +147,14 @@ def changes(old: bytes, new: bytes, start: int, skip: Iterable[tuple[int, int]] 
     )
 
 
-def settings(source: dict, number: int) -> dict:
+def settings(source: dict, number: int, interpreter: bool = False) -> dict:
     """The settings of a copy: the original's, with its own ports, fast and quiet."""
     made = json.loads(json.dumps(source))
     debug = made.setdefault("emulator", {}).setdefault("Debug", {})
     debug.update(WebServerPort=WEB_PORT + number, GdbServerPort=GDB_PORT + number,
                  GdbServer=False, Debug=False)
-    made["emulator"]["Dynarec"] = True
+    # The recompiler is faster, but lets reads from bad addresses pass.
+    made["emulator"]["Dynarec"] = not interpreter
     # The sound's speed limits the game's.
     made.setdefault("SPU", {}).update(Mute=True, Speed=SPEED)
     return made
@@ -161,6 +162,8 @@ def settings(source: dict, number: int) -> dict:
 
 class Copy:
     """One copy of PCSX-Redux, with its own folder, card, and ports."""
+
+    interpreter = False
 
     def __init__(self, number: int, game: str, card: Path) -> None:
         self.number, self.game, self.card = number, game, card
@@ -177,7 +180,7 @@ class Copy:
                 "*.sstate*", "memcards", "*.mcd", "*.log"))
         source = json.loads((EMULATOR_DIR / "pcsx.json").read_text(encoding="utf-8"))
         with (self.folder / "pcsx.json").open("w", encoding="utf-8", newline="\n") as file:
-            json.dump(settings(source, self.number), file)
+            json.dump(settings(source, self.number, self.interpreter), file)
         (self.folder / "memcards").mkdir(exist_ok=True)
         shutil.copyfile(self.card, self.folder / "memcards" / self.card.name)
 
@@ -261,7 +264,7 @@ def run_jobs(jobs: Iterable, copies: list, work: Callable, report: Callable[[str
                         running = True
                     line = work(copy, job)
                 except FAILURES as error:
-                    line = f"FAIL {job} {type(error).__name__}: {str(error)[:160]}"
+                    line = f"FAIL {str(job)[:120]} {type(error).__name__}: {str(error)[:160]}"
                     copy.stop()
                     running = False
                 with lock:

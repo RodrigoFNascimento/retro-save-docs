@@ -111,6 +111,8 @@ def test_settings_give_each_copy_its_own_ports():
              for name in ("WebServerPort", "GdbServerPort")]
     assert len(set(ports)) == 4
     assert first["SPU"]["Mute"] is True
+    assert first["emulator"]["Dynarec"] is True
+    assert settings(source, 0, interpreter=True)["emulator"]["Dynarec"] is False
     assert source == {"emulator": {"Debug": {"WebServerPort": 8080}}, "SPU": {"Mute": False}}
 
 
@@ -183,6 +185,16 @@ def test_a_run_can_be_stopped_between_jobs():
     lines = []
     run_jobs(["a", "b"], [FakeCopy()], lambda _, job: job, lines.append, stopping=lambda: bool(lines))
     assert lines == ["a"]
+
+
+def test_a_failure_prints_only_the_start_of_a_long_job():
+    def work(_, job):
+        raise LinkError("closed")
+
+    lines = []
+    run_jobs(["a" * 9000], [FakeCopy()], work, lines.append)
+    assert lines[0].startswith("FAIL aaa")
+    assert len(lines[0]) < 200
 
 
 def test_two_runs_cannot_share_a_copy(monkeypatch):

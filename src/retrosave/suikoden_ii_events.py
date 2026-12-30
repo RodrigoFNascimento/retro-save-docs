@@ -4,7 +4,7 @@ Usage:
     suikoden-ii-events DISC [--area NAME] [--flag OFFSET:MASK] [--scripts]
                             [--text]
 
-Each area file on the disc holds the area's screens, and each screen a list of
+Each area file on the disc, and each world map, holds the area's screens, and each screen a list of
 events: a trigger, which is a list of conditions, and a script of commands. The
 scripts set, clear, and test the event flags at save offset 0x20A9 and a second
 array at 0x21B1. The script lists every place that uses each flag, by area
@@ -17,6 +17,7 @@ games/suikoden-ii/evidence-log.md). It is for the North American release.
 from __future__ import annotations
 
 import argparse
+import re
 import struct
 import sys
 from collections.abc import Iterator
@@ -33,6 +34,9 @@ from retrosave.identify_disc import (
 
 # An area file loads at one of these addresses; its first word tells which.
 BASES = (0x8010DC50, 0x8015DC50)
+# The files with screens and scripts: the areas, such as VB05, and the world maps
+# WA to WK. WF has another layout and no code, and no script loads it.
+AREA_FILE = re.compile(r"(V[A-K]\d\d|W[A-EG-K])\.BIN")
 FLAGS_OFFSET = 0x20A9
 SECOND_OFFSET = 0x21B1
 
@@ -433,14 +437,8 @@ def read_areas(disc: Path) -> Iterator[Area]:
                 if entry.is_directory:
                     yield from walk(entry)
                     continue
-                name = entry.name.split(".")[0]
-                if (
-                    len(name) == 4
-                    and name[0] == "V"
-                    and "A" <= name[1] <= "K"
-                    and name[2:].isdigit()
-                    and ".BIN" in entry.name
-                ):
+                if match := AREA_FILE.match(entry.name):
+                    name = match[1]
                     content = read_extent(image, fmt, entry.extent, entry.size)
                     try:
                         yield Area(name, content)
@@ -464,7 +462,7 @@ def _parser() -> argparse.ArgumentParser:
         description="List what Suikoden II's event scripts do to the event flags.",
     )
     parser.add_argument("disc", type=Path, help="the disc image's .bin file")
-    parser.add_argument("--area", action="append", help="only this area, such as VB03")
+    parser.add_argument("--area", action="append", help="only this area, such as VB03 or WB")
     parser.add_argument(
         "--flag", type=_pair, help="only this flag, by save offset and mask"
     )

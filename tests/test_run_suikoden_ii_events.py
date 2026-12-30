@@ -33,6 +33,7 @@ from retrosave.run_suikoden_ii_events import (
     Result,
     Runner,
     Slot,
+    area_of,
     cast,
     enemies,
     fill_bag,
@@ -49,6 +50,7 @@ from retrosave.run_suikoden_ii_events import (
     parse_menus,
     parse_party,
     parse_states,
+    place_of,
     party_slots,
     prepare_base,
     read_names,
@@ -56,6 +58,7 @@ from retrosave.run_suikoden_ii_events import (
     routes,
     set_timers,
     steer,
+    tile_ranges,
     tries,
     walk_target,
 )
@@ -489,3 +492,28 @@ def test_someone_that_a_started_event_waits_for_is_shown():
     runner._show_actors(read_slots(block)[:1], block)
     assert runner.result.showed == ["3"]
     assert emulator.ram[PEOPLE + PERSON_SIZE * 3 + 1] == 1
+
+
+def test_places_an_event_of_a_world_map() -> None:
+    assert area_of("WB:0:3") == "WB"
+    assert place_of("WB") == (12, 1)
+    assert area_of("VJ17:0:3") == "VJ17"
+    assert place_of("VJ17") == (9, 16)
+
+
+def test_reads_a_range_of_tiles_past_255() -> None:
+    trigger = ((0x1F, b"\x02\x5b\x02\x60"), (0x02, b"\x10\x12"))
+    assert tile_ranges(Event(0, 0, trigger)) == ((0x25B, 0x260), (0x10, 0x12))
+    assert tile_ranges(Event(0, 0)) == (None, None)
+
+
+def test_waits_for_the_flag_of_a_program() -> None:
+    event = _event([(0x03, 0, 1)], [(0x1F, 0, 0x0D, 1), (0x09, 1, 1)])
+    base = bytearray(_base())
+    base[0x20FF] = 0xFF
+    plan = make_plan(_game(VB03_0_0=event), bytes(base), "VB03:0:0", "none")
+    extras = Extras(until=((0x20FF, 0x40),))
+    changed = extras.change(plan)
+    assert not changed.save[0x20FF] & 0x40
+    runner = Runner(FakeEmulator(event, {0}), changed, "none", extras=extras)
+    assert runner.result.wanted == {(0x20AA, 1), (0x20FF, 0x40)}
