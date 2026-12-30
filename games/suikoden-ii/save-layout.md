@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 87.1% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 93.8% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -199,6 +199,22 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 0x1b | 0x6 | `items` | What the character carries or wears in the three free places ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | See the section |
 | 0x21 | 0x1 | `unused_21` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
 | 0x22 | 0x2 | `defeats` | Rises when the character defeats enemies ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E011](evidence-log.md#e011-win-a-battle)). | Hypothesized |
+
+### Fixed data
+
+`character_data` holds 85 records of 0x12 bytes, for the IDs from 0. The record of the character with ID N is at 0x3C6 + 0x12 * N. The game copies them from its own files into a new game, and then uses the save's copy, so editing them changes what the character can do.
+
+| Offset in the record | Size | Field | Meaning | Status |
+| --- | --- | --- | --- | --- |
+| 0x0 | 0x4 | `growth` | How fast eight attributes grow, 4 bits each, the high half first: STR, MAGIC, PROT, M DEF, TECH, SPEED, LUCK, and HP ([E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Verified |
+| 0x4 | 0x4 | `special_runes` | One bit for each rune that only some can bear: bits 1 to 4 for runes 11, 13, 14, and 18, and bits 5 to 20 for runes 39 to 54. For 11 and 18, the character needs the affinity too ([E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Verified |
+| 0x8 | 0x4 | `rune_affinity` | How well the character uses eight kinds of runes, 4 bits each, the high half first: fire, water, wind, earth, lightning, Resurrection, Darkness, and Blue Gate. 0 keeps the character from bearing them ([E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Verified |
+| 0xc | 0x1 | `item_limits` | What can't be taken off: the helmet (0x01), armor (0x02), shield (0x04), and the runes of the head (0x08), right hand (0x10), and left hand (0x20). Bits 0xC0 give how many of the other things ([E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Verified |
+| 0xd | 0x1 | `armor_types` | What the character can wear: the type of helmets in the low 2 bits, of armor in the next 3, and of shields in bit 0x20 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
+| 0xe | 0x1 | `head_level` | The level that opens the head's rune slot. 100 never does ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
+| 0xf | 0x1 | `right_level` | The level that opens the right hand's rune slot ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
+| 0x10 | 0x1 | `left_level` | The level that opens the left hand's rune slot ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
+| 0x11 | 0x1 | `unknown_11` | Often 0x13. No code was found that reads it ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Unknown |
 
 ## Places
 

@@ -483,7 +483,7 @@ class SuikodenIiSave(KaitaiStruct):
             for i in range(4):
                 self.growth.append(self._io.read_u1())
 
-            self.unused_4 = self._io.read_bytes(4)
+            self.special_runes = self._io.read_bytes(4)
             self.rune_affinity = []
             for i in range(4):
                 self.rune_affinity.append(self._io.read_u1())

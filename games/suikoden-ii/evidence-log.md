@@ -15,6 +15,23 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E023: Test the growth, the rune affinity, and the item limits of the characters
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made these saves for the hero, ID 1, whose fixed data starts at 0x3D8:
+  - Growth: level 2, 30,000 experience, 50 in every attribute, and 100 maximum HP. The first four bytes were `71 71 71 71`, `77 11 77 11`, `77 77 11 11`, or `11 11 11 17`. Each save won one battle, which gave 30 levels at once.
+  - Affinity: in front of a rune shop, with 28 runes in the bag, all of 0x3E0 to 0x3E3 was 0 but for one half byte. The shop greys out the name of whoever can't bear the chosen rune.
+  - Single runes: the same, with one bit set in 0x3DC to 0x3DF. The code reads these four bytes as bits, and a table in the game's data gives the rune of each. Written before the test: bits 1 to 4 are for runes 11, 13, 14, and 18, and bits 5 to 20 for runes 39 to 54.
+  - Limits: the hero wore something in every place, and had runes in all three slots. 0x3E4 was `00`, or one of its bits. The rune shop and the equipment page were opened.
+- **Bytes changed:** the edits above. Results:
+  - Attributes with 7 rose by 89 to 103 in 30 levels, and those with 1 by 29 to 38. The order is STR, MAGIC, PROT, M DEF, TECH, SPEED, LUCK, and HP. HP rose by 366 with 7, and by 173 to 187 with 1.
+  - The eight half bytes at 0x3E0, from the high half of the first byte, opened the runes 1 and 2 (Fire, Rage), 3 and 4 (Water, Flowing), 5 and 6 (Wind, Cyclone), 7 and 8 (Earth, Mother Earth), 9 and 10 (Lightning, Thunder), 12 (Resurrection), 16 (Darkness), and 17 (Blue Gate).
+  - The bits 2, 3, 5, 8, and 20 opened exactly the runes 13, 14, 39, 42, and 54. The bits 1 and 4 opened 11 and 18 only when the character's affinity wasn't 0 either.
+  - With 0x01, 0x02, and 0x04 at 0x3E4, the helmet, the armor, and the shield were grey, and couldn't be taken off. With 0x08, 0x10, and 0x20, the runes of the head, the right hand, and the left hand were. With 0x40, 0x80, and 0xC0, so were the first one, two, and three of the other things.
+- **Conclusion:** `growth`, `special_runes`, `rune_affinity`, and `item_limits` work as described (status: verified). Every byte of `special_runes` was 0 in the first save. No code was found that reads `unknown_11`.
+
 ## E022: Fill the gaps with junk, and test the sound, the card slot, and the town list
 
 - **Date:** 2026-12-29

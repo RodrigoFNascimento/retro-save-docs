@@ -1025,27 +1025,34 @@ types:
         type: u1
         repeat: expr
         repeat-expr: 4
-        -status: hypothesized
+        -status: verified
         doc: |
-          How fast eight attributes grow, 4 bits each, the high half first.
-      - id: unused_4
+          How fast eight attributes grow, 4 bits each, the high half first:
+          STR, MAGIC, PROT, M DEF, TECH, SPEED, LUCK, and HP (E023).
+      - id: special_runes
         size: 4
-        -status: unknown
+        -status: verified
         doc: |
-          0 for every character.
+          One bit for each rune that only some can bear: bits 1 to 4 for runes
+          11, 13, 14, and 18, and bits 5 to 20 for runes 39 to 54 (E023).
       - id: rune_affinity
         type: u1
         repeat: expr
         repeat-expr: 4
-        -status: hypothesized
+        -status: verified
         doc: |
-          How well the character uses each kind of rune, 4 bits each. 0 keeps
-          the character from bearing it.
+          How well the character uses eight kinds of runes, 4 bits each, the
+          high half first: fire, water, wind, earth, lightning, Resurrection,
+          Darkness, and Blue Gate. 0 keeps the character from bearing them
+          (E023).
       - id: item_limits
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          Bits that allow some items.
+          What can't be taken off: the helmet (0x01), armor (0x02), shield
+          (0x04), and the runes of the head (0x08), right hand (0x10), and
+          left hand (0x20). Bits 0xC0 give how many of the other things
+          (E023).
       - id: armor_types
         type: u1
         -status: verified
