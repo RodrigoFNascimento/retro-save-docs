@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 from retrosave import finish_check
-from retrosave.finish_check import check, main, mentions, open_items, report, status_rows
+from retrosave.finish_check import check, commits_since_version, main, mentions, open_items, report, status_rows
 
 SPEC = "seq:\n- {id: a, size: 3, -status: verified}\n- {id: b, size: 1, -status: unknown, -why: Unused.}\n"
 LAYOUT = "# Save layout\n\n| Field | Status |\n| --- | --- |\n| a | Verified |\n"
@@ -91,7 +93,27 @@ def test_report_cuts_long_lists_unless_asked(root):
     assert "  - [ ] Item 11" in report(result, show_all=True)
 
 
+def test_commits_since_version_starts_at_the_last_version_line(root):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.com", *args], cwd=root, check=True)
+
+    def commit(name, text, message):
+        (root / "games/game" / name).write_text(text, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", message)
+
+    git("init", "-q")
+    commit("save-layout.md", LAYOUT, "no version")
+    assert commits_since_version(root, "game") == []
+    commit("save-layout.md", LAYOUT + "\nVersion 1, 2026-01-01. A page.\n", "version 1")
+    commit("evidence-log.md", "# Log\n", "log only")
+    assert commits_since_version(root, "game") == []
+    commit("save-layout.md", LAYOUT + "| b | Verified |\n\nVersion 1, 2026-01-01. A page.\n", "a field")
+    assert [line.split(" ", 1)[1] for line in commits_since_version(root, "game")] == ["a field"]
+
+
 def test_main_reads_the_tracked_pages_and_gives_a_status(root, capsys, monkeypatch):
+    monkeypatch.setattr(finish_check, "commits_since_version", lambda *_: [])
     monkeypatch.setattr(finish_check, "tracked_pages", lambda _: ["docs/roadmap.md", "games/game/evidence-log.md"])
     assert main(["game"], root) == 0
     assert "docs/roadmap.md: 3" in capsys.readouterr().out

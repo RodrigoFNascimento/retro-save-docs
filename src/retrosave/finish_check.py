@@ -19,6 +19,9 @@ Pages to read, because only a reader can judge them:
 - table rows whose Status cell says hypothesized or unknown. Bytes are
   counted as verified whole, so a flag or a value can still be open in a save
   that is 100% verified.
+- commits to its pages and specs since the version line of its save-layout.md
+  last changed. When they changed what a field means or its status, publish a
+  new version.
 - lines of other pages and specs that name the game, which can describe it as
   it was before. Evidence logs and checked roadmap items are left out.
 
@@ -133,6 +136,33 @@ def tracked_pages(root: Path) -> list[str]:
     return [name for name in result.stdout.decode("utf-8").split("\0") if name]
 
 
+def commits_since_version(root: Path, game: str) -> list[str]:
+    """The commits to a game's pages and specs, but not its log, since its last version."""
+    folder = f"games/{game}"
+
+    def log(*args: str) -> list[str]:
+        result = subprocess.run(["git", "log", *args], cwd=root, capture_output=True, check=True)
+        return result.stdout.decode("utf-8").splitlines()
+
+    version = log("-1", "--format=%h", "-G", "^Version [0-9]+, ", "--", f"{folder}/save-layout.md")
+    if not version:
+        return []
+    return log("--format=%h %s", f"{version[0]}..HEAD", "--", folder, f":(exclude){folder}/{LOG}")
+
+
+def open_rows(folder: Path) -> tuple[list[str], list[str]]:
+    """The open rows of a game's pages, and a count of them for each page with a Status column."""
+    found, counts = [], []
+    for page in sorted(folder.glob("*.md")):
+        if page.name == LOG:
+            continue
+        total, rows = status_rows(page.read_text(encoding="utf-8"))
+        if total:
+            counts.append(f"{page.name}: {len(rows)} of {total} rows")
+        found += [f"{page.name}:{number}: {first} - {status}" for number, first, status in rows]
+    return found, counts
+
+
 @dataclass
 class Result:
     """What a game's check found."""
@@ -144,6 +174,7 @@ class Result:
     todos: list[str] = field(default_factory=list)
     rows: list[str] = field(default_factory=list)
     row_counts: list[str] = field(default_factory=list)
+    commits: list[str] = field(default_factory=list)
     mentions: list[str] = field(default_factory=list)
 
     @property
@@ -182,10 +213,7 @@ def check(root: Path, game: str, pages: list[str]) -> Result:
             for number, line in outside_fences(text)
             if TODO.search(line)
         ]
-        total, rows = status_rows(text)
-        if total:
-            result.row_counts.append(f"{page.name}: {len(rows)} of {total} rows")
-        result.rows += [f"{page.name}:{number}: {first} - {status}" for number, first, status in rows]
+    result.rows, result.row_counts = open_rows(folder)
     for page in pages:
         if page.endswith(LOG):
             continue
@@ -215,6 +243,7 @@ def report(result: Result, show_all: bool = False) -> list[str]:
     out += ["", "TO READ"]
     out += section("Table rows still hypothesized or unknown", result.rows, show_all)
     out += [f"  ({line})" for line in result.row_counts]
+    out += section("Commits since the last version", result.commits, show_all)
     # Whole, because each line is a page that the reader has to open.
     out += section("Pages that name the game, by line", result.mentions, True)
     out.append("")
@@ -239,6 +268,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         return 2
     try:
         result = check(root, args.game, tracked_pages(root))
+        result.commits = commits_since_version(root, args.game)
     except (OSError, subprocess.CalledProcessError, yaml.YAMLError, SpecError) as error:
         print(f"finish-check: {error}", file=sys.stderr)
         return 2

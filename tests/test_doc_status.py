@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from retrosave.finish_check import open_rows
 from retrosave.spec_coverage import measure
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,11 +37,11 @@ def candidates(page: str) -> set[str]:
     return set(rows + items)
 
 
-def status_row(readme: str, game: str) -> tuple[str, str] | None:
-    """The version and the verified share that the README's table gives."""
+def status_row(readme: str, game: str) -> tuple[str, str, str] | None:
+    """The version, the verified share, and the open entries that the README's table gives."""
     link = re.escape(f"](games/{game}/save-layout.md)")
-    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| (\d+) \| ([\d.]+%) \|$", readme, flags=re.M)
-    return (row[1], row[2]) if row else None
+    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| (\d+) \| ([\d.]+%) \| (\d+) \|$", readme, flags=re.M)
+    return (row[1], row[2], row[3]) if row else None
 
 
 def share(verified: int, size: int) -> str:
@@ -63,7 +64,7 @@ def test_status_table_and_specs_match_the_write_up(game):
         assert re.search(rf"^  title: .*, version {version}$", read(spec), flags=re.M), spec.name
     main = game / MAIN_SPEC[game.name] if game.name in MAIN_SPEC else specs[0]
     coverage = measure(read(main))
-    expected = (version, share(coverage.count()["verified"], coverage.size))
+    expected = (version, share(coverage.count()["verified"], coverage.size), str(len(open_rows(game)[0])))
     assert status_row(read(ROOT / "README.md"), game.name) == expected
 
 
