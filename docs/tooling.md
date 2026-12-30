@@ -856,6 +856,8 @@ uv run new-game start GAME_NAME --title "GAME_TITLE"
 
 It prints the game's lines in [Candidate games](candidate-games.md), for you to move into the README and delete: `tests/test_doc_status.py` fails until you do. Fill in each `TODO` of the README; [`finish-check`](#check-whether-a-game-is-finished) lists those that are left.
 
+The items that start with `Routine:` are those that [a cheaper model can lead](working-on-a-game.md#let-a-cheaper-model-lead-a-session).
+
 Once the first save has shown its size, `new-game spec` creates the spec:
 
 ```powershell

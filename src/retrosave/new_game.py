@@ -100,14 +100,14 @@ SECTION = """\
 
 The goal is a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
 
-- [ ] Identify the release, and list the others.
-- [ ] Collect the published offsets, cheat codes, and memory maps, and list them as hypotheses to test.
-- [ ] Read the guides, and list the facts that the save has to record.
+- [ ] Routine: identify the release, and list the others.
+- [ ] Routine: collect the published offsets, cheat codes, and memory maps, and list them as hypotheses to test.
+- [ ] Routine: read the guides, and list the facts that the save has to record.
 - [ ] Make a first save, isolate it, and compare it with RAM.
 - [ ] Find the checksum, or show that the save has none.
 - [ ] Create the spec with [`new-game spec`](tooling.md#start-a-game), and map `unmapped`, the part of the save that has no field yet.
 - [ ] Find out whether the game's event scripts can be read from its data. If they can, list the flags and fields that they use before testing the rest of the save.
-- [ ] Test the published offsets with edited saves.
+- [ ] Routine: test the published offsets with edited saves.
 - [ ] Publish version 1 of the spec and write-up, once every byte has a field.
 - [ ] Verify the flags and values inside the fields, which the count of verified bytes doesn't show ([Fields first, then flags](working-on-a-game.md#fields-first-then-flags)).
 - [ ] Compare the other releases. This needs an image of each.

@@ -60,7 +60,7 @@ Do this when a game is finished, or when the user sets it aside:
 
 ## Repeat for each item
 
-1. **Choose.** Take the first open item that you can do without the user. Prefer one that unblocks others. If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item. If no item is open, check [whether the game is finished](#when-a-game-is-finished), and add what's missing.
+1. **Choose.** Take an open `Review:` item first, then the first open item that you can do without the user. Prefer one that unblocks others. Check [which model should lead it](#let-a-cheaper-model-lead-a-session). If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item. If no item is open, check [whether the game is finished](#when-a-game-is-finished), and add what's missing.
 2. **Look in `local/` before you call an item blocked.** List its `bios/` and `disc/` folders again each session, because files arrive there between sessions. Two PocketStation BIOS dumps sat in `local/bios/` while the roadmap still asked for one.
 3. **Try the cheapest source of evidence first:** saves, dumps, and logs you already have; then the disc's data and the game's code; then an automated emulator run; and last, a request to the user.
 4. **Do it.** Write down the values you expect before each test. After two attempts at the same obstacle fail for the same reason, record what you tried and move to another item.
@@ -107,7 +107,29 @@ Follow these rules:
 - Have it write its result to a file under `local/scratch/GAME_NAME/` and answer in a few lines. Reading the whole result back costs you what you saved. Its text can hold the game's own dialogue, so check that before you copy any into a page.
 - A script beats every model when the rule is exact, such as counting or converting offsets.
 
-No run of this project has measured the saving yet. The first time you use a cheaper model for a kind of work, write here how many of the sample were wrong.
+### Let a cheaper model lead a session
+
+A cheaper model can also lead the whole session for a routine item, which saves you from explaining the work and reading it back in two contexts. An item is routine when its steps are known before it starts, and its result is easy to check: finding releases and sources, reading guides, testing a list of published offsets, or running a list of events.
+
+Start an open roadmap item with `Routine:` when it's one, as in `- [ ] Routine: test the published offsets.` An item without the word needs the strongest model. Decide it when you write the item, and take the word off when the work turns out to need judgment.
+
+**When you're the strongest model,** hand over a routine item only when it's big enough to pay for the change of session. Do one that takes about 20 calls or fewer yourself. Commit first, propose the session, and don't touch the repository while it runs.
+
+**When you're a middle model,** do only routine items, whoever started you:
+
+1. Log each experiment as usual, but give every new result the status hypothesized, as in `(status: hypothesized, awaiting review)`. Never mark anything verified, and never change a status that's already there.
+2. When a result contradicts a verified field, or the same obstacle stops you twice, write down what you saw and leave that part to the review.
+3. Check the item off, and add an open item below it that starts with `Review:`. Cite the evidence log entries, and name in backticks each field that waits for its status.
+4. Run the tests and commit, but don't push.
+5. Go on with the next routine item. When there's none, end the session, and tell the user that the next item needs the strongest model.
+
+**The smallest model doesn't lead sessions.** They need long chains of decisions.
+
+**To review,** read the evidence log entries and the diff, and repeat one or two of the experiments, starting with the most surprising. Then set the statuses, check the `Review:` item off, and push. When a result was wrong, check the rest of that session's results too.
+
+### Measure the saving
+
+No run of this project has measured the saving yet. The first time a cheaper model does a kind of work, write here how many of the results that you checked were wrong, and whether the review cost less than doing the work yourself.
 
 ## When to change sessions
 
