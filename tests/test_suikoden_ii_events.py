@@ -66,6 +66,24 @@ def test_reads_a_persons_range_as_three_bytes() -> None:
     assert event.conditions == ((0x0E, b"\x0a\x44\x45"), (0x0F, b"\x0a\x24\x26"), (0x07, b"\x01"))
 
 
+def test_reads_the_branches_after_the_first_end() -> None:
+    question = bytes([0x29, 0x02, 0x02, 0x03])
+    second, third = bytes([0xFF, 2, 0x09, 0, 1]), bytes([0xFF, 3, 0x09, 0, 2, 0x33, 4])
+    area = _area(question + second + END + third + END + bytes([0xFF, 4]) + END)
+    (event,) = area.events()
+    assert not event.error
+    assert [(step.op, step.args) for step in event.steps] == [
+        (0x29, b"\x02\x02\x03"), (0x09, b"\x00\x01"), (0x09, b"\x00\x02"), (0x33, b"\x04")]
+
+
+def test_searches_for_a_label_up_to_the_next_script() -> None:
+    script = bytes([0x33, 5]) + END + END + bytes([0xFF, 5, 0x09, 0, 1]) + END
+    area = _area(script + bytes([0xFF, 6, 0x09, 0, 2]) + END)
+    start = BASE + SCRIPT
+    assert [step.op for step in area.script(start, start + len(script))] == [0x33, 0x09]
+    assert [step.op for step in area.script(start)] == [0x33]
+
+
 def test_lists_the_flags_of_a_trigger_and_a_script() -> None:
     trigger = bytes([0x03, 0x00, 0x01, 0x04, 0x02, 0x80, 0x1B, 0x01, 0x04])
     area = _area(bytes([0x09, 0x02, 0x80, 0x0A, 0x00, 0x01, 0x61, 3, 2]) + END, trigger)

@@ -48,7 +48,9 @@ COND_SECOND_CLEAR = 0x1C
 OP_SET = 0x09
 OP_CLEAR = 0x0A
 OP_TEXT = 0x18
+OP_ANSWER = 0x29
 OP_TOGETHER = 0x31
+OP_JUMP = 0x33
 OP_WAIT_FLAG = 0x35
 OP_SECOND_SET = 0x61
 OP_SECOND_CLEAR = 0x62
@@ -242,9 +244,9 @@ class Area:
             return 6 if arg(1) == 9 else 4
         if op in (0x28, 0x43):
             return (3 if op == 0x28 else 5) + 2 * arg(3)
-        if op == 0x29:
+        if op == OP_ANSWER:
             return upto(0xFF, 1, 0)
-        if op == 0x33:
+        if op == OP_JUMP:
             return 1
         if op in (0x34, 0x41):
             return 1 + 5 * arg(1)
@@ -264,12 +266,48 @@ class Area:
             return 4 if arg(1) == 0 else 3
         raise EventError(f"unknown command {op:#04x} at {address:#x}")
 
-    def script(self, address: int) -> tuple[Step, ...]:
-        steps: list[Step] = []
-        self._read_script(address, steps, 0)
-        return tuple(steps)
+    def script(self, address: int, limit: int | None = None) -> tuple[Step, ...]:
+        """Every command of a script, in the order of the file.
 
-    def _read_script(self, address: int, steps: list[Step], depth: int) -> int:
+        An answer to a question, or a jump, goes to a label, FF and a number.
+        The game looks for it from the script's start, past the ends of the
+        branches before it, so a label right after an end starts a new branch.
+        In a few scripts, other bytes come first: with the address of the next
+        script as the limit, those are searched for the labels still missing.
+        """
+        steps: list[Step] = []
+        labels: set[int] = set()
+        address = self._read_script(address, steps, 0, labels)
+        while True:
+            while (
+                (limit is None or address < limit)
+                and self._byte(address) == OP_LABEL
+                and self._byte(address + 1) != LABEL_END
+            ):
+                address = self._read_script(address, steps, 0, labels)
+            if limit is None:
+                return tuple(steps)
+            missing = {
+                label
+                for step in steps
+                if step.op in (OP_ANSWER, OP_JUMP)
+                for label in step.args[step.op == OP_ANSWER :]
+            } - labels
+            found = next(
+                (
+                    at
+                    for at in range(address, limit - 1)
+                    if self._byte(at) == OP_LABEL and self._byte(at + 1) in missing
+                ),
+                None,
+            )
+            if found is None:
+                return tuple(steps)
+            address = found
+
+    def _read_script(
+        self, address: int, steps: list[Step], depth: int, labels: set[int]
+    ) -> int:
         if depth > MAX_NESTING:
             raise EventError(f"scripts nest too deep at {address:#x}")
         while True:
@@ -279,12 +317,13 @@ class Area:
                 address += 2
                 if label == LABEL_END:
                     return address
+                labels.add(label)
                 continue
             if op == OP_TOGETHER:
                 count = self._byte(address + 1)
                 address += 2
                 for _ in range(count):
-                    address = self._read_script(address, steps, depth + 1)
+                    address = self._read_script(address, steps, depth + 1, labels)
                 continue
             args = self._bytes(address + 1, self._command_size(address, op))
             steps.append(Step(address, op, args))
@@ -295,14 +334,19 @@ class Area:
             record = self.screens + SCREEN_SIZE * screen
             count = self._word(record + 8) >> 16
             table = self._word(record + 20)
+            starts = sorted(
+                self._word(table + EVENT_SIZE * index + 8) for index in range(count)
+            )
             for index in range(count):
                 entry = table + EVENT_SIZE * index
+                start = self._word(entry + 8)
+                limit = next((other for other in starts if other > start), None)
                 try:
                     yield Event(
                         screen,
                         index,
                         self.conditions(self._word(entry + 4)),
-                        self.script(self._word(entry + 8)),
+                        self.script(start, limit),
                     )
                 except EventError as error:
                     yield Event(screen, index, error=str(error))
