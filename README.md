@@ -6,15 +6,19 @@ The documentation is for people who build tools that read old saves, such as com
 
 ## Status
 
-These save layouts are published:
+The goal is to understand each game's save completely. No game is finished yet, but you can already use all three layouts:
 
-| Game | Platform | Verified | Open entries |
+| Game | Platform | Progress | What's left |
 | --- | --- | --- | --- |
-| [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | 99.4% | 15 |
-| [Suikoden](games/suikoden/save-layout.md) | PlayStation | 100% | 0 |
-| [Suikoden II](games/suikoden-ii/save-layout.md) | PlayStation | 100% | 57 |
+| [Suikoden](games/suikoden/save-layout.md) | PlayStation | Almost finished | Test how much characters' stats grow at each level |
+| [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | Almost finished | Test a few details, such as how farm animals grow, and compare other releases |
+| [Suikoden II](games/suikoden-ii/save-layout.md) | PlayStation | Usable | Confirm the story events that some flags record, and compare other releases |
 
-**Verified** is the share of the save's bytes whose meaning is [verified](#how-fields-are-verified). It counts whole bytes, so **Open entries** counts the flags, values, and other table entries of the write-up that are still hypothesized or unknown, in full or in part. Each page gives the date of its last update, and its Changes section lists the corrections that can break a tool built on an earlier copy. See [the roadmap](docs/roadmap.md) for the planned work, and [Candidate games](docs/candidate-games.md) for games that could come next.
+- **Usable:** the layout says what every part of the save is for, but many details still need testing.
+- **Almost finished:** only a few details are left to test.
+- **Finished:** nothing is left to test, and a final check of the whole game found nothing missing.
+
+For the exact counts, see [Progress in detail](docs/progress.md). For the planned work, see [the roadmap](docs/roadmap.md).
 
 ## Why save layouts need documenting
 

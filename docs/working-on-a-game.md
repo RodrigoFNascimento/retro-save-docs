@@ -41,13 +41,13 @@ When all of them hold, record it with `finish-check GAME_NAME --record`, so that
 
 Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
 
-State a game's progress in as few places as you can, because each copy goes stale by itself. The README's status table is the one for the whole project, and other pages link to it. `tests/test_doc_status.py` checks the table against the write-ups and the specs, and fails when a started game is still a candidate. It can't check prose, which is why the last point above needs a reader: Suikoden's candidate entry still said "Started" after every byte was verified, although two commits had edited that page since.
+State a game's progress in as few places as you can, because each copy goes stale by itself. Two tables cover the whole project, and other pages link to them. The [README's](../README.md#status) is for people who see the project for the first time: it gives each game's progress in words, and what's left in one plain line, without counts or terms from the method. [Progress in detail](progress.md) holds the counts. Don't put a percentage in the README: Suikoden II's 100% of bytes verified read as a finished game while 57 flags were open. Update a game's line when its progress changes or the work it names is done. `tests/test_doc_status.py` checks the counts against the write-ups and the specs, lets the README say "Finished" only for a game with a recorded check and no open roadmap items, and fails when a started game is still a candidate. It can't check prose, which is why the last point above needs a reader: Suikoden's candidate entry still said "Started" after every byte was verified, although two commits had edited that page since.
 
 ### Fields first, then flags
 
 Work in two phases, because they cost different amounts:
 
-1. **Fields.** Map every byte to a field, and verify the fields. Then add the game to the README's status table: tools can use the layout from that day.
+1. **Fields.** Map every byte to a field, and verify the fields. Then add the game to the README's status table as usable, and to [Progress in detail](progress.md): tools can use the layout from that day.
 2. **Flags and values.** Verify what the bytes hold: event flags, rare values, and single bits. Read the game's scripts before this phase, and as early as you can, because they also show which fields the story uses.
 
 The second phase has no natural end, so give it one. Run one pass over everything that's open, then a second pass with a different method over what the first left. After that, record for each leftover what was tried, as a `-why` key, a status with its reason, or a roadmap item, and ask the user whether to go on or to take another game. Give them the number left and what the last pass settled. The game isn't finished while leftovers could still be tested, so report it as open, not as finished.

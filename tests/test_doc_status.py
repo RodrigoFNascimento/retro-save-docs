@@ -2,7 +2,9 @@
 
 Suikoden's entry in the candidate games still said "Started" after every byte
 of its save was verified. So a started game may not be a candidate, and the
-README's status table must match each game's write-up and spec.
+counts in docs/progress.md must match each game's write-up and spec. The
+README gives the progress in words, because a count of 100% there read as a
+finished game: it may say "Finished" only when the game's full check did.
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from retrosave.finish_check import open_rows
+from retrosave.finish_check import open_items, open_rows, read_records
 from retrosave.spec_coverage import measure
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,11 +39,18 @@ def candidates(page: str) -> set[str]:
     return set(rows + items)
 
 
-def status_row(readme: str, game: str) -> tuple[str, str] | None:
-    """The verified share and the open entries that the README's table gives."""
-    link = re.escape(f"](games/{game}/save-layout.md)")
-    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| ([\d.]+%) \| (\d+) \|$", readme, flags=re.M)
+def counts_row(page: str, game: str) -> tuple[str, str] | None:
+    """The verified share and the open entries that docs/progress.md gives."""
+    link = re.escape(f"](../games/{game}/save-layout.md)")
+    row = re.search(rf"^\| \[[^\]]+{link} \| ([\d.]+%) \| (\d+) \|$", page, flags=re.M)
     return (row[1], row[2]) if row else None
+
+
+def progress(readme: str, game: str) -> str | None:
+    """The progress that the README's status table gives."""
+    link = re.escape(f"](games/{game}/save-layout.md)")
+    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| ([^|]+) \| [^|]+ \|$", readme, flags=re.M)
+    return row[1] if row else None
 
 
 def share(verified: int, size: int) -> str:
@@ -57,13 +66,22 @@ def test_no_started_game_is_a_candidate():
 
 
 @pytest.mark.parametrize("game", PUBLISHED, ids=lambda g: g.name)
-def test_status_table_matches_the_write_up_and_spec(game):
+def test_progress_counts_match_the_write_up_and_spec(game):
     assert re.search(r"^Last updated: \d{4}-\d\d-\d\d\. ", read(game / "save-layout.md"), flags=re.M)
     specs = sorted(game.glob("*.ksy"))
     main = game / MAIN_SPEC[game.name] if game.name in MAIN_SPEC else specs[0]
     coverage = measure(read(main))
     expected = (share(coverage.count()["verified"], coverage.size), str(len(open_rows(game)[0])))
-    assert status_row(read(ROOT / "README.md"), game.name) == expected
+    assert counts_row(read(ROOT / "docs" / "progress.md"), game.name) == expected
+
+
+@pytest.mark.parametrize("game", PUBLISHED, ids=lambda g: g.name)
+def test_readme_says_finished_only_after_a_full_check(game):
+    said = progress(read(ROOT / "README.md"), game.name)
+    assert said in ("Usable", "Almost finished", "Finished")
+    if said == "Finished":
+        assert game.name in read_records(ROOT), "no full check is recorded"
+        assert not open_items(read(ROOT / "docs" / "roadmap.md"), title(game)), "the roadmap has open items"
 
 
 def test_finished_items_are_on_their_own_page():

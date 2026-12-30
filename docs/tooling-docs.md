@@ -88,7 +88,7 @@ uv run finish-check suikoden --record
 
 Later runs list only the lines of other pages that changed since the recorded commit, and say "Finished" when there are none. They list everything again when the game's own pages or specs changed, other than its evidence log, or when the rules in [When a game is finished](working-on-a-game.md#when-a-game-is-finished) did. `--full` lists everything anyway. The script refuses to record a game with open work, or while a tracked file has uncommitted changes.
 
-The rows matter because [`spec-coverage`](#report-a-specs-coverage) counts whole bytes. On 2026-12-30, every byte of Suikoden II's save was verified, and 57 of the 1,506 rows of its event flags were still hypothesized or unknown. The README's status table gives this count as open entries, and `tests/test_doc_status.py` checks it.
+The rows matter because [`spec-coverage`](#report-a-specs-coverage) counts whole bytes. On 2026-12-30, every byte of Suikoden II's save was verified, and 57 of the 1,506 rows of its event flags were still hypothesized or unknown. [Progress in detail](progress.md) gives this count as entries still open, and `tests/test_doc_status.py` checks it.
 
 ## Start a game
 
