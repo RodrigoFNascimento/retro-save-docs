@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from retrosave import item_cost
-from retrosave.item_cost import Message, active_time, main, project_folder, read_records, report, row, session_files, total
+from retrosave.item_cost import Message, active_time, main, project_folder, read_records, report, review_status, row, session_files, total
 
 START = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
 
@@ -92,3 +92,45 @@ def test_record_adds_a_row_to_the_table(project, capsys):
 def test_main_refuses_times_it_cant_read_or_fill(project):
     assert main(["--since", "not-a-commit"], project) == 2
     assert main(["--since", "2027-01-01"], project) == 2
+
+
+def table(*names):
+    return item_cost.COSTS_HEAD + "".join(f"| 2026-01-01 | {name} | opus | 1 | $1.00 | 1 min |\n" for name in names)
+
+
+def test_a_review_is_due_after_five_items():
+    assert review_status("") == "No process review is due: 0 of 5 items since the last one."
+    assert "4 of 5" in review_status(table(*"abcd"))
+    assert "is due: 5 items" in review_status(table(*"abcde"))
+    assert "1 of 5" in review_status(table(*"abcde", "Process review: 2 changes", "f"))
+
+
+def test_reviews_that_change_nothing_come_less_often():
+    nothing = "Process review: 0 changes"
+    assert "5 of 10" in review_status(table(nothing, nothing, *"abcde"))
+    assert "is due" in review_status(table(nothing, nothing, *"abcdefghij"))
+    assert "is due" in review_status(table(nothing, "Process review: 1 change", *"abcde"))
+
+
+def test_top_lists_the_largest_results(project, capsys):
+    path = project_folder(project) / "new.jsonl"
+    time = START.isoformat()
+    calls = [
+        {"type": "tool_use", "id": "1", "name": "Bash", "input": {"description": "List it"}},
+        {"type": "tool_use", "id": "2", "name": "Read", "input": {"file_path": "a.md"}},
+    ]
+    results = [
+        {"type": "tool_result", "tool_use_id": "1", "content": "x" * 10},
+        {"type": "tool_result", "tool_use_id": "2", "content": [{"type": "text", "text": "y" * 2000}]},
+    ]
+    with open(path, "a", encoding="utf-8") as file:
+        for kind, content in (("assistant", calls), ("user", results)):
+            file.write(json.dumps({"type": kind, "timestamp": time, "message": {"content": content}}) + "\n")
+    assert main(["--top", "1"], project) == 0
+    out = capsys.readouterr().out
+    assert "of 2 with 2,010 characters" in out and "2,000  Read: a.md" in out and "List it" not in out
+
+
+def test_review_reads_only_the_table(project, capsys):
+    assert main(["--review"], project) == 0
+    assert "No process review is due" in capsys.readouterr().out

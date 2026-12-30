@@ -12,7 +12,7 @@ When the user asks you to work on a game, follow [Working on a game](docs/workin
 
 ## Project map
 
-- `docs/`: project-wide guides: background, method, the routine for working on a game, emulator setup, tooling, data policy, roadmap, and candidate games.
+- `docs/`: project-wide guides: background, method, the routine for working on a game, the process review, emulator setup, tooling, data policy, roadmap, and candidate games.
 - `games/GAME_NAME/`: one folder per game, with its `README.md`, `evidence-log.md`, the `save-layout.md` write-up, and the Kaitai Struct specs of its save.
 - `specs/`: Kaitai Struct specs of formats that many games share, such as the PlayStation memory card.
 - `src/retrosave/`: the Python scripts, with `pyproject.toml` and `uv.lock` at the root. `src/retrosave/parsers/` holds parsers generated from the specs; regenerate them with `compile-specs` instead of editing them.
@@ -61,4 +61,4 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 
 ## Lessons learned
 
-Keep what you learn in the repository, not in a tool's private memory. When you learn something that would save a later session time or prevent a mistake, write it in the file it belongs in and commit it, without asking. Look for ways to make the process more efficient and use fewer tokens: steps you repeated by hand that a script or a tool option could do, calls you could have batched, output you read in full that a summary would have covered, and experiments you had to run again. Make the improvement when it's small, and record it in the docs. When it's a new script, or it would interrupt the current item, add a roadmap item for it.
+Keep what you learn in the repository, not in a tool's private memory. When you learn something that would save a later session time or prevent a mistake, write it in the file it belongs in and commit it, without asking. Look for ways to make the process more efficient and use fewer tokens: steps you repeated by hand that a script or a tool option could do, calls you could have batched, output you read in full that a summary would have covered, and experiments you had to run again. Make the improvement when it's small, and record it in the docs. When it's a new script, or it would interrupt the current item, add a roadmap item for it. After every five items, a [process review](docs/process-review.md) by a fresh agent looks for what you missed.

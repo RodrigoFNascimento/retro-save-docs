@@ -2,12 +2,13 @@
 
 Usage:
     item-cost [--since WHEN] [--until WHEN] [--session ID | --all-sessions]
-              [--record ITEM]
+              [--record ITEM] [--top N]
+    item-cost --review
 
 Claude Code keeps a record of each session as a .jsonl file in a folder for
 the project, under ~/.claude/projects/. The script reads the token counts and
 the times from the records of this repository, with those of the session's
-subagents, and prints them for each model. It prints nothing else from them.
+subagents, and prints them for each model.
 
 WHEN is a git commit, such as HEAD~3 or b039b13, or a local time, such as
 "2026-12-30 09:00". Give --since the last commit before the work started. By
@@ -21,6 +22,14 @@ as waiting for the user.
 
 --record adds a row to local/item-costs.md, with ITEM as its name. The table
 stays out of the repository, because it shows the user's own usage.
+
+--top lists the N tool results that put the most text into the context, with
+the tool and what it was called for.
+
+A process review is due after every five items, as docs/process-review.md
+describes. --record says so when one is, and --review only says whether one
+is. A review is a row whose name starts with "Process review: N changes". When
+the last two made 0 changes, the next one is due after ten items.
 """
 
 from __future__ import annotations
@@ -44,6 +53,8 @@ COSTS_HEAD = """\
 | Date | Item | Models | Output tokens | Cost at list prices | Active time |
 | --- | --- | --- | --- | --- | --- |
 """
+REVIEW = re.compile(r"^Process review: (\d+) changes?\b")
+REVIEW_EVERY = 5
 PAUSE = timedelta(minutes=5)
 KINDS = ("input", "write_5m", "write_1h", "read", "output")
 # US dollars for a million tokens of each kind, by the start of the model's ID,
@@ -238,6 +249,60 @@ def record(path: Path, line: str) -> None:
         file.write(f"{text}\n{line}\n")
 
 
+def review_status(table: str) -> str:
+    """Whether a process review is due, from the names in the table's rows."""
+    names = [line.split(" | ")[1] for line in table.splitlines() if re.match(r"\| \d{4}-\d\d-\d\d \| ", line)]
+    reviews = [(i, int(match[1])) for i, name in enumerate(names) if (match := REVIEW.match(name))]
+    since = len(names) - (reviews[-1][0] + 1 if reviews else 0)
+    idle = len(reviews) >= 2 and not any(changes for _, changes in reviews[-2:])
+    every = REVIEW_EVERY * 2 if idle else REVIEW_EVERY
+    if since >= every:
+        return f"A process review is due: {since} items since the last one. See docs/process-review.md."
+    return f"No process review is due: {since} of {every} items since the last one."
+
+
+def label(call: dict) -> str:
+    """What a tool was called for, in a few words."""
+    given = call.get("input") or {}
+    keys = ("description", "file_path", "path", "url", "query", "pattern")
+    return " ".join(str(next((given[k] for k in keys if given.get(k)), "")).split())[:80]
+
+
+def largest_results(files: list[Path], since: datetime | None, until: datetime | None, count: int) -> list[str]:
+    """The tool results with the most text: their characters, tool, and purpose."""
+    calls: dict[str, dict] = {}
+    sizes: dict[str, int] = {}
+    for path in files:
+        with open(path, encoding="utf-8") as lines:
+            for line in lines:
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                message = entry.get("message") if isinstance(entry, dict) else None
+                content = message.get("content") if isinstance(message, dict) else None
+                if not isinstance(content, list) or "timestamp" not in entry:
+                    continue
+                time = parse_time(entry["timestamp"])
+                for block in content:
+                    if not isinstance(block, dict):
+                        continue
+                    if block.get("type") == "tool_use":
+                        calls[block["id"]] = block
+                    elif block.get("type") == "tool_result":
+                        if (since and time <= since) or (until and time > until):
+                            continue
+                        body = block.get("content") or ""
+                        if isinstance(body, list):
+                            body = "".join(b.get("text") or "" for b in body if isinstance(b, dict))
+                        sizes[block["tool_use_id"]] = len(body)
+    out = [f"Largest tool results, of {len(sizes)} with {sum(sizes.values()):,} characters:"]
+    for name, size in sorted(sizes.items(), key=lambda item: -item[1])[:count]:
+        call = calls.get(name, {})
+        out.append(f"{size:>9,}  {call.get('name', 'unknown')}: {label(call)}")
+    return out
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(
         prog="item-cost", description="Add up the tokens and the time that a piece of work took."
@@ -248,7 +313,13 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     which.add_argument("--session", help="the start of a session's ID (default: the newest session)")
     which.add_argument("--all-sessions", action="store_true", help="read every session of the project")
     parser.add_argument("--record", metavar="ITEM", help=f"add a row with this name to {COSTS}")
+    parser.add_argument("--top", type=int, metavar="N", help="list the N tool results with the most text")
+    parser.add_argument("--review", action="store_true", help="only say whether a process review is due")
     args = parser.parse_args(argv)
+    costs = root / COSTS
+    if args.review:
+        print(review_status(costs.read_text(encoding="utf-8") if costs.exists() else ""))
+        return 0
     try:
         since = moment(root, args.since) if args.since else None
         until = moment(root, args.until) if args.until else None
@@ -257,11 +328,15 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         if not result.tokens:
             raise CostError("the sessions have no answers in that time")
         if args.record:
-            record(root / COSTS, row(args.record, result))
+            record(costs, row(args.record, result))
+        top = largest_results(files, since, until, args.top) if args.top else []
     except (OSError, CostError) as error:
         print(f"item-cost: {error}", file=sys.stderr)
         return 2
-    print("\n".join(report(result)))
+    lines = report(result) + top
+    if args.record:
+        lines.append(review_status(costs.read_text(encoding="utf-8")))
+    print("\n".join(lines).encode("ascii", "replace").decode("ascii"))
     return 0
 
 
