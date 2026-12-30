@@ -39,7 +39,7 @@ def test_start_creates_the_pages_and_the_section(root, capsys):
     assert (root / "local/games/game/disc").is_dir()
     roadmap = (root / "docs/roadmap.md").read_text(encoding="utf-8")
     assert roadmap.index(f"## {TITLE}\n") < roadmap.index(LAST_SECTION)
-    assert len(open_items(roadmap, TITLE).splitlines()) == 11
+    assert len(open_items(roadmap, TITLE).splitlines()) == 12
     assert not any(b"\r" in data for data in files(root).values())
     result = check(root, "game", [])
     assert result.open and result.todos

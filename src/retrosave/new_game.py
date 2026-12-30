@@ -108,9 +108,10 @@ The goal is a map of every byte of the save. [When a game is finished](working-o
 - [ ] Create the spec with [`new-game spec`](tooling.md#start-a-game), and map `unmapped`, the part of the save that has no field yet.
 - [ ] Find out whether the game's event scripts can be read from its data. If they can, list the flags and fields that they use before testing the rest of the save.
 - [ ] Test the published offsets with edited saves.
-- [ ] Publish version 1 of the spec and write-up.
+- [ ] Publish version 1 of the spec and write-up, once every byte has a field.
+- [ ] Verify the flags and values inside the fields, which the count of verified bytes doesn't show ([Fields first, then flags](working-on-a-game.md#fields-first-then-flags)).
 - [ ] Compare the other releases. This needs an image of each.
-- [ ] Check the game with [`finish-check`](tooling.md#check-whether-a-game-is-finished), and add an item for whatever is missing.
+- [ ] Check the game with [`finish-check`](tooling.md#check-whether-a-game-is-finished), and add an item for whatever is missing. Then [close it](working-on-a-game.md#close-a-game).
 
 """
 

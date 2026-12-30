@@ -12,4 +12,5 @@ Read `docs/working-on-a-game.md` and follow it. These points are specific to Cla
 
 - To change sessions in the desktop app, propose the next session with `start_session` and `initiation` "own_initiative". The user starts it by clicking its card. Give it this brief: "Use the work-on skill for GAME", the next roadmap item, and any local files it needs. Share the checkout, because the game data in `local/` is git-ignored and missing from a new worktree. After you propose it, end your turn, so that two sessions don't edit the same files.
 - Where `start_session` isn't available, tell the user to start a session and type `/work-on GAME`.
+- For [cheaper models](../../../docs/working-on-a-game.md#use-cheaper-models), set the Agent tool's `model`: `haiku` is the smallest and `sonnet` the middle one. When a whole roadmap item suits a cheaper model, say so when you propose its session, so that the user can choose the model.
 - Run commands that take more than about two minutes in the background, and do other work on the item while they run.

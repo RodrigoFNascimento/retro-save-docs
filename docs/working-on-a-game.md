@@ -14,6 +14,15 @@ If the game has no folder yet, make these checks before you create one:
 1. Read its entry in [Candidate games](candidate-games.md). A game that isn't listed there can still be started: the other checks matter more for it, because nobody has searched for its layout yet.
 2. Search again for a public save layout or editor, and include the game's Japanese title. If a complete layout exists, tell the user, add the game to [Already covered elsewhere](candidate-games.md#already-covered-elsewhere), and don't start it unless the user still wants it. If a partial one exists, cite it in the game's `README.md`, and treat its offsets as hypotheses.
 3. Look for its disc or cartridge image under `local/`. If there is none, ask the user for it, and say which releases exist. Meanwhile, do the work that doesn't need it, such as [collecting existing knowledge](methodology.md#1-collect-existing-knowledge).
+4. Try the game before you commit to it, in one session at most. Answer the questions below, and tell the user what the answers mean for the cost. A "no" doesn't rule the game out. If the user drops the game, write the answers in its candidate entry, so that nobody has to find them again.
+
+| Question | What a "no" means |
+| --- | --- |
+| Does the image match a known release ([`identify-disc`](tooling.md#identify-a-disc-image))? | Nobody can tell which release the results belong to. Look for another image. |
+| Does the game run in an emulator that a script can control, up to its first save? | Each experiment needs the user's hands. |
+| Does the save share long runs of bytes with RAM ([Match memory to the save](methodology.md#3-match-memory-to-the-save))? | It's packed or rebuilt. Read the code that saves before you test anything. |
+| Does an edited save load, or can you find its checksum? | Find the checksum first. No edited save works until then. |
+| Do the game's files hold event scripts that a program could read? | The flags need play or code reading. In Suikoden II, most of them came from the scripts. |
 
 Then run [`new-game start`](tooling.md#start-a-game), which creates `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and adds its section to the roadmap. Fill in the README's `TODO` lines as Suikoden's does, and drop the roadmap items that don't apply. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
 
@@ -31,6 +40,23 @@ When the roadmap has no open items left for a game, check these points before yo
 Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
 
 State a game's progress in as few places as you can, because each copy goes stale by itself. The README's status table is the one for the whole project, and other pages link to it. `tests/test_doc_status.py` checks the table against the write-ups and the specs, and fails when a started game is still a candidate. It can't check prose, which is why the last point above needs a reader: Suikoden's candidate entry still said "Started" after every byte was verified, although two commits had edited that page since.
+
+### Fields first, then flags
+
+Work in two phases, because they cost different amounts:
+
+1. **Fields.** Map every byte to a field, and verify the fields. Then publish a version: tools can use it from that day.
+2. **Flags and values.** Verify what the bytes hold: event flags, rare values, and single bits. Read the game's scripts before this phase, and as early as you can, because they also show which fields the story uses.
+
+The second phase has no natural end, so give it one. Run one pass over everything that's open, then a second pass with a different method over what the first left. After that, record for each leftover what was tried, as a `-why` key, a status with its reason, or a roadmap item, and ask the user whether to go on or to take another game. Give them the number left and what the last pass settled. The game isn't finished while leftovers could still be tested, so report it as open, not as finished.
+
+### Close a game
+
+Do this when a game is finished, or when the user sets it aside:
+
+1. Run `finish-check`. When it lists commits since the last version that changed what a field means or its status, publish a new version, as [Write up](methodology.md#7-write-up) says. Suikoden II's flags changed for a day under version 1.
+2. Ask what took the most time and tokens, which script the next game could use if it took a parameter, and which fields a new game should look for early. Read the game's commits and evidence log for this instead of trusting your memory.
+3. Put each answer where the next game will meet it: a lesson in the guide it belongs to, a script's change as a roadmap item under Scripts, and an item that every game needs in the template of [`new-game`](tooling.md#start-a-game). Don't write a separate report: nobody would open it.
 
 ## Repeat for each item
 
@@ -52,6 +78,7 @@ Collect the questions and requests that come up, and keep working on whatever do
 - Software to install, with whether it needs administrator rights.
 - A choice that changes what the project covers or publishes.
 - A result that contradicts a field marked verified, when the evidence can't settle it.
+- Whether to go on with flags and values that two passes left open ([Fields first, then flags](#fields-first-then-flags)).
 
 Don't ask for permission to commit, push, write lessons, start subagents, or go on to the next item. The user has given it.
 
@@ -59,9 +86,28 @@ Don't ask for permission to commit, push, write lessons, start subagents, or go 
 
 - Write long output, such as disassembly, whole reports, and test logs, to a file under `local/scratch/GAME_NAME/`, then search it. Print only what you need to decide the next step.
 - Batch commands that don't depend on each other into one call.
-- Work on one item at a time. Use a subagent when a search or a long read would fill your context with text you need only a summary of, or when a mechanical job suits a cheaper model. Don't use one for work that takes a few calls.
+- Work on one item at a time. Use a subagent when a search or a long read would fill your context with text you need only a summary of, or when a job suits [a cheaper model](#use-cheaper-models). Don't use one for work that takes a few calls.
 - Never let two agents edit the same files, or control the same emulator, at once.
 - Keep messages to the user short: what changed, what it means, and what you need.
+
+### Use cheaper models
+
+A cheaper model saves money on work that is large, repetitive, and easy to check. It costs more than it saves when the job is small, because a subagent starts without your context, or when a mistake would go unnoticed.
+
+| Work | Model | How to check it |
+| --- | --- | --- |
+| Describe hundreds of flags from the scripts' dialogue, sort failed runs by their error, list the facts of a long guide | Smallest | A script checks that every ID is there once and exists. Read a sample of about 20 yourself, and the whole batch again when more than one is wrong. |
+| Write a script and its tests from a clear description, run a written list of saves or events in the emulator, search for releases and sources, update pages from finished log entries | Middle | The tests pass, and you read the diff or open the sources. |
+| Choose experiments, read disassembly, find out why a run failed twice, decide a field's status, check a push against the data policy | Your own | Don't hand it down. |
+
+Follow these rules:
+
+- What a cheaper model returns is a hypothesis. Only you mark a field verified, after you read the evidence.
+- Give it the input file, the output format with one example, and what to do when it isn't sure: say so instead of guessing.
+- Have it write its result to a file under `local/scratch/GAME_NAME/` and answer in a few lines. Reading the whole result back costs you what you saved. Its text can hold the game's own dialogue, so check that before you copy any into a page.
+- A script beats every model when the rule is exact, such as counting or converting offsets.
+
+No run of this project has measured the saving yet. The first time you use a cheaper model for a kind of work, write here how many of the sample were wrong.
 
 ## When to change sessions
 
