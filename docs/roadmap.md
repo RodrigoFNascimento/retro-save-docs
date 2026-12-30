@@ -43,6 +43,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run. Done as [`probe-save`](tooling.md#watch-the-save-in-ram).
 - [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
 - [ ] Turn `local/scratch/suikoden-ii/farm.py` into a script with tests: it loads each save of a card on one of four emulator copies at once, runs steps on it, and prints the bytes of the state that changed ([Run a card's saves at once](tooling.md#run-a-cards-saves-at-once)).
+- [ ] Turn `local/scratch/suikoden-ii/runall.py` into a script with tests, next to `farm.py`: it runs each event of a list on several emulator copies from one save state, and logs which flags went on, and which condition or command stopped the event ([Run Suikoden II's events](tooling.md#run-suikoden-iis-events)).
 
 ## Harvest Moon: Back to Nature
 
@@ -201,7 +202,9 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Find what the shops and trading posts keep, what the minutes at 0x16D0 time, and the party's ailments ([E018](../games/suikoden-ii/evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event), [E019](../games/suikoden-ii/evidence-log.md#e019-set-the-partys-ailments)).
 - [x] Run the rumor program to test `rumors`. No script opens it ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
 - [x] Test `party_pointers`, `restart_music`, and `music` ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
-- [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
+- [x] Read this game's area files with `suikoden-ii-events`, and map `event_flags`: what sets each flag, and what it records ([Event flags](../games/suikoden-ii/event-flags.md), [E030](../games/suikoden-ii/evidence-log.md#e030-read-the-event-scripts-and-run-the-events)).
+- [ ] Run the events whose flags are still hypothesized in [Event flags](../games/suikoden-ii/event-flags.md), 327 flags. The test saves missed something that each scene needs: `runall.py` logs the condition or the command that stopped it. Then find what sets the flags that only programs or nothing set, and check that the "helped" ones go on without help.
+- [ ] Test in battle the three bits of `character_flags` that are read from code only: 0x40 and 0x80 of the first byte, for large men and for characters with wings, and 0x80 of the second, for characters who don't fight ([Flags](../games/suikoden-ii/save-layout.md#flags)).
 - [x] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game ([E021](../games/suikoden-ii/evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)).
 - [x] Read the guides on recruitment and endings, and list the facts that the save has to record ([Facts from the guides](../games/suikoden-ii/README.md#facts-from-the-guides), [E027](../games/suikoden-ii/evidence-log.md#e027-test-what-the-guides-count-trade-profit-and-the-hours-of-clives-quest)).
 - [ ] Compare another release, such as SLPM-86168 or SLES-02442. This needs a disc of that release.

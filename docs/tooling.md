@@ -632,7 +632,7 @@ uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --flag 
 uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --area VC12 --scripts --text
 ```
 
-The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue. In the output of `--scripts`, these conditions of a trigger aren't about flags:
+The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue. In a script, `2A` starts an army battle, `1E` and `55` call a routine of the area file by its index, and `54` changes a character's recruitment. In the output of `--scripts`, these conditions of a trigger aren't about flags:
 
 | Condition | Meaning |
 | --- | --- |
@@ -652,7 +652,11 @@ A scratch script, `local/scratch/suikoden-ii/runall.py`, runs events of Suikoden
 - Find the word that holds the area's data, and read from it which events run. A miss with that list, and with the conditions that fail in RAM at that moment, explains itself. Before the script logged them, half of the events missed, and guessing at the reasons from screenshots took longer than reading the code of the trigger's conditions.
 - Set each flag that the event needs, clear those that it sets, and then switch off the events of the same screen that could run in its place, by changing a flag that they need and the wanted event doesn't.
 - Write the hero's position, facing, and tile to RAM instead of walking. Read the code for the area in which talking works: it depends on the kind of person or object.
-- Put everyone that the script uses in the party. Suikoden II's scripts name their cast at the start, and the game crashes when a member of it isn't there.
+- Put everyone that the script uses in the party. Suikoden II's scripts name their cast at the start, and the game crashes when a member of it isn't there. The hero must come first: with someone else in front, the list of saves hangs.
+- Read the script's position on every poll. When it stands still, log the command there and stop, or step the script past it. This cut a scene that can't go on from minutes to seconds, and showed that most wait for a person who isn't in the room. The running events sit in 20 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the event's number at 4, and the address of the next command at 8.
+- When the trigger can't hold, start the script by writing its number and first address to a free slot. Mark such results apart, because they don't show that the trigger works.
+- Give the runner a card and emulator folders that no other script writes to. Another test overwrote its card once, and 147 events failed until they ran again.
+- Test a flag that nothing sets from the other side: run an event whose trigger tests it, change only that flag, and run it again.
 
 ### List what the disc does with each event flag
 

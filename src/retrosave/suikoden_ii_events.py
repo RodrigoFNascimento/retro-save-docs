@@ -10,7 +10,7 @@ scripts set, clear, and test the event flags at save offset 0x20A9 and a second
 array at 0x21B1. The script lists every place that uses each flag, by area
 file, screen, and event, or prints the scripts themselves.
 
-The format comes from reading the game's code (E023 in
+The format comes from reading the game's code (E030 in
 games/suikoden-ii/evidence-log.md). It is for the North American release.
 """
 

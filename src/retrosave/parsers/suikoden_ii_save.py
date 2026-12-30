@@ -310,7 +310,10 @@ class SuikodenIiSave(KaitaiStruct):
         self.unused_205d = self._io.read_bytes(5)
         self.town_flags = self._io.read_bytes(48)
         self.unused_2092 = self._io.read_bytes(23)
-        self.event_flags = self._io.read_bytes(295)
+        self.event_flags = self._io.read_bytes(256)
+        self.unused_21a9 = self._io.read_bytes(8)
+        self.chest_flags = self._io.read_bytes(27)
+        self.unused_21cc = self._io.read_bytes(4)
         self.leftover_21d0 = self._io.read_bytes(7728)
 
 

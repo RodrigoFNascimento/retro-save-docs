@@ -15,6 +15,35 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E031: Put unappraised items in the bag
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` wrote 11 items to 0x1680: `02 10`, `01 40`, `02 40`, and `01 20`, each of them again with 8 added to the category, such as `02 90`, and `06 00`, `01 80`, and `06 90`. The menu's item page was then opened.
+- **Bytes changed:** the edits above. The page listed Flaming Arrows, Leather Hat, a Fire rune, Failure Urn, and Octopus Urn by name. It showed the antiques with 8 added as "? vase", and the others with 8 added as "? ornament". Opening the page sorted the bag, with the unappraised items last.
+- **Conclusion:** 8 added to the category marks an item that hasn't been appraised (status: verified).
+
+## E030: Read the event scripts and run the events
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), the disc's 233 area files, and the code of the main program that runs their scripts.
+- **Change:**
+  - `suikoden-ii-events` read every area file: 21,618 events, whose scripts and triggers name 1,504 pairs of a flag byte and a mask. Only 31 triggers couldn't be read.
+  - A scratch script ran 1,117 events that set flags. For each, it loaded a save state, wrote a whole edited save to RAM, put the hero where the trigger asks, and pressed the buttons through the scene. The edits set the flags that the trigger needs and cleared the ones that the script sets.
+  - When a script waited for someone who wasn't there, the script was stepped past that command by a write to RAM, but never past one that sets a flag. When the trigger didn't hold, a write to RAM started the event.
+  - For 145 flags that triggers test and nothing sets, an event that tests the flag ran twice, the second time with only that flag changed. When it ran only the first time, the pair was repeated.
+  - All 766 bits that no script and no program names were set, before six scenes that ran with and without them.
+- **Bytes changed:** the flags at 0x20A9 to 0x21CB. Results:
+  - Scripts set a flag with command 09 and clear it with 0A, by the number of the byte and a mask. Byte N is at 0x20A9 + N. Commands 61 and 62 do the same for a second list, at 0x21B1 + N, most of them for chests. Clearing with the mask FE writes 0 to the byte.
+  - 638 events set all their flags from their own trigger, and 21 set some of them. 181 more set theirs with the help described above. 277 didn't get to their flags, some because the game stopped: the test save lacked something that the scene needs. Between them, they set 761 flags unaided and 198 more with help. 327 other flags that scripts set stay hypothesized.
+  - Of the flags that nothing sets, 95 decided whether their event ran, both times. For the others, most of the events run while the area loads, and no difference showed.
+  - 757 of the 766 unnamed bits kept their junk, and the scenes were the same. The other nine are in 0x21A7 and 0x21A8, and went back to 0. The code that shows messages sets and clears bits there itself.
+  - The bytes at 0x21A9 to 0x21B0 and at 0x21CC to 0x21CF kept junk in E022, and no script or program names them.
+  - The scripts give items with the same two bytes as the bag. The names of what they give show the kinds: 0 is medicine and other goods, 1 armor, 2 runes, 3 plants and animals for the farm, 4 antiques, 5 books, plans, and sets, and 6 dishes.
+- **Conclusion:** `event_flags` and `chest_flags` hold one flag in each bit (status: verified). [Event flags](event-flags.md) gives the meaning and the status of each.
+
 ## E029: Arrange the army's units
 
 - **Date:** 2026-12-29
@@ -28,7 +57,7 @@ Add entries newest first, in this form:
   - With all `FF`, the screen gave everyone a unit when it opened, and wrote it: `00 02 04 00 09`, and so on. One byte stayed at `FF`.
   - The battle of `VJ14` did the same. It filled the empty bytes with units, partly different ones each time, from 0 to 16, and kept units that the save had. In the code, a number from 16 on becomes -1 when it is read.
   - The battle of `VB02`, the first one, kept the bytes as they were. Its units were the same with all of them.
-  - The first 16 bytes, at 0x29A, were 0 in the first save, and nothing changed them. The units have 16 leaders, whom the screen doesn't move.
+  - The first 16 bytes, at 0x29A, were 0 in the first save, and nothing changed them. What they are for wasn't found; the leaders of the units, such as Viktor, may own them.
   - The script command 2A starts an army battle, and its first argument is the number of the program, `WAR_01` to `WAR_15`.
 - **Conclusion:** `war_units` holds the unit of each person in army battles (status: verified).
 

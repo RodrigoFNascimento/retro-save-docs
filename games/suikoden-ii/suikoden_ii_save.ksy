@@ -113,9 +113,8 @@ seq:
     -status: verified
     doc: |
       The unit of each person in army battles, from 0, or -1 for none. The
-      first 16 bytes belong to the units' leaders and stay 0. The other 28,
-      from 0x2AA, start with Shu, Apple, and Klaus. The game fills empty ones
-      (E020, E029).
+      first 16 bytes stay 0. The other 28, from 0x2AA, start with Shu, Apple,
+      and Klaus. The game fills empty ones (E020, E029).
   - id: character_flags
     type: u2
     repeat: expr
@@ -891,10 +890,27 @@ seq:
       Not used. Town numbers 0x30 to 0x46 would be here, but no area has one
       (E022).
   - id: event_flags
-    size: 0x127
-    -status: hypothesized
+    size: 0x100
+    -status: verified
     doc: |
-      Flag byte N of the scripts is at 0x20A9 + N (E003).
+      Flags of the story and the talks, one bit each. Flag byte N of the
+      scripts is at 0x20A9 + N (E003, E030).
+  - id: unused_21a9
+    size: 0x8
+    -status: verified
+    doc: |
+      Not used (E022, E030).
+  - id: chest_flags
+    size: 0x1b
+    -status: verified
+    doc: |
+      A second list of flags, most of them for opened chests, one bit each.
+      Byte N is at 0x21B1 + N (E030).
+  - id: unused_21cc
+    size: 0x4
+    -status: verified
+    doc: |
+      Not used (E022, E030).
   - id: leftover_21d0
     size: 0x1e30
     -status: verified
