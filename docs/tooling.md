@@ -829,6 +829,23 @@ The script reads fixed layouts only. It stops with an error on a size, position,
 
 On `hmbtn_save_image.ksy`, version 2, in December 2026, it counted 31,877 bytes, the size of the save image: 765 verified, 272 hypothesized, 26,552 unknown, and 4,288 undescribed. On the version 3 draft, with the decompilation's layout and the cap rule, it counted 727 verified, 31,126 hypothesized, and 24 unknown. On version 3, published in December 2026, it counted 9,654 verified, 22,199 hypothesized, and 24 unknown, on version 4, 18,717 verified, 13,136 hypothesized, and 24 unknown, on version 5, 18,913 verified, 12,940 hypothesized, and 24 unknown, on version 6, 28,868 verified, 2,985 hypothesized, and 24 unknown, and on version 7, 31,679 verified, 198 hypothesized, and none unknown.
 
+### Check whether a game is finished
+
+`finish-check` gathers what [When a game is finished](working-on-a-game.md#when-a-game-is-finished) asks about a game, named by its folder in `games/`:
+
+```powershell
+uv run finish-check suikoden-ii
+```
+
+The report has two parts:
+
+- **Open work:** fields that need work in the game's specs, open items in its roadmap sections, and lines of its pages that say `TODO`. The script exits with 1 when there is any.
+- **To read:** table rows whose Status cell says hypothesized or unknown, and the pages and specs that name the game, with their line numbers. These don't change the exit status, because only a reader can tell whether a row can still be tested, or whether a page is out of date. Evidence logs and checked roadmap items are left out.
+
+An exit status of 0 doesn't mean that the game is finished, only that the second part is what's left to read. Long lists are cut to ten lines; `--all` shows them whole.
+
+The rows matter because [`spec-coverage`](#report-a-specs-coverage) counts whole bytes. On 2026-12-30, every byte of Suikoden II's save was verified, and 57 of the 1,506 rows of its event flags were still hypothesized or unknown.
+
 ### List evidence log entries
 
 `evidence-log` lists a game's evidence log entries, newest first, for drafting a version's Changes entry. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](#scripts):

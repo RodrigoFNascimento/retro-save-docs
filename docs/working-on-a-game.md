@@ -19,12 +19,12 @@ Then create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and 
 
 ## When a game is finished
 
-A game is finished when the save is understood, not when its roadmap items are checked off. All four of these must be true:
+A game is finished when the save is understood, not when its roadmap items are checked off. Run [`finish-check GAME_NAME`](tooling.md#check-whether-a-game-is-finished) first: it lists the open work, and the rows and pages that you have to read. All four of these must be true:
 
 - Every byte is verified, or its field has a `-why` key that says why no experiment can settle it. "No code was found that uses it" isn't a reason. It's a prediction to test: when the test agrees, the bytes are verified as unused ([Methodology](methodology.md#7-write-up)).
 - `spec-coverage --gaps` shows no field that needs work.
 - The write-up names no value, bit, or case that an experiment could still test. A byte can count as verified while only some of its bits were tested, so read the write-up's tables too.
-- No other page describes the game as it was before. Run `git grep -n GAME_TITLE -- '*.md' '*.ksy'`, leave out the evidence logs, and read each mention: summaries, plans, and advice that the finished work proved wrong.
+- No other page describes the game as it was before. Read each mention that `finish-check` lists: summaries, plans, and advice that the finished work proved wrong.
 
 When the roadmap has no open items left for a game, check these points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all of them hold. Otherwise, give the coverage and say what's left.
 

@@ -8,29 +8,15 @@ an open roadmap item of its game that names it in backticks.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
 
+from retrosave.finish_check import NOT_MEASURED, open_items
 from retrosave.spec_coverage import MISSING, UNDESCRIBED, gap_sizes, measure
 
 ROOT = Path(__file__).resolve().parents[1]
-# Its sizes are expressions, which spec-coverage can't lay out. The fields it
-# joins are in hmbtn_save_image.ksy. The Japanese image's spec is derived from
-# that one and gives no statuses, which its doc explains.
-NOT_MEASURED = {"hmbtn_save.ksy", "hmbtn_save_jp.ksy"}
 SPECS = [p for p in sorted((ROOT / "games").glob("*/*.ksy")) if p.name not in NOT_MEASURED]
-
-
-def open_items(roadmap: str, game: str) -> str:
-    """The open items in the game's sections: "## GAME" and "## GAME, ..."."""
-    items = []
-    for section in re.split(r"^## ", roadmap, flags=re.M)[1:]:
-        title, _, body = section.partition("\n")
-        if title == game or title.startswith(f"{game}, "):
-            items += [line for line in body.splitlines() if line.startswith("- [ ] ")]
-    return "\n".join(items)
 
 
 def uncovered(spec: str, items: str) -> list[str]:
@@ -51,11 +37,6 @@ def test_every_gap_has_a_reason_or_an_open_roadmap_item(spec):
     items = open_items((ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8"), game)
     left = uncovered(text, items)
     assert not left, f"{game}: add a roadmap item or a -why key for: {', '.join(left)}"
-
-
-def test_open_items_reads_only_the_games_sections():
-    roadmap = "# Roadmap\n\n## Game\n\n- [x] `a`\n- [ ] `b`\n\n## Game, map\n\n- [ ] `c`\n\n## Game II\n\n- [ ] `d`\n"
-    assert open_items(roadmap, "Game") == "- [ ] `b`\n- [ ] `c`"
 
 
 def test_uncovered_needs_a_reason_or_the_fields_name():
