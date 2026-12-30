@@ -368,7 +368,7 @@ types:
         enum: message_speed
         -status: verified
         doc: |
-          The message speed. Fast wasn't loaded (E015).
+          The message speed (E015, E035).
       - id: window_opaque
         type: u1
         -status: verified
