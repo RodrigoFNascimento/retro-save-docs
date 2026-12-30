@@ -93,6 +93,8 @@ GUESTS = 2  # two more slots, for people who come along and don't fight
 CHARACTER_FLAGS = 0x2C6  # two bytes for each ID
 GUEST_BIT = 0x80  # of the second byte: doesn't fight
 MONEY = 0x16CA
+BAG, BAG_SIZE = 0x1680, 30  # an ID and a category for each item
+TIMERS = 0x1F42  # four bytes each, with the seconds in the last two
 CASTLE_LEVEL = 0x1ACA
 ITEMS = 0x1AD0
 AREA_LETTER, AREA_NUMBER, SCREEN, POSITION, AREA_HALF = 0x1C10, 0x1C12, 0x1C16, 0x1C18, 0x1C1C
@@ -111,6 +113,8 @@ TEMP_ON, TEMP_OFF, LEVEL, ITEM_ON, ITEM_OFF = 0x1D, 0x1E, 0x21, 0x22, 0x23
 BYTE_ON, BYTE_OFF = 0x13, 0x14
 X_FROM, Y_FROM, X_TO, Y_TO = 0x0A, 0x0B, 0x0C, 0x0D
 HAS_MONEY = 0x12
+HAS_ITEM = 0x1A  # 0 for at least or 1 for at most, the category, the ID, the count, and where to look
+TIMER_AT = 0x25  # 0 for at least or 1 for at most, the timer, hours, minutes, and seconds
 PERSON_STATES = {0: 0x01, 1: 0x02, 2: 0x04, 3: 0x08, 4: 0x10, 5: 0x20, 7: 0x80}
 # Each condition that tests bits of the save: the offset of its first byte, and the value.
 BIT_TESTS = {
@@ -371,6 +375,27 @@ def party_slots(save: bytes, people: Iterable[int]) -> bytes:
     return bytes(fighters[:PARTY_SIZE]).ljust(PARTY_SIZE, b"\0") + bytes(guests).ljust(GUESTS, b"\0")
 
 
+def fill_bag(save: bytearray, event: Event) -> None:
+    """Put the items that the trigger asks for in the bag, and nothing else."""
+    wanted = [args for op, args in event.conditions if op == HAS_ITEM]
+    if wanted:
+        items = b"".join(bytes([args[2], args[1]]) * args[3] for args in wanted if args[0] == 0)
+        save[BAG:BAG + 2 * BAG_SIZE] = items[:2 * BAG_SIZE].ljust(2 * BAG_SIZE, b"\0")
+
+
+def set_timers(save: bytearray, event: Event) -> None:
+    """Set each timer that the trigger tests between its limits, half a minute off if it can."""
+    limits: dict[int, list[int]] = {}
+    for op, args in event.conditions:
+        if op == TIMER_AT:
+            at_most, timer, hours, minutes, seconds = args
+            limit = limits.setdefault(timer, [0, 0xFFFF])
+            limit[1 if at_most else 0] = min(3600 * hours + 60 * minutes + seconds, 0xFFFF)
+    for timer, (low, high) in limits.items():
+        value = max(high - 30, 0) if low == 0 else min(low + 30, (low + high) // 2)
+        struct.pack_into("<H", save, TIMERS + 4 * timer + 2, value)
+
+
 @dataclass(frozen=True)
 class Plan:
     name: str
@@ -442,6 +467,8 @@ def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
             save[CASTLE_LEVEL] = args[1]
         elif op == HAS_MONEY:
             struct.pack_into("<I", save, MONEY, args[1] * 100 if args[0] else 0)
+    fill_bag(save, event)
+    set_timers(save, event)
     others = [game.events[other] for other in game.by_screen[area, event.screen] if other != name]
     switch_off_rivals(save, event, others)
     acting, barred = cast(event, helpers(event, others))
@@ -668,15 +695,18 @@ class Runner:
 
     def begin(self) -> None:
         """Put the save in RAM over the one that was just loaded, and wait for its screen."""
-        self.client.bring_state(LOADED_STATE)
-        self.client.write_ram(BLOCK.address + BLOCK.start, self.plan.save[BLOCK.start:BLOCK.end])
-        self.client.gather(BLOCK.address + FLAGS_START, FLAGS_END - FLAGS_START)
-        self.driver.wait(240)
+        self._load()
         for step in self.event.steps:
             if step.address in self.route:
                 # Every answer now goes to the same label.
                 count = len(step.args) - 1
                 self.client.write_ram(step.address + 2, bytes([self.route[step.address]]) * count)
+
+    def _load(self) -> None:
+        self.client.bring_state(LOADED_STATE)
+        self.client.write_ram(BLOCK.address + BLOCK.start, self.plan.save[BLOCK.start:BLOCK.end])
+        self.client.gather(BLOCK.address + FLAGS_START, FLAGS_END - FLAGS_START)
+        self.driver.wait(240)
         tile = tuple(value // 8 for value in struct.unpack_from("<HH", self.plan.save, POSITION))
         still = 0
         for _ in range(16):

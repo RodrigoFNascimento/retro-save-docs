@@ -34,6 +34,7 @@ from retrosave.run_suikoden_ii_events import (
     Slot,
     cast,
     enemies,
+    fill_bag,
     could_replace,
     expected_flags,
     failing,
@@ -49,6 +50,7 @@ from retrosave.run_suikoden_ii_events import (
     read_names,
     read_slots,
     routes,
+    set_timers,
     steer,
     tries,
     walk_target,
@@ -331,6 +333,21 @@ def test_a_command_that_sets_a_flag_is_never_skipped():
     result = _play([(0x49, 1), (0x09, 1, 1), (0x49, 1)], [1])
     assert result.word() == "MISS"
     assert result.stuck.startswith("at 1/3")
+
+
+def test_the_save_has_the_items_and_the_times_that_a_trigger_asks_for():
+    save = bytearray(b"\xEE" * 0x21D0)
+    event = Event(0, 0, ((0x1A, bytes([0, 0x10, 5, 2, 0])), (0x1A, bytes([1, 0, 7, 0, 0])),
+                         (0x25, bytes([0, 1, 1, 0, 0])), (0x25, bytes([1, 1, 1, 0, 20])),
+                         (0x25, bytes([1, 2, 0, 1, 0])), (0x25, bytes([0, 3, 0, 1, 5]))))
+    fill_bag(save, event)
+    set_timers(save, event)
+    assert save[0x1680:0x16BC] == bytes([5, 0x10, 5, 0x10]).ljust(60, b"\0")
+    assert [struct.unpack_from("<H", save, 0x1F44 + 4 * timer)[0] for timer in (1, 2, 3)] == [3610, 30, 95]
+    before = bytes(save)
+    fill_bag(save, Event(0, 0))
+    set_timers(save, Event(0, 0))
+    assert save == before
 
 
 def _branching():

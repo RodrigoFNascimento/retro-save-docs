@@ -653,9 +653,11 @@ In a script, `2A` starts an army battle, `1E` and `55` call a routine of the are
 | `0E[N A B]`, `0F[N A B]` | The x or y of person N, divided by 8, is from A to B |
 | `10[1 ID]`, `10[0 ID]` | The character is in one of the party's eight slots, or isn't |
 | `12[1 N]`, `12[0 N]` | The party has at least N hundred potch, or less |
-| `13[MASK]`, `14[MASK]` | A bit of save byte 0x21A8 is set, or clear |
+| `13[MASK]`, `14[MASK]` | A bit of save byte 0x21A8 is set, or clear. The text of a message sets these bits to tell a script how far it is |
 | `17[ID N]`, `18[ID N]` | Bit N of the character's `recruitment` byte is set, or clear. N is a bit number, not a mask, and `17[ID 01]` also asks that the character isn't in the party |
+| `1A[N C ID M P]` | The party has at least M (N is 0), or at most M (1), of an item, by its category and ID. With P 1 only the bag counts, and otherwise what the party members carry does too |
 | `21[N L]` | The castle's level is L (N is 0), at least L (1), or at most L (2) |
+| `25[N T H M S]` | Timer T is at least (N is 0), or at most (1), H hours, M minutes, and S seconds |
 
 ### Run Suikoden II's events
 
@@ -679,6 +681,7 @@ What it does, to repeat for another game with scripts on the disc:
 - It puts everyone that the script uses in the party. The commands `21`, `3F`, and `4B` load the scene's actors, and look each one up in the party's eight slots. The game crashes when one isn't there. The last two slots are for people who come along and don't fight. The hero must come first: with someone else in front, the list of saves hangs.
 - It answers questions. A script that asks something runs again with other answers, because each answer has its own branch with its own flags.
 - It fights battles with X alone, which attacks with everyone. The byte at 0x80025948 tells what the screen's program does, and 0x2A and 0x2B are a battle. Party members with full stats and a weapon at level 16 win soon. After 20 seconds, it leaves the enemies with 1 HP.
+- It fills the bag with the items that the trigger asks for, and sets the timers that it reads.
 - It steers. Command `29` goes to a label by the answer to the last question, or by the result of a routine of the area, which may look for something that the test save doesn't have. When the answers don't bring a flag on, the script writes the label that leads to it over the others of that command in RAM.
 - It shows people. A scene often uses someone whom an earlier event of the same visit put on the screen. When a command waits for a person who isn't shown, the script sets the byte at 1 of the person's record, as command `00` does.
 - It reads the script's position on every poll. When the script stands still, it tries the other buttons, more slowly, in case a menu is open: the window in which someone joins ends with a question whose cursor starts on No. Then it steps the script past the command. When a script runs others together with command `31`, step those, and not the one that waits for them. The running scripts sit in 35 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the step of the current command at 1, the event's number at 4, and the address of the next command at 8. Whoever moves a script to its next command must set the step back to 0. The first version didn't, and the next command, begun in its middle, crashed the game in many of the events.
