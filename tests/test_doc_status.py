@@ -37,11 +37,11 @@ def candidates(page: str) -> set[str]:
     return set(rows + items)
 
 
-def status_row(readme: str, game: str) -> tuple[str, str, str] | None:
-    """The version, the verified share, and the open entries that the README's table gives."""
+def status_row(readme: str, game: str) -> tuple[str, str] | None:
+    """The verified share and the open entries that the README's table gives."""
     link = re.escape(f"](games/{game}/save-layout.md)")
-    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| (\d+) \| ([\d.]+%) \| (\d+) \|$", readme, flags=re.M)
-    return (row[1], row[2], row[3]) if row else None
+    row = re.search(rf"^\| \[[^\]]+{link} \| [^|]+ \| ([\d.]+%) \| (\d+) \|$", readme, flags=re.M)
+    return (row[1], row[2]) if row else None
 
 
 def share(verified: int, size: int) -> str:
@@ -57,14 +57,12 @@ def test_no_started_game_is_a_candidate():
 
 
 @pytest.mark.parametrize("game", PUBLISHED, ids=lambda g: g.name)
-def test_status_table_and_specs_match_the_write_up(game):
-    version = re.search(r"^Version (\d+), ", read(game / "save-layout.md"), flags=re.M)[1]
+def test_status_table_matches_the_write_up_and_spec(game):
+    assert re.search(r"^Last updated: \d{4}-\d\d-\d\d\. ", read(game / "save-layout.md"), flags=re.M)
     specs = sorted(game.glob("*.ksy"))
-    for spec in specs:
-        assert re.search(rf"^  title: .*, version {version}$", read(spec), flags=re.M), spec.name
     main = game / MAIN_SPEC[game.name] if game.name in MAIN_SPEC else specs[0]
     coverage = measure(read(main))
-    expected = (version, share(coverage.count()["verified"], coverage.size), str(len(open_rows(game)[0])))
+    expected = (share(coverage.count()["verified"], coverage.size), str(len(open_rows(game)[0])))
     assert status_row(read(ROOT / "README.md"), game.name) == expected
 
 

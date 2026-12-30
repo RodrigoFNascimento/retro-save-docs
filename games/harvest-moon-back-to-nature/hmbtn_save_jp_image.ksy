@@ -1,7 +1,7 @@
 # Written by japanese-spec from hmbtn_save_image.ksy. Don't edit it.
 meta:
   id: hmbtn_save_jp_image
-  title: Harvest Moon - Back to Nature save image (SLPS-02489), version 9
+  title: Harvest Moon - Back to Nature save image (SLPS-02489)
   license: CC0-1.0
   ks-version: '0.11'
   endian: le

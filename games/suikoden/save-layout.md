@@ -1,6 +1,6 @@
 # Save layout: Suikoden
 
-Version 6, 2026-12-27. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
+Last updated: 2026-12-30. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
 The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts every byte of the save as verified, as [`spec-coverage`](../../docs/tooling.md) shows.
 
@@ -398,6 +398,8 @@ In zone 9, areas 0x10 to 0x30 are the same as in zone 1.
 The headquarters have one set of areas for each castle level: 0x20 to 0x26 for level 1, 0x18 to 0x1E for level 2, and 0x10 to 0x17 for levels 3 and 4. A script that sends the party there adds the area's number within the set to the first area of the current level's set ([E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)). At level 0, the game reads past the end of its table, and an edited save can end up in an area that doesn't exist.
 
 ## Changes
+
+A new entry here is a correction that can break a tool built on an earlier copy of this page or its specs. The entries up to 2026-12-27 also list what was confirmed or added, under version numbers that the project no longer uses.
 
 - **Version 6, 2026-12-27.** Every byte is verified. An item ID takes 2 bytes, 0x29E is the character who walks behind the hero, and the recruitment bytes are 110. The castle's shops offer the items at 0x2F4, a list of 0x20 bytes. The program uses eight more event flags, and the scripts ten. The menu sounds are five, with wind as 3 and percussion as 4: earlier versions had 3 as percussion. The army battles have a table, and the bytes and bits that no program uses are marked as unused.
 - **Version 5, 2026-12-27.** The title and icons, the last sound at 0x2B4, the shops' bits, the temporary flags, and the state of the program are verified. 0x1E17 counts the Soul Eater's spells, and 0x20B, 0x281, and 0x1FE4 are leftover memory.

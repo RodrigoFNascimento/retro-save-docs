@@ -21,9 +21,9 @@ Pages to read, because only a reader can judge them:
   that is 100% verified.
 - lines of its pages and specs that say something wasn't tested, or was only
   read from code.
-- commits to its pages and specs since the version line of its save-layout.md
-  last changed. When they changed what a field means or its status, publish a
-  new version.
+- commits to its pages and specs since the "Last updated" line of its
+  save-layout.md last changed. When they changed what the layout says, set the
+  date, and list the corrections that can break a tool under Changes.
 - lines of other pages and specs that name the game, which can describe it as
   it was before. Evidence logs and finished roadmap items are left out.
 
@@ -217,17 +217,17 @@ def untested_lines(folder: Path) -> list[str]:
     return found
 
 
-def commits_since_version(root: Path, game: str) -> list[str]:
-    """The commits to a game's pages and specs, but not its log, since its last version."""
+def commits_since_update(root: Path, game: str) -> list[str]:
+    """The commits to a game's pages and specs, but not its log, since its last update."""
     folder = f"games/{game}"
 
     def log(*args: str) -> list[str]:
         return git(root, "log", *args).splitlines()
 
-    version = log("-1", "--format=%h", "-G", "^Version [0-9]+, ", "--", f"{folder}/save-layout.md")
-    if not version:
+    updated = log("-1", "--format=%h", "-G", "^Last updated: ", "--", f"{folder}/save-layout.md")
+    if not updated:
         return []
-    return log("--format=%h %s", f"{version[0]}..HEAD", "--", folder, f":(exclude){folder}/{LOG}")
+    return log("--format=%h %s", f"{updated[0]}..HEAD", "--", folder, f":(exclude){folder}/{LOG}")
 
 
 def open_rows(folder: Path) -> tuple[list[str], list[str]]:
@@ -338,7 +338,7 @@ def report(result: Result, show_all: bool = False) -> list[str]:
     out += section("Table rows still hypothesized or unknown", result.rows, show_all)
     out += [f"  ({line})" for line in result.row_counts]
     out += section("Lines that say something wasn't tested", result.untested, show_all)
-    out += section("Commits since the last version", result.commits, show_all)
+    out += section("Commits since the last update", result.commits, show_all)
     # Whole, because each line is a page that the reader has to open.
     out += section("Pages that name the game, by line", result.mentions, True)
     out.append("")
@@ -381,7 +381,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
                 text += " Only what changed since is listed."
         result = check(root, args.game, tracked_pages(root), since)
         result.last_check = text
-        result.commits = commits_since_version(root, args.game)
+        result.commits = commits_since_update(root, args.game)
         if args.record:
             if result.open:
                 print("finish-check: not recorded, because there is open work", file=sys.stderr)

@@ -1,4 +1,4 @@
-"""List a game's evidence log entries, for drafting a version's Changes entry.
+"""List a game's evidence log entries, for seeing what a block of work found.
 
 Usage:
     evidence-log LOG [--from ID] [--to ID] [--width N] [--links-from FILE]
@@ -9,7 +9,7 @@ each entry newest first: its ID and title, the start of its conclusion with
 the statuses the conclusion gives, and a Markdown link to the entry.
 
 --from and --to keep only the entries between two IDs, both included, such
-as --from E070 for the entries since the last version. --width sets how many
+as --from E070 for the entries since the last block of work. --width sets how many
 characters of the conclusion to show; 0 shows all of it. The links are
 relative to the log's folder, which suits the write-up beside it; give
 --links-from with another Markdown file to make them relative to that file.

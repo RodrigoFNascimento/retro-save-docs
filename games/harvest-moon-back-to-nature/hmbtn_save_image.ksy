@@ -1,6 +1,6 @@
 meta:
   id: hmbtn_save_image
-  title: Harvest Moon - Back to Nature save image (SLUS-01115), version 9
+  title: Harvest Moon - Back to Nature save image (SLUS-01115)
   license: CC0-1.0
   ks-version: '0.11'
   endian: le

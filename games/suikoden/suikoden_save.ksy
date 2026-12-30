@@ -1,6 +1,6 @@
 meta:
   id: suikoden_save
-  title: Suikoden save (SLUS-00292), version 6
+  title: Suikoden save (SLUS-00292)
   license: CC0-1.0
   ks-version: '0.11'
   endian: le

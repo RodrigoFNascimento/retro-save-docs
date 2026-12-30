@@ -76,7 +76,7 @@ uv run finish-check suikoden-ii
 The report has two parts:
 
 - **Open work:** fields that need work in the game's specs, open items in its roadmap sections, and lines of its pages that say `TODO`. The script exits with 1 when there is any.
-- **To read:** table rows whose Status cell says hypothesized or unknown, lines that say something wasn't tested or was only read from code, the commits to the game's pages and specs since its last version, and the pages and specs that name the game, with their line numbers. These don't change the exit status, because only a reader can tell whether a row can still be tested, or whether a page is out of date. Evidence logs and finished roadmap items are left out.
+- **To read:** table rows whose Status cell says hypothesized or unknown, lines that say something wasn't tested or was only read from code, the commits to the game's pages and specs since the date of its last update changed, and the pages and specs that name the game, with their line numbers. These don't change the exit status, because only a reader can tell whether a row can still be tested, or whether a page is out of date. Evidence logs and finished roadmap items are left out.
 
 An exit status of 0 doesn't mean that the game is finished, only that the second part is what's left to read. Long lists are cut to ten lines; `--all` shows them whole.
 
@@ -130,7 +130,7 @@ The prices are in the script, with their date and source. A model that it doesn'
 
 ## List evidence log entries
 
-`evidence-log` lists a game's evidence log entries, newest first, for drafting a version's Changes entry. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](tooling.md#scripts):
+`evidence-log` lists a game's evidence log entries, newest first, for seeing what a block of work found. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](tooling.md#scripts):
 
 ```powershell
 uv run evidence-log games/harvest-moon-back-to-nature/evidence-log.md --from E070
@@ -138,7 +138,7 @@ uv run evidence-log games/harvest-moon-back-to-nature/evidence-log.md --from E07
 
 Use these options:
 
-- `--from` and `--to` keep the entries between two IDs, both included, such as `--from E073` for the entries since the last version. `E073` and `73` both work.
+- `--from` and `--to` keep the entries between two IDs, both included, such as `--from E073` for the entries since the last block of work. `E073` and `73` both work.
 - `--width` sets how many characters of each conclusion to show. The default is 160, and 0 shows the whole conclusion.
 - `--links-from` makes the links relative to another Markdown file, such as `docs/roadmap.md`. By default they're relative to the log's folder, which suits the write-up beside it.
 - `--links` prints only the links, joined by commas, ready to paste into a Changes entry.

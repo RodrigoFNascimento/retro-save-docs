@@ -1,6 +1,6 @@
 meta:
   id: suikoden_ii_save
-  title: Suikoden II save (SLUS-00958), version 2
+  title: Suikoden II save (SLUS-00958)
   license: CC0-1.0
   ks-version: '0.11'
   endian: le

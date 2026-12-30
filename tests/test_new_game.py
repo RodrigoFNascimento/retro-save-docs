@@ -73,7 +73,7 @@ def test_spec_covers_the_save_and_its_gap_is_on_the_roadmap(root):
     assert main(["spec", "2nd-game", "--size", "0x2000", "--release", "SLUS-00000"], root) == 0
     text = (root / "games/2nd-game/game_2nd_game_save.ksy").read_text(encoding="utf-8")
     spec = yaml.safe_load(text)
-    assert spec["meta"]["title"] == "Game - The 2nd Hero's Tale save (SLUS-00000), version 1"
+    assert spec["meta"]["title"] == "Game - The 2nd Hero's Tale save (SLUS-00000)"
     assert re.fullmatch(r"[a-z][a-z0-9_]*", spec["meta"]["id"])
     assert measure(text).count()["unknown"] == 0x2000
     items = open_items((root / "docs/roadmap.md").read_text(encoding="utf-8"), TITLE)

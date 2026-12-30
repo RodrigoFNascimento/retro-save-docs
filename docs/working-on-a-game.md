@@ -47,7 +47,7 @@ State a game's progress in as few places as you can, because each copy goes stal
 
 Work in two phases, because they cost different amounts:
 
-1. **Fields.** Map every byte to a field, and verify the fields. Then publish a version: tools can use it from that day.
+1. **Fields.** Map every byte to a field, and verify the fields. Then add the game to the README's status table: tools can use the layout from that day.
 2. **Flags and values.** Verify what the bytes hold: event flags, rare values, and single bits. Read the game's scripts before this phase, and as early as you can, because they also show which fields the story uses.
 
 The second phase has no natural end, so give it one. Run one pass over everything that's open, then a second pass with a different method over what the first left. After that, record for each leftover what was tried, as a `-why` key, a status with its reason, or a roadmap item, and ask the user whether to go on or to take another game. Give them the number left and what the last pass settled. The game isn't finished while leftovers could still be tested, so report it as open, not as finished.
@@ -56,7 +56,7 @@ The second phase has no natural end, so give it one. Run one pass over everythin
 
 Do this when a game is finished, or when the user sets it aside:
 
-1. Run `finish-check`, and record it when the game is finished. When it lists commits since the last version that changed what a field means or its status, publish a new version, as [Write up](methodology.md#7-write-up) says. Suikoden II's flags changed for a day under version 1.
+1. Run `finish-check`, and record it when the game is finished. When it lists commits since the last update that changed what the layout says, set the date, and add the corrections among them to Changes, as [Write up](methodology.md#7-write-up) says.
 2. Ask what took the most time and tokens, which script the next game could use if it took a parameter, and which fields a new game should look for early. Read the game's commits and evidence log for this instead of trusting your memory.
 3. Put each answer where the next game will meet it: a lesson in the guide it belongs to, a script's change as a roadmap item under Scripts, and an item that every game needs in the template of [`new-game`](tooling-docs.md#start-a-game). Don't write a separate report: nobody would open it.
 4. Run a [process review](process-review.md), whether or not one is due.

@@ -1,6 +1,6 @@
 # Save layout: Suikoden II
 
-Version 2, 2026-12-30. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
+Last updated: 2026-12-30. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
 The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts every byte of the save as verified, as [`spec-coverage`](../../docs/tooling.md) shows. That includes the 7,728 unused bytes at the end. A verified byte can still hold a flag whose meaning was only read from the scripts or the code: see [Event flags](event-flags.md).
 
@@ -316,6 +316,8 @@ In the first save, the hero's is 0x07 and Tuta's 0x01, while Gengen, who was in 
 The game's scripts number the event flags by byte and mask. Byte N is at 0x20A9 + N ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). A second list, `chest_flags`, starts at 0x21B1, and most of it is for opened chests ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events)). [Event flags](event-flags.md) says what each of the 1,506 flags records, which event sets it, and its status.
 
 ## Changes
+
+A new entry here is a correction that can break a tool built on an earlier copy of this page or its specs. The entries up to 2026-12-30 also list what was confirmed or added, under version numbers that the project no longer uses.
 
 - **Version 2, 2026-12-30.** 347 more event flags are verified, by running the events that set or test them, and [Event flags](event-flags.md) lists eight more flags. The byte at 0x21A8 carries signals between messages and scripts instead of flags ([E033](evidence-log.md#e033-read-the-branches-of-the-scripts-and-run-the-events-again)). The last three bits of `character_flags` that were read from code only are verified ([E032](evidence-log.md#e032-test-the-last-three-bits-of-the-characters-flags-in-battle)).
 - **Version 1, 2026-12-29.** The first version.

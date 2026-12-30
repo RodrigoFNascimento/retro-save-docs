@@ -1,6 +1,6 @@
 # Save layout: Harvest Moon: Back to Nature
 
-Version 9, 2026-12-28. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. The Japanese release, SLPS-02489, has the same fields at other offsets; see [Japanese release](#japanese-release). Other releases may differ, and none has been tested; see [Versions](README.md#versions).
+Last updated: 2026-12-28. This page describes the layout of one Harvest Moon: Back to Nature save, from the North American release, SLUS-01115. The Japanese release, SLPS-02489, has the same fields at other offsets; see [Japanese release](#japanese-release). Other releases may differ, and none has been tested; see [Versions](README.md#versions).
 
 Two Kaitai Struct specs in this folder describe the same layout for tools, and two more describe the [Japanese release's](#japanese-release):
 
@@ -916,6 +916,8 @@ Every byte of the save image has a field in the spec, and 31,691 of its 31,877 b
 - The European releases, SLES-02781 and its Rev 1, and the North American trade demo, SLUS-81115, which no experiment used. [Versions](README.md#versions) lists them.
 
 ## Changes
+
+A new entry here is a correction that can break a tool built on an earlier copy of this page or its specs. The entries up to 2026-12-28 also list what was confirmed or added, under version numbers that the project no longer uses.
 
 - **2026-12-28, still version 9:** describes the Japanese release's [PocketStation program](#pocketstation-file) and every value of its record: the practice in each game, the energy, the state flags, the days without play, the picture, and a sum ([E087](evidence-log.md#e087-play-the-pocketstation-program-with-the-harvest-sprite)).
 - **2026-12-28, still version 9:** every event in [Events](events.md) has now played. A childbirth event's done flag without a named child stops the game on a family date, and the wife who left comes home on a festival morning, which sets her requests to 0 ([E086](evidence-log.md#e086-play-the-events-that-e084-only-read)).
