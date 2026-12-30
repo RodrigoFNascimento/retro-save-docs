@@ -37,7 +37,7 @@ A game is finished when the save is understood, not when its roadmap items are c
 
 When the roadmap has no open items left for a game, check these points before you say anything about it being done. Add an item for each thing that fails them, and go on. Say "finished" only when all of them hold. Otherwise, give the coverage and say what's left.
 
-When all of them hold, record it with `finish-check GAME_NAME --record`, so that the next session reads only what changed since. Record only a check that you did in full: the script can't tell whether you read the pages. When it already says "Finished", tell the user and stop. When it lists new lines, read those, and record the check again.
+When all of them hold, record it with `finish-check GAME_NAME --record`, so that the next session reads only what changed since. Record only a check that you did in full: the script can't tell whether you read the pages. Do the full check in a new session, not in the one that did the work, because its author reads what they meant to write. The session that verified Suikoden's last bytes passed it, and a later one found an untested table and an outdated line in the spec on its first reading. When it already says "Finished", tell the user and stop. When it lists new lines, read those, and record the check again.
 
 Suikoden showed why. Its roadmap listed fields to test but not the unknown ones, so its last item was checked off with 14.6% of the save unknown, and the game was reported as finished. Harvest Moon's roadmap had set a complete map as its goal, and reached 99.4% verified with nothing unknown.
 
@@ -70,7 +70,7 @@ Do this when a game is finished, or when the user sets it aside:
 6. **Test and commit.** Run the full test suite in parallel parts, then commit, one commit per topic.
 7. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
 8. **Make a new game findable.** After you push the first version of a game's `save-layout.md`, add the game to the repository's GitHub topics, which GitHub search matches: `gh repo edit --add-topic GAME_NAME`. Add its console too when it's the first game of that console. Use the short name people search for, such as `harvest-moon`, in lowercase with hyphens. A search finds a hyphenated topic only when it's typed with the hyphen: `harvest-moon save` found the repository, and `harvest moon save` didn't. GitHub allows 20 topics. Leave the games out of the repository's description, so that it doesn't need an update for each one.
-9. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Skip lessons that only repeat an existing rule.
+9. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Try a script that changes the repository in a throwaway clone first, and run the whole test suite there: that showed that a game started with `new-game` passes every test before any real game was started. Skip lessons that only repeat an existing rule.
 
 ## When to ask the user
 
