@@ -53,3 +53,6 @@ Add the newest first. Give costs as shares or ratios, not amounts, because the r
 
 | Date | Up to commit | Changes | What they should improve | Did they help? |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | c0e82c3 | 1. `item-cost` prints the size of the context, now and on average. | Fewer calls with a large context: 67% of Suikoden II's calls had more than 200,000 tokens, and the average was 240,625. | Not known yet |
+| | | 2. `item-cost --top` names commands without a description, and the brief reads every session since the last review. | A review sees what filled the context: 19 of the 25 largest results had no name. | The names show on the same sessions. The next review can tell whether the brief works as written |
+| | | 3. A roadmap item for the scratch helpers that ran most. | Fewer calls to scripts in `local/scratch/`: four of them ran almost 800 times in Suikoden II's work. | Not known yet |
