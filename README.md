@@ -12,7 +12,7 @@ These save layouts are published:
 | --- | --- | --- | --- | --- |
 | [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | 9 | 99.4% | 15 |
 | [Suikoden](games/suikoden/save-layout.md) | PlayStation | 6 | 100% | 0 |
-| [Suikoden II](games/suikoden-ii/save-layout.md) | PlayStation | 1 | 100% | 57 |
+| [Suikoden II](games/suikoden-ii/save-layout.md) | PlayStation | 2 | 100% | 57 |
 
 **Verified** is the share of the save's bytes whose meaning is [verified](#how-fields-are-verified). It counts whole bytes, so **Open entries** counts the flags, values, and other table entries of the write-up that are still hypothesized or unknown, in full or in part. See [the roadmap](docs/roadmap.md) for the planned work, and [Candidate games](docs/candidate-games.md) for games that could come next.
 

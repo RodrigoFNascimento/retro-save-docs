@@ -1,6 +1,6 @@
 # Suikoden II
 
-This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. Every field is verified. 41 of the 1,506 event flags are still read from the scripts and programs only: [Event flags](event-flags.md) gives the status of each. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
+This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. Every field is verified. Some event flags aren't: [Event flags](event-flags.md) gives the status of each, and the [status table](../../README.md#status) counts those still open. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
 
 ## Versions
 
