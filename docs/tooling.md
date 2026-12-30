@@ -27,7 +27,7 @@ The scripts use these tools:
 
 | Purpose | Tool |
 | --- | --- |
-| Tests | [pytest](https://docs.pytest.org/) |
+| Tests | [pytest](https://docs.pytest.org/), with [pytest-xdist](https://pytest-xdist.readthedocs.io/) to run them in parallel |
 | Watching the `memcards` folder | [watchdog](https://github.com/gorakhargosh/watchdog) |
 | Compiling specs to Python parsers | The [Kaitai Struct compiler](https://kaitai.io/#download) |
 | Reading data through generated parsers | The `kaitaistruct` Python runtime |
@@ -47,8 +47,10 @@ To try a spec without installing anything, use the [Kaitai Struct Web IDE](https
 The scripts live in `src/retrosave/`, and their tests in `tests/`. A script with subcommands can't take an optional positional argument before them: the subcommand's name would be read as its value, so make such an argument an option, as `--decomp` is. In a docstring, write a path with forward slashes, such as `../hmbtn-decomp`: a backslash path such as `..\hmbtn-decomp` makes Python warn of an invalid escape sequence. A test can reuse another test file's helpers, such as `make_png`, with `from test_screen import make_png`: `tests/` isn't a package, so `from tests.test_screen` fails. Keep the scripts' output in ASCII: on Windows, output piped to a file uses the system code page, which can't print characters such as arrows. In a script with subcommands, store the subcommand's name under a key that no option uses, such as `action`: an option named `--command` overwrote a subcommand stored as `command`, and `disc-data uses --command 6` failed until the key changed. Run the tests from the root of the repository: When a test builds a synthetic card, check that its marker bytes don't already pass the checksums before you test a checksum warning: `card-fields`' test of a stale checksum first passed for the wrong reason, because each block's repeated marker byte made every chunk's checksum right, until the test corrupted one byte.
 
 ```powershell
-uv run pytest
+uv run pytest -n 4
 ```
+
+`-n 4` runs the tests in four processes at once, with [pytest-xdist](https://pytest-xdist.readthedocs.io/). On a computer with 16 logical processors, the whole suite of 537 tests took 12 seconds instead of 25, and 6 processes were only a second faster. Leave it out for one or two test files.
 
 The tests also check every Markdown file that git tracks: each relative link must name a file that exists, and each `#anchor` must name a heading of its file, by GitHub's rule for anchors. A broken link fails `test_repository_links_and_anchors_resolve`, which lists each one with its file and line. To check only the links, such as after you rename a heading:
 

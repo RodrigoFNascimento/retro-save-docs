@@ -44,7 +44,7 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
 - [x] Write a script that loads the saves of a card on several emulator copies at once, runs steps on each, and prints the bytes of the state that changed. A scratch script did it for Suikoden II. Done as [`run-saves`](tooling.md#run-a-cards-saves-at-once).
 - [x] Write a script that runs the events of a list on those copies from one save state, and logs which flags went on, and which condition or command stopped the event. A scratch script did it for E030. Done as [`run-suikoden-ii-events`](tooling.md#run-suikoden-iis-events).
-- [ ] Routine: run the test suite in parallel with one command. Sessions split the test files into three groups by hand each time.
+- [x] Run the test suite in parallel with one command. Sessions split the test files into three groups by hand each time. Done as `uv run pytest -n 4` ([Scripts](tooling.md#scripts)).
 - [ ] Routine: record what each roadmap item cost, in tokens and time, when its session ends. Without it, nobody can tell whether [a cheaper model](working-on-a-game.md#measure-the-saving) or any other change to the process saves anything.
 - [ ] Shorten the pages that sessions read most: split [Tooling](tooling.md) into one page for each group of scripts, and move the finished items of this roadmap to a page of their own. On 2026-12-30, the two pages held about 190 KB. Keep every anchor that other pages link to, or update the links.
 

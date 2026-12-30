@@ -44,7 +44,10 @@ watch-cards = "retrosave.watch_cards:main"
 watch-code = "retrosave.watch_code:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "pytest-xdist>=3.9.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
