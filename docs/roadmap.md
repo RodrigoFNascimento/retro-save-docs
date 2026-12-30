@@ -184,17 +184,19 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Find which enemies count for `defeats`: those whose record names a member ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)).
 - [x] Test `sound_set`, `card_slot`, and `loaded_hours` ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
 - [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
-- [ ] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`.
+- [x] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`: nothing, because no script opens them ([E026](../games/suikoden-ii/evidence-log.md#e026-run-away-set-the-party-and-the-money-aside-and-open-the-last-two-name-windows)).
 - [x] Test `recruitment`, the storehouse, and the castle's bath, library, Guardian Deity, and teleport ([E013](../games/suikoden-ii/evidence-log.md#e013-open-the-castles-programs-from-edited-saves)).
 - [x] Test which recruitment bits let a character join the party, the bit of a known name, and the characters of the stars Tenman and Tentai ([E014](../games/suikoden-ii/evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)).
 - [x] Take a bath, build a statue, and find what uses `other_items` ([E015](../games/suikoden-ii/evidence-log.md#e015-take-baths-build-the-statue-and-load-the-unused-items)).
 - [x] Find what the castle's level, people, restaurant, suggestion box, detective, farm, fishing, and mole game keep ([E016](../games/suikoden-ii/evidence-log.md#e016-raise-the-castles-level-and-let-its-people-move), [E017](../games/suikoden-ii/evidence-log.md#e017-open-the-restaurant-the-suggestion-box-the-detective-and-the-two-games)).
 - [x] Fill the castle's gaps with junk, and find that nothing uses them ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
-- [ ] Win prizes in all modes of the mole game to test `mole_prizes`.
+- [x] Win prizes in the modes of the mole game to test `mole_prizes` ([E026](../games/suikoden-ii/evidence-log.md#e026-run-away-set-the-party-and-the-money-aside-and-open-the-last-two-name-windows)).
 - [x] Find what the tables from 0x280 on are, and whether a save can change them ([E020](../games/suikoden-ii/evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)).
 - [x] Test `growth`, `rune_affinity`, `item_limits`, and `special_runes` ([E023](../games/suikoden-ii/evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)).
 - [x] Test `character_flags` and `temper` with a watch on their bytes in battle ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)).
-- [ ] Test the fields that only code explains: play an army battle for `war_units`, and run the scenes that write `saved_party`, `saved_money`, `battle_result`, `enemy_hp`, and `food_found`.
+- [x] Run the scenes that write `saved_party`, `saved_money`, `escapes`, and `seeds_found` ([E026](../games/suikoden-ii/evidence-log.md#e026-run-away-set-the-party-and-the-money-aside-and-open-the-last-two-name-windows)).
+- [ ] Play an army battle to test `war_units`.
+- [ ] Test `enemy_hp`: win the first of the three battles in `VD07`, and find how its script starts them.
 - [x] Fill the remaining gaps with junk, and find that nothing uses them ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
 - [x] Find what the shops and trading posts keep, what the minutes at 0x16D0 time, and the party's ailments ([E018](../games/suikoden-ii/evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event), [E019](../games/suikoden-ii/evidence-log.md#e019-set-the-partys-ailments)).
 - [x] Run the rumor program to test `rumors`. No script opens it ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).

@@ -15,6 +15,29 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E026: Run away, set the party and the money aside, and open the last two name windows
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made these saves:
+  - Before a battle in North Sparrow Pass: 3 and 99 at 0x1F93, to choose "Run". Also 0, `02`, and `5A` at 0x1F9D, to win. Before those rounds, a write to RAM changed what the KillerBee drops to `02 30`, `04 30`, `01 30`, or `08 30`, with the highest chance.
+  - In front of the race with Stallion in `VE01`, event 1:29: 10, 50, and 255 at 0x1F93.
+  - In front of event 0:16 of `VH01`, with 54,321 potch and 7 at 0x1F96, and with 100 potch and 54,321 there. For the second, a write to RAM changed the argument in the script from 0 to 1, which other events use.
+  - In front of event 0:64 of `VB02`, with a party of three, the IDs 5 and 6 in the convoy, and `A5` in the 8 bytes at 0x1ABB.
+  - At the mole game, with `00 00`, `2A 05`, and `3F 00` at 0x1FDA. The first three modes were played, and writes to RAM set each game's result to won.
+  - In `VE13`, where writes to RAM changed the script of event 0:11 to run the routines that open the name windows. The party had three members, then five.
+- **Bytes changed:** the edits above. Results:
+  - 0x1F93 went from 3 to 4 after running away, and stayed at 99. In the race, the number at 0x1AC6 became 40 with 10, which is what is missing from 50. With 50 and 255, it stayed. Six areas read the count.
+  - The drop `02 30` came once, and set 0x02 at 0x1F9D. With this bit set, it never came. `08 30` set 0x80. The others didn't come in these battles. In the code, only drops of kind 3, the farm's seeds and animals, have a bit: 0x01 shifted left by the ID less 1.
+  - The money went to 0x1F96, and 0 remained. The other argument gave 54,421 potch and left 0 at 0x1F96.
+  - The party became the hero alone, and 0x1ABB held `01 1C 16 00 00 00 05 06`, the party and the convoy.
+  - A won game of moles added 1 to the 2 bits of its mode: `01 00`, `04 00`, and `10 00` from 0, and `2B 05` and `2E 05` from `2A 05`. With `3F 00`, nothing changed.
+  - The script command 1E runs a routine of the area, with a list of arguments. No script on the disc uses it for the window that writes 0x1A1B, or for the one with three names.
+  - Opened anyway, the first window had no title. It wrote `AA` to 0x1A1B. The second opened only with four or more members. Its message was a row of wrong letters, as if left in Japanese. It wrote `L` to 0x1A5D.
+- **Conclusion:** `escapes`, `seeds_found`, `saved_money`, `saved_party`, `mole_prizes`, and `other_name` work as described (status: verified). The game doesn't ask for `other_name` or for the last three of `long_names`: their windows are left over. The spec called the first two `battle_result` and `food_found`, and E020 describes them so.
+- **Not tested:** `enemy_hp`. Two attempts to start the second battle of `VD07` from its script failed.
+
 ## E025: Test the convoy, the music, and the rumors
 
 - **Date:** 2026-12-29

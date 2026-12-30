@@ -307,15 +307,16 @@ seq:
     repeat-expr: 9
     -status: verified
     doc: |
-      A 9-byte name that messages can show. No readable message uses it
-      (E012).
+      A 9-byte name that messages can show. The game never asks for it, and no
+      readable message uses it (E012, E026).
   - id: long_names
     type: long_name
     repeat: expr
     repeat-expr: 6
     doc: |
       Six 19-byte names that messages can show: the hero's, Nanami's, and
-      Flik's in Greenhill, and three that one window enters (E012). See Names.
+      Flik's in Greenhill, and three that the game never asks for (E012, E026).
+      See Names.
   - id: mcdohl_name
     type: u1
     repeat: expr
@@ -353,9 +354,9 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 8
-    -status: hypothesized
+    -status: verified
     doc: |
-      The party and convoy before the player had to pick others (E020).
+      The party and convoy before the player had to pick others (E020, E026).
   - id: unused_1ac3
     size: 0x3
     -status: verified
@@ -767,11 +768,12 @@ seq:
     doc: |
       How many characters the imported Suikoden save had recruited, or 0
       (E021).
-  - id: battle_result
+  - id: escapes
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      A number that some battles leave for the area (E020).
+      How often the party ran away from a battle, up to 99. Stallion wants 50
+      (E026).
   - id: unused_1f94
     size: 0x2
     -status: verified
@@ -779,9 +781,9 @@ seq:
       Not used (E022).
   - id: saved_money
     type: u4
-    -status: hypothesized
+    -status: verified
     doc: |
-      The money that was put aside for a time (E020).
+      The money that was put aside for a time (E020, E026).
   - id: star_tenman
     type: u1
     -status: verified
@@ -800,11 +802,12 @@ seq:
     doc: |
       The cook's seasonings, one bit each: none, sugar, salt, soy sauce,
       mayonnaise, and red pepper (E017).
-  - id: food_found
+  - id: seeds_found
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      One bit for each food that a battle gives only once (E020).
+      One bit for each seed or animal of the farm that an enemy dropped. An
+      enemy drops each only once (E026).
   - id: unused_1f9e
     size: 0x4
     -status: verified
@@ -848,10 +851,10 @@ seq:
       The best score in the mole game's Ultimate Mode (E017).
   - id: mole_prizes
     type: u2
-    -status: hypothesized
+    -status: verified
     doc: |
       Prizes won in the mole game: 2 bits for each of the first three modes,
-      and the high byte for Ultimate Mode (E017).
+      and the high byte for Ultimate Mode (E017, E026).
   - id: unused_1fdc
     size: 0x7
     -status: verified
