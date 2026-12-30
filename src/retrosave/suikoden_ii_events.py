@@ -66,6 +66,12 @@ CONDITIONS = {
     COND_SECOND_SET: (SECOND_OFFSET, "if set"),
     COND_SECOND_CLEAR: (SECOND_OFFSET, "if clear"),
 }
+# One byte through which the text of a message tells a script how far it is.
+SIGNALS_OFFSET = 0x21A8
+SIGNAL_CONDITIONS = {0x13: "if set", 0x14: "if clear"}
+SIGNAL_COMMANDS = {0x4F: "set", 0x50: "clear"}
+OP_WAIT_SIGNAL = 0x51
+CLEAR_ALL = 0xFE
 COMMANDS = {
     OP_SET: (FLAGS_OFFSET, "set"),
     OP_CLEAR: (FLAGS_OFFSET, "clear"),
@@ -139,13 +145,19 @@ class Step:
 
 @dataclass(frozen=True)
 class Event:
-    """One event of a screen. `error` says why its script couldn't be read."""
+    """One event of a screen. `error` says why its script couldn't be read.
+
+    `labels` holds the address after each label with its number, and `branches`
+    the addresses at which the script and its later branches start.
+    """
 
     screen: int
     index: int
     conditions: tuple[tuple[int, bytes], ...] = ()
     steps: tuple[Step, ...] = ()
     error: str = ""
+    labels: tuple[tuple[int, int], ...] = ()
+    branches: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -267,7 +279,13 @@ class Area:
         raise EventError(f"unknown command {op:#04x} at {address:#x}")
 
     def script(self, address: int, limit: int | None = None) -> tuple[Step, ...]:
-        """Every command of a script, in the order of the file.
+        """Every command of a script, in the order of the file."""
+        return self._whole_script(address, limit)[0]
+
+    def _whole_script(
+        self, address: int, limit: int | None
+    ) -> tuple[tuple[Step, ...], tuple[tuple[int, int], ...], tuple[int, ...]]:
+        """The commands, the labels, and the starts of the branches of a script.
 
         An answer to a question, or a jump, goes to a label, FF and a number.
         The game looks for it from the script's start, past the ends of the
@@ -276,7 +294,8 @@ class Area:
         script as the limit, those are searched for the labels still missing.
         """
         steps: list[Step] = []
-        labels: set[int] = set()
+        labels: dict[int, int] = {}
+        branches = [address]
         address = self._read_script(address, steps, 0, labels)
         while True:
             while (
@@ -284,15 +303,17 @@ class Area:
                 and self._byte(address) == OP_LABEL
                 and self._byte(address + 1) != LABEL_END
             ):
+                branches.append(address)
                 address = self._read_script(address, steps, 0, labels)
+            whole = tuple(steps), tuple(labels.items()), tuple(branches)
             if limit is None:
-                return tuple(steps)
+                return whole
             missing = {
                 label
                 for step in steps
                 if step.op in (OP_ANSWER, OP_JUMP)
                 for label in step.args[step.op == OP_ANSWER :]
-            } - labels
+            } - set(labels.values())
             found = next(
                 (
                     at
@@ -302,11 +323,11 @@ class Area:
                 None,
             )
             if found is None:
-                return tuple(steps)
+                return whole
             address = found
 
     def _read_script(
-        self, address: int, steps: list[Step], depth: int, labels: set[int]
+        self, address: int, steps: list[Step], depth: int, labels: dict[int, int]
     ) -> int:
         if depth > MAX_NESTING:
             raise EventError(f"scripts nest too deep at {address:#x}")
@@ -317,7 +338,7 @@ class Area:
                 address += 2
                 if label == LABEL_END:
                     return address
-                labels.add(label)
+                labels[address] = label
                 continue
             if op == OP_TOGETHER:
                 count = self._byte(address + 1)
@@ -342,11 +363,10 @@ class Area:
                 start = self._word(entry + 8)
                 limit = next((other for other in starts if other > start), None)
                 try:
+                    conditions = self.conditions(self._word(entry + 4))
+                    steps, labels, branches = self._whole_script(start, limit)
                     yield Event(
-                        screen,
-                        index,
-                        self.conditions(self._word(entry + 4)),
-                        self.script(start, limit),
+                        screen, index, conditions, steps, labels=labels, branches=branches
                     )
                 except EventError as error:
                     yield Event(screen, index, error=str(error))
@@ -366,29 +386,32 @@ class Area:
         return decode_text(self.data[offset:])
 
 
+def flag_uses(event: Event) -> Iterator[tuple[tuple[int, str], bytes]]:
+    """What a trigger and a script do to flags: a list's offset and an action, a byte and a mask."""
+    for op, args in event.conditions:
+        if op in CONDITIONS:
+            yield CONDITIONS[op], args
+        elif op in SIGNAL_CONDITIONS:
+            yield (SIGNALS_OFFSET, SIGNAL_CONDITIONS[op]), bytes([0, args[0]])
+    for step in event.steps:
+        if step.op in COMMANDS:
+            yield COMMANDS[step.op], step.args
+        elif step.op in SIGNAL_COMMANDS:
+            mask = 0xFF if step.op == 0x50 and step.args[0] == CLEAR_ALL else step.args[0]
+            yield (SIGNALS_OFFSET, SIGNAL_COMMANDS[step.op]), bytes([0, mask])
+        elif step.op in (OP_WAIT_FLAG, OP_WAIT_SIGNAL):
+            # These hold the script until a flag is set, or until it's clear.
+            start = FLAGS_OFFSET if step.op == OP_WAIT_FLAG else SIGNALS_OFFSET
+            args = step.args[1:] if step.op == OP_WAIT_FLAG else bytes([0, step.args[1]])
+            yield (start, "wait set" if step.args[0] == 1 else "wait clear"), args
+
+
 def area_uses(area: Area) -> dict[tuple[int, int], list[Use]]:
     """Every use of a flag in an area, by save offset and mask."""
     uses: dict[tuple[int, int], list[Use]] = {}
     for event in area.events():
         place = f"{area.name}:{event.screen}:{event.index}"
-        found = [
-            (CONDITIONS[op], args) for op, args in event.conditions if op in CONDITIONS
-        ]
-        found += [
-            (COMMANDS[step.op], step.args)
-            for step in event.steps
-            if step.op in COMMANDS
-        ]
-        # This command holds the script until a flag is set, or until it's clear.
-        found += [
-            (
-                (FLAGS_OFFSET, "wait set" if step.args[0] == 1 else "wait clear"),
-                step.args[1:],
-            )
-            for step in event.steps
-            if step.op == OP_WAIT_FLAG
-        ]
-        for (start, action), (number, mask) in found:
+        for (start, action), (number, mask) in flag_uses(event):
             use = Use(place, action)
             places = uses.setdefault((start + number, mask), [])
             if use not in places:
@@ -455,9 +478,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _touches(event: Event, flag: tuple[int, int]) -> bool:
-    pairs = [(CONDITIONS.get(op), args) for op, args in event.conditions]
-    pairs += [(COMMANDS.get(step.op), step.args) for step in event.steps]
-    return any(kind and (kind[0] + args[0], args[1]) == flag for kind, args in pairs)
+    return any((start + args[0], args[1]) == flag for (start, _), args in flag_uses(event))
 
 
 def _print_scripts(area: Area, text: bool, flag: tuple[int, int] | None) -> None:

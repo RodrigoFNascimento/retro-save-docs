@@ -17,6 +17,7 @@ Its first word is:
 
     OK      every flag that the script sets went on, from the event's own trigger
     SHOW    the same, but someone the script waits for had to be put on the screen
+    STEER   the same, but the script was made to take the branch with the flag
     SKIP    the same, but the script was stepped past commands that stood still
     HAND    the same, but the script was started by a write to RAM
     PART    some of the flags went on
@@ -24,7 +25,7 @@ Its first word is:
     FAIL    the game stopped, or the emulator did
 
 After it come the flags that went on, by the help that the scene had had by
-then (alone, shown, stepped, or by-hand), those that stayed off, the flags that
+then (alone, shown, steered, stepped, or by-hand), those that stayed off, the flags that
 went on besides, the events that ran, the conditions of the trigger that didn't
 hold, and the command at which the script stood still.
 
@@ -53,7 +54,7 @@ import struct
 import sys
 import time
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from retrosave.identify_disc import DiscError
@@ -65,9 +66,11 @@ from retrosave.suikoden_ii_events import (
     COMMANDS,
     CONDITIONS,
     LABEL_END,
+    OP_ANSWER,
     OP_CAST,
     OP_CAST_WITH,
     OP_CLEAR,
+    OP_JUMP,
     OP_SECOND_CLEAR,
     OP_SECOND_SET,
     OP_SET,
@@ -148,6 +151,10 @@ FACINGS = {0: "DOWN", 1: "UP", 2: "LEFT", 3: "RIGHT"}
 MODE = 0x80025948
 BATTLE_MODES = (0x2A, 0x2B)
 BATTLE_SECONDS = 60
+WEAKEN_SECONDS = 20
+# In a battle, a record for each fighter: the party's first, then the enemies'.
+FIGHTER_SIZE, FIGHTER_MAX_HP, FIGHTER_HP, MOST_ENEMIES = 124, 0x10, 0x12, 6
+FIGHTERS_AREA = range(0x100000, 0x200000 - FIGHTER_SIZE * (PARTY_SIZE + MOST_ENEMIES), 4)
 
 LOADED_STATE = 2
 ANSWER_TRIES = 6
@@ -182,17 +189,18 @@ def normalize(event: Event) -> Event:
             conditions.append((op, bytes((0, args[0]))))
         else:
             conditions.append((op, args))
-    return Event(event.screen, event.index, tuple(conditions), event.steps, event.error)
+    return replace(event, conditions=tuple(conditions))
+
+
+def flags_set_by(step: Step) -> list[Flag]:
+    if step.op not in (OP_SET, OP_SECOND_SET) or step.args[1] in (0, CLEAR_ALL):
+        return []
+    return list(split_bits(COMMANDS[step.op][0] + step.args[0], step.args[1]))
 
 
 def expected_flags(event: Event) -> set[Flag]:
     """The flags, bit by bit, that the script sets, also those it clears again."""
-    return {
-        flag
-        for step in event.steps
-        if step.op in (OP_SET, OP_SECOND_SET) and step.args[1] not in (0, CLEAR_ALL)
-        for flag in split_bits(COMMANDS[step.op][0] + step.args[0], step.args[1])
-    }
+    return {flag for step in event.steps for flag in flags_set_by(step)}
 
 
 def needed_flags(event: Event) -> dict[Flag, bool]:
@@ -460,6 +468,62 @@ def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
     return Plan(name, event, bytes(save), x, y, talk)
 
 
+def steer(event: Event, target: int) -> dict[int, int] | None:
+    """The label to take at each branch, so that the script reaches the target's address.
+
+    A branch goes to a label by the answer to a question, or by the result of a
+    routine of the area, which can look at things that the save doesn't have.
+    """
+    transfers = [step for step in event.steps if step.op in (OP_ANSWER, OP_JUMP)]
+    waiting: list[tuple[int, dict[int, int]]] = [(target, {})]
+    seen: set[int] = set()
+    while waiting:
+        address, choices = waiting.pop(0)
+        start = max((branch for branch in event.branches if branch <= address), default=address)
+        before = max((step.address for step in transfers if start <= step.address < address), default=None)
+        if before is None and start == min(event.branches, default=start):
+            return choices
+        for at, label in event.labels:
+            if not (start if before is None else before) < at <= address or label in seen:
+                continue
+            seen.add(label)
+            for step in transfers:
+                if step.op == OP_JUMP and step.args[0] == label:
+                    waiting.append((step.address, choices))
+                elif step.op == OP_ANSWER and label in step.args[1:] and step.address not in choices:
+                    waiting.append((step.address, {**choices, step.address: label}))
+    return None
+
+
+def routes(event: Event, flags: Iterable[Flag]) -> list[dict[int, int]]:
+    """Ways to steer the script to the commands that set the flags, each once."""
+    found: list[dict[int, int]] = []
+    for flag in sorted(flags):
+        for step in event.steps:
+            if flag in flags_set_by(step):
+                route = steer(event, step.address)
+                if route and route not in found:
+                    found.append(route)
+    return found
+
+
+def enemies(ram: bytes, party: bytes) -> list[int]:
+    """The offsets in RAM of the enemies' records in a battle."""
+    fighters = [who for who in party if who]
+    for start in FIGHTERS_AREA:
+        if all(ram[start + FIGHTER_SIZE * n] == who for n, who in enumerate(fighters)):
+            found = []
+            for n in range(len(fighters), len(fighters) + MOST_ENEMIES):
+                record = start + FIGHTER_SIZE * n
+                most, now = struct.unpack_from("<HH", ram, record + FIGHTER_MAX_HP)
+                if not 0 <= now <= most or not most:
+                    break
+                found.append(record)
+            if found:
+                return found
+    return []
+
+
 def flags_on(old: bytes, new: bytes, start: int = FLAGS_START) -> set[Flag]:
     """The bits that are on in the new bytes and weren't in the old ones."""
     return {flag for offset, (a, b) in enumerate(zip(old, new, strict=True), start)
@@ -534,7 +598,7 @@ def failing(event: Event, ram: bytes) -> list[str]:
     return bad
 
 
-HELP = ("alone", "shown", "stepped", "by-hand")  # what it took, from the least help to the most
+HELP = ("alone", "shown", "steered", "stepped", "by-hand")  # what it took, from the least help to the most
 
 
 @dataclass
@@ -547,6 +611,7 @@ class Result:
     besides: set[Flag] = field(default_factory=set)
     ran: list[str] = field(default_factory=list)
     started_by_hand: bool = False
+    steered: bool = False
     showed: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     failing: list[str] = field(default_factory=list)
@@ -555,7 +620,8 @@ class Result:
     def help(self) -> str:
         if self.started_by_hand:
             return "by-hand"
-        return "stepped" if self.skipped else "shown" if self.showed else "alone"
+        return ("stepped" if self.skipped else "steered" if self.steered
+                else "shown" if self.showed else "alone")
 
     def left(self) -> set[Flag]:
         return self.wanted - set(self.got)
@@ -564,7 +630,7 @@ class Result:
         if self.left():
             return "PART" if self.got else "MISS"
         worst = max((HELP.index(help) for help in self.got.values()), default=HELP.index(self.help()))
-        return ("OK", "SHOW", "SKIP", "HAND")[worst]
+        return ("OK", "SHOW", "STEER", "SKIP", "HAND")[worst]
 
     def line(self) -> str:
         parts = [f"{self.word()} {self.name} {self.state}"]
@@ -584,14 +650,17 @@ class Runner:
     """Plays one plan on one copy of the emulator."""
 
     def __init__(self, copy: Copy, plan: Plan, state: str, shots: Path | None = None,
-                 answers: int = 0) -> None:
+                 answers: int = 0, route: Mapping[int, int] | None = None) -> None:
         self.client, self.driver, self.copy = copy.client, copy.driver, copy
         self.plan, self.event = plan, plan.event
         self.result = Result(plan.name, state, expected_flags(plan.event))
         self.started = time.monotonic()
         self.positions: list[tuple[int, ...]] = []
         self.battle_until = 0.0
+        self.weakened = False
         self.answers = answers
+        self.route = route or {}
+        self.result.steered = bool(route)
         self.choose = random.Random(answers)
         self.at_question: int | None = None
         self.answer = 0
@@ -603,6 +672,11 @@ class Runner:
         self.client.write_ram(BLOCK.address + BLOCK.start, self.plan.save[BLOCK.start:BLOCK.end])
         self.client.gather(BLOCK.address + FLAGS_START, FLAGS_END - FLAGS_START)
         self.driver.wait(240)
+        for step in self.event.steps:
+            if step.address in self.route:
+                # Every answer now goes to the same label.
+                count = len(step.args) - 1
+                self.client.write_ram(step.address + 2, bytes([self.route[step.address]]) * count)
         tile = tuple(value // 8 for value in struct.unpack_from("<HH", self.plan.save, POSITION))
         still = 0
         for _ in range(16):
@@ -709,6 +783,15 @@ class Runner:
             return True
         return not all([self._step_past(slot) for slot in waiting])
 
+    def _weaken(self) -> None:
+        """Leave the enemies of a long battle with 1 HP."""
+        self.weakened = True
+        ram = self.client.read_ram()
+        party = (BLOCK.address & 0x1FFFFF) + PARTY
+        for record in enemies(ram, ram[party:party + PARTY_SIZE]):
+            if ram[record + FIGHTER_HP:record + FIGHTER_HP + 2] != b"\0\0":
+                self.client.write_ram(0x80000000 + record + FIGHTER_HP, b"\1\0")
+
     def _answer(self) -> bool:
         """Answer a question: with the first answer, the last one, or, in later tries, any."""
         at = self.positions[-1][0] if self.positions else None
@@ -750,8 +833,11 @@ class Runner:
                 self.driver.wait(TEXT_FRAMES)
                 self.positions.clear()
                 self.started = time.monotonic()
-                self.battle_until = self.battle_until or time.monotonic() + BATTLE_SECONDS
-                if time.monotonic() > self.battle_until:
+                now = time.monotonic()
+                self.battle_until = self.battle_until or now + BATTLE_SECONDS
+                if not self.weakened and now > self.battle_until - BATTLE_SECONDS + WEAKEN_SECONDS:
+                    self._weaken()
+                if now > self.battle_until:
                     self.result.stuck = "in a battle"
                     return False
                 continue
@@ -949,9 +1035,11 @@ def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Itera
     last = ""
     event = game.events[name]
     wanted = expected_flags(event)
-    for state, answers in tries(event, states):
+
+    def attempt(state: str, answers: int = 0, route: Mapping[int, int] | None = None) -> None:
+        nonlocal last
         shown = f"{state}-{answers}" if answers else state
-        runner = Runner(copy, make_plan(game, base, name, state), shown, shots, answers)
+        runner = Runner(copy, make_plan(game, base, name, state), shown, shots, answers, route)
         try:
             last = runner.play().line()
         except StoppedError:
@@ -963,10 +1051,16 @@ def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Itera
         news = {flag: HELP.index(help) for flag, help in runner.result.got.items()
                 if HELP.index(help) < best.get(flag, len(HELP))}
         if news:
-            best |= news
+            best.update(news)
             lines.append(last)
+
+    states = list(states)
+    for state, answers in tries(event, states):
+        attempt(state, answers)
         if set(best) == wanted and not any(best.values()):
             break
+    for route in routes(event, wanted - set(best)):
+        attempt(states[0], route=route)
     return "\n".join(lines or [last])
 
 

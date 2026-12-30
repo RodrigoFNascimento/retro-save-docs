@@ -95,6 +95,17 @@ def test_lists_the_flags_of_a_trigger_and_a_script() -> None:
     }
 
 
+def test_lists_the_signals_between_a_message_and_a_script() -> None:
+    script = bytes([0x4F, 0x01, 0x50, 0xFE, 0x51, 1, 0x02, 0x51, 0, 0x02]) + END
+    assert _uses(_area(script, bytes([0x13, 0x04, 0x14, 0x08]))) == {
+        (0x21A8, 0x04): ["VA01:0:0 if set"],
+        (0x21A8, 0x08): ["VA01:0:0 if clear"],
+        (0x21A8, 0x01): ["VA01:0:0 set"],
+        (0x21A8, 0xFF): ["VA01:0:0 clear"],
+        (0x21A8, 0x02): ["VA01:0:0 wait set", "VA01:0:0 wait clear"],
+    }
+
+
 def test_lists_the_flag_that_a_script_waits_for() -> None:
     area = _area(bytes([0x35, 1, 0x04, 0x08, 0x35, 0, 0x04, 0x10]) + END)
     assert _uses(area) == {

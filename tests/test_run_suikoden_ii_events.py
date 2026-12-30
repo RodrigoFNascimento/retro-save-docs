@@ -33,6 +33,7 @@ from retrosave.run_suikoden_ii_events import (
     Runner,
     Slot,
     cast,
+    enemies,
     could_replace,
     expected_flags,
     failing,
@@ -47,6 +48,8 @@ from retrosave.run_suikoden_ii_events import (
     prepare_base,
     read_names,
     read_slots,
+    routes,
+    steer,
     tries,
     walk_target,
 )
@@ -330,6 +333,27 @@ def test_a_command_that_sets_a_flag_is_never_skipped():
     assert result.stuck.startswith("at 1/3")
 
 
+def _branching():
+    # 100: a question's branch to label 1 or 2; 1: sets a flag; 2: a jump to 3; 3: a branch to 4 or 1; 4: a flag
+    steps = (Step(100, 0x29, b"\x02\x01\x02"), Step(106, 0x09, b"\x00\x01"),
+             Step(113, 0x33, b"\x03"), Step(119, 0x29, b"\x02\x04\x01"), Step(127, 0x09, b"\x00\x02"))
+    return Event(0, 0, (), steps, labels=((106, 1), (113, 2), (119, 3), (127, 4)), branches=(100, 104, 111, 117, 125))
+
+
+def test_steers_a_script_through_its_branches():
+    event = _branching()
+    assert steer(event, 100) == {}
+    assert steer(event, 106) == {100: 1}
+    assert steer(event, 127) == {119: 4, 100: 2}
+    assert routes(event, {(0x20A9, 1), (0x20A9, 2)}) == [{100: 1}, {119: 4, 100: 2}]
+
+
+def test_a_command_after_a_branch_needs_a_label():
+    steps = (Step(100, 0x29, b"\x01\x01"), Step(103, 0x49, b"\x01"), Step(107, 0x09, b"\x00\x01"))
+    assert steer(Event(0, 0, (), steps, labels=((107, 1),), branches=(100,)), 107) == {100: 1}
+    assert steer(Event(0, 0, (), steps, branches=(100,)), 107) is None
+
+
 def test_a_question_gets_the_answer_of_the_try():
     event = _event([(0x03, 0, 1)], [(0x28, 0, 0, 3, 0, 1, 0, 2, 0, 3), (0x09, 1, 1)])
     plan = make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none")
@@ -343,6 +367,16 @@ def test_a_question_gets_the_answer_of_the_try():
         assert pressed == presses
         runner.positions.append((event.steps[1].address,))
         assert not runner._answer()
+
+
+def test_finds_the_enemies_after_the_party_in_a_battle():
+    ram = bytearray(0x200000)
+    for n, (who, most, now) in enumerate([(1, 999, 999), (7, 999, 0), (1, 60, 60), (9, 80, 0), (3, 10, 20)]):
+        record = 0x180000 + 124 * n
+        ram[record] = who
+        struct.pack_into("<HH", ram, record + 0x10, most, now)
+    assert enemies(bytes(ram), bytes([1, 7, 0, 0, 0, 0])) == [0x180000 + 248, 0x180000 + 372]
+    assert enemies(bytes(0x200000), bytes([1, 7])) == []
 
 
 def test_only_x_is_pressed_in_a_battle(monkeypatch):
