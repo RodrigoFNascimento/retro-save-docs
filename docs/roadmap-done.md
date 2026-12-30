@@ -46,6 +46,7 @@ This page holds the finished items of [the roadmap](roadmap.md), under the same 
 - [x] Run the test suite in parallel with one command. Sessions split the test files into three groups by hand each time. Done as `uv run pytest -n 4` ([Scripts](tooling.md#scripts)).
 - [x] Record what each roadmap item cost, in tokens and time, when its session ends. Without it, nobody can tell whether [a cheaper model](working-on-a-game.md#measure-the-saving) or any other change to the process saves anything. Done as `item-cost` ([Add up what an item cost](tooling-docs.md#add-up-what-an-item-cost)).
 - [x] Shorten the pages that sessions read most. The scripts have a page for each group, which [Tooling](tooling.md) lists, and the finished items of the roadmap are on this page. The roadmap went from 64 KB to under 4, and the longest page of scripts holds 50 KB instead of 127.
+- [x] Turn the scratch helpers of Suikoden II's work that ran most into scripts: `mont.py` into [`contact-sheet`](tooling-emulator.md#drive-pcsx-redux) and `win.py` into [`show-code`](tooling-disc.md#show-a-window-of-code). `run-saves` does all that `farm.py` did.
 
 ## Harvest Moon: Back to Nature
 

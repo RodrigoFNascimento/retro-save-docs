@@ -51,6 +51,16 @@ In Harvest Moon, this found all five instructions that `watch-code` saw use `vil
 
 On Suikoden Rev 1, it read 346 program files, as [E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed) did, in about 10 seconds. It found the bits from 0x2F4 in the 12 area files that E036 lists, and in the main program. For the bytes that E036 calls unused, it found only two loops that start at 0x314, the byte before the item list. It listed all five instructions that `watch-code` logged for 0x285, 0x287, and 0x2A0 while the hero walked and opened the menu.
 
+## Show a window of code
+
+`show-code` prints the instructions between two addresses, six to a line and without `nop`, which takes far fewer tokens than one to a line. Give it a dump of main RAM, a PlayStation executable, or another program file with `--base`, the address that it's loaded at:
+
+```powershell
+uv run show-code local/games/suikoden-ii/dumps/DUMP.bin 80074718-80074740 800BF590-800BF680
+```
+
+A RAM dump is the safest source, because it shows the code where the game runs it. When you work out an executable's addresses by hand, remember its header of 0x800 bytes: notes that forgot it were 0x800 off for a whole session. The output is the game's code, so keep it in `local/`.
+
 ## Compare two releases' save code
 
 To find how another release's save differs, run the save routines of both releases in a CPU emulator before you play either. For Harvest Moon, a script of about 100 lines, run with `uv run --with unicorn --with capstone`, gave the full region table, the slot record, and the checksum's place for three discs in seconds, and a save made in the game then matched it ([E075](../games/harvest-moon-back-to-nature/evidence-log.md#e075-compare-the-japanese-releases-save-with-the-north-american-one)):

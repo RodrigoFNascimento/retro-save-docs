@@ -20,6 +20,7 @@ Manage the environment with [uv](https://docs.astral.sh/uv/):
 - Commit the `uv.lock` file, so everyone runs the same dependency versions.
 - Run scripts and tests with `uv run`, which creates the virtual environment when it's missing.
 - Keep the virtual environment (`.venv/`) out of the repository.
+- Don't add a dependency or a script while a script of the project runs. Windows locks the running script's `.exe`, and uv then fails with "Access is denied" and undoes the change.
 
 ## Tools
 
@@ -28,6 +29,7 @@ The scripts use these tools:
 | Purpose | Tool |
 | --- | --- |
 | Tests | [pytest](https://docs.pytest.org/), with [pytest-xdist](https://pytest-xdist.readthedocs.io/) to run them in parallel |
+| Disassembling the game's code | [Capstone](https://www.capstone-engine.org/) |
 | Watching the `memcards` folder | [watchdog](https://github.com/gorakhargosh/watchdog) |
 | Compiling specs to Python parsers | The [Kaitai Struct compiler](https://kaitai.io/#download) |
 | Reading data through generated parsers | The `kaitaistruct` Python runtime |
@@ -87,6 +89,7 @@ The other pages describe the scripts, in groups. Open only the one you need:
 - **[Discs and code](tooling-disc.md):** identify a disc, and search its code and data.
   - [Identify a disc image](tooling-disc.md#identify-a-disc-image)
   - [Find the code that uses save bytes](tooling-disc.md#find-the-code-that-uses-save-bytes)
+  - [Show a window of code](tooling-disc.md#show-a-window-of-code)
   - [Compare two releases' save code](tooling-disc.md#compare-two-releases-save-code)
   - [List what the disc does with each event flag](tooling-disc.md#list-what-the-disc-does-with-each-event-flag)
   - [Read event scripts and areas from the disc](tooling-disc.md#read-event-scripts-and-areas-from-the-disc)

@@ -4,7 +4,7 @@ This page lists the planned work, in order. When an item is done, check it off a
 
 ## Scripts
 
-- [ ] Turn the scratch helpers of Suikoden II's work that ran most into scripts with tests, or options of the scripts that exist: join screenshots into one sheet by name (`mont.py`, about 250 calls, which `contact_sheet` in `retrosave.screen` can do), and print a window of a disassembly compactly (`win.py`, about 190). Check first whether `run-saves` already replaces `farm.py`, about 250 calls. The [process review](process-review.md#reviews) of 2026-12-30 counted them.
+Nothing is open.
 
 ## Harvest Moon: Back to Nature, complete map
 
