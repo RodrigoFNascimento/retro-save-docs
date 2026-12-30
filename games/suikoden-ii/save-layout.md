@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 97.9% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 98.2% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -37,7 +37,7 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x21c | 0x9 | `menu_mcdohl_name` | The name of Suikoden's hero, for a party in the load menu only ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x280 | 0x1a | `unused_280` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
-| 0x29a | 0x2c | `war_units` | The unit of each commander in army battles, or -1 or -2 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x29a | 0x2c | `war_units` | The unit of each person in army battles, from 0, or -1 for none. The first 16 bytes belong to the units' leaders and stay 0. The other 28, from 0x2AA, start with Shu, Apple, and Klaus. The game fills empty ones ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E029](evidence-log.md#e029-arrange-the-armys-units)). | Verified |
 | 0x2c6 | 0x100 | `character_flags` | Two bytes for each character ID from 0. In the second byte, the low half is the kind of person, and 0x60 the size: 0x60 takes two places in the party. See [Flags](#flags) ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)). | Verified |
 | 0x3c6 | 0x5fa | `character_data` | What stays the same for each fighter, by character ID from 0 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | See the section |
 | 0x9c0 | 0x80 | `friendship` | One signed number for each character ID from 0. It grows when a stone is used on the character ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |

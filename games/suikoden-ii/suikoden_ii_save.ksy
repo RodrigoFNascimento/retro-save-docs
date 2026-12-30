@@ -110,9 +110,12 @@ seq:
     type: s1
     repeat: expr
     repeat-expr: 44
-    -status: hypothesized
+    -status: verified
     doc: |
-      The unit of each commander in army battles, or -1 or -2 (E020).
+      The unit of each person in army battles, from 0, or -1 for none. The
+      first 16 bytes belong to the units' leaders and stay 0. The other 28,
+      from 0x2AA, start with Shu, Apple, and Klaus. The game fills empty ones
+      (E020, E029).
   - id: character_flags
     type: u2
     repeat: expr
@@ -815,7 +818,7 @@ seq:
     doc: |
       Not used (E022).
   - id: enemy_hp
-    type: u2
+    type: s2
     -status: verified
     doc: |
       Luca's HP, which each of the three battles in VD07 leaves for the next

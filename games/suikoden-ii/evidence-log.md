@@ -15,6 +15,23 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E029: Arrange the army's units
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made saves with these values, and with all characters recruited:
+  - In front of the map in Apple's room, `VK07` event 3:188, which opens the screen that arranges the units, `TEAMCHG`. The 28 bytes at 0x2AA were `00 02 01`, then 25 others, or the same with 0 and 1 swapped, or all `FF`.
+  - Before the army battles that events 0:46 of `VB02` and 0:1 of `VJ14` start, with several values at 0x29A.
+- **Bytes changed:** the edits above. Results:
+  - With `00 02 01`, the screen listed Shu and Tai Ho in the hero's unit, and Klaus and Yam Koo in Viktor's. With 0 and 1 swapped, the two pairs had changed places. Apple was in the third unit, Ridley's, both times. The values stayed.
+  - With all `FF`, the screen gave everyone a unit when it opened, and wrote it: `00 02 04 00 09`, and so on. One byte stayed at `FF`.
+  - The battle of `VJ14` did the same. It filled the empty bytes with units, partly different ones each time, from 0 to 16, and kept units that the save had. In the code, a number from 16 on becomes -1 when it is read.
+  - The battle of `VB02`, the first one, kept the bytes as they were. Its units were the same with all of them.
+  - The first 16 bytes, at 0x29A, were 0 in the first save, and nothing changed them. The units have 16 leaders, whom the screen doesn't move.
+  - The script command 2A starts an army battle, and its first argument is the number of the program, `WAR_01` to `WAR_15`.
+- **Conclusion:** `war_units` holds the unit of each person in army battles (status: verified).
+
 ## E028: Fight the three battles that share one enemy's HP
 
 - **Date:** 2026-12-29
