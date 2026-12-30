@@ -637,7 +637,11 @@ uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --flag 
 uv run suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --area VC12 --scripts --text
 ```
 
-The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue. In a script, `2A` starts an army battle, `1E` and `55` call a routine of the area file by its index, and `54` changes a character's recruitment. In the output of `--scripts`, these conditions of a trigger aren't about flags:
+The first runs take a few seconds each. Never commit the output of `--text`, which holds the game's dialogue.
+
+An answer to a question (command `29`) or a jump (`33`) goes to a label, `FF` and a number, and the branches with those labels follow the script's first end, `FF FE`. An earlier version of the script stopped at that end. It missed 10,006 commands in 633 events, and 119 flags that those set seemed to be set by nothing. When you read another game's scripts, check that every label that a script names is among what you read.
+
+In a script, `2A` starts an army battle, `1E` and `55` call a routine of the area file by its index, and `54` changes a character's recruitment. In the output of `--scripts`, these conditions of a trigger aren't about flags:
 
 | Condition | Meaning |
 | --- | --- |
@@ -661,7 +665,7 @@ The first runs take a few seconds each. Never commit the output of `--text`, whi
 uv run run-suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --base 001-first-save --log local/scratch/suikoden-ii/runs/events.log VF05:0:12 VD06:1:1
 ```
 
-It takes one save state in the frames after the game has read a save into RAM and before it uses it. For each event, it loads that state, writes a whole edited save over the state block, and lets the game go on, so an event takes seconds instead of a boot. Each line of the log starts with a word: `OK` when every flag went on from the event's own trigger, `SKIP` when the script had to be stepped past a command that stood still, `HAND` when it had to be started by a write to RAM, `PART` or `MISS` when flags stayed off, and `FAIL` when the game stopped. The flags, the events that ran, the conditions that didn't hold, and the command at which the script stood still follow.
+It takes one save state in the frames after the game has read a save into RAM and before it uses it. For each event, it loads that state, writes a whole edited save over the state block, and lets the game go on, so an event takes seconds instead of a boot. Each line of the log starts with a word: `OK` when every flag went on from the event's own trigger, `SHOW` when someone had to be put on the screen first, `SKIP` when the script had to be stepped past a command that stood still, `HAND` when it had to be started by a write to RAM, `PART` or `MISS` when flags stayed off, and `FAIL` when the game stopped. The flags follow, grouped by the help that the scene had had when each went on, then the events that ran, the conditions that didn't hold, and the command at which the script stood still.
 
 - `--states` picks how the flags that the trigger doesn't test are set, to try in turn: `story` sets those that must be on for the event to be reached, `all` sets every one, and `none` clears them.
 - `--test FLAG` runs each event with a flag as its trigger wants it, and with that flag the other way. Use it for a flag that no script sets.
@@ -673,7 +677,10 @@ What it does, to repeat for another game with scripts on the disc:
 - It meets the trigger: it sets each flag that the event needs, clears those that it sets, and switches off the events of the same screen that could run in its place, by changing a flag that they need and the wanted event doesn't. It writes the hero's position, facing, and tile to RAM instead of walking.
 - It puts the hero on the grid of 8 pixels, and near the place to which the script first makes the hero walk. A walk goes in whole steps, first along one axis and then the other, so it never ends for someone who starts between two steps, or behind a wall. The first version of the script started 4 pixels off the grid, and had to step most scenes past their walks.
 - It puts everyone that the script uses in the party. The commands `21`, `3F`, and `4B` load the scene's actors, and look each one up in the party's eight slots. The game crashes when one isn't there. The last two slots are for people who come along and don't fight. The hero must come first: with someone else in front, the list of saves hangs.
-- It reads the script's position on every poll. When the script stands still, it tries the other buttons, in case a menu is open, and then steps the script past the command. The running scripts sit in 35 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the step of the current command at 1, the event's number at 4, and the address of the next command at 8. Whoever moves a script to its next command must set the step back to 0. The first version didn't, and the next command, begun in its middle, crashed the game in many of the events.
+- It answers questions. A script that asks something runs again with other answers, because each answer has its own branch with its own flags.
+- It fights battles with X alone, which attacks with everyone. The byte at 0x80025948 tells what the screen's program does, and 0x2A and 0x2B are a battle. Party members with full stats and a weapon at level 16 win soon.
+- It shows people. A scene often uses someone whom an earlier event of the same visit put on the screen. When a command waits for a person who isn't shown, the script sets the byte at 1 of the person's record, as command `00` does.
+- It reads the script's position on every poll. When the script stands still, it tries the other buttons, more slowly, in case a menu is open: the window in which someone joins ends with a question whose cursor starts on No. Then it steps the script past the command. When a script runs others together with command `31`, step those, and not the one that waits for them. The running scripts sit in 35 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the step of the current command at 1, the event's number at 4, and the address of the next command at 8. Whoever moves a script to its next command must set the step back to 0. The first version didn't, and the next command, begun in its middle, crashed the game in many of the events.
 - It notes every flag bit that is on in any frame, with `ReduxClient.gather`, because some scripts clear a flag soon after they set it.
 
 ### List what the disc does with each event flag

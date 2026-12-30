@@ -14,10 +14,12 @@ from retrosave.run_suikoden_ii_events import (
     FLAGS_END,
     FLAGS_START,
     HERO,
+    MODE,
     MONEY,
     PARTY,
     PEOPLE_POINTER,
     PERSON_FACING,
+    PERSON_SIZE,
     POSITION,
     RECRUITED,
     SCREEN,
@@ -35,6 +37,7 @@ from retrosave.run_suikoden_ii_events import (
     expected_flags,
     failing,
     flags_on,
+    helpers,
     make_plan,
     needed_flags,
     normalize,
@@ -44,14 +47,18 @@ from retrosave.run_suikoden_ii_events import (
     prepare_base,
     read_names,
     read_slots,
+    tries,
     walk_target,
 )
 from retrosave.suikoden_ii_events import Event, Step
 
 
 def _event(conditions=(), script=(), *, screen: int = 0, index: int = 0) -> Event:
-    steps = tuple(Step(0x80110000 + 0x10 * n, op, bytes(args)) for n, (op, *args) in enumerate(script))
-    return normalize(Event(screen, index, tuple((op, bytes(args)) for op, *args in conditions), steps))
+    steps, address = [], 0x80110000
+    for op, *args in script:
+        steps.append(Step(address, op, bytes(args)))
+        address += 1 + len(args)
+    return normalize(Event(screen, index, tuple((op, bytes(args)) for op, *args in conditions), tuple(steps)))
 
 
 def _game(**events: Event) -> Game:
@@ -93,6 +100,17 @@ def test_cast_comes_from_the_script_and_the_trigger():
                    [(0x21, 3, 5, 8, 4), (0x3F, 2, 1, 0x65)])
     # Mode 1 of condition 10 asks for the person, and mode 0 rules the person out.
     assert cast(event) == ([4, 6, 8, 0x65], {5, 7})
+
+
+def test_the_cast_includes_that_of_the_events_that_a_signal_starts():
+    mine = _event([(0x03, 0, 1)], [(0x24, 1), (0x21, 1, 4)])
+    first = _event([(0x03, 0, 1), (0x06, 1)], [(0x24, 2), (0x21, 1, 5)], index=1)
+    second = _event([(0x06, 2)], [(0x21, 1, 6)], index=2)
+    never = _event([(0x04, 0, 1), (0x06, 1)], [(0x21, 1, 7)], index=3)
+    unasked = _event([(0x06, 4)], [(0x21, 1, 8)], index=4)
+    started = helpers(mine, [never, unasked, second, first])
+    assert started == [first, second]
+    assert cast(mine, started) == ([4, 5, 6], set())
 
 
 def test_people_who_do_not_fight_take_the_last_two_slots():
@@ -179,18 +197,27 @@ def test_failing_lists_the_conditions_that_do_not_hold():
 
 
 def test_a_result_says_how_much_help_it_took():
-    wanted = {(0x20A9, 1), (0x20AA, 1)}
-    result = Result("VB03:0:0", "story", wanted, set(wanted))
-    assert result.word() == "OK"
-    result.skipped.append("3:05")
-    assert result.word() == "SKIP"
-    result.started_by_hand = True
-    assert result.word() == "HAND"
-    result.got = {(0x20A9, 1)}
-    assert result.word() == "PART"
-    assert "left 20aa:01" in result.line()
-    result.got = set()
+    first, second = (0x20A9, 1), (0x20AA, 1)
+    result = Result("VB03:0:0", "story", {first, second})
     assert result.word() == "MISS"
+    result.got[first] = result.help()
+    assert result.word() == "PART"
+    result.skipped.append("3:05")
+    result.got[second] = result.help()
+    assert result.word() == "SKIP"
+    assert result.line().startswith(
+        "SKIP VB03:0:0 story | alone 20a9:01 | stepped 20aa:01 | left - | besides - | ran - | skipped 3:05")
+    result.started_by_hand = True
+    assert result.help() == "by-hand"
+
+
+def test_a_script_with_a_question_gets_more_tries():
+    plain, asking = _event(script=[(0x49, 1)]), _event(script=[(0x28, 0, 0, 2, 0, 1, 0, 2)])
+    assert tries(plain, ["story", "all"]) == [("story", 0), ("all", 0)]
+    assert tries(asking, ["story", "all"])[:4] == [("story", 0), ("all", 0), ("story", 1), ("story", 2)]
+
+
+PEOPLE = 0x1000
 
 
 class FakeEmulator:
@@ -202,6 +229,9 @@ class FakeEmulator:
         self.ram = bytearray(0x200000)
         self.seen = b""
         self.slot = (SCREEN_BLOCK & 0x1FFFFF) + SLOTS
+        struct.pack_into("<I", self.ram, PEOPLE_POINTER & 0x1FFFFF, 0x80000000 + PEOPLE)
+        for number in range(16):
+            self.ram[PEOPLE + PERSON_SIZE * number] = 1  # someone who walks, and isn't shown
 
     def bring_state(self, slot: int) -> None:
         pass
@@ -244,15 +274,19 @@ class FakeEmulator:
         number = next((n for n, step in enumerate(self.event.steps) if step.address == at), None)
         if number is None:
             self.ram[self.slot] = 0
-        elif number in self.blocked:
+        elif number in self.blocked and not (
+                self.event.steps[number].op == 0x05
+                and self.ram[PEOPLE + PERSON_SIZE * self.event.steps[number].args[0] + 1]):
             self.ram[self.slot + 1] = 1  # the command has begun, and waits
         else:
-            assert self.ram[self.slot + 1] == 0, "a command must start at its first step"
+            if number not in self.blocked:
+                assert self.ram[self.slot + 1] == 0, "a command must start at its first step"
+            self.ram[self.slot + 1] = 0
             step = self.event.steps[number]
             if step.op == 0x09:
                 self.ram[(BLOCK.address & 0x1FFFFF) + 0x20A9 + step.args[0]] |= step.args[1]
                 self.seen = bytes(a | b for a, b in zip(self.seen, self._flags(), strict=True))
-            struct.pack_into("<I", self.ram, self.slot + 8, at + 0x10)
+            struct.pack_into("<I", self.ram, self.slot + 8, at + 1 + len(step.args))
 
 
 def _play(script, blocked=(), **options) -> Result:
@@ -264,19 +298,64 @@ def _play(script, blocked=(), **options) -> Result:
 def test_a_scene_that_plays_through_is_ok():
     result = _play([(0x49, 1), (0x09, 1, 1), (0x09, 2, 1), (0x49, 1)])
     assert result.line().startswith(
-        "OK VB03:0:0 none | set 20aa:01 20ab:01 | left - | besides - | ran 0")
+        "OK VB03:0:0 none | alone 20aa:01 20ab:01 | left - | besides - | ran 0")
 
 
 def test_a_command_that_stands_still_is_skipped_and_named():
-    result = _play([(0x49, 1), (0x05, 9, 1, 0x1E), (0x49, 1), (0x09, 1, 1)], [1])
+    result = _play([(0x49, 1), (0x36, 1, 4), (0x49, 1), (0x09, 1, 1)], [1])
     assert result.word() == "SKIP"
-    assert result.skipped == ["1:05"]
+    assert result.skipped == ["1:36"]
+
+
+def test_someone_the_script_waits_for_is_shown():
+    result = _play([(0x49, 1), (0x05, 9, 1, 0x1E), (0x49, 1), (0x09, 1, 1)], [1])
+    assert result.word() == "SHOW"
+    assert result.showed == ["9"]
+
+
+def test_the_scripts_that_run_together_are_stepped_and_not_their_parent():
+    event = _event([(0x03, 0, 1)], [(0x49, 1), (0x05, 9, 1, 0x1E), (0x05, 10, 1, 0x1E), (0x09, 1, 1)])
+    plan = make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none")
+    runner = Runner(FakeEmulator(event, set()), plan, "none")
+    block = bytearray(SLOTS + SLOT_SIZE * 35)
+    commands = [event.steps[3].address, event.steps[1].address, event.steps[2].address]
+    for number, (index, command) in enumerate(zip((0, 0xFFFF, 0xFFFF), commands, strict=True)):
+        struct.pack_into("<BBBBHHI", block, SLOTS + SLOT_SIZE * number, 1, 1, 0, 0xFF, index, 0, command)
+    assert [slot.number for slot in runner._waiting(bytes(block))] == [1, 2]
 
 
 def test_a_command_that_sets_a_flag_is_never_skipped():
     result = _play([(0x49, 1), (0x09, 1, 1), (0x49, 1)], [1])
     assert result.word() == "MISS"
     assert result.stuck.startswith("at 1/3")
+
+
+def test_a_question_gets_the_answer_of_the_try():
+    event = _event([(0x03, 0, 1)], [(0x28, 0, 0, 3, 0, 1, 0, 2, 0, 3), (0x09, 1, 1)])
+    plan = make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none")
+    for answers, presses in ((0, ["CROSS"]), (1, ["DOWN", "DOWN", "CROSS"])):
+        emulator = FakeEmulator(event, set())
+        pressed = []
+        emulator.press = lambda button, frames, pressed=pressed: pressed.append(button)
+        runner = Runner(emulator, plan, "none", None, answers)
+        runner.positions.append((event.steps[0].address,))
+        assert runner._answer()
+        assert pressed == presses
+        runner.positions.append((event.steps[1].address,))
+        assert not runner._answer()
+
+
+def test_only_x_is_pressed_in_a_battle(monkeypatch):
+    monkeypatch.setattr("retrosave.run_suikoden_ii_events.BATTLE_SECONDS", 0)
+    event = _event([(0x03, 0, 1)], [(0x53, 1, 0xF0), (0x09, 1, 1)])
+    emulator = FakeEmulator(event, {0})
+    pressed = []
+    monkeypatch.setattr(emulator, "press", lambda button, frames: pressed.append(button))
+    emulator.write_ram(MODE, b"\x2a")
+    runner = Runner(emulator, make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none"), "none")
+    assert not runner.mash(20)
+    assert set(pressed) == {"CROSS"}
+    assert runner.result.stuck == "in a battle"
 
 
 def test_a_script_that_does_not_start_is_started_by_hand():

@@ -11,20 +11,25 @@ first save of the card, writes the event's place, a position, and the flags,
 people, and party that its trigger asks for, and puts that save in RAM over the
 one that the game has just read. The game then goes on as if it had loaded it.
 The script puts the hero where the trigger wants, and presses X through the
-scene. It logs one line for each event, with a word first:
+scene. A script that asks something runs again with other answers, and each try
+that brings a flag on, or brings it on with less help, gets a line in the log.
+Its first word is:
 
     OK      every flag that the script sets went on, from the event's own trigger
+    SHOW    the same, but someone the script waits for had to be put on the screen
     SKIP    the same, but the script was stepped past commands that stood still
     HAND    the same, but the script was started by a write to RAM
     PART    some of the flags went on
     MISS    none did
     FAIL    the game stopped, or the emulator did
 
-After it come the flags that went on and those that didn't, the flags that went
-on besides, the events that ran, the conditions of the trigger that didn't hold,
-and the command at which the script stood still.
+After it come the flags that went on, by the help that the scene had had by
+then (alone, shown, stepped, or by-hand), those that stayed off, the flags that
+went on besides, the events that ran, the conditions of the trigger that didn't
+hold, and the command at which the script stood still.
 
---states names the saves to try for each event, in turn, until one gives OK:
+--states names the saves to try for each event, in turn, until every flag has
+gone on without help:
 
     all     every other flag is on
     none    every other flag is off
@@ -54,7 +59,7 @@ from pathlib import Path
 from retrosave.identify_disc import DiscError
 from retrosave.load_card import LoadError, StoppedError, find_card
 from retrosave.psx_memcard import CardError, read_card
-from retrosave.run_saves import STATES, CopiesInUse, Copy, claim, move_hero, run_jobs
+from retrosave.run_saves import HERO_POSITION, STATES, CopiesInUse, Copy, claim, move_hero, run_jobs
 from retrosave.suikoden_ii_events import (
     BASES,
     COMMANDS,
@@ -116,9 +121,14 @@ BIT_TESTS = {
 }
 IN_PARTY_BIT = PERSON_STATES[2]
 CASTS = (OP_CAST, OP_CAST_WITH, 0x3F)
+OP_QUESTION = 0x28  # its third byte is the number of answers
+OP_SIGNAL = 0x24  # sets temporary flags, and with them starts other events
 CLEAR_ALL = LABEL_END  # clearing with this mask writes 0 to the byte
 WALKS = (0x04, 0x37)
-OP_WAIT = 0x49
+# Commands that wait for a person, by the first byte after them.
+ACTING = (*WALKS, 0x05, 0x30, 0x59, 0x5A)
+FLAG_COMMANDS = (OP_SET, OP_CLEAR, OP_SECOND_SET, OP_SECOND_CLEAR)
+CHILD_EVENT = 0xFFFF  # the slot of one of the scripts that command 31 runs together
 
 # RAM. The area's block holds the state of the screen, and the scripts that run.
 SCREEN_BLOCK = 0x80025660
@@ -127,18 +137,28 @@ SLOTS, SLOT_SIZE, SLOT_COUNT = 0x74, 16, 35
 SLOT_STEP, SLOT_EVENT, SLOT_COMMAND = 1, 4, 8
 PEOPLE_POINTER, PERSON_SIZE = 0x80025924, 0x50
 PERSON_KIND, PERSON_SHOWN, PERSON_FACING, PERSON_SIZES, PERSON_X, PERSON_Y = 0, 1, 6, 0x22, 0x36, 0x3A
-WALKING_KIND = 1
+WALKING_KIND, NOBODY = 1, 0xFF
 TEMP_POINTER, TEMP_FLAGS = 0x8010BDE0, 0x12B0
 # People walk in whole steps of this size. A walk to a place never ends for someone
 # who starts between two steps.
 TILE_PIXELS = 8
 FACINGS = {0: "DOWN", 1: "UP", 2: "LEFT", 3: "RIGHT"}
 
+# What the screen's program does now.
+MODE = 0x80025948
+BATTLE_MODES = (0x2A, 0x2B)
+BATTLE_SECONDS = 60
+
 LOADED_STATE = 2
+ANSWER_TRIES = 6
 STUCK_POLLS = 30  # polls of 20 frames without a new command
+SHOW_POLLS = 4  # polls without a new command after which a missing person is shown
+MOST_SKIPPED = 40
 MENU_POLLS = 8  # polls without a new command after which a menu may be open
 TEXT_BUTTONS = ("CROSS",) * 6 + ("DOWN",)
-MENU_BUTTONS = ("CROSS", "DOWN", "CROSS", "RIGHT", "CROSS", "CIRCLE", "TRIANGLE")
+# The window in which someone joins ends with a question whose cursor starts on No, above it Yes.
+MENU_BUTTONS = ("CROSS", "UP") * 4 + ("CIRCLE", "CROSS", "UP", "CROSS", "TRIANGLE")
+TEXT_FRAMES, MENU_FRAMES = 20, 70  # a menu needs time to open before the next press
 SCENE_SECONDS = 80
 STATE_NAMES = ("all", "none", "story")
 
@@ -287,8 +307,36 @@ def is_kept(offset: int) -> bool:
     return any(offset in kept for kept in KEPT)
 
 
-def cast(event: Event) -> tuple[list[int], set[int]]:
-    """The characters who must be in the party, and those who must not."""
+def agrees(event: Event, other: Event) -> bool:
+    """Whether the triggers of two events can ask for the same flags."""
+    mine = needed_flags(event)
+    return all(mine.get(flag, on) == on for flag, on in needed_flags(other).items())
+
+
+def helpers(event: Event, others: Iterable[Event]) -> list[Event]:
+    """The events that the script starts by the signals that it sets, and those that they start."""
+    left = [other for other in others if any(op == SIGNAL_ON for op, _ in other.conditions)
+            and agrees(event, other)]
+    found: list[Event] = []
+    starting = [event]
+    while starting:
+        signals = 0
+        for step in starting.pop().steps:
+            if step.op == OP_SIGNAL:
+                signals |= step.args[0]
+        started = [other for other in left
+                   if any(op == SIGNAL_ON and args[0] & signals for op, args in other.conditions)]
+        left = [other for other in left if other not in started]
+        found += started
+        starting += started
+    return found
+
+
+def cast(event: Event, others: Iterable[Event] = ()) -> tuple[list[int], set[int]]:
+    """The characters who must be in the party, and those who must not.
+
+    The others are events that run in the same scene.
+    """
     barred = set()
     wanted = []
     for op, args in event.conditions:
@@ -298,7 +346,7 @@ def cast(event: Event) -> tuple[list[int], set[int]]:
             wanted.append(args[0])
         elif op == PERSON_IS_NOT and args[1] == IN_PARTY_BIT:
             barred.add(args[0])
-    for step in event.steps:
+    for step in (step for scene in (event, *others) for step in scene.steps):
         # The game stops when it loads the actors and one isn't in the party.
         if step.op in CASTS:
             wanted += step.args[1:]
@@ -335,6 +383,7 @@ def prepare_base(save: bytes) -> bytearray:
         base[start] = 60
         struct.pack_into("<HHH", base, start + 4, 999, 999, 999)
         base[start + 12:start + 19] = b"\xf0" * 7
+        base[start + 0x13] = 16  # the weapon's level
     return base
 
 
@@ -385,9 +434,9 @@ def make_plan(game: Game, base: bytes, name: str, state: str) -> Plan:
             save[CASTLE_LEVEL] = args[1]
         elif op == HAS_MONEY:
             struct.pack_into("<I", save, MONEY, args[1] * 100 if args[0] else 0)
-    switch_off_rivals(save, event, (game.events[other]
-                                    for other in game.by_screen[area, event.screen] if other != name))
-    acting, barred = cast(event)
+    others = [game.events[other] for other in game.by_screen[area, event.screen] if other != name]
+    switch_off_rivals(save, event, others)
+    acting, barred = cast(event, helpers(event, others))
     if acting or barred:
         fillers = [who for who in FILLERS if who not in barred]
         party = party_slots(save, acting or fillers)
@@ -485,29 +534,45 @@ def failing(event: Event, ram: bytes) -> list[str]:
     return bad
 
 
+HELP = ("alone", "shown", "stepped", "by-hand")  # what it took, from the least help to the most
+
+
 @dataclass
 class Result:
     name: str
     state: str
     wanted: set[Flag]
-    got: set[Flag] = field(default_factory=set)
+    # The flags that went on, with the help that the scene had had by then.
+    got: dict[Flag, str] = field(default_factory=dict)
     besides: set[Flag] = field(default_factory=set)
     ran: list[str] = field(default_factory=list)
     started_by_hand: bool = False
+    showed: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     failing: list[str] = field(default_factory=list)
     stuck: str = ""
 
+    def help(self) -> str:
+        if self.started_by_hand:
+            return "by-hand"
+        return "stepped" if self.skipped else "shown" if self.showed else "alone"
+
+    def left(self) -> set[Flag]:
+        return self.wanted - set(self.got)
+
     def word(self) -> str:
-        if self.got != self.wanted:
+        if self.left():
             return "PART" if self.got else "MISS"
-        return "HAND" if self.started_by_hand else "SKIP" if self.skipped else "OK"
+        worst = max((HELP.index(help) for help in self.got.values()), default=HELP.index(self.help()))
+        return ("OK", "SHOW", "SKIP", "HAND")[worst]
 
     def line(self) -> str:
-        parts = [f"{self.word()} {self.name} {self.state}",
-                 f"set {show_flags(self.got)}", f"left {show_flags(self.wanted - self.got)}",
-                 f"besides {show_flags(self.besides)}", f"ran {' '.join(self.ran) or '-'}"]
-        for title, values in (("skipped", self.skipped), ("failing", self.failing)):
+        parts = [f"{self.word()} {self.name} {self.state}"]
+        parts += [f"{help} {show_flags(flags)}" for help in HELP
+                  if (flags := [flag for flag, how in self.got.items() if how == help])]
+        parts += [f"left {show_flags(self.left())}", f"besides {show_flags(self.besides)}",
+                  f"ran {' '.join(self.ran) or '-'}"]
+        for title, values in (("showed", self.showed), ("skipped", self.skipped), ("failing", self.failing)):
             if values:
                 parts.append(f"{title} {' '.join(values)}")
         if self.stuck:
@@ -518,12 +583,18 @@ class Result:
 class Runner:
     """Plays one plan on one copy of the emulator."""
 
-    def __init__(self, copy: Copy, plan: Plan, state: str, shots: Path | None = None) -> None:
+    def __init__(self, copy: Copy, plan: Plan, state: str, shots: Path | None = None,
+                 answers: int = 0) -> None:
         self.client, self.driver, self.copy = copy.client, copy.driver, copy
         self.plan, self.event = plan, plan.event
         self.result = Result(plan.name, state, expected_flags(plan.event))
         self.started = time.monotonic()
-        self.positions: list[int] = []
+        self.positions: list[tuple[int, ...]] = []
+        self.battle_until = 0.0
+        self.answers = answers
+        self.choose = random.Random(answers)
+        self.at_question: int | None = None
+        self.answer = 0
         self.shots = shots
 
     def begin(self) -> None:
@@ -553,7 +624,8 @@ class Runner:
         """Read the flags and the scripts that run."""
         before = self.plan.save[FLAGS_START:FLAGS_END]
         on = flags_on(before, self.client.gathered())
-        self.result.got = on & self.result.wanted
+        for flag in on & self.result.wanted:
+            self.result.got.setdefault(flag, self.result.help())
         self.result.besides = {flag for flag in on - self.result.wanted if not is_kept(flag[0])}
         block = self.client.read(SCREEN_BLOCK, SLOTS + SLOT_SIZE * SLOT_COUNT)
         ran = self.result.ran
@@ -563,61 +635,135 @@ class Runner:
                 ran.append(mark)
         elif block[SCREEN_READY] == 2:
             for slot in read_slots(block):
-                if slot.event != 0xFFFF and str(slot.event) not in ran:
+                if slot.event != CHILD_EVENT and str(slot.event) not in ran:
                     ran.append(str(slot.event))
         return block
 
     def done(self) -> bool:
-        return self.result.got == self.result.wanted and self._ran()
+        return not self.result.left() and self._ran()
 
-    def _stuck(self, block: bytes) -> bool:
-        """Whether the event's script stands still. Step it past the command when that can help."""
-        slot = next((s for s in read_slots(block) if s.event == self.event.index), None)
-        if slot is None or block[SCREEN_NUMBER] != self.event.screen:
-            return False
-        self.positions.append(slot.command)
-        recent = self.positions[-STUCK_POLLS:]
-        if len(recent) < STUCK_POLLS or len(set(recent)) > 1:
-            return False
+    def _waiting(self, block: bytes) -> list[Slot]:
+        """The slots that hold the event back: those of the scripts that it runs together, or its own."""
+        slots = read_slots(block)
+        own = next((slot for slot in slots if slot.event == self.event.index), None)
+        if own is None or block[SCREEN_NUMBER] != self.event.screen:
+            return []
         steps = self.event.steps
-        if self.shots:
-            name = f"{self.plan.name.replace(':', '-')}-{self.result.state}-{len(self.result.skipped)}.png"
-            (self.shots / name).write_bytes(self.client.screenshot())
+        together = [slot for slot in slots if slot.event == CHILD_EVENT
+                    and steps[0].address <= slot.command <= steps[-1].address]
+        return together or [own]
+
+    def _show_actors(self, waiting: Iterable[Slot]) -> None:
+        """Show whoever a command waits for, when an earlier event of the visit would have."""
+        at = {step.address: step for step in self.event.steps}
+        for slot in waiting:
+            step = at.get(slot.command)
+            if step is None or step.op not in ACTING:
+                continue
+            address = self._people() + PERSON_SIZE * step.args[0]
+            person = self.client.read(address, PERSON_SIZE)
+            if person[PERSON_KIND] != NOBODY and not person[PERSON_SHOWN]:
+                self.client.write_ram(address + PERSON_SHOWN, b"\1")
+                self.result.showed.append(f"{step.args[0]:x}")
+
+    def _step_past(self, slot: Slot) -> bool:
+        """Move a slot past its command, if the script can go on without it."""
+        steps = self.event.steps
         number = next((n for n, step in enumerate(steps) if step.address >= slot.command), None)
         if number is None:
             self.result.stuck = f"at {slot.command:x}, after the last command"
-            return True
+            return False
         # A command that is done but waits, such as a change of the scene, leaves the
         # position after itself.
-        at = number if steps[number].address <= slot.command else max(number - 1, 0)
+        begun = steps[number].address == slot.command
+        at = number if begun else max(number - 1, 0)
         self.result.stuck = f"at {at}/{len(steps)} " + " ".join(
             f"{step.op:02x}[{step.args.hex()}]" for step in steps[max(at - 2, 0):at + 2])
-        if len(self.result.skipped) >= 60 or self._late():
-            return True
-        if steps[number].address == slot.command:
-            if steps[number].op in (OP_SET, OP_CLEAR, OP_SECOND_SET, OP_SECOND_CLEAR) or number + 1 >= len(steps):
-                return True
-            number += 1
-        self.result.skipped.append(f"{number - 1}:{steps[number - 1].op:02x}")
+        step = steps[at]
+        if begun and (step.op in FLAG_COMMANDS or at + 1 >= len(steps)):
+            return False
+        after = step.address + 1 + len(step.args) if begun else steps[number].address
+        self.result.skipped.append(f"{at}:{step.op:02x}")
         start = SCREEN_BLOCK + SLOTS + SLOT_SIZE * slot.number
-        self.client.write_ram(start + SLOT_COMMAND, struct.pack("<I", steps[number].address))
+        self.client.write_ram(start + SLOT_COMMAND, struct.pack("<I", after))
         # The next command would go on from this one's step, and stop the game.
         self.client.write_ram(start + SLOT_STEP, b"\0")
+        return True
+
+    def _stuck(self, block: bytes) -> bool:
+        """Whether the event's script stands still. Step it past the command when that can help."""
+        waiting = self._waiting(block)
+        if not waiting:
+            return False
+        self.positions.append(tuple(slot.command for slot in waiting))
+        still = self._still()
+        if still == SHOW_POLLS:
+            self._show_actors(waiting)
+        if still < STUCK_POLLS:
+            return False
+        if self.shots:
+            name = f"{self.plan.name.replace(':', '-')}-{self.result.state}-{len(self.result.skipped)}.png"
+            (self.shots / name).write_bytes(self.client.screenshot())
         self.positions.clear()
-        return False
+        if len(self.result.skipped) >= MOST_SKIPPED or self._late():
+            return True
+        return not all([self._step_past(slot) for slot in waiting])
+
+    def _answer(self) -> bool:
+        """Answer a question: with the first answer, the last one, or, in later tries, any."""
+        at = self.positions[-1][0] if self.positions else None
+        step = next((step for step in self.event.steps if step.address == at and step.op == OP_QUESTION), None)
+        if step is None:
+            self.at_question = None
+            return False
+        if self.at_question != at:
+            self.at_question = at
+            count = step.args[2]
+            self.answer = (0 if self.answers == 0 else count - 1 if self.answers == 1
+                           else self.choose.randrange(count))
+        # A press before the question is complete completes it, and the next poll answers.
+        for _ in range(self.answer):
+            self.client.press("DOWN", 4)
+            self.driver.wait(12)
+        self.client.press("CROSS", 4)
+        self.driver.wait(TEXT_FRAMES)
+        return True
+
+    def _still(self) -> int:
+        """For how many polls the script has stood at the same commands."""
+        count = 0
+        for position in reversed(self.positions):
+            if position != self.positions[-1]:
+                break
+            count += 1
+        return count
 
     def mash(self, presses: int) -> bool:
         """Press X until the flags are on, nothing runs any more, or the script stands still."""
         idle = 0
         count = 0
         while not self._late():
-            waited = 1
-            while waited < len(self.positions) and self.positions[-waited - 1] == self.positions[-1]:
-                waited += 1
             # A script that waits may show a menu that X alone doesn't leave.
-            buttons = MENU_BUTTONS if waited > MENU_POLLS else TEXT_BUTTONS
-            self.client.press(buttons[count % len(buttons)], 4)
-            self.driver.wait(20)
+            if self.client.read(MODE, 1)[0] in BATTLE_MODES:
+                # X alone picks an attack for everyone. A battle isn't a script that stands still.
+                self.client.press("CROSS", 4)
+                self.driver.wait(TEXT_FRAMES)
+                self.positions.clear()
+                self.started = time.monotonic()
+                self.battle_until = self.battle_until or time.monotonic() + BATTLE_SECONDS
+                if time.monotonic() > self.battle_until:
+                    self.result.stuck = "in a battle"
+                    return False
+                continue
+            pressed = self._still() - MENU_POLLS
+            if self._answer():
+                pass
+            elif pressed > 0:
+                self.client.press(MENU_BUTTONS[(pressed - 1) % len(MENU_BUTTONS)], 4)
+                self.driver.wait(MENU_FRAMES)
+            else:
+                self.client.press(TEXT_BUTTONS[count % len(TEXT_BUTTONS)], 4)
+                self.driver.wait(TEXT_FRAMES)
             count += 1
             block = self._look()
             if self.done():
@@ -660,7 +806,7 @@ class Runner:
 
     def _go_and_play(self) -> bool:
         plan = self.plan
-        x, y = struct.unpack("<hh", self.client.read(0x80025968, 4))
+        x, y = struct.unpack("<hh", self.client.read(HERO_POSITION, 4))
         x, y = plan.x if plan.x is not None else x, plan.y if plan.y is not None else y
         wanted = [FACINGS.get(args[0], "UP") for op, args in self.event.conditions if op == FACING]
         for facing in wanted or FACINGS.values():
@@ -671,11 +817,27 @@ class Runner:
                 break
         return False
 
+    def _bring(self, number: int) -> None:
+        """Show someone, in front of the hero if the screen's data gives no place."""
+        address = self._people() + PERSON_SIZE * number
+        person = self.client.read(address, PERSON_SIZE)
+        if person[PERSON_KIND] == NOBODY or person[PERSON_SHOWN]:
+            return
+        place = struct.unpack_from("<h", person, PERSON_X) + struct.unpack_from("<h", person, PERSON_Y)
+        if place == (0, 0):
+            x, y = struct.unpack("<hh", self.client.read(HERO_POSITION, 4))
+            self.client.write_ram(address + PERSON_X, struct.pack("<h", x))
+            self.client.write_ram(address + PERSON_Y, struct.pack("<h", y - 2 * TILE_PIXELS))
+        self.client.write_ram(address + PERSON_SHOWN, b"\1")
+        self.result.showed.append(f"{number:x}")
+
     def _talk_and_play(self) -> bool:
-        for _ in range(3):
+        for _ in range(4):
             person = self.client.read(self._people() + PERSON_SIZE * self.plan.talk, PERSON_SIZE)
             if person[PERSON_SHOWN] != 1:
-                self.mash(15)
+                self.mash(10)
+                if not self._ran():
+                    self._bring(self.plan.talk)
                 continue
             x, y = struct.unpack_from("<h", person, PERSON_X)[0], struct.unpack_from("<h", person, PERSON_Y)[0]
             width, height = struct.unpack_from("<HH", person, PERSON_SIZES)
@@ -765,9 +927,6 @@ class EventCopy(Copy):
             raise
 
 
-ORDER = ("OK", "SKIP", "HAND", "PART", "MISS")
-
-
 def crash_note(copy: Copy) -> str:
     """Where a stopped game stands."""
     registers = copy.client.registers()
@@ -775,30 +934,40 @@ def crash_note(copy: Copy) -> str:
                     for name in ("pc", "epc", "cause", "badvaddr", "r31", "r4", "r5") if name in registers)
 
 
+def tries(event: Event, states: Iterable[str]) -> list[tuple[str, int]]:
+    """The saves to try, each with a way to answer the questions that the script asks."""
+    states = list(states)
+    asks = any(step.op == OP_QUESTION for step in event.steps)
+    return [(state, 0) for state in states] + ([(states[0], n) for n in range(1, ANSWER_TRIES)] if asks else [])
+
+
 def run_event(copy: EventCopy, game: Game, base: bytes, name: str, states: Iterable[str],
               shots: Path | None = None) -> str:
-    """Try the event with each state, and return the line of the best result."""
-    best: Result | None = None
-    failures = []
-    for state in states:
-        runner = Runner(copy, make_plan(game, base, name, state), state, shots)
+    """Try the event until every flag went on unaided, and return a line for each useful try."""
+    best: dict[Flag, int] = {}
+    lines: list[str] = []
+    last = ""
+    event = game.events[name]
+    wanted = expected_flags(event)
+    for state, answers in tries(event, states):
+        shown = f"{state}-{answers}" if answers else state
+        runner = Runner(copy, make_plan(game, base, name, state), shown, shots, answers)
         try:
-            result = runner.play()
+            last = runner.play().line()
         except StoppedError:
-            result = runner.result
-            failures.append(f"{state}: {crash_note(copy)}; ran {' '.join(result.ran) or '-'}; "
-                            f"set {show_flags(result.got)}; skipped {' '.join(result.skipped) or '-'}; "
-                            f"stuck {result.stuck or '-'}")
+            last = f"{runner.result.line()} | stopped {crash_note(copy)}"
+            if not runner.result.got:
+                last = last.replace("MISS", "FAIL", 1)
             copy.stop()
             copy.start()
-            if not result.got:
-                continue
-        if best is None or ORDER.index(result.word()) < ORDER.index(best.word()):
-            best = result
-        if best.word() == "OK":
+        news = {flag: HELP.index(help) for flag, help in runner.result.got.items()
+                if HELP.index(help) < best.get(flag, len(HELP))}
+        if news:
+            best |= news
+            lines.append(last)
+        if set(best) == wanted and not any(best.values()):
             break
-    stopped = f" | stopped {'; '.join(failures)}" if failures else ""
-    return (best.line() if best else f"FAIL {name}") + stopped
+    return "\n".join(lines or [last])
 
 
 def check_flag(copy: EventCopy, game: Game, base: bytes, name: str, flag: Flag,
@@ -903,7 +1072,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_event(copy, game, base, name, args.states, args.shots)
 
     def report(line: str) -> None:
-        counts[line.split()[0]] = counts.get(line.split()[0], 0) + 1
+        for each in line.splitlines():
+            counts[each.split()[0]] = counts.get(each.split()[0], 0) + 1
         log.write(line + "\n")
         log.flush()
 
