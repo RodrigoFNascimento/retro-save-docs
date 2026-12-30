@@ -23,7 +23,7 @@ Finish and commit your item first. Only the strongest model runs a review. A ses
 
 This is the brief:
 
-> Review how the work in this repository goes, as docs/process-review.md describes. Read that page, AGENTS.md, and docs/working-on-a-game.md. Then read the commits since the last review in its table, `local/item-costs.md`, and the output of `uv run item-cost --top 25` for the sessions that did the work. Don't change any file, and don't start an emulator.
+> Review how the work in this repository goes, as docs/process-review.md describes. Read that page, AGENTS.md, and docs/working-on-a-game.md. Then read the commits since the last review in its table, `local/item-costs.md`, and the output of `uv run item-cost --all-sessions --since COMMIT --top 25`, where COMMIT is the last review's "Up to commit". Don't change any file, and don't start an emulator.
 >
 > Answer these questions, each with evidence such as a commit, a line, or a number:
 >

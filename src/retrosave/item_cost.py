@@ -294,8 +294,9 @@ def context_lines(files: list[Path], since: datetime | None, until: datetime | N
 def label(call: dict) -> str:
     """What a tool was called for, in a few words."""
     given = call.get("input") or {}
-    keys = ("description", "file_path", "path", "url", "query", "pattern")
-    return " ".join(str(next((given[k] for k in keys if given.get(k)), "")).split())[:80]
+    keys = ("description", "command", "file_path", "path", "url", "query", "pattern")
+    text = " ".join(str(next((given[k] for k in keys if given.get(k)), "")).split())
+    return re.sub(r"^cd (\"[^\"]*\"|\S+?) ?(;|&&) ?", "", text)[:80]
 
 
 def largest_results(files: list[Path], since: datetime | None, until: datetime | None, count: int) -> list[str]:

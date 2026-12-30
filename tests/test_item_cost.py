@@ -145,3 +145,9 @@ def test_the_context_line_reads_main_sessions_only(project, capsys):
     assert "Context now: 300,000 tokens; change sessions after this item" in out
     main(["--until", "2026-01-01T12:00:30+00:00"], project)
     assert "Context now" not in capsys.readouterr().out
+
+
+def test_a_command_without_a_description_names_itself():
+    assert item_cost.label({"input": {"command": 'cd "C:/a repo" && uv  run x'}}) == "uv run x"
+    assert item_cost.label({"input": {"command": "cd C:/repo; ls\nwc"}}) == "ls wc"
+    assert item_cost.label({"input": {"command": "ls", "description": "List files"}}) == "List files"
