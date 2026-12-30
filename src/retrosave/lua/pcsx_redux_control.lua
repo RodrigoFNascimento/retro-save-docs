@@ -16,6 +16,21 @@
 --       "reached -1095 150 42"
 --   GET /api/v1/lua/stopwalk
 --       stop the walk and release its buttons
+--   GET /api/v1/lua/keepstate?slot=1
+--       keep a save state in the emulator's memory
+--   GET /api/v1/lua/bringstate?slot=1
+--       go back to a state that keepstate kept
+--   GET /api/v1/lua/gather?address=0x8006AED7&size=295
+--       from now on, note every bit of these bytes that is on in any frame
+--   GET /api/v1/lua/gathered
+--       the bits noted since gather, in hex, as bytes
+--   GET /api/v1/lua/registers
+--       the processor's registers, as "pc 80012345 r0 00000000 ...", which
+--       show where a game that stopped has stopped. badvaddr, cause, and epc
+--       come last, and tell of the last exception
+--
+-- keepstate and bringstate also work without a window, where the web server's
+-- own /state/save and /state/load return error 500.
 --
 -- The web server listens on every network interface, so never add an endpoint
 -- here that runs code from a request.
@@ -26,6 +41,7 @@ frames = 0
 local releases = {}
 local walk = nil
 local walkResult = "stopped 0 0 0"
+local gathering = nil
 
 local function pad() return PCSX.SIO0.slots[1].pads[1] end
 
@@ -246,6 +262,12 @@ retrosaveVsyncListener = PCSX.Events.createEventListener("GPU::Vsync", function(
       releases[b] = nil
     end
   end
+  if gathering then
+    local mem = PCSX.getMemPtr()
+    for i = 0, gathering.size - 1 do
+      gathering.bits[i] = bit.bor(gathering.bits[i], mem[gathering.offset + i])
+    end
+  end
   if walk then
     stepWalk()
     if walk then
@@ -291,6 +313,54 @@ PCSX.WebServer.Handlers["stopwalk"] = function(request)
     finishWalk("stopped", readI32(walk.xaddr), readI32(walk.zaddr))
   end
   return walkResult
+end
+
+PCSX.WebServer.Handlers["gather"] = function(request)
+  local q = query(request)
+  local address, size = number(q.address), number(q.size)
+  if not address or not size then return "ERR gather needs an address and a size" end
+  if size < 1 or size > 4096 then return "ERR size must be 1 to 4096" end
+  local bits = {}
+  for i = 0, size - 1 do bits[i] = 0 end
+  gathering = { offset = ramOffset(address), size = size, bits = bits }
+  return "gathering"
+end
+
+PCSX.WebServer.Handlers["gathered"] = function(request)
+  if not gathering then return "ERR gather nothing yet" end
+  local out = {}
+  for i = 0, gathering.size - 1 do out[#out + 1] = string.format("%02x", gathering.bits[i]) end
+  return table.concat(out)
+end
+
+PCSX.WebServer.Handlers["registers"] = function(request)
+  local r = PCSX.getRegisters()
+  local out = { string.format("pc %08x", tonumber(r.pc) % 4294967296) }
+  for i = 0, 31 do
+    out[#out + 1] = string.format("r%d %08x", i, tonumber(r.GPR.r[i]) % 4294967296)
+  end
+  -- What the last exception was, and the command that caused it.
+  for name, i in pairs({ badvaddr = 8, cause = 13, epc = 14 }) do
+    local ok, value = pcall(function() return tonumber(r.CP0.r[i]) % 4294967296 end)
+    if ok then out[#out + 1] = string.format("%s %08x", name, value) end
+  end
+  return table.concat(out, " ")
+end
+
+local states = {}
+
+PCSX.WebServer.Handlers["keepstate"] = function(request)
+  local slot = number(query(request).slot)
+  if not slot then return "ERR keepstate needs a slot" end
+  states[slot] = PCSX.createSaveState()
+  return "kept " .. slot
+end
+
+PCSX.WebServer.Handlers["bringstate"] = function(request)
+  local slot = number(query(request).slot)
+  if not slot or not states[slot] then return "ERR no state in slot " .. tostring(slot) end
+  PCSX.loadSaveState(states[slot])
+  return "brought " .. slot
 end
 
 print("retrosave: PCSX-Redux control script loaded")

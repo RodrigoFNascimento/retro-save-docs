@@ -1,0 +1,306 @@
+"""Tests for building and judging Suikoden II's event runs, on synthetic bytes only."""
+
+from __future__ import annotations
+
+import argparse
+import struct
+
+import pytest
+
+from retrosave.run_suikoden_ii_events import (
+    BLOCK,
+    CASTLE_LEVEL,
+    CHARACTER_FLAGS,
+    FLAGS_END,
+    FLAGS_START,
+    HERO,
+    MONEY,
+    PARTY,
+    PEOPLE_POINTER,
+    PERSON_FACING,
+    POSITION,
+    RECRUITED,
+    SCREEN,
+    SCREEN_BLOCK,
+    SLOT_SIZE,
+    SLOTS,
+    TEMP_POINTER,
+    TILE,
+    Game,
+    Result,
+    Runner,
+    Slot,
+    cast,
+    could_replace,
+    expected_flags,
+    failing,
+    flags_on,
+    make_plan,
+    needed_flags,
+    normalize,
+    parse_flag,
+    parse_states,
+    party_slots,
+    prepare_base,
+    read_names,
+    read_slots,
+    walk_target,
+)
+from retrosave.suikoden_ii_events import Event, Step
+
+
+def _event(conditions=(), script=(), *, screen: int = 0, index: int = 0) -> Event:
+    steps = tuple(Step(0x80110000 + 0x10 * n, op, bytes(args)) for n, (op, *args) in enumerate(script))
+    return normalize(Event(screen, index, tuple((op, bytes(args)) for op, *args in conditions), steps))
+
+
+def _game(**events: Event) -> Game:
+    named = {name.replace("_", ":"): event for name, event in events.items()}
+    return Game(named, {"VB03": 1}, {("VB03", 0): [(0, 0), (80, 160)]})
+
+
+def _base() -> bytes:
+    save = bytearray(0x2200)
+    save[PARTY] = HERO
+    return bytes(prepare_base(save))
+
+
+def test_normalize_turns_states_into_masks():
+    event = _event([(0x17, 9, 1), (0x18, 9, 2), (0x13, 0x40)])
+    # Recruited, state 1, also asks that the person isn't in the party.
+    assert event.conditions == ((0x17, b"\x09\x02"), (0x10, b"\x00\x09"), (0x18, b"\x09\x04"),
+                                (0x13, b"\x00\x40"))
+    assert needed_flags(event) == {(RECRUITED + 9, 2): True, (RECRUITED + 9, 4): False,
+                                   (0x21A8, 0x40): True}
+
+
+def test_expected_flags_are_single_bits():
+    event = _event(script=[(0x09, 0, 0x03), (0x61, 1, 0x80), (0x09, 5, 0xFE), (0x0A, 0, 1)])
+    assert expected_flags(event) == {(0x20A9, 1), (0x20A9, 2), (0x21B2, 0x80)}
+
+
+def test_story_before_follows_only_what_every_way_needs():
+    game = _game(
+        VB03_0_0=_event([(0x03, 0, 1), (0x03, 9, 1)], [(0x09, 1, 1)]),
+        VB03_0_1=_event([(0x03, 0, 1)], [(0x09, 1, 1)], index=1),
+        VB03_0_2=_event([(0x03, 7, 1)], [(0x09, 0, 1)], index=2),
+    )
+    assert game.story_before([(0x20AA, 1)]) == {(0x20AA, 1), (0x20A9, 1), (0x20B0, 1)}
+
+
+def test_cast_comes_from_the_script_and_the_trigger():
+    event = _event([(0x10, 1, 4), (0x10, 0, 5), (0x17, 6, 2), (0x18, 7, 2)],
+                   [(0x21, 3, 5, 8, 4), (0x3F, 2, 1, 0x65)])
+    # Mode 1 of condition 10 asks for the person, and mode 0 rules the person out.
+    assert cast(event) == ([4, 6, 8, 0x65], {5, 7})
+
+
+def test_people_who_do_not_fight_take_the_last_two_slots():
+    save = bytearray(_base())
+    save[CHARACTER_FLAGS + 2 * 0x65 + 1] = 0xA1
+    assert party_slots(save, [3, 0x65]) == bytes([HERO, 3, 0, 0, 0, 0, 0x65, 0])
+    assert party_slots(save, [2, 3, 4, 5, 6, 7]) == bytes([HERO, 2, 3, 4, 5, 6, 7, 0])
+
+
+def test_a_plan_meets_the_trigger():
+    trigger = [(0x03, 0, 1), (0x04, 2, 1), (0x01, 10, 14), (0x02, 20, 24), (0x21, 1, 3), (0x12, 1, 50)]
+    game = _game(VB03_0_0=_event(trigger, [(0x09, 1, 1), (0x21, 1, 9)]))
+    plan = make_plan(game, _base(), "VB03:0:0", "all")
+    save = plan.save
+    assert (plan.x, plan.y) == (12 * 8, 22 * 8)
+    assert struct.unpack_from("<HH", save, POSITION) == (96, 176)
+    assert save[0x20A9] == 0xFF
+    assert save[0x20AA] == save[0x20AB] == 0xFE  # the flag it sets, and the one it wants clear
+    assert save[CASTLE_LEVEL] == 3
+    assert struct.unpack_from("<I", save, MONEY)[0] == 5000
+    assert save[PARTY:PARTY + 2] == bytes([HERO, 9])
+    assert save[RECRUITED + 9] == 6
+    assert save[SCREEN] == 0
+    assert failing_flags(make_plan(game, _base(), "VB03:0:0", "none").save) == {(0x20A9, 1)}
+
+
+def failing_flags(save: bytes) -> set[tuple[int, int]]:
+    """The flags that are on in a save."""
+    return flags_on(bytes(0x18), save[FLAGS_START:FLAGS_START + 0x18])
+
+
+def test_a_walk_starts_on_the_grid_near_its_end():
+    script = [(0x24, 1), (0x37, 0, 13, 40, 8), (0x09, 1, 1)]
+    assert walk_target(_event(script=script)) == (13, 40)
+    assert walk_target(_event(script=[(0x04, 9, 13, 40, 8)])) is None
+    ranged = _event([(0x01, 10, 14), (0x02, 20, 24)], script)
+    game = _game(VB03_0_0=ranged, VB03_0_1=_event(script=script, index=1))
+    plan = make_plan(game, _base(), "VB03:0:0", "none")
+    assert (plan.x, plan.y) == (13 * 8, 24 * 8)
+    # Without a range in the trigger, the hero starts where the walk ends.
+    plan = make_plan(game, _base(), "VB03:0:1", "none")
+    assert struct.unpack_from("<HH", plan.save, POSITION) == (13 * 8, 40 * 8)
+
+
+def test_a_talk_starts_beside_the_person():
+    game = _game(VB03_0_0=_event([(0x05, 9)], [(0x09, 1, 1)]))
+    plan = make_plan(game, _base(), "VB03:0:0", "none")
+    assert plan.talk == 9
+    assert struct.unpack_from("<HH", plan.save, POSITION) == (96, 184)
+
+
+def test_rivals_are_switched_off():
+    mine = _event([(0x05, 9), (0x03, 0, 1)], [(0x09, 1, 1)])
+    rival = _event([(0x05, 9), (0x03, 4, 1)], [(0x49, 1)], index=1)
+    other = _event([(0x05, 10), (0x03, 5, 1)], [(0x49, 1)], index=2)
+    assert could_replace(mine, rival)
+    assert not could_replace(mine, other)
+    save = make_plan(_game(VB03_0_0=mine, VB03_0_1=rival, VB03_0_2=other), _base(), "VB03:0:0", "all").save
+    assert not save[0x20A9 + 4] & 1
+    assert save[0x20A9 + 5] == 0xFF
+
+
+def test_read_slots_gives_the_scripts_that_run():
+    block = bytearray(SLOTS + SLOT_SIZE * 35)
+    struct.pack_into("<BBBBHHI", block, SLOTS + SLOT_SIZE * 34, 1, 0, 1, 0xFF, 7, 0, 0x80111234)
+    assert read_slots(block) == [Slot(34, 7, 0x80111234)]
+
+
+def test_failing_lists_the_conditions_that_do_not_hold():
+    ram = bytearray(0x200000)
+    people, temps = 0x1000, 0x2000
+    struct.pack_into("<I", ram, PEOPLE_POINTER & 0x1FFFFF, 0x80000000 + people)
+    struct.pack_into("<I", ram, TEMP_POINTER & 0x1FFFFF, 0x80000000 + temps)
+    struct.pack_into("<hh", ram, (SCREEN_BLOCK & 0x1FFFFF) + TILE, 12, 22)
+    base = BLOCK.address & 0x1FFFFF
+    ram[base + PARTY:base + PARTY + 8] = bytes([HERO, 4, 0, 0, 0, 0, 0x65, 0])
+    ram[people + PERSON_FACING] = 1
+    good = [(0x01, 10, 12), (0x0B, 22), (0x0C, 12), (0x10, 1, 0x65), (0x10, 0, 9), (0x09, 1), (0x04, 0, 1)]
+    bad = [(0x02, 10, 12), (0x0A, 13), (0x0D, 21), (0x10, 0, 0x65), (0x10, 1, 9), (0x09, 2), (0x03, 0, 1)]
+    assert failing(_event(good), bytes(ram)) == []
+    assert failing(_event(bad), bytes(ram)) == [
+        "02[0a0c]", "0a[0d]", "0d[15]", "10[0065]", "10[0109]", "09[02]", "03[0001]"]
+    assert failing(_event([(0x19, 3)]), bytes(ram)) == ["19[03]?"]
+
+
+def test_a_result_says_how_much_help_it_took():
+    wanted = {(0x20A9, 1), (0x20AA, 1)}
+    result = Result("VB03:0:0", "story", wanted, set(wanted))
+    assert result.word() == "OK"
+    result.skipped.append("3:05")
+    assert result.word() == "SKIP"
+    result.started_by_hand = True
+    assert result.word() == "HAND"
+    result.got = {(0x20A9, 1)}
+    assert result.word() == "PART"
+    assert "left 20aa:01" in result.line()
+    result.got = set()
+    assert result.word() == "MISS"
+
+
+class FakeEmulator:
+    """Plays a script one command for each wait, except the commands that never end."""
+
+    def __init__(self, event: Event, blocked: set[int], *, starts: bool = True) -> None:
+        self.event, self.blocked, self.starts = event, blocked, starts
+        self.client = self.driver = self
+        self.ram = bytearray(0x200000)
+        self.seen = b""
+        self.slot = (SCREEN_BLOCK & 0x1FFFFF) + SLOTS
+
+    def bring_state(self, slot: int) -> None:
+        pass
+
+    def write_ram(self, address: int, data: bytes) -> None:
+        start = address & 0x1FFFFF
+        self.ram[start:start + len(data)] = data
+
+    def read(self, address: int, size: int) -> bytes:
+        start = address & 0x1FFFFF
+        return bytes(self.ram[start:start + size])
+
+    def read_ram(self) -> bytes:
+        return bytes(self.ram)
+
+    def _flags(self) -> bytes:
+        return self.read(BLOCK.address + FLAGS_START, FLAGS_END - FLAGS_START)
+
+    def gather(self, address: int, size: int) -> None:
+        self.seen = self._flags()
+
+    def gathered(self) -> bytes:
+        return self.seen
+
+    def press(self, button: str, frames: int) -> None:
+        if self.starts:
+            self.starts = False
+            struct.pack_into("<BBBBHHI", self.ram, self.slot, 1, 0, 1, 0xFF, self.event.index, 0,
+                             self.event.steps[0].address)
+
+    def wait(self, frames: int) -> None:
+        save = self.read(BLOCK.address, BLOCK.end)
+        start = SCREEN_BLOCK & 0x1FFFFF
+        self.ram[start], self.ram[start + 5] = 2, save[SCREEN]
+        x, y = struct.unpack_from("<HH", save, POSITION)
+        struct.pack_into("<hh", self.ram, start + TILE, x // 8, y // 8)
+        if not self.ram[self.slot]:
+            return
+        at = struct.unpack_from("<I", self.ram, self.slot + 8)[0]
+        number = next((n for n, step in enumerate(self.event.steps) if step.address == at), None)
+        if number is None:
+            self.ram[self.slot] = 0
+        elif number in self.blocked:
+            self.ram[self.slot + 1] = 1  # the command has begun, and waits
+        else:
+            assert self.ram[self.slot + 1] == 0, "a command must start at its first step"
+            step = self.event.steps[number]
+            if step.op == 0x09:
+                self.ram[(BLOCK.address & 0x1FFFFF) + 0x20A9 + step.args[0]] |= step.args[1]
+                self.seen = bytes(a | b for a, b in zip(self.seen, self._flags(), strict=True))
+            struct.pack_into("<I", self.ram, self.slot + 8, at + 0x10)
+
+
+def _play(script, blocked=(), **options) -> Result:
+    event = _event([(0x03, 0, 1)], script)
+    plan = make_plan(_game(VB03_0_0=event), _base(), "VB03:0:0", "none")
+    return Runner(FakeEmulator(event, set(blocked), **options), plan, "none").play()
+
+
+def test_a_scene_that_plays_through_is_ok():
+    result = _play([(0x49, 1), (0x09, 1, 1), (0x09, 2, 1), (0x49, 1)])
+    assert result.line().startswith(
+        "OK VB03:0:0 none | set 20aa:01 20ab:01 | left - | besides - | ran 0")
+
+
+def test_a_command_that_stands_still_is_skipped_and_named():
+    result = _play([(0x49, 1), (0x05, 9, 1, 0x1E), (0x49, 1), (0x09, 1, 1)], [1])
+    assert result.word() == "SKIP"
+    assert result.skipped == ["1:05"]
+
+
+def test_a_command_that_sets_a_flag_is_never_skipped():
+    result = _play([(0x49, 1), (0x09, 1, 1), (0x49, 1)], [1])
+    assert result.word() == "MISS"
+    assert result.stuck.startswith("at 1/3")
+
+
+def test_a_script_that_does_not_start_is_started_by_hand():
+    result = _play([(0x49, 1), (0x09, 1, 1)], starts=False)
+    assert result.word() == "HAND"
+    assert result.failing == []
+
+
+def test_reads_the_arguments(tmp_path):
+    path = tmp_path / "events.txt"
+    path.write_text("VB03:0:1\nVB03:0:0\n", encoding="utf-8")
+    known = {"VB03:0:0": _event(), "VB03:0:1": _event()}
+    assert read_names(["VB03:0:0", f"@{path}"], known) == ["VB03:0:0", "VB03:0:1"]
+    with pytest.raises(ValueError, match="VB03:9:9"):
+        read_names(["VB03:9:9"], known)
+    assert parse_flag("20A9:01") == (0x20A9, 1)
+    for text in ("20A9", "20A9:03", "x:1"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            parse_flag(text)
+    assert parse_states("all,none") == ("all", "none")
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_states("some")
+
+
+def test_the_base_must_start_with_the_hero():
+    with pytest.raises(ValueError):
+        prepare_base(bytes(0x2200))

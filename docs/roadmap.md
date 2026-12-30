@@ -42,8 +42,8 @@ This page lists the planned work, in order. Check an item off when it's done.
 - [x] Let `snapshot-ram` read RAM from a DuckStation save state file. E005 did it in a scratch script, for seven states. Done as `--state` ([Snapshot RAM](tooling.md#snapshot-ram)).
 - [x] Write a script that runs steps in PCSX-Redux, prints each byte of the save's copy in RAM that changes, and joins its screenshots into one sheet. E012 to E015 used scratch copies of it for every run. Done as [`probe-save`](tooling.md#watch-the-save-in-ram).
 - [x] Write a script that joins screenshots into one contact sheet. Reading a menu run's screenshots one by one costs far more tokens than one sheet. Done as `contact_sheet` in `retrosave.screen`, which `probe-save --sheet` uses.
-- [ ] Turn `local/scratch/suikoden-ii/farm.py` into a script with tests: it loads each save of a card on one of four emulator copies at once, runs steps on it, and prints the bytes of the state that changed ([Run a card's saves at once](tooling.md#run-a-cards-saves-at-once)).
-- [ ] Turn `local/scratch/suikoden-ii/runall.py` into a script with tests, next to `farm.py`: it runs each event of a list on several emulator copies from one save state, and logs which flags went on, and which condition or command stopped the event ([Run Suikoden II's events](tooling.md#run-suikoden-iis-events)).
+- [x] Write a script that loads the saves of a card on several emulator copies at once, runs steps on each, and prints the bytes of the state that changed. A scratch script did it for Suikoden II. Done as [`run-saves`](tooling.md#run-a-cards-saves-at-once).
+- [x] Write a script that runs the events of a list on those copies from one save state, and logs which flags went on, and which condition or command stopped the event. A scratch script did it for E030. Done as [`run-suikoden-ii-events`](tooling.md#run-suikoden-iis-events).
 
 ## Harvest Moon: Back to Nature
 

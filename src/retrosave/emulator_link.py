@@ -204,6 +204,38 @@ class ReduxClient:
     def load_state(self, slot: int) -> str:
         return self._request(f"/state/load?slot={slot}").decode()
 
+    def _state_in_memory(self, action: str, slot: int) -> None:
+        reply = self._request(f"/lua/{action}?slot={slot}").decode()
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+
+    def keep_state(self, slot: int) -> None:
+        """Keep a state in the emulator's memory. This works without a window too."""
+        self._state_in_memory("keepstate", slot)
+
+    def bring_state(self, slot: int) -> None:
+        """Go back to a state that keep_state kept since the emulator started."""
+        self._state_in_memory("bringstate", slot)
+
+    def gather(self, address: int, size: int) -> None:
+        """Note from now on every bit of these bytes that is on in any frame."""
+        ram_offset(address + size - 1)
+        reply = self._request(f"/lua/gather?address={address:#x}&size={size}").decode()
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+
+    def gathered(self) -> bytes:
+        """The bits noted since gather, also those that went off again."""
+        reply = self._request("/lua/gathered").decode()
+        if reply.startswith("ERR"):
+            raise LinkError(reply)
+        return bytes.fromhex(reply)
+
+    def registers(self) -> dict[str, int]:
+        """The processor's registers, by "pc" and "r0" to "r31"."""
+        words = self._request("/lua/registers").decode().split()
+        return {name: int(value, 16) for name, value in zip(words[::2], words[1::2], strict=True)}
+
     def reset(self, hard: bool = True) -> None:
         kind = "hard" if hard else "soft"
         self._request(f"/execution-flow?function=reset&type={kind}", b"", method="POST")

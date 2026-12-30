@@ -9,6 +9,7 @@ Keep emulators, BIOS files, disc images, memory cards, save states, and memory d
 ```
 local/
 ├── emulators/        one folder per emulator, such as duckstation/ and pcsx-redux/
+│   └── copies/       copies of PCSX-Redux that run-saves makes, one numbered folder each
 ├── bios/             BIOS files
 ├── games/
 │   └── GAME_NAME/    the same name as the game's folder in games/

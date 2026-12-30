@@ -136,6 +136,12 @@ class _FakeRedux(http.server.BaseHTTPRequestHandler):
             self._answer(b"walking -5 7 0")
         elif self.path == "/api/v1/lua/walkstatus":
             self._answer(b"overshot -590 12 61")
+        elif self.path == "/api/v1/lua/gathered":
+            self._answer(b"0180ff")
+        elif self.path == "/api/v1/lua/registers":
+            self._answer(b"pc 80012345 r0 00000000 cause 00000028")
+        elif self.path == "/api/v1/lua/bringstate?slot=9":
+            self._answer(b"ERR no state in slot 9")
         elif self.path.startswith("/api/v1/lua/press"):
             reply = b"ERR unknown button NOPE" if "NOPE" in self.path else b"pressed"
             self._answer(reply)
@@ -215,6 +221,24 @@ def test_redux_walk_rejects_bad_options(redux):
         redux.walk(0x80071B00, 0x80071B08, 0, 0, xplus="UP&x=1")
 
 
+def test_redux_keeps_states_in_memory(redux):
+    redux.keep_state(2)
+    redux.bring_state(2)
+    assert [path for _, path, _ in _FakeRedux.requests] == [
+        "/api/v1/lua/keepstate?slot=2", "/api/v1/lua/bringstate?slot=2"]
+    with pytest.raises(LinkError, match="no state"):
+        redux.bring_state(9)
+
+
+def test_redux_gathers_bits_and_reads_registers(redux):
+    redux.gather(0x8006AED7, 3)
+    assert _FakeRedux.requests[-1][1] == "/api/v1/lua/gather?address=0x8006aed7&size=3"
+    assert redux.gathered() == b"\x01\x80\xff"
+    with pytest.raises(ValueError):
+        redux.gather(0x801FFFFE, 4)
+    assert redux.registers() == {"pc": 0x80012345, "r0": 0, "cause": 0x28}
+
+
 def test_redux_reset_posts(redux):
     redux.reset()
     assert _FakeRedux.requests[-1][:2] == ("POST", "/api/v1/execution-flow?function=reset&type=hard")
@@ -233,7 +257,8 @@ def test_lua_script_runs_no_received_code():
     for word in ("loadstring", "load(", "dofile", "require", "os.", "io."):
         assert word not in code
     assert set(re.findall(r'Handlers\["(\w+)"\]', code)) == {
-        "frames", "press", "read", "walk", "walkstatus", "stopwalk"}
+        "frames", "press", "read", "walk", "walkstatus", "stopwalk",
+        "keepstate", "bringstate", "gather", "gathered", "registers"}
 
 
 def test_lua_watch_script_runs_no_received_code():

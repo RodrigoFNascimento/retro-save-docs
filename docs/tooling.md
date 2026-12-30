@@ -263,15 +263,20 @@ To move Suikoden II's hero by writing RAM, change the position record, not the c
 
 ### Run a card's saves at once
 
-Run several copies of PCSX-Redux to test a card of seven saves in the time of two. A scratch script, `local/scratch/suikoden-ii/farm.py`, did it for Suikoden II, and [the roadmap](roadmap.md#scripts) has an item to make it a tool. Seven saves with a few menu steps each took 20 to 40 seconds on four copies, against about 35 seconds for each save on one. To do the same for another game:
+`run-saves` runs several copies of PCSX-Redux, and tests a card of seven saves in the time of two. Name the saves by their place in the list, then the steps to run on each. It supports Suikoden II:
 
-- Give each copy its own folder, without the save states and cards, and set its own `WebServerPort` and `GdbServerPort` in its `pcsx.json`.
-- Save a state at the list of saves once for each copy. A later card with the same filenames in the same blocks loads from that state, so only the first card waits for the boot. The list then shows the first card's headers, and the game loads the new card's saves. To read a new card's headers in the list, open the list anew.
-- Stop only the copies that you started, by process ID. `load-card` stops every PCSX-Redux.
-- Call a save stopped when the frame count stands still for 6 seconds. PCSX-Redux pauses on a CPU exception, such as a jump to a wrong address, so a stopped count means that the game crashed.
+```powershell
+uv run run-saves 001-first-save "1 w:60 DOWN:30 shot:down diff" "1 TRIANGLE:4:60 chg:menu CROSS chg:page"
+```
+
+The steps are the buttons, as `DOWN:FRAMES:WAIT`, and those that `run-saves --help` lists: `shot` and `ram` keep a file, `poke` and `peek` write and read, `tp` moves the hero, `diff` prints the bytes of the state that differ from the save, and `chg` those that changed since the last `chg`. Everything goes to `local/scratch/GAME/runs/`. Seven saves with a few menu steps each took 20 to 40 seconds on four copies, against about 35 seconds for each save on one.
+
+Each copy has a folder, `local/emulators/copies/N`, which the script makes from `local/emulators/pcsx-redux/` the first time, and its own port. It keeps a state at the list of saves, so only its first save waits for the boot. The script stops only the copies that it started, and a copy that crashes starts again for its next save. These points came from the runs, and hold for another game too:
+
+- Call a save stopped when the frame count stands still for 6 seconds. PCSX-Redux pauses on a CPU exception, such as a jump to a wrong address, so a stopped count means that the game crashed. `ReduxClient.registers` then says where. An `epc` of 0x80000080 means that the exception handler itself was gone: something wrote through a null pointer first, over the start of RAM. Watch that range with [`watch-code`](#log-the-code-that-uses-save-bytes) to find the code that did it.
 - After each step, compare the whole state in RAM with the state before it. One pass through Suikoden II's Settings page found five fields this way.
-- Start the copies with `-no-ui` for speed. With seven copies at work, one with a window ran at 72 frames a second, and one without at 350. Without a window, the web server's `/state/save` and `/state/load` return error 500. Keep states in Lua instead: add a second `-dofile` with a handler that calls `PCSX.createSaveState()` and `PCSX.loadSaveState()`.
-- Let only one run use the copies at a time, and make the script enforce it: bind a local port at the start, so that a second run fails. A run that was told to stop but didn't kept writing its saves into another run's games, and flags that it wrote counted as set by events. All results of that hour had to be thrown away. Stopping `uv` or a `timeout` doesn't stop the Python process under it, so check that no runner and no copy is left.
+- The copies run with `-no-ui`. With seven copies at work, one with a window ran at 72 frames a second, and one without at 350. Without a window, the web server's `/state/save` and `/state/load` return error 500, so the control script keeps the states itself, with `keep_state` and `bring_state` of `ReduxClient`.
+- Only one run can use a copy at a time. Each run holds a local port for each of its copies, and a second one stops with an error: give it other copies with `--first`. Before the scripts did this, a run that was told to stop but didn't kept writing its saves into another run's games, and all results of that hour had to be thrown away. Stopping `uv` or a `timeout` doesn't stop the Python process under it, so use `--limit`, or check that no runner and no copy is left.
 
 ### Open a program of a game's castle
 
@@ -640,23 +645,36 @@ The first runs take a few seconds each. Never commit the output of `--text`, whi
 | `05[N]` | The player talks to person N, who is the screen's record N - 8 |
 | `06[MASK]`, `07[MASK]` | A temporary flag of the area is set, or clear. Only RAM holds these, at 0x80025664 |
 | `09[N]` | The hero faces down (0), up (1), left (2), or right (3) |
-| `10[0 ID]`, `10[1 ID]` | The character is in the party, or isn't |
+| `0A[X]`, `0B[Y]`, `0C[X]`, `0D[Y]` | The hero's tile is at least X or Y, or at most X or Y |
+| `0E[N A B]`, `0F[N A B]` | The x or y of person N, divided by 8, is from A to B |
+| `10[1 ID]`, `10[0 ID]` | The character is in one of the party's eight slots, or isn't |
+| `12[1 N]`, `12[0 N]` | The party has at least N hundred potch, or less |
+| `13[MASK]`, `14[MASK]` | A bit of save byte 0x21A8 is set, or clear |
 | `17[ID N]`, `18[ID N]` | Bit N of the character's `recruitment` byte is set, or clear. N is a bit number, not a mask, and `17[ID 01]` also asks that the character isn't in the party |
 | `21[N L]` | The castle's level is L (N is 0), at least L (1), or at most L (2) |
 
 ### Run Suikoden II's events
 
-A scratch script, `local/scratch/suikoden-ii/runall.py`, runs events of Suikoden II without a card for each. Use its method for another game with scripts on the disc:
+`run-suikoden-ii-events` runs events of Suikoden II without a card for each, on the copies that [`run-saves`](#run-a-cards-saves-at-once) uses, and logs the flags that go on. Give it the disc, a card whose first save has the hero alone, a log, and events, or `@FILE` with a list of them:
 
-- Take one save state in the frames after the game has read a save into RAM and before it uses it. For each event, load that state, write the whole edited save over the state block, and let the game go on. An event then takes seconds instead of a boot.
-- Find the word that holds the area's data, and read from it which events run. A miss with that list, and with the conditions that fail in RAM at that moment, explains itself. Before the script logged them, half of the events missed, and guessing at the reasons from screenshots took longer than reading the code of the trigger's conditions.
-- Set each flag that the event needs, clear those that it sets, and then switch off the events of the same screen that could run in its place, by changing a flag that they need and the wanted event doesn't.
-- Write the hero's position, facing, and tile to RAM instead of walking. Read the code for the area in which talking works: it depends on the kind of person or object.
-- Put everyone that the script uses in the party. Suikoden II's scripts name their cast at the start, and the game crashes when a member of it isn't there. The hero must come first: with someone else in front, the list of saves hangs.
-- Read the script's position on every poll. When it stands still, log the command there and stop, or step the script past it. This cut a scene that can't go on from minutes to seconds, and showed that most wait for a person who isn't in the room. The running events sit in 20 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the event's number at 4, and the address of the next command at 8.
-- When the trigger can't hold, start the script by writing its number and first address to a free slot. Mark such results apart, because they don't show that the trigger works.
-- Give the runner a card and emulator folders that no other script writes to. Another test overwrote its card once, and 147 events failed until they ran again.
-- Test a flag that nothing sets from the other side: run an event whose trigger tests it, change only that flag, and run it again.
+```powershell
+uv run run-suikoden-ii-events "local/games/suikoden-ii/disc/Suikoden II.bin" --base 001-first-save --log local/scratch/suikoden-ii/runs/events.log VF05:0:12 VD06:1:1
+```
+
+It takes one save state in the frames after the game has read a save into RAM and before it uses it. For each event, it loads that state, writes a whole edited save over the state block, and lets the game go on, so an event takes seconds instead of a boot. Each line of the log starts with a word: `OK` when every flag went on from the event's own trigger, `SKIP` when the script had to be stepped past a command that stood still, `HAND` when it had to be started by a write to RAM, `PART` or `MISS` when flags stayed off, and `FAIL` when the game stopped. The flags, the events that ran, the conditions that didn't hold, and the command at which the script stood still follow.
+
+- `--states` picks how the flags that the trigger doesn't test are set, to try in turn: `story` sets those that must be on for the event to be reached, `all` sets every one, and `none` clears them.
+- `--test FLAG` runs each event with a flag as its trigger wants it, and with that flag the other way. Use it for a flag that no script sets.
+- `--shots FOLDER` saves a screenshot each time that a script stands still. Look at them before you read any code: one sheet of 16 showed open menus, people who weren't there, and a hero in front of a wall.
+- `--copies`, `--first`, and `--limit` are as for `run-saves`. To stop a long run after its current events, make a file named `stop` next to the log.
+
+What it does, to repeat for another game with scripts on the disc:
+
+- It meets the trigger: it sets each flag that the event needs, clears those that it sets, and switches off the events of the same screen that could run in its place, by changing a flag that they need and the wanted event doesn't. It writes the hero's position, facing, and tile to RAM instead of walking.
+- It puts the hero on the grid of 8 pixels, and near the place to which the script first makes the hero walk. A walk goes in whole steps, first along one axis and then the other, so it never ends for someone who starts between two steps, or behind a wall. The first version of the script started 4 pixels off the grid, and had to step most scenes past their walks.
+- It puts everyone that the script uses in the party. The commands `21`, `3F`, and `4B` load the scene's actors, and look each one up in the party's eight slots. The game crashes when one isn't there. The last two slots are for people who come along and don't fight. The hero must come first: with someone else in front, the list of saves hangs.
+- It reads the script's position on every poll. When the script stands still, it tries the other buttons, in case a menu is open, and then steps the script past the command. The running scripts sit in 35 slots of 16 bytes from 0x800256D4: a byte that is 1 while the slot is used, the step of the current command at 1, the event's number at 4, and the address of the next command at 8. Whoever moves a script to its next command must set the step back to 0. The first version didn't, and the next command, begun in its middle, crashed the game in many of the events.
+- It notes every flag bit that is on in any frame, with `ReduxClient.gather`, because some scripts clear a flag soon after they set it.
 
 ### List what the disc does with each event flag
 
