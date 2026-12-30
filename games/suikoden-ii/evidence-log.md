@@ -15,6 +15,25 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E033: Read the branches of the scripts, and run the events again
+
+- **Date:** 2026-12-30
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), the disc's area files and programs, and the flags that E030 left hypothesized or verified with help.
+- **Change:**
+  - `suikoden-ii-events` stopped at the first end of each script. The branches of a script follow that end, so it now reads them too: 10,006 more commands, in 633 events. It also reads the triggers that test where a person stands. Only two triggers can't be read, `VB18:0:75` and `VB18:0:76`.
+  - `run-suikoden-ii-events` ran 644 events on up to 12 emulator copies at once. The edited saves held the items and the times that a trigger asks for, and the script answered the questions. Writes to RAM showed people who were missing, left the enemies of long battles with 1 HP, and made a script take the branch that sets the flag.
+  - For the flags that only programs set, and those that nothing sets, an event that tests the flag ran with it on and off, twice.
+  - The code of every program was searched for writes that the first search missed: those with a computed mask, and those that two branches share.
+- **Bytes changed:** the flags at 0x20A9 to 0x21CB. Results:
+  - The branches set 119 flags that E030 had no setter for. Scripts set 1,420 flags in all.
+  - 247 events set all their flags from their own trigger. 131 did after someone was put on the screen, 17 in a chosen branch, 72 after a step past a command that stood still, and 30 when started by hand. 92 set some of their flags in any one run, most because their branches set different ones. 55 set none, and the game stopped in 13 of them.
+  - Of the 198 flags that E030 verified with help, 110 went on without it. With E030, 1,120 of the flags that scripts set went on without help and 273 with it. 27 stay hypothesized.
+  - 22 of the 41 flags that nothing sets, and 29 of the 45 that only programs set, decided whether an event ran, both times. 5 more of the 45 were set by the import in E021.
+  - `ODORIKO` sets the flags at 0x20EE bits 1 to 5, one for each dance, `HWINDOW` and `HSOUND` set 0x20F6 bit 0 and 0x20F7 bit 0, and `VF05`, `IPRG_D`, `LUC1`, `VD01`, and `IPRG_D2` set one each. These come from the code only.
+  - The byte at 0x21A8 holds no flags of the story. Codes in the text of a message set and clear its bits, and scripts wait for them with command 51, set and clear them with 4F and 50, and test them with conditions 13 and 14. This corrects E030, which found no script that names them.
+- **Conclusion:** the setters in [Event flags](event-flags.md) are what the scripts do in the game (status: verified, for the flags that the page marks so). 0x21A8 carries signals between the messages and the scripts.
+
 ## E032: Test the last three bits of the characters' flags in battle
 
 - **Date:** 2026-12-30

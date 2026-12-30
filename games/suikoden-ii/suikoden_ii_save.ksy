@@ -123,7 +123,7 @@ seq:
     doc: |
       Two bytes for each character ID from 0. In the second byte, the low half
       is the kind of person, and 0x60 the size: 0x60 takes two places in the
-      party. See Character records (E020, E024).
+      party. See Character records (E020, E024, E032).
   - id: character_data
     type: character_data
     repeat: expr
@@ -894,7 +894,8 @@ seq:
     -status: verified
     doc: |
       Flags of the story and the talks, one bit each. Flag byte N of the
-      scripts is at 0x20A9 + N (E003, E030).
+      scripts is at 0x20A9 + N (E003, E030). The last byte carries signals
+      between messages and scripts (E033).
   - id: unused_21a9
     size: 0x8
     -status: verified

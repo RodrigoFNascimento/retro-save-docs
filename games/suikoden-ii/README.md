@@ -1,6 +1,6 @@
 # Suikoden II
 
-This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. Every field is verified. What some of the 1,498 event flags record is still read from the scripts only: [Event flags](event-flags.md) gives the status of each. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
+This folder documents the save layout of Suikoden II for the PlayStation. The save has no checksum and holds an unchanged copy of the game's state in RAM. Every field is verified. 41 of the 1,506 event flags are still read from the scripts and programs only: [Event flags](event-flags.md) gives the status of each. [Save layout](save-layout.md) describes it, with a Kaitai Struct spec, [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy). The [roadmap](../../docs/roadmap.md#suikoden-ii) lists what is left.
 
 ## Versions
 
@@ -8,7 +8,7 @@ Record the release each experiment uses.
 
 | Release | Serial | Redump entry | Used in experiments |
 | --- | --- | --- | --- |
-| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E032 |
+| North America | SLUS-00958 | [Disc 148](https://redump.info/disc/148) | E001 to E033 |
 | Japan | SLPM-86168 | [Disc 7464](https://redump.info/disc/7464) | None |
 | Japan, Rev 1 | SLPM-86389, SLPM-87100 | [Disc 33237](https://redump.info/disc/33237) | None |
 | Europe | SLES-02442 | [Disc 2378](https://redump.info/disc/2378) | None |
