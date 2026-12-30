@@ -180,8 +180,8 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [x] Test the rest of the character record: the runes, the equipment, the carried items, and the last three bytes ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits), [E011](../games/suikoden-ii/evidence-log.md#e011-win-a-battle)).
 - [x] Find which of E005's four edits stopped the game: 0x1C1C, which must fit the address of the area's file ([E008](../games/suikoden-ii/evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)).
 - [x] Test the header and the place, with the place where an escape leads and the settings, and list the names of all places ([E009](../games/suikoden-ii/evidence-log.md#e009-load-two-places-escape-from-a-cave-and-change-the-settings), [E010](../games/suikoden-ii/evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)).
-- [ ] Find what shows `convoy`, and save in the game with one to test `menu_convoy`.
-- [ ] Find which enemies count for `defeats`: three of six did in E011. The battle's program, `BP0_AFT.BIN`, reads the character from each enemy's record.
+- [x] Find what shows `convoy`, and test `menu_convoy` ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
+- [x] Find which enemies count for `defeats`: those whose record names a member ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)).
 - [x] Test `sound_set`, `card_slot`, and `loaded_hours` ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
 - [x] Test the names, and list the letters and the codes that show names in messages ([E012](../games/suikoden-ii/evidence-log.md#e012-show-every-name-and-letter-in-a-message)).
 - [ ] Find what the game asks for in the windows that enter `other_name` and the last three of `long_names`.
@@ -193,11 +193,12 @@ The goal is the same as Harvest Moon's: a map of every byte of the save. [When a
 - [ ] Win prizes in all modes of the mole game to test `mole_prizes`.
 - [x] Find what the tables from 0x280 on are, and whether a save can change them ([E020](../games/suikoden-ii/evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)).
 - [x] Test `growth`, `rune_affinity`, `item_limits`, and `special_runes` ([E023](../games/suikoden-ii/evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)).
-- [ ] Test the fields that only code explains: read what `character_flags` and `unknown_11` pick. Play an army battle for `war_units`, and run the scenes that write `saved_party`, `saved_money`, `battle_result`, `enemy_hp`, `food_found`, and `music`. `unused_a40` was 0 in the first save.
+- [x] Test `character_flags` and `temper` with a watch on their bytes in battle ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)).
+- [ ] Test the fields that only code explains: play an army battle for `war_units`, and run the scenes that write `saved_party`, `saved_money`, `battle_result`, `enemy_hp`, and `food_found`.
 - [x] Fill the remaining gaps with junk, and find that nothing uses them ([E022](../games/suikoden-ii/evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)).
 - [x] Find what the shops and trading posts keep, what the minutes at 0x16D0 time, and the party's ailments ([E018](../games/suikoden-ii/evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event), [E019](../games/suikoden-ii/evidence-log.md#e019-set-the-partys-ailments)).
-- [ ] Buy a rumor to test `told_event`, `told_at`, and `unused_1` in `rumors`: find how a script opens `UWASA1.BIN`, which the program table lists at 76 and 77.
-- [ ] Test `party_pointers` and `back_from_program`: find what happens when the main program finds 1 in the second one.
+- [x] Run the rumor program to test `rumors`. No script opens it ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
+- [x] Test `party_pointers`, `restart_music`, and `music` ([E025](../games/suikoden-ii/evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)).
 - [ ] Extend `suikoden-events` to this game's area files, and map `event_flags`: what sets each flag, and what it records.
 - [x] Document what the import of a Suikoden save changes, from `270_BOOT/G1LOAD.BIN` and an import in the game ([E021](../games/suikoden-ii/evidence-log.md#e021-import-a-save-of-suikoden-into-a-new-game)).
 - [ ] Read the guides on recruitment, endings, and items, and list the facts that the save has to record.

@@ -65,9 +65,9 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 2
-    -status: hypothesized
+    -status: verified
     doc: |
-      A copy of convoy. The load menu doesn't show it (E003).
+      A copy of convoy. The load menu doesn't show it (E003, E025).
   - id: unused_214
     size: 0x2
     -status: verified
@@ -117,11 +117,11 @@ seq:
     type: u2
     repeat: expr
     repeat-expr: 128
-    -status: hypothesized
+    -status: verified
     doc: |
       Two bytes for each character ID from 0. In the second byte, the low half
-      picks a kind of character, and bits 0x60 say where the character can go
-      in the party (E020).
+      is the kind of person, and 0x60 the size: 0x60 takes two places in the
+      party. See Character records (E020, E024).
   - id: character_data
     type: character_data
     repeat: expr
@@ -138,9 +138,9 @@ seq:
       used on the character (E020).
   - id: unused_a40
     size: 0x24
-    -status: hypothesized
+    -status: verified
     doc: |
-      The character record of ID 0, which stands for no one.
+      Not used. The character record of ID 0, which stands for no one (E025).
   - id: characters
     type: character_record
     repeat: expr
@@ -170,10 +170,10 @@ seq:
     type: u1
     repeat: expr
     repeat-expr: 2
-    -status: hypothesized
+    -status: verified
     doc: |
       The character IDs in the convoy. The Formation page doesn't show them
-      (E003, E010).
+      (E003, E010, E025).
   - id: unused_163f
     size: 0x3
     -status: verified
@@ -183,10 +183,10 @@ seq:
     type: u4
     repeat: expr
     repeat-expr: 8
-    -status: hypothesized
+    -status: verified
     doc: |
-      A RAM address for each member of the party and the convoy. The game set
-      the addresses again after a save was loaded (E004, E010).
+      A RAM address for each filled place of the party and the convoy, or 0.
+      The game sets them again when it loads a save (E004, E010, E025).
   - id: ailments
     type: u1
     repeat: expr
@@ -283,12 +283,12 @@ seq:
     repeat-expr: 19
     doc: |
       What each person who sells rumors told last (E018).
-  - id: back_from_program
+  - id: restart_music
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      Eleven programs of the castle and its games set 1, and the main program
-      clears it (E022).
+      1 to start the music again when a program of the castle ends. Eleven
+      programs set it, and the main program clears it (E022, E025).
   - id: unused_1a0d
     size: 0x5
     -status: verified
@@ -729,9 +729,10 @@ seq:
       Not used (E022).
   - id: music
     type: u1
-    -status: hypothesized
+    -status: verified
     doc: |
-      The music that plays in place of the area's, or 255 (E020).
+      The song that plays in place of the area's, or 255. Loading a save sets
+      255 (E020, E025).
   - id: unused_1c39
     type: u1
     -status: verified
@@ -1014,9 +1015,9 @@ types:
           Not used (E008).
       - id: defeats
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          Rises when the character defeats enemies (E007, E011).
+          How many enemies the character has defeated (E007, E011, E024).
   character_data:
     doc: |
       What stays the same for one fighter (E020).
@@ -1074,11 +1075,14 @@ types:
         -status: verified
         doc: |
           The level that opens the left hand's rune slot.
-      - id: unknown_11
+      - id: temper
         size: 1
-        -status: unknown
+        -status: verified
         doc: |
-          Often 0x13. The hero's status screen doesn't show it.
+          How the character bears battle. The high half is the kind of temper,
+          from 0 to 5, which says how fast anger grows when hit; 5 never gets
+          angry. The low half is how many turns the ailment with the sign "!?"
+          lasts, and 0 is immune (E024).
   rare_finds:
     doc: |
       The rare finds of one shop (E018).
@@ -1118,19 +1122,19 @@ types:
     seq:
       - id: told_event
         type: u1
-        -status: hypothesized
+        -status: verified
         doc: |
-          The number of the event that the rumor was about.
+          The number of the event that the rumor was about (E025).
       - id: unused_1
         size: 1
-        -status: unknown
+        -status: verified
         doc: |
-          The program doesn't write it.
+          Not used (E025).
       - id: told_at
         type: u2
-        -status: hypothesized
+        -status: verified
         doc: |
-          The minutes of play when it was told.
+          The minutes of play when it was told (E025).
   timer:
     doc: |
       One of the 20 timers (E016).

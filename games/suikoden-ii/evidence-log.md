@@ -15,6 +15,47 @@ Add entries newest first, in this form:
 - **Conclusion:** WHAT_IT_SHOWS (status: STATUS)
 ```
 
+## E025: Test the convoy, the music, and the rumors
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002).
+- **Change:** `build-card` made these saves:
+  - The IDs 5 and 6 at 0x163D, at Leona's party page, and in front of Viki with six members in the party. There, a write to RAM opened the save menu, and the game saved to a new file.
+  - 0x1A0C at 0 and 1, in front of Viki, whose list was opened and left. While the list was open, 5, 9, or 255 was written to 0x1C38 in RAM.
+  - 5, 6, 0, and 255 at 0x1C38, to be loaded.
+  - In front of an item shop, with 453 minutes of play: writes to RAM opened the rumor program `UWASA2` in place of the shop's, and gave it person 3, the lowest kind of price, and a limit of 139 minutes. The record of person 3, at 0x19CC, was empty, `02 00 C2 01`, `02 00 01 00`, or `00 A5 01 00`.
+  - `A5` in all 36 bytes at 0xA40, through a battle, the status and equipment pages, the save menu, and the party page.
+- **Bytes changed:** the edits above. Results:
+  - Convoy: Leona's list left out the IDs 5 and 6, which it offers otherwise. In the file that the game saved, 0x212 held `05 06`, after the six members at 0x20C.
+  - Pointers: after loading, 0x1642 held one address for each filled place of the party and the convoy, 0xA000 apart, and 0 for the empty ones. The places kept their addresses, whoever filled them.
+  - Music: loading a save always put 255 at 0x1C38. With 1 at 0x1A0C, leaving the list made 0x1A0C 0, and started a song. It was song 5 or 9 with these numbers at 0x1C38, and the area's own song with 255. With 0 at 0x1A0C, the song wasn't started again.
+  - Rumors: the message window stayed empty, so the shop's screen may lack the texts. The program chose the event at 0x16CE, which was 0 or 13 by then, for the empty record and for the one that was 452 minutes old. The record became the event's number, the same second byte, and `C5 01`, 453. With `02 00 C2 01`, 3 minutes old, it chose event 2 again and kept the record.
+  - In all 233 area files, no script opens the rumor program. The command that opens shops, 0x60, never has its number.
+  - The 36 bytes at 0xA40 kept the junk.
+- **Conclusion:** `convoy`, `menu_convoy`, `party_pointers`, `restart_music`, `music`, `told_event`, and `told_at` work as described. The record at 0xA40 and the second byte of a rumor aren't used (status: verified). The rumors are a feature that this release doesn't reach.
+
+## E024: Test the characters' flags, their temper in battle, and the count of defeats
+
+- **Date:** 2026-12-29
+- **Release:** North America, SLUS-00958
+- **Starting point:** `001-first-save` (E002), with the hero, Gengen, and Tuta in the party.
+- **Change:** `watch-code` logged every read of the hero's two flag bytes at 0x2C8 and the byte at 0x3E9 through the equipment page and a battle. Code that a battle loads read both, which the search of E020 had missed. That code was read in RAM. Then `build-card` made these saves:
+  - Temper: `13`, `23`, and `53` in the byte 0x11 of the fixed data of the three, with 999 HP. They only defended, and the gauges in RAM were read. The code's table predicts 15 more for each hit with 1 and 2 in the high half, and nothing with 5. Then the gauges were set to 99.
+  - Stun: `11`, `15`, and `13`, with the routine that gives ailments patched in RAM to give ailment 9.
+  - Size: `65` in the second flag byte of Gengen, or of Tuta, at Leona's party page.
+  - Kind: Gengen, Tuta, or the hero with a low half of 0, 1, 4, or 6 in the second flag byte, in the bath.
+  - `A0` in the second flag byte of Flik and Viktor at the party page, and `A4` in the first one of Gengen, in the back row of a battle.
+  - Six battles in which strong characters won with normal attacks, to count defeats.
+- **Bytes changed:** the edits above. Results:
+  - Temper: the gauge rose by exactly 15 at each hit for those with 1 and 2, and stayed 0 with 5. At 100, a red blaze stood around the characters with 1, and never around the one with 5. In the code, the high half also picks how fast the anger cools, and the value under which it ends.
+  - Stun: the three got the ailment with 0x1000 in their state. One turn later, the numbers of turns left were 0, 4, and 2, one less than the low halves. A character with it sits down under a "!?". In the code, 0 makes the character immune.
+  - Size: the row after the edited character was empty. So 0x60 takes two places in the party. In the first save, 0x60 belongs to Abizboah, Feather, Sigfried, and Rulodia.
+  - Kind: with 0, the character was in the right half of the bath, and with 1 or 4 in the left. The one with 6 wasn't there. In the first save, men have 0, women 1, Vincent and Simone 2, boys 3, girls 4, kobolds 5, animals 6, and Chaco and Sid, who have wings, 7.
+  - `A0` and `A4` changed nothing. 0x80 in the second byte belongs to those who don't fight, and 0x80 in the first one to Chaco and Sid. 0x40 in the first byte belongs to 17 large men, such as Viktor and Humphrey, and battle code leaves them out when it picks someone at random.
+  - Defeats: the numbers at 0x22 of the three records rose by 5, 6, 4, 5, 4, and 6 together, against 5, 6, 4, 5, 5, and 6 enemies. `watch-code` found the code that adds: after the battle, `BP0_AFT` takes the member that each enemy's record names, and skips an enemy without one. It stops at 65,534.
+- **Conclusion:** the byte 0x11 is the character's `temper`. The low half and the bits 0x60 of the second byte of `character_flags` hold the kind and the size. `defeats` counts the enemies that the character defeated (status: verified). An enemy that names no member counts for no one, as in E011. What the other bits of `character_flags` do is known from the code only.
+
 ## E023: Test the growth, the rune affinity, and the item limits of the characters
 
 - **Date:** 2026-12-29

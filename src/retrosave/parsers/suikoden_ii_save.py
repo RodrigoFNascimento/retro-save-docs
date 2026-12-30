@@ -136,7 +136,7 @@ class SuikodenIiSave(KaitaiStruct):
         for i in range(19):
             self.rumors.append(SuikodenIiSave.Rumor(self._io, self, self._root))
 
-        self.back_from_program = self._io.read_u1()
+        self.restart_music = self._io.read_u1()
         self.unused_1a0d = self._io.read_bytes(5)
         self.hero_name = []
         for i in range(9):
@@ -493,7 +493,7 @@ class SuikodenIiSave(KaitaiStruct):
             self.head_level = self._io.read_u1()
             self.right_level = self._io.read_u1()
             self.left_level = self._io.read_u1()
-            self.unknown_11 = self._io.read_bytes(1)
+            self.temper = self._io.read_bytes(1)
 
 
         def _fetch_instances(self):

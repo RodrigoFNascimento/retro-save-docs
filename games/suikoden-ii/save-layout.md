@@ -2,7 +2,7 @@
 
 Version 1, 2026-12-29. This page describes the layout of one Suikoden II save, from the North American release, SLUS-00958. No other release has been tested; see [Versions](README.md#versions).
 
-The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 93.8% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
+The Kaitai Struct spec [`suikoden_ii_save.ksy`](suikoden_ii_save.ksy) describes the same layout for tools. It counts 97.8% of the save's bytes as verified, as [`spec-coverage`](../../docs/tooling.md) shows. Most of those are the 7,728 unused bytes at the end: between 0x280 and 0x21CF, where the game keeps its state, much is still open.
 
 Each field has one of the statuses that [How fields are verified](../../README.md#how-fields-are-verified) defines, and cites the [evidence log](evidence-log.md) entries behind it. A field without an entry comes from the [save hacking guide](README.md#published-offsets) only. Numbers of more than one byte are little-endian.
 
@@ -29,7 +29,7 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x20a | 0x1 | `menu_zone` | A copy of `zone`. With `menu_area`, it picks the area's name in the load menu ([E005](evidence-log.md#e005-load-an-edited-character-record)). | Verified |
 | 0x20b | 0x1 | `menu_area` | A copy of `area` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x20c | 0x6 | `menu_party` | The characters in the load menu, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x212 | 0x2 | `menu_convoy` | A copy of `convoy`. The load menu doesn't show it ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)). | Hypothesized |
+| 0x212 | 0x2 | `menu_convoy` | A copy of convoy. The load menu doesn't show it ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0x214 | 0x2 | `unused_214` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x216 | 0x2 | `menu_hours` | The play time in the load menu ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x218 | 0x2 | `menu_minutes` | See `menu_hours` ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
@@ -38,17 +38,17 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x225 | 0x5b | `leftover_225` | Means nothing: the game never writes it, so it holds what the memory held before ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x280 | 0x1a | `unused_280` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x29a | 0x2c | `war_units` | The unit of each commander in army battles, or -1 or -2 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
-| 0x2c6 | 0x100 | `character_flags` | Two bytes for each character ID from 0. In the second byte, the low half picks a kind of character, and bits 0x60 say where the character can go in the party ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x2c6 | 0x100 | `character_flags` | Two bytes for each character ID from 0. In the second byte, the low half is the kind of person, and 0x60 the size: 0x60 takes two places in the party. See [Flags](#flags) ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)). | Verified |
 | 0x3c6 | 0x5fa | `character_data` | What stays the same for each fighter, by character ID from 0 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | See the section |
 | 0x9c0 | 0x80 | `friendship` | One signed number for each character ID from 0. It grows when a stone is used on the character ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
-| 0xa40 | 0x24 | `unused_a40` | The character record of ID 0, which stands for no one. | Hypothesized |
+| 0xa40 | 0x24 | `unused_a40` | Not used. The character record of ID 0, which stands for no one ([E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0xa64 | 0xbac | `characters` | The record of each character ID from 1 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves), [E005](evidence-log.md#e005-load-an-edited-character-record)). | See the section |
 | 0x1610 | 0x26 | `unused_1610` | Not used. The record of character ID 84 would be here, but no one has that ID ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1636 | 0x1 | `party_locks` | One bit for each place of the party, from the low bit: the member can't be taken out ([E014](evidence-log.md#e014-test-the-recruitment-bits-and-let-characters-join-the-party)). | Verified |
 | 0x1637 | 0x6 | `party` | The character IDs in the party, 0 for an empty place ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
-| 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x163d | 0x2 | `convoy` | The character IDs in the convoy. The Formation page doesn't show them ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game), [E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0x163f | 0x3 | `unused_163f` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
-| 0x1642 | 0x20 | `party_pointers` | A RAM address for each member of the party and the convoy. The game set the addresses again after a save was loaded ([E004](evidence-log.md#e004-load-seven-edited-saves), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Hypothesized |
+| 0x1642 | 0x20 | `party_pointers` | A RAM address for each filled place of the party and the convoy, or 0. The game sets them again when it loads a save ([E004](evidence-log.md#e004-load-seven-edited-saves), [E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game), [E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0x1662 | 0x6 | `ailments` | One byte for each of the six members in battle: 0x01 one balloon, 0x02 two balloons, 0x04 poison, and 0x08 healing after a bath ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
 | 0x1668 | 0xc | `poison_steps` | The steps until each member's poison ends ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
 | 0x1674 | 0xc | `healing_seconds` | The seconds until each member's healing after a bath ends ([E019](evidence-log.md#e019-set-the-partys-ailments)). | Verified |
@@ -65,7 +65,7 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x17ee | 0x66 | `rune_shops` | The rare finds of the rune shops ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
 | 0x1854 | 0x16c | `trading_posts` | The goods of the trading posts ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
 | 0x19c0 | 0x4c | `rumors` | What each person who sells rumors told last ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | See the section |
-| 0x1a0c | 0x1 | `back_from_program` | Eleven programs of the castle and its games set 1, and the main program clears it ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Hypothesized |
+| 0x1a0c | 0x1 | `restart_music` | 1 to start the music again when a program of the castle ends. Eleven programs set it, and the main program clears it ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list), [E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0x1a0d | 0x5 | `unused_1a0d` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1a12 | 0x9 | `hero_name` | The hero's name ([E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1a1b | 0x9 | `other_name` | A 9-byte name that messages can show. No readable message uses it ([E012](evidence-log.md#e012-show-every-name-and-letter-in-a-message)). | Verified |
@@ -141,7 +141,7 @@ The load menu reads the fields from 0x200 to 0x224. Loading takes the values fro
 | 0x1c34 | 0x1 | `unused_1c34` | Not used ([E010](evidence-log.md#e010-load-junk-in-the-frames-window-sets-and-save-in-the-game)). | Verified |
 | 0x1c35 | 0x1 | `file_index` | The game sets it to the place of the loaded file in the list, from 0 ([E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram), [E004](evidence-log.md#e004-load-seven-edited-saves)). | Verified |
 | 0x1c36 | 0x2 | `unused_1c36` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
-| 0x1c38 | 0x1 | `music` | The music that plays in place of the area's, or 255 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Hypothesized |
+| 0x1c38 | 0x1 | `music` | The song that plays in place of the area's, or 255. Loading a save sets 255 ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E025](evidence-log.md#e025-test-the-convoy-the-music-and-the-rumors)). | Verified |
 | 0x1c39 | 0x1 | `unused_1c39` | Not used ([E022](evidence-log.md#e022-fill-the-gaps-with-junk-and-test-the-sound-the-card-slot-and-the-town-list)). | Verified |
 | 0x1c3a | 0x68 | `average_prices` | The average price that the party paid for the trade good with the ID N, or 0 when the party has none ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
 | 0x1ca2 | 0x2a0 | `trade_prices` | The prices of the 14 trading posts, 24 for each, in the post's own order of goods ([E018](evidence-log.md#e018-buy-rare-finds-trade-and-set-the-running-event)). | Verified |
@@ -198,7 +198,21 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 0x1a | 0x1 | `shield` | The ID of the shield ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
 | 0x1b | 0x6 | `items` | What the character carries or wears in the three free places ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | See the section |
 | 0x21 | 0x1 | `unused_21` | Not used ([E008](evidence-log.md#e008-load-the-rest-of-a-character-record-and-split-e005s-edits)). | Verified |
-| 0x22 | 0x2 | `defeats` | Rises when the character defeats enemies ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E011](evidence-log.md#e011-win-a-battle)). | Hypothesized |
+| 0x22 | 0x2 | `defeats` | How many enemies the character has defeated ([E007](evidence-log.md#e007-read-the-code-that-uses-the-open-blocks), [E011](evidence-log.md#e011-win-a-battle), [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)). | Verified |
+
+### Flags
+
+`character_flags` holds two bytes for each character ID from 0. The bytes of the character with ID N are at 0x2C6 + 2 * N. The experiment is [E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats), and the meanings marked "code" were only read there.
+
+| Byte | Bits | Meaning | Status |
+| --- | --- | --- | --- |
+| First | 0x40 | Large men, such as Viktor. Battle code leaves them out when it picks someone at random (code). | Hypothesized |
+| First | 0x80 | Characters with wings: Chaco and Sid. Battle code gives them the longest range for some attacks (code). | Hypothesized |
+| Second | 0x0F | Kind of person: 0 man, 1 woman, 2 Vincent or Simone, 3 boy, 4 girl, 5 kobold, 6 animal, and 7 someone with wings. It picks the side of the bath. | Verified |
+| Second | 0x60 | Size: 0x00 for the smallest, 0x20 for most, 0x40 for the largest, and 0x60 for those who take two places in the party. | Verified |
+| Second | 0x80 | Characters who don't fight. It doesn't keep them out of the party. | Hypothesized |
+
+The first byte also has 0x20 and 0x04 for most characters, and the second byte 0x10 for some of the young ones. No use of them was found.
 
 ### Fixed data
 
@@ -214,7 +228,7 @@ The record of the character with ID N is at 0xA40 + 0x24 * N. IDs run from 1, th
 | 0xe | 0x1 | `head_level` | The level that opens the head's rune slot. 100 never does ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
 | 0xf | 0x1 | `right_level` | The level that opens the right hand's rune slot ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
 | 0x10 | 0x1 | `left_level` | The level that opens the left hand's rune slot ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses)). | Verified |
-| 0x11 | 0x1 | `unknown_11` | Often 0x13. No code was found that reads it ([E020](evidence-log.md#e020-edit-the-characters-fixed-data-and-read-the-last-small-uses), [E023](evidence-log.md#e023-test-the-growth-the-rune-affinity-and-the-item-limits-of-the-characters)). | Unknown |
+| 0x11 | 0x1 | `temper` | How the character bears battle. The high half is the kind of temper, from 0 to 5, which says how fast anger grows when hit; 5 never gets angry. The low half is how many turns the ailment with the sign "!?" lasts, and 0 is immune ([E024](evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)). | Verified |
 
 ## Places
 

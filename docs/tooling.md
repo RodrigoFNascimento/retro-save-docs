@@ -379,7 +379,9 @@ uv run watch-code --game suikoden 0x284:4 0x2A0:4
 
 For Suikoden, name bytes by save offset, as `OFFSET` or `OFFSET:SIZE`. For Harvest Moon, name fields as for [`card-fields`](#edit-and-show-save-fields-by-name), such as `player.idle_frames`. The first call starts watching, and each later call with the same bytes prints everything logged since then. `--clear` stops watching all bytes and forgets the log first. Each line gives the instruction's address, its width, how many times it ran, the return address and the frame of its first run, and the bytes it reached; `--all` prints them all when there are more than 6.
 
-The breakpoints cover whole words, and the script keeps only the accesses that reach your bytes. It doesn't log a copy that the hardware makes by DMA, or a save state's load. It was tested with PCSX-Redux 33635.20261208.1.x64 on both games.
+The breakpoints cover whole words, and the script keeps only the accesses that reach your bytes. It doesn't log a copy that the hardware makes by DMA, or a save state's load. It was tested with PCSX-Redux 33635.20261208.1.x64 on Harvest Moon, Suikoden, and Suikoden II.
+
+Watch a byte through a battle before you write that nothing reads it. Suikoden II gets the address of a character's data from a routine of the main program, so no instruction holds the offset, and a search of all files missed the battle code that reads it. The watch found it in one fight ([E024](../games/suikoden-ii/evidence-log.md#e024-test-the-characters-flags-their-temper-in-battle-and-the-count-of-defeats)). To read such code, dump RAM while it's loaded.
 
 ### Find the code that uses save bytes
 
