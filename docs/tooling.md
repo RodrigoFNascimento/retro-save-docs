@@ -846,6 +846,26 @@ An exit status of 0 doesn't mean that the game is finished, only that the second
 
 The rows matter because [`spec-coverage`](#report-a-specs-coverage) counts whole bytes. On 2026-12-30, every byte of Suikoden II's save was verified, and 57 of the 1,506 rows of its event flags were still hypothesized or unknown.
 
+### Start a game
+
+`new-game start` creates a game's `README.md` and `evidence-log.md`, its section in the [roadmap](roadmap.md) with the items that every game needs, and its folders in `local/games/`:
+
+```powershell
+uv run new-game start GAME_NAME --title "GAME_TITLE"
+```
+
+It prints the game's lines in [Candidate games](candidate-games.md), for you to move into the README and delete: `tests/test_doc_status.py` fails until you do. Fill in each `TODO` of the README; [`finish-check`](#check-whether-a-game-is-finished) lists those that are left.
+
+Once the first save has shown its size, `new-game spec` creates the spec:
+
+```powershell
+uv run new-game spec GAME_NAME --size 0x4000 --release SLUS-00958
+```
+
+The spec holds one field, `unmapped`, that covers the whole save as unknown, so that `spec-coverage` counts from the start. An item of the new roadmap section names the field, which `tests/test_roadmap_gaps.py` asks for. Then run [`compile-specs`](#compile-the-specs), and split `unmapped` as you map its parts. `--endian be` sets the byte order of a big-endian console.
+
+The script never overwrites a file, and changes nothing when it refuses.
+
 ### List evidence log entries
 
 `evidence-log` lists a game's evidence log entries, newest first, for drafting a version's Changes entry. For each entry it prints the ID and title, the start of its conclusion with the statuses the conclusion gives, and a Markdown link to the entry, whose anchor follows the same rule as the [link check](#scripts):

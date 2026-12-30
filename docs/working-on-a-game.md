@@ -15,7 +15,7 @@ If the game has no folder yet, make these checks before you create one:
 2. Search again for a public save layout or editor, and include the game's Japanese title. If a complete layout exists, tell the user, add the game to [Already covered elsewhere](candidate-games.md#already-covered-elsewhere), and don't start it unless the user still wants it. If a partial one exists, cite it in the game's `README.md`, and treat its offsets as hypotheses.
 3. Look for its disc or cartridge image under `local/`. If there is none, ask the user for it, and say which releases exist. Meanwhile, do the work that doesn't need it, such as [collecting existing knowledge](methodology.md#1-collect-existing-knowledge).
 
-Then create `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and add its section to the roadmap. Model all three on Suikoden's. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
+Then run [`new-game start`](tooling.md#start-a-game), which creates `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and adds its section to the roadmap. Fill in the README's `TODO` lines as Suikoden's does, and drop the roadmap items that don't apply. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
 
 ## When a game is finished
 
