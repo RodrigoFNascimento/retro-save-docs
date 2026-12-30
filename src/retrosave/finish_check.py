@@ -25,7 +25,7 @@ Pages to read, because only a reader can judge them:
   last changed. When they changed what a field means or its status, publish a
   new version.
 - lines of other pages and specs that name the game, which can describe it as
-  it was before. Evidence logs and checked roadmap items are left out.
+  it was before. Evidence logs and finished roadmap items are left out.
 
 After you read the second part and find nothing wrong, commit, then run the
 script with --record. It writes the commit to games/finish-checks.yaml, and
@@ -63,6 +63,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NOT_MEASURED = {"hmbtn_save.ksy", "hmbtn_save_jp.ksy"}
 LOG = "evidence-log.md"
 ROADMAP = "docs/roadmap.md"
+FINISHED = "docs/roadmap-done.md"
 GUIDE = "docs/working-on-a-game.md"
 RULES = "## When a game is finished\n"
 RECORDS = "games/finish-checks.yaml"
@@ -305,7 +306,7 @@ def check(root: Path, game: str, pages: list[str], since: str | None = None) -> 
         result.untested = untested_lines(folder)
     result.narrowed = since is not None
     for page in pages:
-        if page.endswith(LOG):
+        if page.endswith(LOG) or page == FINISHED:
             continue
         lines = mentions((root / page).read_text(encoding="utf-8"), title, titles)
         if lines and since is not None:

@@ -20,7 +20,7 @@ local/
 └── scratch/          temporary files
 ```
 
-A disc image's file extension doesn't tell you its sector format. An image named `.iso` can hold raw 2,352-byte sectors, as a `.bin` track does; the file's size divides evenly by 2,352, and each sector starts with the CD sync pattern. [Redump](https://redump.info/) lists checksums of raw tracks, so to identify a disc, hash the track file as it is, without converting it. A converted image with 2,048-byte sectors won't match. [`identify-disc`](tooling.md#identify-a-disc-image) reports the checksums and the serial for you.
+A disc image's file extension doesn't tell you its sector format. An image named `.iso` can hold raw 2,352-byte sectors, as a `.bin` track does; the file's size divides evenly by 2,352, and each sector starts with the CD sync pattern. [Redump](https://redump.info/) lists checksums of raw tracks, so to identify a disc, hash the track file as it is, without converting it. A converted image with 2,048-byte sectors won't match. [`identify-disc`](tooling-disc.md#identify-a-disc-image) reports the checksums and the serial for you.
 
 Name each card copy with a three-digit number and its label, such as `001-shipped-one-turnip.mcd`. The number keeps copies in the order of the experiments, and the evidence log refers to the copy by its label.
 
@@ -53,7 +53,7 @@ Each in-game save overwrites the same card file, and loading a save state doesn'
 
 The card file can hold an incomplete save for a while after the game shows that the save is done. In one test, the end of the save reached the file nine minutes later, after the game had been unpaused; the cause is unknown (see [E002](../games/harvest-moon-back-to-nature/evidence-log.md#e002-first-save-reaches-the-card-in-two-writes)). Before you copy the card, let the game keep running after the save, and compare the copy with a RAM dump from the same save when you have one. When you use `watch-cards`, check its `watch-log.tsv` for a later write from the same save before you treat a copy as that save's result.
 
-To make the copies as you play, run `watch-cards` on the `memcards` folder. It copies the card each time it changes, with the label you type. See [Watch the memory cards](tooling.md#watch-the-memory-cards).
+To make the copies as you play, run `watch-cards` on the `memcards` folder. It copies the card each time it changes, with the label you type. See [Watch the memory cards](tooling-saves.md#watch-the-memory-cards).
 
 Keep save states the same way. DuckStation writes them to its `savestates/` folder under names that don't describe the moment, such as `SLUS-01115_1.sav`. Copy each state you want to keep to the game's `states/` folder, with a number and label, such as `000-before-first-save.sav`.
 
@@ -118,7 +118,7 @@ Start-Process -FilePath .\pcsx-redux.exe -WorkingDirectory . -ArgumentList '-por
 ```
 
 - `-bios`, `-iso`, and `-memcard1` pick the BIOS, the disc image, and the card in slot 1. It reads a raw 128 KiB `.mcd` card, such as a DuckStation card copy. Give it a copy, not the card in DuckStation's `memcards/` folder.
-- `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. A path relative to the program folder works, so point it at the repository's control script rather than a copy in `local/`. The control script adds the button and frame endpoints that [`redux-control`](tooling.md#drive-pcsx-redux) uses. `-run` starts the game.
+- `-webserver` starts the web server on port 8080. `-dofile` runs a Lua file at startup. A path relative to the program folder works, so point it at the repository's control script rather than a copy in `local/`. The control script adds the button and frame endpoints that [`redux-control`](tooling-emulator.md#drive-pcsx-redux) uses. `-run` starts the game.
 - `-gdb` starts a GDB server on port 3333, and `-debugger` turns on the debugger it needs.
 
 PCSX-Redux reads the card in slot 1 only when it starts. To load a different card, stop it, copy the card into `memcards/`, and start it again with that card in `-memcard1`.

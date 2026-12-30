@@ -18,17 +18,17 @@ If the game has no folder yet, make these checks before you create one:
 
 | Question | What a "no" means |
 | --- | --- |
-| Does the image match a known release ([`identify-disc`](tooling.md#identify-a-disc-image))? | Nobody can tell which release the results belong to. Look for another image. |
+| Does the image match a known release ([`identify-disc`](tooling-disc.md#identify-a-disc-image))? | Nobody can tell which release the results belong to. Look for another image. |
 | Does the game run in an emulator that a script can control, up to its first save? | Each experiment needs the user's hands. |
 | Does the save share long runs of bytes with RAM ([Match memory to the save](methodology.md#3-match-memory-to-the-save))? | It's packed or rebuilt. Read the code that saves before you test anything. |
 | Does an edited save load, or can you find its checksum? | Find the checksum first. No edited save works until then. |
 | Do the game's files hold event scripts that a program could read? | The flags need play or code reading. In Suikoden II, most of them came from the scripts. |
 
-Then run [`new-game start`](tooling.md#start-a-game), which creates `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and adds its section to the roadmap. Fill in the README's `TODO` lines as Suikoden's does, and drop the roadmap items that don't apply. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
+Then run [`new-game start`](tooling-docs.md#start-a-game), which creates `games/GAME_NAME/` with a `README.md` and an `evidence-log.md`, and adds its section to the roadmap. Fill in the README's `TODO` lines as Suikoden's does, and drop the roadmap items that don't apply. In the same commit, move what its candidate entry says, if it has one, into the game's `README.md`, and delete the entry: that page lists only games that haven't been started.
 
 ## When a game is finished
 
-A game is finished when the save is understood, not when its roadmap items are checked off. Run [`finish-check GAME_NAME`](tooling.md#check-whether-a-game-is-finished) first: it lists the open work, and the rows and pages that you have to read. All four of these must be true:
+A game is finished when the save is understood, not when its roadmap items are checked off. Run [`finish-check GAME_NAME`](tooling-docs.md#check-whether-a-game-is-finished) first: it lists the open work, and the rows and pages that you have to read. All four of these must be true:
 
 - Every byte is verified, or its field has a `-why` key that says why no experiment can settle it. "No code was found that uses it" isn't a reason. It's a prediction to test: when the test agrees, the bytes are verified as unused ([Methodology](methodology.md#7-write-up)).
 - `spec-coverage --gaps` shows no field that needs work.
@@ -58,16 +58,16 @@ Do this when a game is finished, or when the user sets it aside:
 
 1. Run `finish-check`, and record it when the game is finished. When it lists commits since the last version that changed what a field means or its status, publish a new version, as [Write up](methodology.md#7-write-up) says. Suikoden II's flags changed for a day under version 1.
 2. Ask what took the most time and tokens, which script the next game could use if it took a parameter, and which fields a new game should look for early. Read the game's commits and evidence log for this instead of trusting your memory.
-3. Put each answer where the next game will meet it: a lesson in the guide it belongs to, a script's change as a roadmap item under Scripts, and an item that every game needs in the template of [`new-game`](tooling.md#start-a-game). Don't write a separate report: nobody would open it.
+3. Put each answer where the next game will meet it: a lesson in the guide it belongs to, a script's change as a roadmap item under Scripts, and an item that every game needs in the template of [`new-game`](tooling-docs.md#start-a-game). Don't write a separate report: nobody would open it.
 
 ## Repeat for each item
 
-1. **Choose.** Take an open `Review:` item first, then the first open item that you can do without the user. Prefer one that unblocks others. Check [which model should lead it](#let-a-cheaper-model-lead-a-session). If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item. If no item is open, check [whether the game is finished](#when-a-game-is-finished), and add what's missing.
+1. **Choose.** Take an open `Review:` item first, then the first open item that you can do without the user. Prefer one that unblocks others. Check [which model should lead it](#let-a-cheaper-model-lead-a-session). If an item is too big for one commit, split it in the roadmap first. If you find missing work, add an item. If no item is open, check [whether the game is finished](#when-a-game-is-finished), and add what's missing. When every item left needs the user, take an open item under Scripts, the general improvements, before you stop: nobody else picks them up.
 2. **Look in `local/` before you call an item blocked.** List its `bios/` and `disc/` folders again each session, because files arrive there between sessions. Two PocketStation BIOS dumps sat in `local/bios/` while the roadmap still asked for one.
 3. **Try the cheapest source of evidence first:** saves, dumps, and logs you already have; then the disc's data and the game's code; then an automated emulator run; and last, a request to the user.
 4. **Do it.** Write down the values you expect before each test. After two attempts at the same obstacle fail for the same reason, record what you tried and move to another item.
-5. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item. When part of the item stays open, or a field turns out to be unknown, add a new item for it before you check this one off. Name each field in backticks as the spec does, such as `unknown_2bc`: a test fails when a field that isn't verified has neither a `-why` key nor an open item that names it.
-6. **Test and commit.** Run the full test suite with `uv run pytest -n 4`, then commit, one commit per topic. When the item is complete, record what it took with [`item-cost`](tooling.md#add-up-what-an-item-cost).
+5. **Record.** Add the evidence log entry, update the statuses in the write-up, and check off the roadmap item and move it to [Finished items](roadmap-done.md). When part of the item stays open, or a field turns out to be unknown, add a new item for it before you check this one off. Name each field in backticks as the spec does, such as `unknown_2bc`: a test fails when a field that isn't verified has neither a `-why` key nor an open item that names it.
+6. **Test and commit.** Run the full test suite with `uv run pytest -n 4`, then commit, one commit per topic. When the item is complete, record what it took with [`item-cost`](tooling-docs.md#add-up-what-an-item-cost).
 7. **Push** when an item is complete, the tests pass, and `git diff --stat origin/main..HEAD` lists only files that [the data policy](legal-and-data.md) allows. The repository is public, so a push publishes them. Never force-push.
 8. **Make a new game findable.** After you push the first version of a game's `save-layout.md`, add the game to the repository's GitHub topics, which GitHub search matches: `gh repo edit --add-topic GAME_NAME`. Add its console too when it's the first game of that console. Use the short name people search for, such as `harvest-moon`, in lowercase with hyphens. A search finds a hyphenated topic only when it's typed with the hyphen: `harvest-moon save` found the repository, and `harvest moon save` didn't. GitHub allows 20 topics. Leave the games out of the repository's description, so that it doesn't need an update for each one.
 9. **Improve.** Write a lesson in the guide it belongs to when it would save a later session time or prevent a mistake. When you do something by hand for the third time, turn it into a script with a test. Try a script that changes the repository in a throwaway clone first, and run the whole test suite there: that showed that a game started with `new-game` passes every test before any real game was started. Skip lessons that only repeat an existing rule.
@@ -133,7 +133,7 @@ Start an open roadmap item with `Routine:` when it's one, as in `- [ ] Routine: 
 
 ### Measure the saving
 
-Compare the rows of `local/item-costs.md`, which [`item-cost`](tooling.md#add-up-what-an-item-cost) writes, for items of the same kind. No run of this project has measured the saving yet. The first time a cheaper model does a kind of work, write here how many of the results that you checked were wrong, and whether the review cost less than doing the work yourself.
+Compare the rows of `local/item-costs.md`, which [`item-cost`](tooling-docs.md#add-up-what-an-item-cost) writes, for items of the same kind. No run of this project has measured the saving yet. The first time a cheaper model does a kind of work, write here how many of the results that you checked were wrong, and whether the review cost less than doing the work yourself.
 
 ## When to change sessions
 

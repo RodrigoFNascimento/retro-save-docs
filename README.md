@@ -35,7 +35,7 @@ Each game folder holds these files:
 - `evidence-log.md`: every experiment, with the save pair it produced and what it showed.
 - Machine-readable specs of the layout, in [Kaitai Struct](https://kaitai.io/) format, as `.ksy` files.
 - `save-layout.md`: a prose write-up of the layout.
-- `routes.yaml`, where the game has one: the recorded walks that the `route` script replays. See [Tooling](docs/tooling.md#record-and-walk-routes).
+- `routes.yaml`, where the game has one: the recorded walks that the `route` script replays. See [Tooling](docs/tooling-emulator.md#record-and-walk-routes).
 
 ## How fields are verified
 

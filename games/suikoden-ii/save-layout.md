@@ -10,7 +10,7 @@ Each field has one of the statuses that [How fields are verified](../../README.m
 
 To read or change a save:
 
-1. Extract the save from the memory card with [`extract-save`](../../docs/tooling.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-00958GS2-1` for the first file, and the last character runs to `F` for the fifteenth ([E002](evidence-log.md#e002-make-the-first-save), [E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
+1. Extract the save from the memory card with [`extract-save`](../../docs/tooling-saves.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-00958GS2-1` for the first file, and the last character runs to `F` for the fifteenth ([E002](evidence-log.md#e002-make-the-first-save), [E003](evidence-log.md#e003-read-the-save-and-load-code-and-compare-ram)).
 1. Read each field at its save offset.
 1. To change a field, write the new value. The save has no checksum and no second copy ([E004](evidence-log.md#e004-load-seven-edited-saves)).
 

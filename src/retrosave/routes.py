@@ -54,7 +54,7 @@ from retrosave.steer import Controls, steer
 
 DEFAULT_FILE = Path("games/harvest-moon-back-to-nature/routes.yaml")
 HEADER = ("# Routes for the route script, which rewrites this file when it records one.\n"
-          "# See docs/tooling.md#record-and-walk-routes.\n")
+          "# See docs/tooling-emulator.md#record-and-walk-routes.\n")
 # The farmer moves 41 units a step from a standstill, so stop within half a step.
 DEFAULT_TOLERANCE = 21
 # The scene value in the area's head changes when another area loads.

@@ -49,8 +49,9 @@ def test_the_links_of_the_new_pages_resolve(root):
     """The pages link to the real guides, so check them against those."""
     main(["start", "game", "--title", TITLE], root)
     pages = [root / "games/game/README.md", root / "games/game/evidence-log.md", root / "docs/roadmap.md"]
-    for name in ("AGENTS.md", "docs/methodology.md", "docs/tooling.md", "docs/working-on-a-game.md"):
-        (root / name).write_bytes((REPO / name).read_bytes())
+    guides = [p for p in (REPO / "docs").glob("*.md") if not (root / "docs" / p.name).exists()]
+    for path in (REPO / "AGENTS.md", *guides):
+        (root / path.relative_to(REPO)).write_bytes(path.read_bytes())
     assert markdown_links.check(pages) == []
 
 

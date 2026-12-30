@@ -6,7 +6,7 @@ Read the tables this way:
 
 - **Flag:** the save offset of the byte, and the bit in it. Bit 0 is the lowest, mask 0x01. Flags up to 0x21A8 belong to `event_flags`, and those from 0x21B1 to `chest_flags`.
 - **What it records:** what has happened when the bit is set.
-- **Event:** the event that explains it best, as area file, screen, and event number, for [`suikoden-ii-events`](../../docs/tooling.md#list-what-suikoden-iis-event-scripts-do), and how many other events set it too.
+- **Event:** the event that explains it best, as area file, screen, and event number, for [`suikoden-ii-events`](../../docs/tooling-events.md#list-what-suikoden-iis-event-scripts-do), and how many other events set it too.
 - **Tests:** how many conditions in triggers and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: the item that a chest or a spot gives. *Script*: only the event's place and trigger, because it shows no text.
 - **Status:** what the experiments showed ([E030](evidence-log.md#e030-read-the-event-scripts-and-run-the-events) and [E033](evidence-log.md#e033-read-the-branches-of-the-scripts-and-run-the-events-again)). What a flag records always comes from reading the event.

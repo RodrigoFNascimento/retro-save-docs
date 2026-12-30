@@ -10,7 +10,7 @@ Each field has one of the statuses that [How fields are verified](../../README.m
 
 To read the fields of a save:
 
-1. Extract the save from the memory card with [`extract-save`](../../docs/tooling.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-00292GENSOU00` for the first file ([E002](evidence-log.md#e002-isolate-the-first-save)).
+1. Extract the save from the memory card with [`extract-save`](../../docs/tooling-saves.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-00292GENSOU00` for the first file ([E002](evidence-log.md#e002-isolate-the-first-save)).
 1. Check the [checksum](#checksum) of the first 0x2000 bytes. If it fails, use the second 0x2000 bytes.
 1. Read each field at its save offset.
 

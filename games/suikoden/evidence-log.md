@@ -256,7 +256,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** card copy `004-first-save`, RAM dump `e014-item-menu`, and the 26 flags of event scripts still hypothesized after E024.
-- **Change:** the code that numbers a screen's people, draws its map, and answers a press of X was read in the dump. With it, [`run-events`](../../docs/tooling.md#run-suikodens-events) walks the hero to a person after an event places them, and goes through chains of events. Each event ran from an edited save. The cards are `e025-*`. For `VB2:0:33`, the last steps were pressed by hand, because the animal walks about.
+- **Change:** the code that numbers a screen's people, draws its map, and answers a press of X was read in the dump. With it, [`run-events`](../../docs/tooling-events.md#run-suikodens-events) walks the hero to a person after an event places them, and goes through chains of events. Each event ran from an edited save. The cards are `e025-*`. For `VB2:0:33`, the last steps were pressed by hand, because the animal walks about.
 - **Bytes changed:** the flag went on in each of these runs:
 
   | Flag | Event | What the run needed |
@@ -326,7 +326,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** card copy `004-first-save`, and the 568 events that set a flag still hypothesized after E022.
-- **Change:** [`run-events`](../../docs/tooling.md#run-suikodens-events) built a save for each event, as E022 did, and took the flags and recruitments expected from the script before the run. It loaded each save in PCSX-Redux, paged through the event, and compared the flags from 0x414 to 0x4FF and the recruitment bytes with the save. The cards are `e023-*`. 13 events couldn't be set up: for 10 of them, no position was found for the person to talk to, and 3 have a condition that isn't understood. Events that failed were run again after each fix below, up to three times with the first answer to each question and once with the second. The results are the best of each event's runs.
+- **Change:** [`run-events`](../../docs/tooling-events.md#run-suikodens-events) built a save for each event, as E022 did, and took the flags and recruitments expected from the script before the run. It loaded each save in PCSX-Redux, paged through the event, and compared the flags from 0x414 to 0x4FF and the recruitment bytes with the save. The cards are `e023-*`. 13 events couldn't be set up: for 10 of them, no position was found for the person to talk to, and 3 have a condition that isn't understood. Events that failed were run again after each fix below, up to three times with the first answer to each question and once with the second. The results are the best of each event's runs.
 - **Bytes changed:** results:
 
   | How the event starts | Events | All expected flags set | Some | None | Didn't start | Game stopped |
@@ -454,7 +454,7 @@ Replace the following placeholders:
 - **Starting point:** the disc image, and RAM dumps `001-first-save` and `e014-item-menu`.
 - **Change:** none. Every `.BIN` file on the disc, and the main program in the dumps, was searched for instructions that use the state's pointer at 0x8017DB24, or the state's own address, and the offsets were listed.
 - **Bytes changed:** none. Results:
-  - **Visibility lists.** An event record without the object bits can point at a list of conditions with its word at 0x0C, in the format of a trigger. 1,612 records do, and every list decodes. They test 211 flags, and whether a character is recruited, gone, or in the party. They name no flag and no character that E011 didn't have. The record's byte at 0x06 is the number of the character or figure that it shows. [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) now reads them. Counting them, 45 flags are set and never tested by a script.
+  - **Visibility lists.** An event record without the object bits can point at a list of conditions with its word at 0x0C, in the format of a trigger. 1,612 records do, and every list decodes. They test 211 flags, and whether a character is recruited, gone, or in the party. They name no flag and no character that E011 didn't have. The record's byte at 0x06 is the number of the character or figure that it shows. [`suikoden-events`](../../docs/tooling-events.md#list-what-suikodens-event-scripts-do) now reads them. Counting them, 45 flags are set and never tested by a script.
   - **Army battles.** The nine files `WAR_*.BIN` start at 0x80010000. Each reads bit 0 of all 108 recruitment bytes, through a table of character numbers, to decide who can fight. When a character falls, it calls the routine at 0x80133184 of E016, with the number at 0x1E44. That routine puts the number in bits 4 to 7 of the recruitment byte, besides setting bit 1. No code was found that reads those bits. One battle action adds 2,000 potch, up to 999,999. At the end, all but one write the place where the party goes next. None uses an event flag.
   - **0x1E44.** Script command 0x47 with 0xFF writes this number and starts another program: 0 to 8 are the army battles, in the order `KUWA`, `GARA`, `SCA1`, `SCA2`, `TEO1`, `TEO2`, `KITA`, `SHAS`, `LAST`. 9 is `DRAGON0` and 10 `GAMEOVER`. The numbers above that are other programs, such as the castle's games and menus.
   - **0x2AC to 0x2B1.** Up to six character numbers, with 0xFF for an empty place. Script command 0x4A with 0 adds one, and any other first byte removes one. The party screen treats these characters, and character 8, the hero, apart from the others.
@@ -471,7 +471,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** card copy `004-first-save`, with Pahn, character 6, in the party. His record holds three items: 0x0A, 0x02, and 0x20. The code at 0x80133184 clears bit 0 of a recruitment byte, sets bit 1, and moves the character's items. Script command 0x20 calls it when its first argument is 0xFE, which happens in two events: `VB7D:0:5` for Pahn and `VD5:1:0` for Gremio.
-- **Change:** card `e016-dies`: zone 1, area 0x29, screen 0, position 0x17, 0x17, flags 0x435 bit 7 and 0x436 bit 1 set, and Pahn's recruitment byte 0x1D7E set to 1. It was loaded in PCSX-Redux, and the event `VB7D:0:5` was paged through with [`probe-save`](../../docs/tooling.md#watch-the-save-in-ram).
+- **Change:** card `e016-dies`: zone 1, area 0x29, screen 0, position 0x17, 0x17, flags 0x435 bit 7 and 0x436 bit 1 set, and Pahn's recruitment byte 0x1D7E set to 1. It was loaded in PCSX-Redux, and the event `VB7D:0:5` was paged through with [`probe-save`](../../docs/tooling-emulator.md#watch-the-save-in-ram).
 - **Bytes changed:** in one step, at the end of the event: 0x1D7E from 1 to 2. The vault's counts 0x316, 0x31E, and 0x334, for items 0x02, 0x0A, and 0x20, from 0 to 1. Pahn's item count, 0x5D7, from 3 to 0. Party size from 5 to 4, and his entry in the list at 0x28C from 6 to 0xFF. The event also moved the party: 0x284 went from 0x29 to 0x83.
 - **Conclusion:** bit 1 of a recruitment byte marks a character who is gone for good, and their items go to the vault (status: verified for Pahn). Script command 0x45 with 0xFF only flips bit 0, for characters who leave for a time, and recruiting a character whose bit 1 is set clears the byte before it sets bit 0; both come from the code at 0x801396E0 (status: hypothesized). What bit 7 of the area byte means isn't known.
 
@@ -480,7 +480,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** card copy `004-first-save`, and a RAM dump of PCSX-Redux with the item menu open.
-- **Change:** the dump was searched for every instruction that uses the state's pointer, at 0x8017DB24, and the offsets were listed. Two cards were then built with [`build-card`](../../docs/tooling.md#build-a-card-of-edited-saves), and loaded in PCSX-Redux: `e015-party-items`, with `07 8E 90 91 92 93 95 96` from 0x2A4, and `e015-setup`, with `02 01 01` from 0x1E14.
+- **Change:** the dump was searched for every instruction that uses the state's pointer, at 0x8017DB24, and the offsets were listed. Two cards were then built with [`build-card`](../../docs/tooling-saves.md#build-a-card-of-edited-saves), and loaded in PCSX-Redux: `e015-party-items`, with `07 8E 90 91 92 93 95 96` from 0x2A4, and `e015-setup`, with `02 01 01` from 0x1E14.
 - **Bytes changed:** results:
   - **Party items.** The item menu's "Party item" list, empty in the original, showed seven names: Killer, Spark, Hazy, Gale, Sunbeam, Fortune, and Prosperity crystal. The code at 0x800CA510 adds an ID at 0x2A5 plus the count, only while the count is below 7, and the code at 0x800CA560 removes one and moves the later ones up.
   - **Settings.** The setup menu showed Slow, Opaque, and Mono, where the original shows Normal, Transparent, and Stereo. Choosing Normal in the menu changed 0x1E14 from 2 to 1. Fast wasn't loaded; by the order of the menu, it is 0.
@@ -513,7 +513,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** card copy `004-first-save`, and three events from the list of E011, chosen because the trigger's conditions fit in an edited save.
-- **Change:** each card holds the save edited in place with `build-card`, and was loaded in PCSX-Redux with [`load-card`](../../docs/tooling.md#load-a-card-into-pcsx-redux). RAM from 0x801B8000 was compared with the card after each press:
+- **Change:** each card holds the save edited in place with `build-card`, and was loaded in PCSX-Redux with [`load-card`](../../docs/tooling-emulator.md#load-a-card-into-pcsx-redux). RAM from 0x801B8000 was compared with the card after each press:
 
   | Card | Event | Edits |
   | --- | --- | --- |
@@ -535,7 +535,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1 (identified in E001)
 - **Starting point:** the disc image, RAM dump `001-first-save`, and the RAM of save states 001 to 007.
-- **Change:** none. The handlers of the script commands were read in the dump, and [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do) was written from them.
+- **Change:** none. The handlers of the script commands were read in the dump, and [`suikoden-events`](../../docs/tooling-events.md#list-what-suikodens-event-scripts-do) was written from them.
 - **Bytes changed:** none. Results:
   - **Commands.** E010's two tables are parts of one, at 0x80171718, of 82 entries. A command byte is an index into it. 0x09 sets flags and 0x29 clears them, each with a byte number and a mask; 0x16 sets bits from save offset 0x504; 0x45 recruits a character by number; 0x1F and 0x20 add a character to the party and remove one; 0x49 gives an item; and 0xFD ends a script. Command 0x3D runs a function in the area file. Those functions ran in a CPU emulator to count the script bytes that each reads.
   - **Area files.** An area's file is loaded at 0x80010000. Its first word points at a header, whose third word points at a table of screens, 0x10 bytes each: the address of the screen's events, and their count. An event is 0x18 bytes. Its word at 0x10 points at a trigger, a list of conditions that ends with 6, and its word at 0x14 at a script. Conditions test flags, recruitment, the party, items, money, and a random number. Condition 0x14 compares the byte at save offset 0x2B8, the castle level that the HUD names.
@@ -670,7 +670,7 @@ Replace the following placeholders:
 - **Date:** 2026-12-26
 - **Release:** North America, Rev 1, SLUS-00292 (see the README)
 - **Starting point:** the disc image to be used in every experiment.
-- **Change:** none. [`identify-disc`](../../docs/tooling.md#identify-a-disc-image) read the image, and its CRC-32 was then searched on [Redump](https://redump.info/), which has moved there from redump.org.
+- **Change:** none. [`identify-disc`](../../docs/tooling-disc.md#identify-a-disc-image) read the image, and its CRC-32 was then searched on [Redump](https://redump.info/), which has moved there from redump.org.
 - **Bytes changed:** none; this is an identification, not a pair. Results:
   - The image is 590,119,152 bytes: 250,901 raw sectors of 2,352 bytes, Mode 2.
   - CRC-32 `e0df06e0`, MD5 `0a5aaa5aaa7649b1cb48a900f1649c8c`, SHA-1 `409453aaedfb6bb7d5bb8a228cce5f04b7c35ee0`.

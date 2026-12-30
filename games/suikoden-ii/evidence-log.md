@@ -573,7 +573,7 @@ Add entries newest first, in this form:
 - **Date:** 2026-12-29
 - **Release:** North America, SLUS-00958
 - **Starting point:** the disc image to be used in every experiment.
-- **Change:** none. [`identify-disc`](../../docs/tooling.md#identify-a-disc-image) read the image, and its CRC-32 was then searched on [Redump](https://redump.info/).
+- **Change:** none. [`identify-disc`](../../docs/tooling-disc.md#identify-a-disc-image) read the image, and its CRC-32 was then searched on [Redump](https://redump.info/).
 - **Bytes changed:** none; this is an identification, not a pair. Results:
   - The image is 513,907,296 bytes: 218,498 raw sectors of 2,352 bytes, Mode 2.
   - CRC-32 `7fbe0579`, MD5 `d0e75f47e4b2451339a5f13ad821ca5d`, SHA-1 `123ad3a15b3f634afd2ba0144405f9d156417907`.

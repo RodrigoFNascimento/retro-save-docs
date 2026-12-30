@@ -68,6 +68,13 @@ def test_status_table_and_specs_match_the_write_up(game):
     assert status_row(read(ROOT / "README.md"), game.name) == expected
 
 
+def test_finished_items_are_on_their_own_page():
+    """The roadmap held 60 KB of finished items around the few open ones."""
+    done = [line[:70] for line in read(ROOT / "docs" / "roadmap.md").splitlines() if line.startswith("- [x]")]
+    assert not done, f"move to docs/roadmap-done.md: {done}"
+    assert "- [ ]" not in read(ROOT / "docs" / "roadmap-done.md")
+
+
 def test_candidates_reads_tables_and_lists():
     page = "| Game | Platform |\n| --- | --- |\n| Game II | GBA | See Game. |\n\n- Other (PlayStation)\n"
     assert candidates(page) == {"Game", "---", "Game II", "Other"}

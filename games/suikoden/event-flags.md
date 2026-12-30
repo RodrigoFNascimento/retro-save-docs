@@ -6,7 +6,7 @@ Read the tables this way:
 
 - **Flag:** the save offset of the byte, and the bit in it. Bit 0 is the lowest, mask 0x01.
 - **What it records:** what has happened when the bit is set.
-- **Event:** the event that sets it, as area file, screen, and event number, for [`suikoden-events`](../../docs/tooling.md#list-what-suikodens-event-scripts-do). "Use" marks an event that only tests or clears it.
+- **Event:** the event that sets it, as area file, screen, and event number, for [`suikoden-events`](../../docs/tooling-events.md#list-what-suikodens-event-scripts-do). "Use" marks an event that only tests or clears it.
 - **Tests:** how many conditions in triggers, visibility lists, and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: a chest or another object, whose own list names the flag. *Script*: only the event's place, trigger, and commands, because it shows no text that explains it. *Program*: the game's program, not a script. *None*: nothing found sets it.
 

@@ -6,7 +6,7 @@ This is the single source of instructions for AI coding agents working in this r
 
 Retro save docs documents the save file layouts of older console games that have little or no public documentation. See [README.md](README.md) for the purpose and [docs/methodology.md](docs/methodology.md) for the method.
 
-The project contains documentation and small Python scripts that support it. Add a script only when its roadmap item is started. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts.
+The project contains documentation and small Python scripts that support it. Add a script only when its roadmap item is started. [Tooling](docs/tooling.md) describes the language, tools, and how to run the scripts, and lists the `docs/tooling-*.md` pages that describe each script. Open only the page you need.
 
 When the user asks you to work on a game, follow [Working on a game](docs/working-on-a-game.md). You choose the next item, and you continue until you need the user.
 
@@ -46,7 +46,7 @@ Read [the legal and data policy](docs/legal-and-data.md) before adding anything.
 - Keep Suikoden's story out of your messages to the user: no events, deaths, betrayals, or endings, and no late-game screenshots. Report counts and progress instead. The documentation has no such limit: write there whatever helps its readers.
 - Follow the user's requirements exactly and keep changes focused on the requested task.
 - Inspect the relevant existing files before editing them.
-- Update [the roadmap](docs/roadmap.md) when an item is completed, and keep its checkbox state accurate. To find the open items, search the roadmap for `- [ ]` and its `##` headings instead of reading it whole: its finished items run to hundreds of characters, and the whole file came back as 57 KB of output.
+- Update [the roadmap](docs/roadmap.md) when an item is completed: check it off, and move it to [Finished items](docs/roadmap-done.md) under the same heading, which a test checks. The roadmap holds open items only, so you can read it whole. Search the finished items instead of reading them: they hold 60 KB.
 - Write roadmap items impersonally: state the work and what it needs, such as "This needs a disc of that release", and never address or mention the reader or the user, as in "if you have its disc". This is an exception to the second-person rule below.
 - Write documentation in second person, active voice, and present tense, with sentence-case headings.
 - Commit finished work without asking, once the tests pass, in one commit per topic. Push when you judge that the work is ready, after you check that it holds nothing that the data rules forbid: the repository is public.

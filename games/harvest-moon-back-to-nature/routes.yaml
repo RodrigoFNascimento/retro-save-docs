@@ -1,5 +1,5 @@
 # Routes for the route script, which rewrites this file when it records one.
-# See docs/tooling.md#record-and-walk-routes.
+# See docs/tooling-emulator.md#record-and-walk-routes.
 routes:
   house1-door-to-diary:
     place: [0, 2]

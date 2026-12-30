@@ -13,7 +13,7 @@ Each field has one of the statuses that [How fields are verified](../../README.m
 
 To read the fields of a save:
 
-1. Extract the save from the memory card with [`extract-save`](../../docs/tooling.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-01115-FARM0` for the first diary ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)).
+1. Extract the save from the memory card with [`extract-save`](../../docs/tooling-saves.md#extract-a-save-from-a-memory-card). Its filename is `BASLUS-01115-FARM0` for the first diary ([E007](evidence-log.md#e007-isolate-the-save-on-the-card)).
 1. Check the checksums, as [Checksum](#checksum) describes. The game refuses a save that fails them.
 1. Join the 127 data bytes of each chunk from 5 to 255 to get the save image.
 1. Read each field at its image offset.
@@ -236,7 +236,7 @@ The event flags are 0x94 bytes from image offset 0x228C, save offset 0x2551, and
 
 The game sets the date and weather flags at the start of each day, not when it loads a save. If you edit the date, the old flags stay until the next morning, so set the matching flags too ([E021](evidence-log.md#e021-read-the-event-flags-of-every-save-so-far)). The decompilation's villager schedules test these flags, so stale flags may move people to another day's places; that's hypothesized.
 
-The flags fall into four ranges: the state of the day and the farm, from 0x00 to 0xC8; the story flags, from 0xC9 to 0xFA; the events' done flags, from 0xFB to 0x2BD; and 0x2BE to 0x49F, which nothing uses. Every flag that the decompilation's code or the disc's event data names has a row below, and so does each range of spare flags, which nothing names. The [`event-flags`](../../docs/tooling.md#list-what-the-disc-does-with-each-event-flag) script lists, for each flag, the event scripts that set or test it and the events' triggers that need it, and with `--events`, each event's trigger ([E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
+The flags fall into four ranges: the state of the day and the farm, from 0x00 to 0xC8; the story flags, from 0xC9 to 0xFA; the events' done flags, from 0xFB to 0x2BD; and 0x2BE to 0x49F, which nothing uses. Every flag that the decompilation's code or the disc's event data names has a row below, and so does each range of spare flags, which nothing names. The [`event-flags`](../../docs/tooling-disc.md#list-what-the-disc-does-with-each-event-flag) script lists, for each flag, the event scripts that set or test it and the events' triggers that need it, and with `--events`, each event's trigger ([E050](evidence-log.md#e050-read-every-flag-that-the-discs-event-data-names-and-test-a-heart-event-and-the-treasures)).
 
 | Flags | Meaning | Status | Evidence |
 | --- | --- | --- | --- |
