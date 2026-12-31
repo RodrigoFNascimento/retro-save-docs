@@ -63,4 +63,4 @@ This project uses Claude, an AI model by Anthropic, to write analysis scripts, r
 
 Everything in this repository is dedicated to the public domain under [CC0 1.0](LICENSE): the documentation, the specs, and the scripts. Use it for anything, without asking and without giving credit. By contributing, you agree to release your contribution under the same terms.
 
-The games, and the names and trademarks that belong to them, remain the property of their owners.
+This is an independent project. It isn't affiliated with, endorsed by, or sponsored by the publishers, developers, or platform holders of the games it documents. The games, and the names and trademarks that belong to them, remain the property of their owners.
