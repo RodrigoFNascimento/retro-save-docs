@@ -17,10 +17,10 @@ The whole report is about 110 KB, so save it to a file under `local/` and search
 
 ## Run Suikoden's events
 
-`run-events` checks what [`suikoden-events`](#list-what-suikodens-event-scripts-do) reads against the game. It picks the events that set a flag that [Event flags](../games/suikoden/event-flags.md) still marks hypothesized, builds a save that starts each one, packs 7 saves on a card, runs each event in PCSX-Redux, and compares the flags and recruitments in RAM with the ones the script names. Give it the disc and a card with one save:
+`run-events` checks what [`suikoden-events`](#list-what-suikodens-event-scripts-do) reads against the game. It picks the events that set a flag that [Event flags](../games/suikoden/event-flags.md) still marks hypothesized, builds a save that starts each one, packs 7 saves on a card, runs each event in PCSX-Redux, and compares the flags and recruitments in RAM with the ones the script names. No flag of Suikoden is hypothesized now, so name the events with `--event`. Give it the disc and a card with one save:
 
 ```powershell
-uv run run-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --base local/games/suikoden/cards/004-first-save.mcd --kind object --log local/scratch/suikoden/chests.log
+uv run run-events "local/games/suikoden/disc/Suikoden (v1.1).bin" --base local/games/suikoden/cards/004-first-save.mcd --event VA3:1:39 --log local/scratch/suikoden/event.log
 ```
 
 - `--kind` limits the run to events that start by themselves (`auto`), that need a press next to a person or a spot (`press`), or that belong to a chest or another object (`object`). `--recruits` keeps only those that recruit someone, and `--limit N` the first N.

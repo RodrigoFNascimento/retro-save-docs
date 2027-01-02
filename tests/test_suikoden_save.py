@@ -77,14 +77,15 @@ def test_castle_vault_and_flags(save: SuikodenSave) -> None:
     assert copy.castle_level == 3
     assert (copy.books_given, copy.paints_before, copy.paints_given) == (0x82, 0x3F, 0xFF)
     assert copy.vault[0x19 - 1] == 7
-    assert sum(copy.vault) == 7
+    assert (sum(copy.vault), len(copy.vault)) == (7, 179)
     assert copy.event_flags[-1] == 0x80
 
 
 def test_character_records(save: SuikodenSave) -> None:
     hero, second = save.copies[0].characters[:2]
     assert hero.id == SuikodenSave.Character.hero
-    assert (second.hp_max, second.hp, second.level, second.rune) == (300, 299, 20, 9)
+    assert (second.hp_max, second.hp, second.level) == (300, 299, 20)
+    assert second.rune == SuikodenSave.Rune.shrike
     assert (second.items[8].item.value, second.items[8].quantity) == (0x1A, 6)
     assert (len(second.growth), len(second.rune_pieces)) == (6, 5)
 

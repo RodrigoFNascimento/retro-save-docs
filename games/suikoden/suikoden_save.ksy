@@ -158,7 +158,7 @@ types:
         -status: verified
         doc: |
           The character who walks behind the hero, or 0xFF for none. Scripts
-          set only 0x6E (E032).
+          set only 0x6E, which is Teo, who has no record (E032).
       - id: unused_29f
         size: 1
         -status: verified
@@ -262,13 +262,14 @@ types:
       - id: vault
         type: u1
         repeat: expr
-        repeat-expr: 178
+        repeat-expr: 179
         -status: verified
         doc: |
           How many of each item the castle's vault holds. Element n is item n
-          + 1 (E014).
-      - id: unused_3c7
-        size: 0x4d
+          + 1 (E014). The last one counts item 0xB3, which the vault never
+          offers back (E040).
+      - id: unused_3c8
+        size: 0x4c
         -status: verified
         doc: |
           Not used. The game carries it from one save to the next (E032).
@@ -548,7 +549,8 @@ types:
         -status: verified
         doc: |
           Conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and
-          three balloons (E028). Resting in a script sets it to 0.
+          three balloons (E028). Bits 5 and 6 keep the character from acting
+          in a fight, and the others do nothing. Inns set it to 0 (E041).
       - id: growth
         type: u1
         repeat: expr
@@ -556,7 +558,9 @@ types:
         -status: verified
         doc: |
           How the six stats grow, in the order above. The first one sets the
-          growth of HP too (E028).
+          growth of HP too (E028). The values are 0 to 14, and save-layout.md
+          gives the gain for each (E038). Don't write more than 14: the game
+          reads past the end of its tables.
       - id: unused_1e
         size: 1
         -status: verified
@@ -579,7 +583,8 @@ types:
         type: u1
         -status: verified
         doc: |
-          The kind of weapon (E009).
+          The kind of weapon, 0x01 to 0x4F (E009, E039). save-layout.md lists
+          them.
       - id: weapon_level
         type: u1
         -status: verified
@@ -601,9 +606,10 @@ types:
           of one kind (E028, E034).
       - id: rune
         type: u1
+        enum: rune
         -status: verified
         doc: |
-          The rune that the character bears (E007).
+          The rune that the character bears (E007, E039).
       - id: rune_locked
         type: u1
         -status: verified
@@ -666,6 +672,41 @@ enums:
     2: animal
     3: wind
     4: percussion
+  rune:
+    0: none
+    1: soul_eater
+    2: fire
+    3: water
+    4: wind
+    5: lightning
+    6: earth
+    7: resurrection
+    8: boar
+    9: shrike
+    10: falcon
+    11: hate
+    12: trick
+    13: clone
+    14: double_beat
+    15: killer
+    16: counter
+    17: spark
+    18: hazy
+    19: gale
+    20: sunbeam
+    21: holy
+    22: fortune
+    23: prosperity
+    24: champions
+    25: turtle
+    26: phero
+    27: rage
+    28: flowing
+    29: cyclone
+    30: mother_earth
+    31: thunder
+    32: unnamed_32
+    33: true_holy
   character:
     0: eileen
     1: cleo
@@ -958,3 +999,4 @@ enums:
     176: prodigy
     177: blueprint
     178: copper_axe
+    179: mathius_letter_2

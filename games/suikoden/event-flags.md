@@ -10,7 +10,7 @@ Read the tables this way:
 - **Tests:** how many conditions in triggers, visibility lists, and scripts test it.
 - **Basis:** where the description comes from. *Text*: the event's dialogue. *Object*: a chest or another object, whose own list names the flag. *Script*: only the event's place, trigger, and commands, because it shows no text that explains it. *Program*: the game's program, not a script. *None*: nothing found sets it.
 
-A verified flag went on when its event ran in the game. What it records still comes from reading the event. For the flags that nothing sets, an edited save set them, and the events that test them ran or not as described. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). The scripts that read it do act on it ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach. Three area files also hold scripts that no event points to, and the bits that only those name count as unused.
+A verified flag went on when its event ran in the game. For 0x4FD bits 6 and 7, no read of RAM caught that, because a later event clears them: an event that needs the flag ran from a save that had it off ([E024](evidence-log.md#e024-trace-the-events-that-failed), [E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). What it records still comes from reading the event. For the flags that nothing sets, an edited save set them, and the events that test them ran or not as described. For 0x41D bit 6, the script has a command that sets it, but the game leaves the script before it, so the flag stays off ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)). The scripts that read it do act on it ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)). Some chests' scripts don't set their flag, and it goes on anyway when you open the chest. A few of the events are leftovers that the game may never reach. Three area files also hold scripts that no event points to, and the bits that only those name count as unused.
 
 The program itself also uses flags that no script names; see [Flags that the program sets](#flags-that-the-program-sets). The other 1,189 bits of the block are unused: no event or program reaches them, and the game carries them from one save to the next ([E033](evidence-log.md#e033-test-the-flags-that-no-script-or-program-names)).
 
@@ -246,7 +246,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x43B bit 1 | The party has visited Kaku | `VB2:0:0` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x43F bit 5 | The party obtained Lotte's cat | `VB2:0:33` | 2 | Text | Verified ([E025](evidence-log.md#e025-walk-to-the-events-that-were-left)) |
 | 0x4B4 bit 4 | Gaspar offered to join if the hero won a dice game | `VB2:6:12` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4D6 bit 1 | The hero was ahead by 5,000 potch or more at the dice game | `VB2:6:13` use | 3 | Program | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
+| 0x4D6 bit 1 | The hero was ahead by 5,000 potch or more at the dice game | `VB2:6:13` use | 3 | Program | Verified ([E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)) |
 | 0x4FA bit 3 | Flik asked for help saving his comrades and was recruited | `VB2:2:1` | 29 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 
 ## Kouan
@@ -662,7 +662,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | --- | --- | --- | --- | --- | --- |
 | 0x43D bit 2 | The party has visited Warriors' Village | `VE1:0:54` | 0 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B6 bit 5 | Marco challenged the hero to win 5000 bits to recruit him | `VE1:0:42` | 0 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4B6 bit 6 | The hero won 5,000 potch or more at the coin game, after the challenge of 0x4B6 bit 5 | `VE1:0:41` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x4B6 bit 6 | The hero won 5,000 potch or more at the coin game, after the challenge of 0x4B6 bit 5 | `VE1:0:41` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)) |
 | 0x4B6 bit 7 | Marco kept his promise and joined | `VE1:0:41` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 2 | Player interaction in VE1 screen 0 event 49 has happened | `VE1:0:49` | 5 | Script | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DF bit 0 | The party met Hix, Tengaar, and Zorak in the Warriors' Village | `VE1:0:0` | 21 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
@@ -797,7 +797,7 @@ The program itself also uses flags that no script names; see [Flags that the pro
 | 0x4B7 bit 3 | Someone offered salt in exchange for a yardstick during Sarah's errand | `VG1:0:20` | 2 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 4 | Someone offered a yardstick in exchange for sugar during Sarah's errand | `VG1:5:6` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4B7 bit 5 | Georges challenged the hero to a game to recruit him | `VG1:5:9` | 0 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
-| 0x4B7 bit 6 | The hero beat one of the card game's four set times, after the challenge of 0x4B7 bit 5 | `VG1:5:8` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on)) |
+| 0x4B7 bit 6 | The hero beat one of the card game's four set times, after the challenge of 0x4B7 bit 5 | `VG1:5:8` use | 1 | Program | Verified ([E026](evidence-log.md#e026-see-the-programs-own-flags-go-on), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)) |
 | 0x4B7 bit 7 | Georges lost the game and joined | `VG1:5:8` | 1 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 0 | Kun To agreed to lend Tai Ho ten boats and joined | `VG1:6:0` | 17 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |
 | 0x4DC bit 1 | Mose and Ronnie finished loading and joined | `VG1:0:0` | 25 | Text | Verified ([E023](evidence-log.md#e023-run-555-events-with-run-events)) |

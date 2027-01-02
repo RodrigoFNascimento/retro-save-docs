@@ -329,6 +329,7 @@ class SuikodenSave(KaitaiStruct):
         prodigy = 176
         blueprint = 177
         copper_axe = 178
+        mathius_letter_2 = 179
 
     class MenuSound(IntEnum):
         normal = 0
@@ -341,6 +342,42 @@ class SuikodenSave(KaitaiStruct):
         fast = 0
         normal = 1
         slow = 2
+
+    class Rune(IntEnum):
+        none = 0
+        soul_eater = 1
+        fire = 2
+        water = 3
+        wind = 4
+        lightning = 5
+        earth = 6
+        resurrection = 7
+        boar = 8
+        shrike = 9
+        falcon = 10
+        hate = 11
+        trick = 12
+        clone = 13
+        double_beat = 14
+        killer = 15
+        counter = 16
+        spark = 17
+        hazy = 18
+        gale = 19
+        sunbeam = 20
+        holy = 21
+        fortune = 22
+        prosperity = 23
+        champions = 24
+        turtle = 25
+        phero = 26
+        rage = 27
+        flowing = 28
+        cyclone = 29
+        mother_earth = 30
+        thunder = 31
+        unnamed_32 = 32
+        true_holy = 33
     def __init__(self, _io, _parent=None, _root=None):
         super(SuikodenSave, self).__init__(_io)
         self._parent = _parent
@@ -409,7 +446,7 @@ class SuikodenSave(KaitaiStruct):
             for i in range(5):
                 self.rune_pieces.append(self._io.read_u1())
 
-            self.rune = self._io.read_u1()
+            self.rune = KaitaiStream.resolve_enum(SuikodenSave.Rune, self._io.read_u1())
             self.rune_locked = self._io.read_u1()
             self.unused_4e = self._io.read_bytes(2)
 
@@ -597,10 +634,10 @@ class SuikodenSave(KaitaiStruct):
 
             self.unused_314 = self._io.read_bytes(1)
             self.vault = []
-            for i in range(178):
+            for i in range(179):
                 self.vault.append(self._io.read_u1())
 
-            self.unused_3c7 = self._io.read_bytes(77)
+            self.unused_3c8 = self._io.read_bytes(76)
             self.event_flags = []
             for i in range(236):
                 self.event_flags.append(self._io.read_u1())

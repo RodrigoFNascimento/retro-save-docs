@@ -164,6 +164,12 @@ This page holds the finished items of [the roadmap](roadmap.md), under the same 
 - [x] Search again for code that reaches the unused bytes and the flags that nothing sets. The castle's shops read the bits from 0x2F4 to 0x313, the dice game sets a flag, and `suikoden-events` had missed 21 screens of `VB3` ([E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed)).
 - [x] Check Suikoden against [When a game is finished](working-on-a-game.md#when-a-game-is-finished), and publish version 6 of the spec and write-up. Every byte is verified, and the write-up names no value that an experiment could still test ([Save layout](../games/suikoden/save-layout.md)).
 - [x] Measure the gains of every growth value, at every range of levels. The table was right for 0 to 8, and the game has six more values, two of which the first save uses ([E038](../games/suikoden/evidence-log.md#e038-measure-every-growth-value-at-every-level)).
+- [x] Settle item 0xB3: the vault counts it at 0x3C7, which the layout called unused, and never offers it back ([E040](../games/suikoden/evidence-log.md#e040-put-item-0xb3-in-the-vault)).
+- [x] Compare the lists of characters and items with the game's own name tables, and list the weapon types and rune IDs ([E039](../games/suikoden/evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)).
+- [x] Test condition bits 4 to 15 in the menu, on the world map, and in a fight. Bits 5 and 6 keep a character from acting ([E041](../games/suikoden/evidence-log.md#e041-test-the-condition-bits-and-what-clears-them)).
+- [x] Try to take a character of the must-stay list out of the party ([E042](../games/suikoden/evidence-log.md#e042-test-the-limits-that-only-the-code-showed)).
+- [x] Test the limits that were only read from code: the party items, the castle's games, and the count for the castle's level ([E042](../games/suikoden/evidence-log.md#e042-test-the-limits-that-only-the-code-showed)).
+- [x] Correct the wording that the full check of 2027-01-02 found wrong, in the write-up, the spec, and the event flags.
 
 ## Suikoden II
 

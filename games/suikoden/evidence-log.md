@@ -24,6 +24,61 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E042: Test the limits that only the code showed
+
+- **Date:** 2027-01-02
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** limits and lists that earlier entries took from the code, or tested with one value only: the must-stay list (E018), the seventh party item (E015), the count for the castle's level (E032), and the prizes of the castle's games (E026, E036).
+- **Change:** each was run at its edge, in the event that uses it. Money, leads, and best times were written in RAM while the game was open. Card `e038-a1` holds the saves for the castle's level, and cards `e026-c1`, `e026-k1`, and `e030-i1` start the three games.
+- **Bytes changed:** results:
+  - **The must-stay list.** In E018's event, choosing Cleo, who was on the list at 0x2AC, or the hero did nothing. Pahn and Gremio, who weren't on it, got the choice to leave, and left.
+  - **Party items.** The routine at 0x800CA50C adds an item, for script command 0x4C. Called again and again from 5 items, it stopped at 7, and the bytes from 0x2AC stayed 0xFF.
+  - **Castle level.** With flag 0x423 bit 1 set, one recruit more brought the count to 24, and the level stayed 1. With 0x6C and 0x6D set as well, 26 bytes in all, it stayed 1. With a count of 25, it went to 2.
+  - **Coin game, 0x4B6 bit 6.** A win that ended 5,000 potch ahead set it, in 2 of 2 cases, and so did 5,099 and 5,100. Wins that ended 4,999 ahead left it off, in three runs.
+  - **Dice game, 0x4D6 bit 1.** Leads of 4,999 left it off, in 2 of 2 cases. A lead of 5,000 set it, and so did leads of 5,999 to 7,000, in 8 of 8 cases.
+  - **Card game, 0x4B7 bit 6.** Each of the four tables, for 5, 7, 10, and 15 pairs, was finished in less than its best time. Each set the flag, and wrote the new time to its own place at 0x1E18 only.
+- **Conclusion:** the list, the limit of 7, the count without 0x6C and 0x6D, and the three prizes work as described (status: verified).
+
+## E041: Test the condition bits, and what clears them
+
+- **Date:** 2027-01-02
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** save `fight` of card `e028-a1` (E028). E028 tried bits 0 to 3 of the conditions, at 0x16 of a record.
+- **Change:** each of bits 4 to 15 was written in RAM, alone, in the records of all five characters, and then in some of them. The menu was opened, the party walked, and a fight was fought. Then bits 0 and 1, and 1 HP, were written in the records of five party members and of character 0x23, who wasn't in the party, before a night at an inn, and before the event `VAD:9:8`.
+- **Bytes changed:** results:
+  - **Outside fights.** The menu showed nothing for bits 4 to 15, and walking didn't change them.
+  - **Bits 4 and 7 to 15.** The fights went as usual, and the bits were clear afterward.
+  - **Bit 5.** With it on all five, the fight was lost at once, and the game was over.
+  - **Bit 6.** With it on all five, nobody acted, and the fight didn't end.
+  - **Some characters only.** Those with bit 5 or bit 6 knelt at the start. The others won the fight, those who knelt still gained levels, and the bits were clear afterward.
+  - **Rest.** A night at the inn set the conditions of the five party members from 3 to 0, and their HP to the maximum. Character 0x23 kept 3 and 1 HP. `VAD:9:8`, whose script has command 0x48, cleared the party's conditions too. Recruiting a character doesn't: three recruits kept 3.
+- **Conclusion:** bits 5 and 6 keep a character from acting in a fight, and bits 4 and 7 to 15 do nothing (status: verified). Inns and script command 0x48 clear the conditions of the party only (status: verified). The line that the other bits do nothing was wrong for bits 5 and 6.
+
+## E040: Put item 0xB3 in the vault
+
+- **Date:** 2027-01-02
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** the event of E016, where the items of a character who is gone for good go to the vault, and a save in front of the vault. The layout called 0x3C7 unused, and the item list ended at 0xB2, but the castle's shops sell an item 0xB3 (E036).
+- **Change:** the character held items 0x5A, 0xB2, and 0xB3 when the event ran. At the vault, the hero left an item 0xB3 there, with 0x3C7 at 3. Then the vault was opened with only 0x3C7 set, and with 0x3C6 at 2 and 0x3C7 at 1.
+- **Bytes changed:**
+  - **The event.** 0x36E, 0x3C6, and 0x3C7: 0 → 1 each.
+  - **Leaving the item.** 0x3C7: 3 → 4.
+  - **Taking items.** With only 0x3C7 set, the vault counted as empty. With both set, the list had only item 0xB2, and taking one changed 0x3C6 from 2 to 1.
+- **Conclusion:** 0x3C7 is the vault's count of item 0xB3, and the vault never offers that item (status: verified). Every byte of the unused block after it, from 0x3C8, stays as E032 found it.
+
+## E039: Read the names of the characters, items, runes, and weapons
+
+- **Date:** 2027-01-02
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** RAM dump `001-first-save` for the tables of names, and save 5 of card `e028-a1` (E028) for the menu.
+- **Change:** the lists of the spec were compared with the game's tables. Then each weapon type, weapon level, and rune was written in the hero's record, at 0x44, 0x45, and 0x4C, and the Strength screen was opened: all 79 types at levels 1, 5, 9, 12, and 16, ten of them at every level from 1 to 16, and runes 1 to 33.
+- **Bytes changed:** none of the save's. Results:
+  - **Characters.** The table at 0x80170588 and its index at 0x80170094 have a name for each ID from 0x00 to 0x6D except 0x08, the hero. All 109 match the list.
+  - **Items.** The table at 0x80167658 has names for 0x01 to 0xB3. The 178 names of the list match, apart from punctuation. 0xB3 was missing from it: it's a second "Mathiu's letter".
+  - **Runes.** The table at 0x8016A0E0 has 33 names. The screen showed the same ones.
+  - **Weapons.** The table at 0x80165890 leads to 79 records of 0x58 bytes, with three names each. The byte at 0x54 of a record is a class, 1 to 10. Within a class, every type had the same attack, and was on the same one of its three names, at those five levels. All 237 names showed as the table has them. One type of each class was read at all 16 levels, and the second and the third name start at levels 5 and 12 for class 1, 7 and 13 for 2, 9 and 14 for 3, 5 and 11 for 4, 5 and 12 for 5, 8 and 16 for 6, 7 and 11 for 7, 4 and 10 for 8, 6 and 13 for 9, and 5 and 12 for 10.
+- **Conclusion:** the lists of [characters, items, runes, and weapon types](save-layout.md#codes) are the game's own (status: verified). For the 69 types that weren't read at every level, the levels where the names start come from their class.
+
 ## E038: Measure every growth value at every level
 
 - **Date:** 2027-01-02
@@ -139,7 +194,7 @@ Replace the following placeholders:
   - **0x1DE4 and 0x1DE5.** These are the recruitment bytes of characters 0x6C and 0x6D. The routine that makes a character join, at 0x80139F54, sets bit 0 for any number, and `VA3:1:6` took 0x1DE5 from 0 to 1. No script makes 0x6C join. The routines that count the recruited characters stop at 0x6B.
   - **0x314.** The vault counts item ID there, plus the ID, so this byte would be for item 0, which no item has. The vault's menu didn't list it with junk in it.
   - **The others.** Only the copies between the save and RAM touched them, at 0x80012FCC and 0x80129CD8. The game played normally: the inn, the menus, the fight, the shops, the vault, the army battle, and 21 events that E023 had run, with the same results as there. The save made at the inn held every junk byte.
-- **Conclusion:** 0x29E is the companion, and the recruitment bytes are 110 (status: verified). The other bytes are unused: the game carries them from one save to the next (status: verified). Correction: 0x30C to 0x313 belong to the shops' bits ([E036](#e036-search-again-for-what-the-first-searches-missed)).
+- **Conclusion:** 0x29E is the companion, and the recruitment bytes are 110 (status: verified). The other bytes are unused: the game carries them from one save to the next (status: verified). Corrections: 0x30C to 0x313 belong to the shops' bits ([E036](#e036-search-again-for-what-the-first-searches-missed)), and 0x3C7 to the vault ([E040](#e040-put-item-0xb3-in-the-vault)).
 
 ## E031: Test the last bytes of the character record
 

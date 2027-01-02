@@ -200,6 +200,8 @@ Settle the bytes that nothing seems to use as well: they're part of the save. "N
 
 Measure a table that you read from code, at least once in each row and on both sides of each limit. On the PlayStation, the instruction after a branch runs before the jump, whether the branch is taken or not, and it often sets up the next comparison. A reading of Suikoden's growth code that missed one gave the wrong limit for one row of 15, and only the fights showed it ([E038](../games/suikoden/evidence-log.md#e038-measure-every-growth-value-at-every-level)).
 
+Don't extend a rule from two cases to a whole list when a script can try the list. Suikoden's weapon names changed at levels 5 and 12 for the two types tried first, and all 79 types showed ten different pairs of levels.
+
 Give each field its status in the spec, with a `-status` key, as well as in the write-up, and change both together. Then run [`spec-coverage`](tooling-docs.md#report-a-specs-coverage) on the spec. It lists any field without a status, and its counts show how much of the save is still unknown.
 
 A layout has a date, not a version number. When you change what the write-up, its specs, or its event pages say about the save, set the date in the write-up's "Last updated" line. Don't change it for a new link or wording.

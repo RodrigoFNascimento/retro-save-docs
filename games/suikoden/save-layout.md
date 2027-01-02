@@ -24,7 +24,7 @@ One save takes two memory card blocks, 16,384 bytes. The second block is a copy 
 | --- | --- | --- | --- |
 | 0x0 | 0x80 | Title frame of the [memory card format](../../specs/psx_memcard.ksy). The title reads SUIKODEN and the hero's level | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x80 | 0x180 | Three icon frames, the same in each save | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
-| 0x200 | 0x14 | [Load menu fields](#load-menu-fields) | See the section |
+| 0x200 | 0x12 | [Load menu fields](#load-menu-fields) | See the section |
 | 0x212 | 0x6F | Always 0: the game clears it in each save | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x281 | 3 | [Leftover memory](#leftover-memory) | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
 | 0x284 | 0x1D60 | Copy of RAM from 0x801B8000 ([E003](evidence-log.md#e003-match-ram-to-the-first-save)): the game's state, and every field below | Verified |
@@ -71,9 +71,9 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x28C | 6 | [Character IDs](#characters) that the formation points to, 0xFF for an empty place. The game sorts the list when it loads | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location), [E013](evidence-log.md#e013-save-after-loading-an-edited-play-time)) |
 | 0x292 | 6 | Formation: for each place, an index into the list at 0x28C, or 0xFF for nobody | Verified ([E007](evidence-log.md#e007-load-edited-saves-to-test-the-hero-the-party-and-the-location)) |
 | 0x298 | 6 | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
-| 0x29E | 1 | [Character](#characters) who walks behind the hero, 0xFF for nobody. Scripts set only 0x6E, during the visit to the palace | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
+| 0x29E | 1 | [Character](#characters) who walks behind the hero, 0xFF for nobody. Scripts set only 0x6E, which is Teo, during the visit to the palace. He has no record and no recruitment byte | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
 | 0x29F | 1 | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
-| 0x2AC | 6 | Characters who can't be taken out of the party for now, 0xFF for an empty place | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
+| 0x2AC | 6 | Characters who can't be taken out of the party for now, 0xFF for an empty place | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)) |
 | 0x2B2 | 1 | 1 on the world map, 0 in an area | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices)) |
 | 0x2B3 | 1 | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
 | 0x2B4 | 2 | Number of the last sound or music that a script played. No program reads it | Verified ([E029](evidence-log.md#e029-test-the-smaller-blocks)) |
@@ -85,8 +85,8 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 
 | Save offset | Size | Field | Status |
 | --- | --- | --- | --- |
-| 0x2A0 | 4 | Money, in potch. The menu shows its last seven digits, and the game caps it at 999,999 where it adds to it | Verified ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)), [E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried) |
-| 0x2A4 | 1 | How many shared party items there are, 7 at most | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
+| 0x2A0 | 4 | Money, in potch. The menu shows its last seven digits, and the game caps it at 999,999 where it adds to it | Verified ([E006](evidence-log.md#e006-load-edited-saves-to-test-the-checksum), [E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size), [E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)) |
+| 0x2A4 | 1 | How many shared party items there are, 7 at most | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)) |
 | 0x2A5 | 7 | IDs of the shared party items | Verified ([E015](evidence-log.md#e015-find-the-partys-items-the-settings-and-the-display-bytes-at-the-end)) |
 | 0x2B8 | 1 | Castle level: 0 without a castle, up to 4. Recruiting raises it to 2 at 25 characters, if flag 0x423 bit 1 is set, to 3 at 45, and to 4 at 90 | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 | 0x2B9 | 1 | Old books given to the library, bit 0 for Vol. 1 to bit 7 for Vol. 8 | Verified ([E020](evidence-log.md#e020-read-the-castles-programs-and-the-trigger-conditions), [E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)) |
@@ -95,10 +95,8 @@ The game loads the first copy when it passes. When it fails, the game loads the 
 | 0x2BC | 0x38 | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
 | 0x2F4 | 0x20 | Items that the castle's shops can offer: item ID's byte is ID div 8, and its bit ID mod 8. Opening any item shop sets the bits of what it sells. Never set the bit of an ID that no item has: the castle's shop then freezes the game | Verified ([E018](evidence-log.md#e018-test-the-castle-level-the-must-stay-list-the-shops-bits-and-the-menu-choices), [E029](evidence-log.md#e029-test-the-smaller-blocks), [E036](evidence-log.md#e036-search-again-for-what-the-first-searches-missed)) |
 | 0x314 | 1 | Unused. The vault would count item 0 here, which doesn't exist | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
-| 0x315 | 0xB2 | Castle vault: how many of each item it holds, 1 byte each, at 0x314 plus the item's ID | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
-| 0x3C7 | 0x4D | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
-
-The spec's `item` enumeration lists the item IDs.
+| 0x315 | 0xB3 | Castle vault: how many of each [item](#items) it holds, 1 byte each, at 0x314 plus the item's ID. The last one, 0x3C7, counts item 0xB3, but the vault never offers that item back | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts), [E040](evidence-log.md#e040-put-item-0xb3-in-the-vault)) |
+| 0x3C8 | 0x4C | Unused | Verified ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)) |
 
 ### Event flags
 
@@ -135,16 +133,16 @@ The game sets the 20 bytes from 0x504 to 0 each time the hero enters another scr
 | 0x0D | 1 | Level | Verified |
 | 0x0E | 2 | Experience toward the next level | Verified |
 | 0x10 | 6 | Power, skill, defense, speed, magic, and luck, 1 byte each | Verified |
-| 0x16 | 2 | Conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and three balloons. A character with the third balloon is missing from fights. The other bits do nothing that was seen | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
+| 0x16 | 2 | Conditions: bit 0 is poison, and bits 1, 2, and 3 are one, two, and three balloons. A character with the third balloon is missing from fights. Bits 5 and 6 stop a character from acting in a fight: bit 5 on the whole party loses it at once, and bit 6 on the whole party leaves it without an end, so don't set them. Bits 4 and 7 to 15 do nothing. A fight clears bits 4 to 15, and a night at an inn clears all of them | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E041](evidence-log.md#e041-test-the-condition-bits-and-what-clears-them)) |
 | 0x18 | 6 | [Growth](#growth) of the six stats, in the same order, 1 byte each. The first one, for power, sets the growth of HP too | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x1E | 1 | Unused, although the HUD calls it the growth of HP | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E031](evidence-log.md#e031-test-the-last-bytes-of-the-character-record)) |
 | 0x1F | 1 | How many item slots are in use | Verified ([E014](evidence-log.md#e014-open-the-castle-vault-with-known-item-counts)) |
 | 0x20 | 0x24 | Nine item slots of 4 bytes: item ID (2 bytes, the second always 0), where it's worn, and quantity. The place is 0 when it isn't worn, 1 for the helmet, 2 for armor, 3 for the shield, and 4 and 5 for the two others. Bit 7 of the place means that the item can't be taken off | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E030](evidence-log.md#e030-find-the-second-byte-of-an-item-slot)) |
-| 0x44 | 1 | Weapon type | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size)) |
+| 0x44 | 1 | [Weapon type](#weapon-types), 0x01 to 0x4F | Verified ([E009](evidence-log.md#e009-load-edited-saves-to-test-the-item-list-the-place-and-moneys-size), [E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)) |
 | 0x45 | 1 | Weapon level | Verified |
 | 0x46 | 1 | Kind of rune piece on the weapon: 0 none, 1 fire, 2 water, 3 wind, 4 thunder, 5 earth | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)) |
 | 0x47 | 5 | How many fire, water, wind, thunder, and earth pieces it has, 1 byte each. A weapon holds one kind, and up to 9 pieces | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record), [E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)) |
-| 0x4C | 1 | Rune ID | Verified |
+| 0x4C | 1 | [Rune](#runes), 0 for none | Verified ([E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)) |
 | 0x4D | 1 | Whether the rune is locked: a rune shop takes the rune off only at 0 | Verified ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)) |
 | 0x4E | 2 | Unused | Verified ([E031](evidence-log.md#e031-test-the-last-bytes-of-the-character-record)) |
 
@@ -183,7 +181,7 @@ One byte for each character runs from 0x1D78 to 0x1DE5, at 0x1D78 plus the [char
 | 2 and 3 | Unused | Verified ([E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)) |
 | 4 to 7 | Number of the [army battle](#army-battles) where the character fell. Battle 0 leaves them at 0 | Verified ([E034](evidence-log.md#e034-test-the-values-that-no-experiment-had-tried), [E021](evidence-log.md#e021-trace-the-area-bytes-bit-7-and-the-play-times-reset-and-run-a-battle)) |
 
-The game counts a character as present when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). It counts only characters 0x00 to 0x6B, and not Ted and Odessa, 0x6C and 0x6D ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use)). The companions who are with the hero from the start still have 0 here in the first save.
+The game counts a character as present when bit 0 is set and bit 1 is clear ([E010](evidence-log.md#e010-find-the-code-that-changes-flags-and-recruitment)). It counts only characters 0x00 to 0x6B, and not Ted and Odessa, 0x6C and 0x6D ([E032](evidence-log.md#e032-test-the-blocks-that-no-code-was-found-to-use), [E042](evidence-log.md#e042-test-the-limits-that-only-the-code-showed)). The companions who are with the hero from the start still have 0 here in the first save.
 
 ### Settings and times
 
@@ -232,7 +230,7 @@ A name is up to 7 characters and a 0. 0x10 is a space, 0x11 to 0x2A are "a" to "
 
 ### Characters
 
-The names come from the [HUD](README.md#published-offsets)'s character list, spelled as the game spells them. IDs up to 0x6D have a recruitment byte.
+The names come from the [HUD](README.md#published-offsets)'s character list, spelled as the game spells them, and they match the game's own table. IDs up to 0x6D have a recruitment byte. Status: verified ([E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)).
 
 | ID | Character | ID | Character | ID | Character |
 | --- | --- | --- | --- | --- | --- |
@@ -273,6 +271,115 @@ The names come from the [HUD](README.md#published-offsets)'s character list, spe
 | 0x22 | Tesla | 0x47 | Mace | 0x6C | Ted |
 | 0x23 | Viktor | 0x48 | Moose | 0x6D | Odessa |
 | 0x24 | Valeria | 0x49 | Blackman |  |  |
+
+### Items
+
+The spec's `item` enumeration lists the item IDs, 0x01 to 0xB3, with the names of the game's own table. Two items have the same name, "Mathiu's letter": the second is 0xB3. Status: verified ([E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)).
+
+### Runes
+
+Status: verified, because the Strength screen showed each name ([E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)):
+
+| ID | Rune | ID | Rune | ID | Rune |
+| --- | --- | --- | --- | --- | --- |
+| 0x00 | None | 0x0C | Trick | 0x18 | Champion's |
+| 0x01 | Soul Eater | 0x0D | Clone | 0x19 | Turtle |
+| 0x02 | Fire | 0x0E | Double-beat | 0x1A | Phero |
+| 0x03 | Water | 0x0F | Killer | 0x1B | Rage |
+| 0x04 | Wind | 0x10 | Counter | 0x1C | Flowing |
+| 0x05 | Lightning | 0x11 | Spark | 0x1D | Cyclone |
+| 0x06 | Earth | 0x12 | Hazy | 0x1E | Mother Earth |
+| 0x07 | Resurrection | 0x13 | Gale | 0x1F | Thunder |
+| 0x08 | Boar | 0x14 | Sunbeam | 0x20 | Shown as "??????", and Ted's in the first save |
+| 0x09 | Shrike | 0x15 | Holy | 0x21 | True Holy |
+| 0x0A | Falcon | 0x16 | Fortune |  |  |
+| 0x0B | Hate | 0x17 | Prosperity |  |  |
+
+### Weapon types
+
+Each weapon has three names. The weapon level picks one: the number before the second and the third name is the level where it starts. The type also picks the attack. The levels were read for one type of each kind, and the others of the kind agree with them at five levels. The owner is the character who has the type in the first save. Status: verified, because the Strength screen showed each name ([E039](evidence-log.md#e039-read-the-names-of-the-characters-items-runes-and-weapons)):
+
+| Type | Owner | First name | Second name, from level | Third name, from level |
+| --- | --- | --- | --- | --- |
+| 0x01 | Hero | Wolf Fang Staff | 5: Dragon Fang Staff | 12: Heaven Fang Staff |
+| 0x02 | Gremio | Axe | 9: Copper Axe | 14: Axe of the Oath |
+| 0x03 | Pahn | Claws | 8: Super Claws | 16: Ultra Claws |
+| 0x04 | Cleo | Air Sword | 4: Air Moon Sword | 10: Air Moonstar Sword |
+| 0x05 | Viktor | Taia Sword | 5: Shiko Sword | 12: Koten Sword |
+| 0x06 | Camille | Galm | 5: Fenril | 11: Loki |
+| 0x07 | Warren | Slavenil | 5: Gunnigle | 11: Odin |
+| 0x08 | Varkas | Lighting Hatchet | 9: Rockbreaker Hatchet | 14: Leppa Hatchet |
+| 0x09 | Sydonia | Ryusui | 4: Ryuseisui | 10: Mikagetsusui |
+| 0x0A | Humphrey | Masamune | 5: Murasame | 12: Masamune |
+| 0x0B | Flik | Odessa | 7: Odessa+ | 13: Odessa++ |
+| 0x0C | Kessler | Axe | 9: Battle Axe | 14: Ogre Axe |
+| 0x0D | Tai Ho | Satsuki | 5: Akemi | 11: Mizuki |
+| 0x0E | Yam Koo | Uranami Spear | 5: Seigetsu Spear | 11: Matsukaze Spear |
+| 0x0F | Luc | Wind Rod | 7: Gale Rod | 11: Gust Rod |
+| 0x10 | Lepant | Kirinji | 7: Kirinji 2 | 13: Kirinji 3 |
+| 0x11 | Eileen | Darts | 4: Ruby Darts | 10: Crystal Darts |
+| 0x12 | Krin | Needle | 4: Gold Needle | 10: Super Needle |
+| 0x13 | Juppo | Gear | 4: Iron Gear | 10: Metal Gear |
+| 0x14 | Kirkis | Light Bow | 6: Shine Bow | 13: Elfin Bow |
+| 0x15 | Liukan | Stick | 7: Oak Stick | 11: Ebony Stick |
+| 0x16 | Gen | Light Steel | 5: Regular Steel | 12: Heavy Steel |
+| 0x17 | Kamandol | Steel Rod | 7: Master Rod | 11: Rod of Hermes |
+| 0x18 | Kimberly | Kitchen Knife | 7: Silver Kitchen Knife | 13: Gold Kitchen Knife |
+| 0x19 | Kasumi | Sakura | 4: Big Sakura | 10: Max Sakura |
+| 0x1A | Mose | Aluminum Hammer | 5: Titanium Hammer | 11: Iron Hammer |
+| 0x1B | Fukien | Punishment | 7: Super Punishment | 11: Ultra Punishment |
+| 0x1C | Futch | Verserk | 5: Sigmund | 11: Sigurd |
+| 0x1D | Milia | Valkyrie | 5: Valhalla | 11: Brunhildt |
+| 0x1E | Tengaar | Light Knife | 7: Ray Knife | 11: Shining Knife |
+| 0x1F | Hix | Tengaar | 7: Tengaar+ | 13: Tengaar++ |
+| 0x20 | Kwanda Rosman | Alkaid Hatchet | 9: Mizar Hatchet | 14: Alioth Hatchet |
+| 0x21 | Valeria | Star Sword | 7: Seven Star Sword | 13: Conqueror Star Sword |
+| 0x22 | Milich Oppenheimer | Rose | 7: Marguerite | 13: Orchid |
+| 0x23 | Griffith | Black Knife | 7: Black Blade | 13: Black Sword |
+| 0x24 | Kasim Hazil | Moonlight | 5: Blue Moonlight | 12: Emerald Moonlight |
+| 0x25 | Sonya Shulen | Blue | 7: Turquoise Blue | 13: Royal Blue |
+| 0x26 | Sylvina | Night Bow | 6: Moon Bow | 13: Elfin Bow |
+| 0x27 | Stallion | Bow of Amrita | 6: Bow of Shiva | 13: Bow of Vishnu |
+| 0x28 | Ronnie Bell | Claw | 8: Tiger Claw | 16: Dragon Claw |
+| 0x29 | Kuromimi | Sword | 7: Good Sword | 13: Excellent Sword |
+| 0x2A | Alen | Fire Sword | 7: Flame Sword | 13: True Flame Sword |
+| 0x2B | Grenseal | Flashing Sword | 7: Lightning Sword | 13: True Lightning Sword |
+| 0x2C | Kage | First Sword | 4: Second Sword | 10: Third Sword |
+| 0x2D | Sheena | Rapier | 7: Silver Rapier | 13: Platinum Rapier |
+| 0x2E | Anji | Demon Spear | 5: Demon God Spear | 11: Demon Army Spear |
+| 0x2F | Leonardo | Horse-killer Hatchet | 9: Killer Steel Hatchet | 14: Killer Big Hatchet |
+| 0x30 | Kanak | Sickle & chain | 5: Steel sickle & chain | 11: Copper sickle & chain |
+| 0x31 | Fu Su Lu | Double Axe | 9: Double Big Axe | 14: Double Battle Axe |
+| 0x32 | Gon | Sword | 7: Cool Sword | 13: Very Neat Sword |
+| 0x33 | Rubi | Bow of Vlitra | 6: Bow of Garuda | 13: Bow of Ashra |
+| 0x34 | Lotte | Silver Rod | 7: Moon Rod | 11: Star Rod |
+| 0x35 | Fuma | Shuriken | 4: Super Shuriken | 10: Ultra Shuriken |
+| 0x36 | Lorelai | Short Bow | 6: Silver Bow | 13: Magic Bow |
+| 0x37 | Morgan | Talons | 8: Hooked Talons | 16: Hawk Talons |
+| 0x38 | Quincy | Thunder | 4: Lightning | 10: Holy Thunderbolt |
+| 0x39 | Mina | Pretty Shawl | 5: Lovely Shawl | 12: Sexy Shawl |
+| 0x3A | Blackman | Seeding How | 9: Mowing How | 14: Harvest How |
+| 0x3B | Kreutz | Denta | 5: Big Denta | 12: Kamui |
+| 0x3C | Kirke | Tower | 5: Death | 12: Judgment |
+| 0x3D | Meg | Dagger | 4: Assassin's Dagger | 10: Silver Dagger |
+| 0x3E | Sarah | Throwing Knife | 4: Laser Knife | 10: Slash Knife |
+| 0x3F | Kai | Pilgrim's Staff | 5: Conjurer's Staff | 12: Exorcist's Staff |
+| 0x40 | Eikei | Wolf | 8: Tiger | 16: Dragon |
+| 0x41 | Sergei | Wrench | 7: Iron Wrench | 11: Killer Wrench |
+| 0x42 | Sansuke | Saw | 5: Long Saw | 12: Giant Saw |
+| 0x43 | Hellion | Land Rod | 7: Earth Rod | 11: Gaia Rod |
+| 0x44 | Antonio | Milk Pan | 9: Frying Pan | 14: Ceramic Pan |
+| 0x45 | Lester | Pan | 9: Pot | 14: Wok |
+| 0x46 | Maas | Wooden Hammer | 5: Stone Hammer | 11: Rock Hammer |
+| 0x47 | Meese | Carbon Hammer | 5: Chrome Hammer | 11: Tin Hammer |
+| 0x48 | Moose | Brass Hammer | 5: Bronze Hammer | 11: Copper Hammer |
+| 0x49 | Mace | Silver Hammer | 5: Gold Hammer | 11: Platinum Hammer |
+| 0x4A | Clive | Wind | 4: Storm | 10: Tornado |
+| 0x4B | Pesmerga | Crimson | 5: Death Crimson | 12: King Crimson |
+| 0x4C | Crowley | Comet Rod | 7: Meteor Rod | 11: Cosmo Rod |
+| 0x4D | Ted | Steel Bow | 6: Copper Bow | 13: Gold Bow |
+| 0x4E | Odessa | Steel Bow | 6: Copper Bow | 13: Gold Bow |
+| 0x4F | Nobody in the first save | Star Dragon Sword | 5: Black Dragon Sword | 12: King Dragon Sword |
 
 ### Army battles
 
@@ -409,6 +516,7 @@ The headquarters have one set of areas for each castle level: 0x20 to 0x26 for l
 
 A new entry here is a correction that can break a tool built on an earlier copy of this page or its specs. The entries up to 2026-12-27 also list what was confirmed or added, under version numbers that the project no longer uses.
 
+- **2027-01-02.** 0x3C7 was listed as unused, but it's the vault's count of item 0xB3. The vault is 0xB3 bytes, and the unused block starts at 0x3C8 ([E040](evidence-log.md#e040-put-item-0xb3-in-the-vault)). In the spec, the `vault` array has 179 elements, `unused_3c7` is now `unused_3c8`, and `rune` is an enumeration.
 - **Version 6, 2026-12-27.** Every byte is verified. An item ID takes 2 bytes, 0x29E is the character who walks behind the hero, and the recruitment bytes are 110. The castle's shops offer the items at 0x2F4, a list of 0x20 bytes. The program uses eight more event flags, and the scripts ten. The menu sounds are five, with wind as 3 and percussion as 4: earlier versions had 3 as percussion. The army battles have a table, and the bytes and bits that no program uses are marked as unused.
 - **Version 5, 2026-12-27.** The title and icons, the last sound at 0x2B4, the shops' bits, the temporary flags, and the state of the program are verified. 0x1E17 counts the Soul Eater's spells, and 0x20B, 0x281, and 0x1FE4 are leftover memory.
 - **Version 4, 2026-12-27.** The rest of the character record is verified: the ID, the conditions, the growth, the items that can't be taken off, the rune pieces, and the locked rune. HP grows by the byte for power.
