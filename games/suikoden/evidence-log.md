@@ -24,6 +24,21 @@ Replace the following placeholders:
 - `OFFSET`, `OLD_VALUE`, `NEW_VALUE`: one line for each changed byte or range, in hexadecimal.
 - `CONCLUSION`: what the change shows, and the status it supports.
 
+## E038: Measure every growth value at every level
+
+- **Date:** 2027-01-02
+- **Release:** North America, Rev 1 (identified in E001)
+- **Starting point:** save `fight` of card `e028-a1` (E028), on the world map, with the poison cleared and a fight started. RAM dump `001-first-save` for the code.
+- **Change:** before each fight, the random seed and the five characters' level, experience, HP, six stats, and six growth bytes were written in RAM. Then the party won the fight on Free Will. A fight takes 1,000 experience for each level until less than that is left, so one fight gave up to 40 levels. 94 fights covered the growth values 0 to 14, from level 1 to 17, 18, or 19, from 19 to 59, and from 59 to 99, and single levels up to 14, 15, 19, 20, 59, 60, 79, and 80. 16 more covered 14 and 15, with lower stats.
+- **Bytes changed:** the averages were written down first, from the routine at 0x800E9CC4 and its tables at 0x8016BEC8, for the stats, and 0x8016BE08, for HP:
+  - **Averages.** Each gain is a table value divided by 256, plus a random part, rounded down. The random part is below 1 for a stat, and below 2 for HP. For each growth value and range, 530 to 1,200 stat gains and 87 to 200 HP gains agreed with the averages, and every total was within its limits, apart from the two cases below. For example, growth 4 gave 2.53, 1.70, and 0.54 a level, where the table says 2.52, 1.70, and 0.56.
+  - **Limits.** The level reached picks the column. With growth 8, a stat rose by 4 or 5 on reaching level 19, by 2 or 3 on reaching 20 and 59, and by 1 on reaching 60. With 9 and 10, the first column ends at level 14 instead: growth 9 gave 6 or 7 on reaching 14, and 1 or 2 on reaching 15. HP always changes at 20 and 60.
+  - **Growth 14.** The first prediction was wrong for the stats from 19 to 59: it said 0.55 a level, and the game gave 0.38. The prediction had missed the instruction after a branch, which sets the limit to 60. The 16 later fights agree with the corrected one: 0.37 up to level 59, 0.55 from 60 to 79, and 10.0 from 80.
+  - **Caps.** A stat stops at 255: growth 14 took stats from 100 to 255 between levels 59 and 99, and growth 8 took them from 250 to 255. The level stops at 99, and the experience left over is lost.
+  - **Growth 15.** It reads past the end of the tables, and the gains were those of the bytes that follow, 2.78, 2.36, and 1.9 for a stat.
+  - **Values in the save.** In the card's save, the records of characters 0x02 and 0x23 have 13 and 9 for power. All other growth bytes are 0 to 8.
+- **Conclusion:** the table of growth gains is right for 0 to 8, and has rows up to 14 (status: verified). The write-up's line that the first save has only values from 0 to 8 was wrong.
+
 ## E037: Run the roulette's event without its prize
 
 - **Date:** 2026-12-27

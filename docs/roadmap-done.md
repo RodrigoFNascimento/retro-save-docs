@@ -163,6 +163,7 @@ This page holds the finished items of [the roadmap](roadmap.md), under the same 
 - [x] Test the values and cases that the write-up said weren't tried. All work as described, except that the menu sounds are five, not four, and that the shop of `VD1:2:2` is `VD1:2:3` ([E034](../games/suikoden/evidence-log.md#e034-test-the-values-that-no-experiment-had-tried)). Every row of the table of places loads the file that it names ([E035](../games/suikoden/evidence-log.md#e035-load-every-place-and-the-last-untested-values)).
 - [x] Search again for code that reaches the unused bytes and the flags that nothing sets. The castle's shops read the bits from 0x2F4 to 0x313, the dice game sets a flag, and `suikoden-events` had missed 21 screens of `VB3` ([E036](../games/suikoden/evidence-log.md#e036-search-again-for-what-the-first-searches-missed)).
 - [x] Check Suikoden against [When a game is finished](working-on-a-game.md#when-a-game-is-finished), and publish version 6 of the spec and write-up. Every byte is verified, and the write-up names no value that an experiment could still test ([Save layout](../games/suikoden/save-layout.md)).
+- [x] Measure the gains of every growth value, at every range of levels. The table was right for 0 to 8, and the game has six more values, two of which the first save uses ([E038](../games/suikoden/evidence-log.md#e038-measure-every-growth-value-at-every-level)).
 
 ## Suikoden II
 

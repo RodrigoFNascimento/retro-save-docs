@@ -10,7 +10,7 @@ The goal is to understand each game's save completely. No game is finished yet, 
 
 | Game | Platform | Progress | What's left |
 | --- | --- | --- | --- |
-| [Suikoden](games/suikoden/save-layout.md) | PlayStation | Almost finished | Test how much characters' stats grow at each level |
+| [Suikoden](games/suikoden/save-layout.md) | PlayStation | Almost finished | A final check of the whole game |
 | [Harvest Moon: Back to Nature](games/harvest-moon-back-to-nature/save-layout.md) | PlayStation | Almost finished | Test a few details, such as how farm animals grow, and compare other releases |
 | [Suikoden II](games/suikoden-ii/save-layout.md) | PlayStation | Usable | Confirm the story events that some flags record, and compare other releases |
 

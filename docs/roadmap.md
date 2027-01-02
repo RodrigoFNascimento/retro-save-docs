@@ -21,7 +21,7 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 
 The goal is the same as Harvest Moon's: a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
 
-- [ ] Test the gains of the growth values 1 to 7, and of all nine at levels 20 to 59 and from 60 on. The table in [Growth](../games/suikoden/save-layout.md#growth) was read from the code, and only 0 and 8 were measured, at level 2 ([E028](../games/suikoden/evidence-log.md#e028-test-the-rest-of-the-character-record)). Edited records and E028's fight can show them. Then record the [full check](working-on-a-game.md#when-a-game-is-finished).
+Nothing is open.
 
 ## Suikoden II
 

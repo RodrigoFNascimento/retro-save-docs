@@ -1,6 +1,6 @@
 # Save layout: Suikoden
 
-Last updated: 2026-12-30. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
+Last updated: 2027-01-02. This page describes the layout of one Suikoden save, from the North American release, Rev 1, SLUS-00292. The first North American release has the same serial and the same layout ([E027](evidence-log.md#e027-compare-the-first-release)); see [Versions](README.md#versions).
 
 The Kaitai Struct spec [`suikoden_save.ksy`](suikoden_save.ksy) describes the same layout for tools. It counts every byte of the save as verified, as [`spec-coverage`](../../docs/tooling.md) shows.
 
@@ -150,19 +150,27 @@ The game sets the 20 bytes from 0x504 to 0 each time the hero enters another scr
 
 #### Growth
 
-A growth byte picks how much a stat rises with each level. The first save has values from 0 to 8. This table gives the average gain for each of them, read from the game's code. The gains measured at level 2 for 0 and 8 agree ([E028](evidence-log.md#e028-test-the-rest-of-the-character-record)). HP uses the byte for power, with a table of its own:
+A growth byte picks how much a stat rises with each level. The game has values from 0 to 14, and the first save uses 0 to 9 and 13. This table gives the average gain for each of them, as measured in fights ([E038](evidence-log.md#e038-measure-every-growth-value-at-every-level)). The level reached picks the column. HP uses the byte for power, with a table of its own:
 
-| Growth | Stat, up to level 19 | Level 20 to 59 | Level 60 and up | HP, up to level 19 | Level 20 to 59 | Level 60 and up |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0 | 0.9 | 0.7 | 0.4 | 3.8 | 6.2 | 4.3 |
-| 1 | 1.3 | 0.9 | 0.5 | 5.0 | 6.9 | 4.3 |
-| 2 | 1.7 | 1.1 | 0.6 | 6.1 | 7.8 | 4.9 |
-| 3 | 2.1 | 1.4 | 0.6 | 7.6 | 8.5 | 5.1 |
-| 4 | 2.5 | 1.7 | 0.6 | 8.4 | 9.5 | 4.9 |
-| 5 | 2.9 | 1.9 | 0.6 | 9.2 | 10.8 | 4.9 |
-| 6 | 3.3 | 2.2 | 0.7 | 10.7 | 11.5 | 4.9 |
-| 7 | 3.8 | 2.4 | 0.8 | 12.2 | 12.2 | 5.1 |
-| 8 | 4.4 | 2.6 | 1.0 | 13.7 | 13.5 | 5.4 |
+| Growth | Stat, up to level 19 | Level 20 to 59 | Level 60 and up | HP, up to level 19 | Level 20 to 59 | Level 60 and up | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0.9 | 0.7 | 0.4 | 3.8 | 6.2 | 4.3 | Verified |
+| 1 | 1.3 | 0.9 | 0.5 | 5.0 | 6.9 | 4.3 | Verified |
+| 2 | 1.7 | 1.1 | 0.6 | 6.1 | 7.8 | 4.9 | Verified |
+| 3 | 2.1 | 1.4 | 0.6 | 7.6 | 8.5 | 5.1 | Verified |
+| 4 | 2.5 | 1.7 | 0.6 | 8.4 | 9.5 | 4.9 | Verified |
+| 5 | 2.9 | 1.9 | 0.6 | 9.2 | 10.8 | 4.9 | Verified |
+| 6 | 3.3 | 2.2 | 0.7 | 10.7 | 11.5 | 4.9 | Verified |
+| 7 | 3.8 | 2.4 | 0.8 | 12.2 | 12.2 | 5.1 | Verified |
+| 8 | 4.4 | 2.6 | 1.0 | 13.7 | 13.5 | 5.4 | Verified |
+| 9 | 6.6 up to level 14, then 1.6 | 1.6 | 0.8 | 20.2 | 5.5 | 5.6 | Verified |
+| 10 | 4.1 up to level 14, then 1.4 | 1.4 | 0.6 | 10.9 | 5.0 | 4.3 | Verified |
+| 11 | 2.8 | 2.4 | 1.9 | 8.0 | 10.2 | 9.5 | Verified |
+| 12 | 2.1 | 1.9 | 1.8 | 4.7 | 8.2 | 8.7 | Verified |
+| 13 | 2.5 | 0.5 | 2.7 | 8.4 | 9.5 | 4.9 | Verified |
+| 14 | 0.4 | 0.4 | 0.5 up to level 79, then 10.0 | 4.0 | 6.3 | 17.6 | Verified |
+
+A single gain of a stat is the average rounded down or up, and a gain of HP is within 1 of its average. A stat stops at 255, and the level at 99. Don't write a growth above 14: the game reads past the end of its tables.
 
 ### Recruitment
 
