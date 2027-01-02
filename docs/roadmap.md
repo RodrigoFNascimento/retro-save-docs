@@ -21,7 +21,14 @@ Find what the event flags mean, and verify every hypothesized field that an expe
 
 The goal is the same as Harvest Moon's: a map of every byte of the save. [When a game is finished](working-on-a-game.md#when-a-game-is-finished) says what that takes.
 
-Nothing is open.
+The full check of 2027-01-02 found these gaps:
+
+- [ ] Settle item 0xB3: whether the vault counts it at 0x3C7, which the layout calls unused, and add it to the item list.
+- [ ] Compare the lists of [characters](../games/suikoden/save-layout.md#characters) and items with the game's own name tables, and list the weapon types and rune IDs.
+- [ ] Test condition bits 4 to 15 in the menu, on the world map, and in a fight.
+- [ ] Try to take a character of the must-stay list out of the party.
+- [ ] Test the limits that were only read from code: an eighth party item, a gain of exactly 5,000 potch for 0x4B6 bit 6 and 0x4D6 bit 1, the card game's three other tables for 0x4B7 bit 6, and recruits 0x6C and 0x6D in the count for the castle's level.
+- [ ] Correct the wording that the check found wrong, in the write-up, the spec, and the event flags.
 
 ## Suikoden II
 
